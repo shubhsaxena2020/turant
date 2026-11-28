@@ -9,7 +9,8 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
 - A fraud victim says what happened, in their own words and language.
 - Turant turns it into a complete complaint, a 1930 call script and a bank message, in minutes.
 - Hindi, English/Hinglish, Bengali, Tamil, Telugu, Marathi and Kannada.
-- Runs on the phone. No account, no Turant server: the complaint stays on the device unless the user copies or shares it.
+- Runs on the phone. No account: the complaint is written on the device and stays there unless the user copies or shares it.
+- New: **Talk to Turant**, a two-way spoken conversation (Claude + web search) that teaches about scams and feeds the complaint; optional, server-side, clearly labelled.
 - Live: https://turant-voice.vercel.app
 
 ## Slide 2: The problem
@@ -56,7 +57,7 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
 ## Slide 6: Why voice, and why on the device
 
 - **Voice:** in a panic, people can talk but cannot fill forms. Speaking removes the English barrier and the typing barrier when speed matters most.
-- **No server:** extraction, questions and outputs run in the page. No login, no database of victims.
+- **No server for the complaint:** extraction, questions and outputs run in the page. No login, no database of victims. (The optional conversation mode talks to our AI server and says so on screen; it never writes the complaint's facts.)
 - **Offline after first load:** an installable web app (PWA). If the network drops, the report stays on the phone.
 - **No install:** opens from a link, SMS or QR code.
 - **Privacy, stated honestly:** the browser's own speech recognition (Chrome, Edge) may process audio on the browser maker's servers. Turant's Whisper fallback runs inside the page and uploads no audio.
@@ -68,6 +69,7 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
   - Turant also records the audio. If the browser returns nothing, one misheard word, or stops early (all seen on Chrome for Windows), Whisper transcribes it in the page via transformers.js and ONNX Runtime Web. For Hindi, English and Marathi it uses Oriserve's Hindi2Hinglish Whisper, which writes clean Hinglish; Bengali, Telugu, Kannada and Tamil use Indian-language fine-tunes (a Bangla whisper-small; IIT Madras IndicWhisper). About 100 MB (Bengali and Tamil about 290 MB), downloaded once, then cached; a 12-second story takes about 8 seconds.
   - Turant's own voice detection decides when the person has finished.
 - **Rules, not an LLM:** the rules read numbers, dates, banks and IDs in 7 languages, including recogniser slips ("to lock rupees" = ₹2,00,000; "9 बजकर 30 मिनट" = 9:30; a UTR read digit by digit). On the same transcripts an LLM invented times and scam types: 16.5% fully correct, against 43.5% for the rules then.
+- **Talk to Turant (optional):** Claude through our server answers out loud, teaches, searches the web, and declines homework, essays and code. Guards: fixed instructions, search results treated as data, any reply asking for an OTP / PIN replaced, rate limits; 23 of 23 attack cases refused. Voice: natural Indian neural voices in 7 languages, phone voice as fallback.
 - **Asking beats guessing:** a wrong amount on a police complaint is worse than a missing one. A spoken "₹5" is offered back as "₹5,000?". Unclear values are asked again.
 
 ## Slide 8: Measured quality

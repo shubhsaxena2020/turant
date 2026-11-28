@@ -51,7 +51,13 @@ microphone ──► browser speech recognition (Chrome / Edge, live words)
                                    │
                                    ▼
              rule-based extractor (7 languages) ──► one question at a time ──► read-back ──► complaint
+                                   ▲
+"Talk to Turant" (optional):       │ what you say about your own fraud
+   your words ──► /api/chat ──► brain/server.mjs ──► Claude (+ web search) ──► reply text ──► /api/tts ──► spoken answer
+                  (site)        (team server, guards, rate limits)                          (neural voice; phone voice if it fails)
 ```
+
+- **Two kinds of understanding, kept apart.** The complaint is always written by the rules on the device, so an AI model can never invent the amount, time or UTR that goes to the police. The conversation (Claude) only talks, teaches and searches, and is told what the complaint still needs so it can ask for it.
 
 - **Two speech recognisers:**
   - The browser's own speech recognition gives live words when it works.

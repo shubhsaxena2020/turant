@@ -8,12 +8,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "JUDGES.md")
 PDF = os.path.join(HERE, "Turant-judges-guide.pdf")
 CSS = """
-@page { size: A4; margin: 11mm 13mm; }
-body { font-family: Figtree, Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #1A1A1A; }
+@page { size: A4; margin: 9mm 12mm; }
+body { font-family: Figtree, Arial, sans-serif; font-size: 8.7pt; line-height: 1.3; color: #1A1A1A; }
 h1 { font-size: 17pt; margin: 0 0 4pt; font-family: Georgia, serif; font-weight: 500; }
 h2 { font-size: 11pt; margin: 9pt 0 3pt; border-bottom: 1px solid #ddd; padding-bottom: 2pt; }
 p, li { margin: 2pt 0; } ul, ol { margin: 2pt 0; padding-left: 15pt; }
-table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 3pt 0; }
+table { border-collapse: collapse; width: 100%; font-size: 8.4pt; margin: 3pt 0; }
 th, td { border: 1px solid #d8d8d8; padding: 3pt 4pt; vertical-align: top; text-align: left; }
 th { background: #f3ecfb; }
 td:first-child { white-space: nowrap; }
