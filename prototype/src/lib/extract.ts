@@ -57,7 +57,11 @@ export interface Extracted<T> {
   confidence: number;
   /** Something for the person to check, shown on the read-back screen (e.g. a time they said that is still ahead). */
   note?: string;
+  /** Amount only: said in a currency other than rupees ("$10,000"). Absent = INR. */
+  currency?: Currency;
 }
+
+export type Currency = 'USD' | 'EUR' | 'GBP' | 'AED';
 
 export interface Extraction {
   amount?: Extracted<number>;
@@ -119,6 +123,7 @@ export function normalize(input: string): string {
   s = s.replace(/o['’]?\s?clock/g, 'oclock');
   s = s.replace(/\+\s?91[\s-]*(?=\d)/g, ' '); // +91 country code
   s = s.replace(/₹\s*/g, ' ₹ ');
+  s = s.replace(/([$€£])\s*/g, ' $1 ');
   s = s.replace(/(\d),(?=\d)/g, '$1'); // 4,999 and 1,00,000
   s = s.replace(/(^|[^a-z])(rs|inr)\.?(?=\s|\d|$)/g, '$1 rs ');
   s = s.replace(/(\d)(rs|rupees?|rupaye|rupay)\b/g, '$1 $2');
@@ -400,7 +405,24 @@ function startsWithAny(tok: string, prefixes: string[]): boolean {
 
 function isCurrency(tok: string | undefined): boolean {
   if (!tok) return false;
-  return CURRENCY_EXACT.has(tok) || startsWithAny(tok, CURRENCY_PREFIX);
+  return CURRENCY_EXACT.has(tok) || startsWithAny(tok, CURRENCY_PREFIX) || foreignCode(tok) !== undefined;
+}
+
+// Money said in another currency ("$10,000", "दस हज़ार डॉलर") stays in that currency: never relabelled as rupees.
+const FOREIGN: [Currency, string[]][] = [
+  ['USD', ['$', 'usd', 'dollar', 'dollars', 'dolar', 'dolars', 'डॉलर', 'डालर', 'डॉलर्स', 'ডলার', 'டாலர்', 'டாலர', 'డాలర్', 'డాలర్లు', 'ಡಾಲರ್']],
+  ['EUR', ['€', 'eur', 'euro', 'euros', 'यूरो', 'ইউরো', 'யூரோ', 'యూరో', 'ಯೂರೋ']],
+  ['GBP', ['£', 'gbp', 'pound', 'pounds', 'पाउंड', 'পাউন্ড', 'பவுண்ட்', 'పౌండ్', 'ಪೌಂಡ್']],
+  ['AED', ['aed', 'dirham', 'dirhams', 'दिरहम', 'दिरहाम', 'দিরহাম', 'திர்ஹம்', 'దిర్హామ్', 'ದಿರ್ಹಾಮ್']],
+];
+function foreignCode(tok: string): Currency | undefined {
+  return FOREIGN.find(([, words]) => words.includes(tok))?.[0];
+}
+/** The one foreign currency named in the sentence, if rupees are not also named. */
+function foreignCurrency(tokens: string[]): Currency | undefined {
+  if (tokens.some((t) => CURRENCY_EXACT.has(t) || startsWithAny(t, CURRENCY_PREFIX))) return undefined;
+  const codes = new Set(tokens.map(foreignCode).filter(Boolean));
+  return codes.size === 1 ? [...codes][0] : undefined;
 }
 
 function unitMs(tok: string | undefined): number {
@@ -938,6 +960,8 @@ export function extractFields(text: string, opts: ExtractOptions = {}): Extracti
   // Under ₹100 in a fraud report: every one in the harness was a dropped "thousand" / "lakh" (5 for 5,000).
   // Keep it, but unsure: the app asks and offers ₹5,000 / ₹5,00,000.
   if (amount) out.amount = amount.value < 100 ? { ...amount, confidence: Math.min(amount.confidence, 0.45) } : amount;
+  const currency = out.amount && foreignCurrency(tokens);
+  if (out.amount && currency) out.amount = { ...out.amount, currency };
   const now = opts.now ?? new Date();
   const time = mergeTime(extractTime(cleaned, tokens, runs, opts), findTime(text, now));
   // a fraud report is about the past: whichever rule produced the time, never later than now

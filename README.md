@@ -18,7 +18,9 @@ Turant turns that into a conversation. You tap once and say what happened in you
 3. **Reads it back** ("Is this right?") so you can change anything by voice.
 4. **Hands you what to do next:** a script to read to the 1930 operator, the complaint text in the order the cybercrime.gov.in portal asks for it, a message for your bank, and a checklist.
 
-No account, no Turant server, and the complaint never leaves the device unless you copy or share it. The understanding (rules) runs on the device. One caveat on audio: when the browser's built-in speech recognition is used (Chrome / Edge), the browser maker may process the audio on its servers. The in-page Whisper fallback keeps audio on the device.
+No account, and the complaint never leaves the device unless you copy or share it. The complaint itself is written on the device by rules, not by an AI model. One caveat on audio: when the browser's built-in speech recognition is used (Chrome / Edge), the browser maker may process the audio on its servers. The in-page Whisper fallback keeps audio on the device.
+
+**Talk to Turant (new, optional).** A second mode for a two-way spoken conversation: ask anything about scams and staying safe ("how does the QR code scam work?", "is this call real?"), and Turant answers out loud and listens again, like a phone call. It runs on an AI model (Claude) on our server, can search the web for current scams and rules, and declines homework, essays and code. Anything you say about your own fraud is also written into the complaint, so **Prepare my complaint** starts from it. In this mode your words go to that server; the screen says so. The mode is offered only while the server answers. Otherwise, and in the Docker build, the report flow works exactly as before. Turant's spoken voice is now a natural Indian neural voice in all 7 languages, with the phone's own voice as the fallback.
 
 ## Try it in one minute
 
@@ -147,6 +149,10 @@ npm test                         # unit tests
 - **In the browser:** on first use, the Hindi, English and Marathi model and the Bengali model download from Hugging Face, and the speech runtime from cdn.jsdelivr.net. Typing a report works without them.
 - **Port 3000 taken?** `TURANT_PORT=3001 docker compose up`, or put `TURANT_PORT=3001` in a `.env` file (see `.env.example`).
 
+- **Talk to Turant in Docker:** not included (it needs the AI server and its key), so the Docker build shows only the report flow and uses the phone's own voice.
+
+Conversation server (optional, for "Talk to Turant"): `brain/server.mjs` (Node 20+, no dependencies) talks to any OpenAI-compatible model. Start it with `TURANT_BRAIN_SECRET=… NINEROUTER_API_KEY=… node brain/server.mjs` (or `brain/start-brain.ps1`), expose it over HTTPS, and set `TURANT_BRAIN_URL` and `TURANT_BRAIN_SECRET` for the site's `/api/chat`. Tests: `node --test brain/brain.test.mjs`; live attack run: `node brain/redteam.mjs`.
+
 Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `harness/README.md`): `cd harness && node run_eval.mjs --name x`.
 
 ## What is in this repository
@@ -154,6 +160,7 @@ Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `
 | Folder | What |
 |---|---|
 | `prototype/` | **The app** (React + TypeScript + Vite PWA, works offline): extraction rules, the question flow, outputs, and the in-page Whisper fallback. |
+| `brain/` | "Talk to Turant": the conversation server (system prompt, web search tool, input and reply guards, rate limits) and its red-team script. `prototype/api/` holds the site's `/api/chat` and `/api/tts`. |
 | `harness/` | Speech-to-report evaluation: corpus (280 cases), three blind sets (84 + 42 cases scored only in aggregate; a third, 42 cases, committed unscored and scored once at the end), a 40-case robustness set, 4 unseen speakers, TTS, noise, ASR, scoring (`eval_all.sh`, `unseen_report.mjs`) and the tuning journal. |
 | `round2-kit/indic-numbers/` | Shared parsers for numbers, times and banks in 7 languages, with fuzz tests. |
 | `round2-kit/voice-kit/` | The same voice engine as a reusable kit, where one config file makes a new slot-filling voice app (examples: khata ledger, health, civic grievance). |
@@ -167,6 +174,8 @@ Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `
 | Browser speech recognition (Chrome / Edge) | Live words while speaking | Free. It already fails on some machines, and the in-page Whisper takes over. |
 | Whisper via transformers.js + ONNX Runtime Web (open source); models: Oriserve Hindi2Hinglish-Swift and a Bangla whisper-small (from Hugging Face), IIT Madras IndicWhisper Telugu / Kannada / Tamil (converted, served by Turant), whisper-base; all Apache-2.0 | On-device speech recognition fallback | Free and open source; self-hosted where the app serves them. |
 | Hosting (Vercel now; any static host or the Docker image) | Serving the app | Static files only, so near-zero cost. |
+| Claude (Anthropic) through the team's AI gateway, behind `/api/chat` and `brain/` | "Talk to Turant": two-way conversation and web search (DuckDuckGo / Bing results) | Optional: the report flow never depends on it. Any OpenAI-compatible model can replace it (`BRAIN_MODEL`, `NINEROUTER_URL`). |
+| Microsoft neural voices (the free voices behind Edge's Read Aloud), via `/api/tts` | Turant's spoken voice in 7 Indian languages | Unofficial endpoint, so it may stop; the app then uses the phone's built-in voice. Same text is cached by the CDN. |
 | Server-grade Indian-language ASR (option: Bhashini / AI4Bharat IndicConformer / Sarvam) | Accuracy beyond the on-device models, mainly Bengali | Behind one small interface (`src/lib/speech.ts`), so the provider can be swapped without touching the screens. |
 
 ## Honest limitations
@@ -174,6 +183,7 @@ Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `
 - **Speech accuracy:** about 6 in 10 brand-new spoken reports come out fully correct (blind set and unseen speakers); the app asks for the rest. Bengali is the weakest (in the page about 37%); Marathi and English drop on accented, unseen speakers. Most remaining errors are the recogniser losing words, not the parsing.
 - **Whisper fallback:** the first use downloads about 100 MB (290 MB for Bengali and Tamil). Live words appear only when the browser's own recogniser works. Every language now has an Indian-language model for the in-page fallback.
 - **Filing:** Turant prepares the complaint and the call script. Filing still happens on the official 1930 line or cybercrime.gov.in, which have no public API.
+- **Talk to Turant:** runs on the team's own machine for now (a Tailscale Funnel to `brain/server.mjs`), so it is available only while that machine is on. It is rate-limited per person and guarded against prompt injection (`node brain/redteam.mjs`: 17 attack and behaviour cases), but it is an AI model: it can be wrong, and the official 1930 line decides what happens next.
 - **Test speech:** our harness voices are synthetic (edge-tts). Real phone tests in each language are the next step.
 
 ## Team

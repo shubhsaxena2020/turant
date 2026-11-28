@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { extractFields } from './extract';
-import { amountInWords, formatINR, groupDigits, maskAccount, spokenDigits } from './format';
+import { amountInWords, formatINR, formatMoney, groupDigits, maskAccount, spokenDigits } from './format';
 import {
   build1930Script,
   buildBankMessage,
@@ -31,6 +31,8 @@ function sampleReport(): Report {
 describe('format', () => {
   it('formats rupees the Indian way', () => {
     expect(formatINR(5000)).toBe('₹5,000');
+    expect(formatMoney(10000, 'USD')).toBe('$10,000');
+    expect(formatMoney(10000)).toBe('₹10,000');
     expect(formatINR(250000)).toBe('₹2,50,000');
   });
   it('writes amounts in words', () => {
@@ -202,5 +204,22 @@ describe('family message with values still unknown', () => {
     const x = newReport('en-IN', { now: NOW });
     expect(buildFamilyMessage(x, 'en-IN').startsWith('I lost money in an online fraud. I am reporting')).toBe(true);
     expect(buildFamilyMessage(x, 'hi-IN')).toContain('पैसे गए।');
+  });
+});
+
+describe('money in another currency', () => {
+  const r = newReport('en-IN', { now: NOW });
+  r.turns = ['Someone took $10,000 from my account'];
+  r.fields = mergeExtraction({}, extractFields(r.turns[0], { now: NOW }), { source: 'voice', mode: 'story' }).fields;
+  it('shows and writes dollars, never rupees', () => {
+    expect(displayValue('amount', r.fields, 'en-IN')).toBe('$10,000');
+    expect(buildPortalDescription(r)).toContain('USD 10000 (US Dollars Ten Thousand only)');
+    expect(buildComplaintText(r, NOW)).toContain('Amount: USD 10000');
+    expect(buildBankMessage(r)).toContain('$10,000 was debited');
+    expect(needsPoliceVisit(r.fields, NOW)).toBe(true); // about ₹8.5 lakh
+  });
+  it('a keypad correction is rupees again', () => {
+    const typed = { ...r.fields, amount: { value: 5000, confidence: 1, source: 'tap' as const } };
+    expect(displayValue('amount', typed, 'en-IN')).toBe('₹5,000');
   });
 });

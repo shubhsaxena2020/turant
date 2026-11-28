@@ -29,7 +29,7 @@ export function commitAnswer(
 
 /** Values of an extraction as display text ("₹5,000"). */
 export function shownValues(ext: Extraction, keys: FieldKey[], lang: LangCode, now: Date = new Date()): string {
-  const f = Object.fromEntries(keys.filter((k) => ext[k]).map((k) => [k, { value: ext[k]!.value, confidence: 1, source: 'voice' as Source }]));
+  const f = Object.fromEntries(keys.filter((k) => ext[k]).map((k) => [k, { value: ext[k]!.value, currency: ext[k]!.currency, confidence: 1, source: 'voice' as Source }]));
   return keys
     .map((k) => displayValue(k, f, lang, now))
     .filter(Boolean)
@@ -38,7 +38,7 @@ export function shownValues(ext: Extraction, keys: FieldKey[], lang: LangCode, n
 
 /** Values as they should be spoken: IDs digit by digit in groups. */
 export function spokenValues(ext: Extraction, keys: FieldKey[], lang: LangCode, now: Date = new Date()): string {
-  const f = Object.fromEntries(keys.filter((k) => ext[k]).map((k) => [k, { value: ext[k]!.value, confidence: 1, source: 'voice' as Source }]));
+  const f = Object.fromEntries(keys.filter((k) => ext[k]).map((k) => [k, { value: ext[k]!.value, currency: ext[k]!.currency, confidence: 1, source: 'voice' as Source }]));
   return keys
     .map((k) => spokenValue(k, f, lang, now))
     .filter(Boolean)

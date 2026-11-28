@@ -47,6 +47,8 @@ export function TalkScreen(props: {
   onSample: () => void;
   onDraft: () => void;
   onHistory: () => void;
+  /** Conversation mode (only when the AI server is up). */
+  onChat?: () => void;
 }) {
   const { ui, report } = props;
   const { t } = ui;
@@ -447,6 +449,11 @@ export function TalkScreen(props: {
             <nav className={`flex flex-wrap justify-center gap-x-5 ${mic.listening && storyMode ? 'invisible' : ''}`}>
               {storyMode ? (
                 <>
+                  {props.onChat && !sampleRun ? (
+                    <button className="link" onClick={props.onChat} data-testid="open-chat">
+                      {t('chatLink')}
+                    </button>
+                  ) : null}
                   {!sampleRun ? (
                     <button className="link" onClick={props.onSample} data-testid="sample">
                       {t('sampleLink')}

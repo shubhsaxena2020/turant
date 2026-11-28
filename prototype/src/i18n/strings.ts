@@ -236,6 +236,17 @@ const en = {
   draftAgain: 'Continue your unfinished complaint',
   pastReports: 'Past complaints',
   sampleLink: 'No mic? See a sample',
+  chatLink: 'Talk to Turant about anything',
+  chatEyebrow: 'Talk to Turant',
+  chatHello: "Hi, I'm Turant. Tell me what happened, or ask me anything about scams and staying safe online.",
+  chatPrivacy: 'In this mode your words go to our AI helper (Claude, on our server) so it can answer, and it may search the web. Never say an OTP, PIN or password.',
+  chatPrepare: 'Prepare my complaint',
+  chatHandsFree: 'Keep listening after each answer',
+  chatOffline: 'Talking mode is not available right now. You can still tell your story and Turant will write the complaint.',
+  chatBusy: 'Too many questions at once. Please wait a minute and try again.',
+  chatBad: 'That was too long. Please say it in a shorter way.',
+  chatSources: 'Checked on',
+  chatYou: 'You',
 };
 
 export type StrKey = keyof typeof en;

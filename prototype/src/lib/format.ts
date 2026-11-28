@@ -1,5 +1,13 @@
 // Display + speech formatting helpers. Pure, locale-aware via Intl.
 
+/** "₹10,000", or "$10,000" when the money was said in another currency. */
+export function formatMoney(n: number, currency: string = 'INR'): string {
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
+}
+
+/** Full English name for the complaint text: "US Dollars". */
+export const CURRENCY_NAME: Record<string, string> = { INR: 'Rupees', USD: 'US Dollars', EUR: 'Euros', GBP: 'British Pounds', AED: 'UAE Dirhams' };
+
 export function formatINR(n: number): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',

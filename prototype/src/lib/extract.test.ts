@@ -85,6 +85,23 @@ describe('amounts', () => {
     expect(amount('5999', 'amount')).toBe(5999);
   });
 
+  it('keeps a foreign currency instead of calling it rupees', () => {
+    const cur = (text: string) => {
+      const a = extractFields(text, { now: NOW }).amount;
+      return a && [a.value, a.currency];
+    };
+    expect(cur('Someone took $10,000 from my account')).toEqual([10000, 'USD']);
+    expect(cur('$10,000')).toEqual([10000, 'USD']);
+    expect(cur('I lost 10,000 dollars')).toEqual([10000, 'USD']);
+    expect(cur('ten thousand dollars gaye')).toEqual([10000, 'USD']);
+    expect(cur('दस हज़ार डॉलर कट गए')).toEqual([10000, 'USD']);
+    expect(cur('500 euros were debited')).toEqual([500, 'EUR']);
+    expect(cur('£2,000 gone')).toEqual([2000, 'GBP']);
+    expect(cur('3000 dirham kat gaye')).toEqual([3000, 'AED']);
+    expect(cur('5000 rupees kat gaye')).toEqual([5000, undefined]);
+    expect(cur('₹4,999 kat gaye')).toEqual([4999, undefined]);
+  });
+
   it('does not mistake time or people for an amount', () => {
     expect(amount('das minute pehle ek aadmi ne call kiya')).toBeUndefined();
     expect(amount('kal shaam 7 baje')).toBeUndefined();

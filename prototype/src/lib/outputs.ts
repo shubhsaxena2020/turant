@@ -5,6 +5,8 @@ import { scamLabel, t } from '../i18n/strings';
 import {
   amountInWords,
   formatINR,
+  formatMoney,
+  CURRENCY_NAME,
   formatPhone,
   formatWhen,
   groupDigits,
@@ -14,6 +16,9 @@ import {
   spokenDigits,
 } from './format';
 
+/** The amount as said: "₹5,000", or "$10,000" for money in another currency. */
+const shownAmount = (f: Fields) => formatMoney(Number(f.amount!.value), f.amount!.currency);
+
 const str = (f: Fields, k: FieldKey) => (f[k] !== undefined ? String(f[k]!.value) : undefined);
 
 /** Human-readable value for a field card, in the user's language. */
@@ -22,7 +27,7 @@ export function displayValue(field: FieldKey, fields: Fields, lang: LangCode, no
   if (v === undefined) return undefined;
   switch (field) {
     case 'amount':
-      return formatINR(Number(v));
+      return shownAmount(fields);
     case 'time':
       return formatWhen(v, lang, now);
     case 'scamType':
@@ -64,7 +69,7 @@ export function build1930Script(report: Report, lang: LangCode, opts: { spoken?:
   const f = report.fields;
   const unknown = t(lang, 'unknown');
   // unknown values must still read as a sentence: "Money was taken from my bank account", not "not known was taken"
-  const amount = f.amount ? formatINR(Number(f.amount.value)) : t(lang, 'moneyWord');
+  const amount = f.amount ? shownAmount(f) : t(lang, 'moneyWord');
   const bank = str(f, 'bank') ?? t(lang, 'bankWord');
   const when = f.time ? formatWhen(String(f.time.value), lang, opts.now) : undefined;
   const scam = f.scamType ? scamLabel(lang, f.scamType.value as ScamType) : unknown;
@@ -134,7 +139,7 @@ export function buildPortalDescription(report: Report): string {
     `I wish to report an online financial fraud.`,
     time ? `On ${portalDate(time)} at about ${portalTime(time)}, ${lowerFirst(story)}` : story,
     amount !== undefined
-      ? `An amount of Rs. ${amount} (Rupees ${amountInWords(amount)} only) was debited from my ${bank ?? 'bank'} account${app ? ` through ${app}` : ''} without my consent.`
+      ? `An amount of ${f.amount?.currency ?? 'Rs.'} ${amount} (${CURRENCY_NAME[f.amount?.currency ?? 'INR']} ${amountInWords(amount)} only) was debited from my ${bank ?? 'bank'} account${app ? ` through ${app}` : ''} without my consent.`
       : `Money was debited from my ${bank ?? 'bank'} account without my consent.`,
     utr ? `The UTR or transaction ID is ${utr}.` : `I will add the UTR or transaction ID from the bank SMS.`,
     upi || phone || acct
@@ -181,7 +186,9 @@ export function buildComplaintText(report: Report, now: Date = new Date()): stri
     pad('Payment app') + (app ?? NA),
     pad('Transaction ID / UTR No.') + (utr ?? NA),
     pad('Date of transaction') + (time ? `${portalDate(time)} ${portalTime(time)}` : NA),
-    pad('Amount (Rs.)') + (amount !== undefined ? `${amount} (${formatINR(amount)})` : NA),
+    f.amount?.currency
+      ? pad('Amount') + `${f.amount.currency} ${amount} (${shownAmount(f)}, ${CURRENCY_NAME[f.amount.currency]}; enter the rupee amount from the bank statement)`
+      : pad('Amount (Rs.)') + (amount !== undefined ? `${amount} (${formatINR(amount)})` : NA),
     '',
     '3. SUSPECT DETAILS',
     pad('Suspect UPI ID') + (upi ?? NA),
@@ -201,7 +208,7 @@ export function buildComplaintText(report: Report, now: Date = new Date()): stri
 /** English message for the victim's bank (banks act on English). */
 export function buildBankMessage(report: Report): string {
   const f = report.fields;
-  const amount = f.amount ? formatINR(Number(f.amount.value)) : 'money';
+  const amount = f.amount ? shownAmount(f) : 'money';
   const time = f.time ? String(f.time.value) : undefined;
   const scam = (f.scamType?.value as ScamType | undefined) ?? 'other';
   const utr = str(f, 'utr');
@@ -236,7 +243,7 @@ export function buildFamilyMessage(report: Report, lang: LangCode): string {
   const f = report.fields;
   // unknown values: "I lost money in an online fraud.", not "I lost not known … (not known)"
   const money = t(lang, 'moneyWord');
-  const amount = f.amount ? formatINR(Number(f.amount.value)) : money.charAt(0).toLowerCase() + money.slice(1);
+  const amount = f.amount ? shownAmount(f) : money.charAt(0).toLowerCase() + money.slice(1);
   const scam = f.scamType ? scamLabel(lang, f.scamType.value as ScamType) : '';
   return t(lang, 'familyMsg', { amount, scam }).replace(/\s*\(\)/, '');
 }

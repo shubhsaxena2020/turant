@@ -14,10 +14,12 @@ import { CheckScreen } from './screens/CheckScreen';
 import { DoneScreen } from './screens/DoneScreen';
 import { DocumentScreen } from './screens/DocumentScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { ChatScreen } from './screens/ChatScreen';
+import { brainAvailable } from './lib/brain';
 import { LanguageSheet } from './screens/LanguageSheet';
 import type { UI } from './ui';
 
-type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history';
+type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat';
 
 const SCALES = [1, 1.125, 1.25];
 // Wispr Flow cream on every screen.
@@ -69,6 +71,11 @@ export default function App() {
   const [langSheet, setLangSheet] = useState(false);
   const speakCount = useRef(0);
   const online = useOnline();
+  // Conversation mode needs the team's AI server; offered only while it answers (never in the Docker build).
+  const [canChat, setCanChat] = useState(false);
+  useEffect(() => {
+    if (online) void brainAvailable().then(setCanChat);
+  }, [online, stage]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--scale', String(scale));
@@ -173,6 +180,7 @@ export default function App() {
     done: () => go('check'),
     doc: () => go('done'),
     history: () => go('talk'),
+    chat: () => go('talk'),
   };
 
   const bg = PAPER;
@@ -200,6 +208,7 @@ export default function App() {
             onSample={() => fresh({ sample: true })}
             onDraft={() => draft && open(draft)}
             onHistory={() => go('history')}
+            onChat={canChat ? () => go('chat') : undefined}
           />
         ) : null}
         {stage === 'check' ? (
@@ -215,6 +224,14 @@ export default function App() {
         ) : null}
         {stage === 'done' ? <DoneScreen ui={ui} report={report} onWritten={() => go('doc')} /> : null}
         {stage === 'doc' ? <DocumentScreen ui={ui} report={report} onChange={persist} onNew={() => fresh()} /> : null}
+        {stage === 'chat' ? (
+          <ChatScreen
+            ui={ui}
+            report={report}
+            onChange={persist}
+            onPrepare={() => go(pendingQuestions(report.fields, report.skipped).length ? 'talk' : 'check')}
+          />
+        ) : null}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={open} onDeleted={refreshDraft} /> : null}
       </div>
       {langSheet ? <LanguageSheet ui={ui} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}

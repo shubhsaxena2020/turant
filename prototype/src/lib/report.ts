@@ -10,6 +10,8 @@ export interface FieldValue {
   source: Source;
   /** Shown on the read-back screen for the person to check (e.g. "7:00 pm today", a time still ahead). */
   note?: string;
+  /** Amount only: a currency other than rupees, as said ("$10,000"). */
+  currency?: string;
 }
 
 export type Fields = Partial<Record<FieldKey, FieldValue>>;
@@ -108,6 +110,7 @@ export function mergeExtraction(fields: Fields, ext: Extraction, opts: MergeOpti
       confidence: scaleConfidence(hit.confidence, opts.asrConfidence),
       source: opts.source,
       ...(hit.note ? { note: hit.note } : {}),
+      ...(hit.currency ? { currency: hit.currency } : {}),
     };
     const cur = next[key];
     if (!cur) {
@@ -134,8 +137,11 @@ export function setField(report: Report, field: FieldKey, value: FieldValue): Re
   };
 }
 
+const ROUGH_INR: Record<string, number> = { INR: 1, USD: 85, EUR: 90, GBP: 105, AED: 23 };
+
 export function needsPoliceVisit(fields: Fields, now: Date = new Date()): boolean {
-  const amount = Number(fields.amount?.value ?? 0);
+  // money said in another currency: a rough rupee value, only for this "also visit the police" advice
+  const amount = Number(fields.amount?.value ?? 0) * (ROUGH_INR[fields.amount?.currency ?? 'INR'] ?? 1);
   const t = fields.time ? new Date(String(fields.time.value)).getTime() : NaN;
   return amount > 100000 || (!Number.isNaN(t) && now.getTime() - t > 3 * 86_400_000);
 }
