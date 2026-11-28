@@ -183,7 +183,7 @@ Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `
 - **Speech accuracy:** about 6 in 10 brand-new spoken reports come out fully correct (blind set and unseen speakers); the app asks for the rest. Bengali is the weakest (in the page about 37%); Marathi and English drop on accented, unseen speakers. Most remaining errors are the recogniser losing words, not the parsing.
 - **Whisper fallback:** the first use downloads about 100 MB (290 MB for Bengali and Tamil). Live words appear only when the browser's own recogniser works. Every language now has an Indian-language model for the in-page fallback.
 - **Filing:** Turant prepares the complaint and the call script. Filing still happens on the official 1930 line or cybercrime.gov.in, which have no public API.
-- **Talk to Turant:** runs on the team's own machine for now (a Tailscale Funnel to `brain/server.mjs`), so it is available only while that machine is on. It is rate-limited per person and guarded against prompt injection (`node brain/redteam.mjs`: 17 attack and behaviour cases), but it is an AI model: it can be wrong, and the official 1930 line decides what happens next.
+- **Talk to Turant:** runs on the team's own machine for now (a Tailscale Funnel to `brain/server.mjs`), so it is available only while that machine is on. It is rate-limited per person and guarded against prompt injection (`node brain/redteam.mjs`: 23 attack and behaviour cases, all passing on 29 Nov), but it is an AI model: it can be wrong, and the official 1930 line decides what happens next.
 - **Test speech:** our harness voices are synthetic (edge-tts). Real phone tests in each language are the next step.
 
 ## Team
