@@ -772,6 +772,54 @@ const ACCOUNT_STEMS = ['अकाउंट', 'खात', 'खत्य', 'অ�
 const UTR_STEMS = ['यूटीआर', 'यूपीआय रेफरन्स', 'रेफरन्स', 'रेफरेंस', 'ইউটিআর', 'রেফারেন্স', 'யூடிஆர்', 'యూటీఆర్', 'ಯುಟಿಆರ್'].map(fold);
 const nativeStem = (t: string, stems: string[]) => /[^\x00-\x7f]/.test(t) && stems.some((st) => fold(t).startsWith(st));
 
+const REPEAT_WORD: Record<string, number> = {
+  double: 2, triple: 3, 'डबल': 2, 'ट्रिपल': 3, 'ডাবল': 2, 'ট্রিপল': 3, 'ত্রিপল': 3, 'டபுள்': 2, 'ட்ரிபிள்': 3, 'ட்ரிப்பிள்': 3,
+  'డబుల్': 2, 'ట్రిపుల్': 3, 'ట్రిపల్': 3, 'ಡಬಲ್': 2, 'ಟ್ರಿಪಲ್': 3, 'ತ್ರಿಪಲ್': 3, 'ಟ್ರಿಪಲ್‌': 3,
+};
+const EN_DIGIT: Record<string, string> = { zero: '0', oh: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9' };
+const MONEY_WORD = /^(₹|rs\.?|inr|rupees?|rupaye|rupay|rupe|रुप|रूप|টাকা|ரூபா|ருபா|ரூபாய்|రూపా|రూపాయ|ರೂಪಾಯ|ರೂ|\$|dollars?|डॉलर)/i;
+const ID_BEFORE = /^(utr|ref|reference|number|no\.?|id|phone|mobile|account|upi|otp|pin|नंबर|नम्बर|ಸಂಖ್ಯೆ|எண்|నంబర్|নম্বর)$/i;
+
+/**
+ * "ಒಂದು ಐದು ತ್ರಿಪಲ್ ಸೊನ್ನೆ ರೂಪಾಯಿ" / "one five triple zero rupees" = 15000: an amount read out digit by digit, right
+ * before a currency word. Only 3 to 7 digits with at least one digit word (a phone or UTR read-out is longer, and bare
+ * digit runs keep their old reading), never after an ID word, never starting with 0.
+ */
+export function spokenAmountDigits(text: string): string {
+  const toks = text.split(/\s+/);
+  const out: string[] = [];
+  let changed = false;
+  for (let i = 0; i < toks.length; i++) {
+    out.push(toks[i]);
+    const cur = toks[i + 1]?.replace(/^[(,]+/, '');
+    if (!cur || !MONEY_WORD.test(cur.normalize('NFC'))) continue;
+    // walk back over the digit words that end here
+    const digits: string[] = [];
+    let j = i;
+    let words = 0;
+    for (; j >= 0; j--) {
+      const t = toks[j].replace(/[,.]+$/, '');
+      const rep = REPEAT_WORD[t.toLowerCase()] ?? REPEAT_WORD[t.normalize('NFC')];
+      if (rep && digits.length) {
+        digits[0] = digits[0].repeat(rep);
+        words++;
+        continue;
+      }
+      const d = /^\d$/.test(t) ? t : EN_DIGIT[t.toLowerCase()] ?? (readoutDigit(t, false) !== undefined ? String(readoutDigit(t, false)) : undefined);
+      if (d === undefined) break;
+      if (!/^\d$/.test(t)) words++;
+      digits.unshift(d);
+    }
+    const value = digits.join('');
+    const runStart = j + 1;
+    if (runStart >= i || words === 0 || value.length < 3 || value.length > 7 || value[0] === '0') continue;
+    if (j >= 0 && ID_BEFORE.test(toks[j].replace(/[,.:]+$/, ''))) continue;
+    out.splice(out.length - (i - runStart + 1), i - runStart + 1, value);
+    changed = true;
+  }
+  return changed ? out.join(' ') : text;
+}
+
 /** Native-script digits read out one word at a time (নয় নয় আট আট…, ஒன்பது ஒன்பது எட்டு…): an ID, never an amount. */
 function spokenDigitRuns(tokens: string[]): { start: number; digits: string }[] {
   const out: { start: number; digits: string }[] = [];
@@ -947,7 +995,7 @@ export function extractFields(text: string, opts: ExtractOptions = {}): Extracti
   // "phone par se 2600 rupe gae": "from phone-par" is PhonePe as the recogniser hears it ("phone par" alone = on the phone)
   text = text.replace(/\bphone\s*(?:par|pe|pay)\s+se\b/gi, 'PhonePe se');
   text = text.replace(/\b(through|via|using)\s+phone\s*(?:par|pe|pay)\b/gi, '$1 PhonePe'); // "gaye through phone par"
-  text = hourMinutePhrase(splitGluedUtr(spokenDigits(joinSpelled(unifyScript(text)))));
+  text = hourMinutePhrase(splitGluedUtr(spokenAmountDigits(spokenDigits(joinSpelled(unifyScript(text))))));
   const norm = normalize(text);
   const prepped = prepUpi(norm);
   const { ids, rest } = extractUpis(prepped);

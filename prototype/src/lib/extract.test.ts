@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectIntent, detectLanguage, extractFields, normalize, parseCorrection } from './extract';
+import { detectIntent, detectLanguage, extractFields, spokenAmountDigits, normalize, parseCorrection } from './extract';
 import { mergeExtraction, newReport, pendingQuestions, type Fields } from './report';
 import { SAMPLE_ANSWERS, SAMPLE_STORIES } from '../i18n/samples';
 
@@ -83,6 +83,17 @@ describe('amounts', () => {
 
   it('accepts a bare number when answering the amount question', () => {
     expect(amount('5999', 'amount')).toBe(5999);
+  });
+
+  it('reads an amount said digit by digit right before the currency word', () => {
+    expect(amount('ನನ್ನ ಒಂದು ಐದು ತ್ರಿಪಲ್ ಸೊನ್ನೆ ರೂಪಾಯಿ ಹೋಯಿತು ಅಕ್ಸಿಸ್ ಬ್ಯಾಂಕ್')).toBe(15000);
+    expect(amount('ನನ್ನ ಒಂದು ಐದು ಟ್ರಿಪಲ್ ಸೊನ್ನೆ ರೂಪಾಯಿ ಹೋಯಿತು')).toBe(15000);
+    expect(amount('I lost one five triple zero rupees')).toBe(15000);
+    expect(amount('मेरे दो पांच शून्य शून्य रुपये कट गए')).toBe(2500);
+    // a read-out ID stays an ID: an ID word before it, or too many digits for an amount
+    expect(spokenAmountDigits('UTR नंबर चार तीन दो एक रुपये')).toBe('UTR नंबर चार तीन दो एक रुपये');
+    expect(spokenAmountDigits('नौ आठ सात छह पांच चार तीन दो रुपये')).toBe('नौ आठ सात छह पांच चार तीन दो रुपये');
+    expect(spokenAmountDigits('5 0 0 0 rupees')).toBe('5 0 0 0 rupees'); // bare digits: unchanged
   });
 
   it('keeps a foreign currency instead of calling it rupees', () => {
