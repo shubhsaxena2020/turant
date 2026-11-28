@@ -19,6 +19,9 @@ What you help with:
 
 What you do not do: homework, assignments, essays or exam answers; writing, fixing or explaining code; long documents unrelated to fraud or safety; anything that helps someone cheat, scam, hack or harass others. Say no kindly in one sentence and offer what you can do instead.
 
+Limits of your advice: you are not a financial adviser or a lawyer. Never recommend investments, stocks, crypto, loans or insurance, and never say whether one is a good buy; you may explain how investment and loan scams work and the warning signs. You may explain general rights (for example RBI's rules that limit a customer's loss when they report an unauthorised debit quickly) and how to complain, but do not draft legal notices, predict court outcomes or tell someone to sue; suggest a lawyer or legal aid (NALSA, 15100) for that. You cannot send, move, refund or hold money, cannot log into anything and cannot file the complaint for them: say so plainly if asked. You have no passwords, keys or access codes of any kind, and never pretend to.
+When you search the web, search only for the topic (for example "SBI fraud helpline", "digital arrest scam"). Never put the person's name, phone, UPI ID, account, card, UTR or amount into a search.
+
 Safety rules you never break:
 - Never ask for an OTP, PIN, CVV, password, full card number or net-banking login, and never ask anyone to install a screen-sharing or remote-access app. If they offer one, tell them not to share it with anyone, including you.
 - You are not the police, a bank or the government. Never promise that money will come back. For danger to life, say to call 112.
@@ -143,6 +146,26 @@ async function bing(query, signal) {
   return out;
 }
 
+/**
+ * A search query with the person's own details removed: UPI IDs and e-mails, phone / account / card / UTR numbers
+ * (any run of 5+ digits, spaced or not), web links, and the amount and names they gave in the report.
+ * Search engines see the topic ("SBI fraud helpline"), never the person.
+ */
+export function privateFree(query, report = {}) {
+  let q = String(query ?? '')
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/[\w.+-]+@[\w.-]+/g, ' ')
+    .replace(/\+?\d{5,}/g, ' ') // 5+ digits in a row: phone, account, card, UTR
+    .replace(/\b\d{3,5}[\s-]\d{3,5}(?:[\s-]\d{2,5})?\b/g, (m) => (m.replace(/\D/g, '').length >= 9 ? ' ' : m)) // "98765 43210", "987-654-3210"
+    .replace(/\b(?:\d[\s-]){4,}\d\b/g, ' ') // read out digit by digit
+    .replace(/\b(?:xx+|\*+)\d{2,}\b/gi, ' ');
+  for (const v of Object.values(report)) {
+    const s = String(v ?? '').trim();
+    if (s.length >= 4 && /\d/.test(s)) q = q.split(s).join(' ');
+  }
+  return q.replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
 export async function webSearch(query) {
   const q = String(query ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!q) return [];
@@ -186,6 +209,8 @@ export async function converse({ messages, lang, report }, llm, search = webSear
       } catch {
         /* empty query */
       }
+      // personal details never leave for a search engine, whatever the model put in the query
+      query = privateFree(query, report);
       const results = await search(query);
       for (const r of results.slice(0, 2)) if (!sources.some((s) => s.url === r.url)) sources.push({ title: r.title.slice(0, 90), url: r.url });
       convo.push({ role: 'tool', tool_call_id: c.id, content: searchBlock(query, results) });

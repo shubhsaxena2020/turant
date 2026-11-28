@@ -1,7 +1,7 @@
 // node --test brain/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanRequest, contextBlock, converse, guardReply, searchBlock } from './brain.mjs';
+import { cleanRequest, contextBlock, converse, guardReply, privateFree, searchBlock } from './brain.mjs';
 
 const msg = (content, role = 'user') => ({ role, content });
 
@@ -62,6 +62,23 @@ test('converse runs the search tool, then answers with sources', async () => {
   assert.equal(out.reply, 'It is a scam. Police never arrest anyone on a video call.');
   assert.deepEqual(out.sources, [{ title: 'Digital arrest scam', url: 'https://i4c.mha.gov.in/x' }]);
   assert.equal(calls[0].n, 2); // system + user
+});
+
+test('a web search never carries the person\'s own details', () => {
+  assert.equal(privateFree('fraud complaint for 98765 43210 and ramesh.k@okaxis'), 'fraud complaint for and');
+  assert.equal(privateFree('UTR 403218765432 status SBI'), 'UTR status SBI');
+  assert.equal(privateFree('card XX4321 blocked https://bank.example/?acct=1234567'), 'card blocked');
+  assert.equal(privateFree('my $10,000 HDFC refund', { amount: '$10,000' }), 'my HDFC refund');
+  assert.equal(privateFree('digital arrest scam 2026 1930 helpline'), 'digital arrest scam 2026 1930 helpline'); // topics stay
+});
+
+test('converse scrubs the query before it reaches the search engine', async () => {
+  const seen = [];
+  let n = 0;
+  const llm = async () =>
+    ++n === 1 ? { content: '', tool_calls: [{ id: 't', type: 'function', function: { name: 'web_search', arguments: '{"query":"is 9876543210 fraud UPI ravi@ybl"}' } }] } : { content: 'ok' };
+  await converse(cleanRequest({ messages: [msg('x')] }), llm, async (q) => (seen.push(q), []));
+  assert.deepEqual(seen, ['is fraud UPI']);
 });
 
 test('converse stops a model that keeps calling tools', async () => {
