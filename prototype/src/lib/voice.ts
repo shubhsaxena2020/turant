@@ -11,7 +11,9 @@ export function voiceChunks(text: string): string[] {
   for (const s of sentences) {
     if (!s) continue;
     const last = out[out.length - 1];
-    if (last && last.length + s.length + 1 <= MAX_CHARS) out[out.length - 1] = last + ' ' + s;
+    // the first sentence goes alone: Turant starts speaking sooner while the rest is fetched
+    if (last && out.length > 1 && last.length + s.length + 1 <= MAX_CHARS) out[out.length - 1] = last + ' ' + s;
+    else if (last && out.length === 1 && last.length < 25 && last.length + s.length + 1 <= MAX_CHARS) out[0] = last + ' ' + s;
     else for (let i = 0; i < s.length; i += MAX_CHARS) out.push(s.slice(i, i + MAX_CHARS));
   }
   return out;
