@@ -241,7 +241,7 @@ const en = {
   chatHello: "Hi, I'm Turant. Tell me what happened, or ask me anything about scams and staying safe online.",
   chatPrivacy: 'In this mode your words go to our AI helper (Claude, on our server) so it can answer, and it may search the web. Never say an OTP, PIN or password.',
   chatPrepare: 'Prepare my complaint',
-  chatHandsFree: 'Keep listening after each answer',
+  chatHandsFree: 'Keep listening',
   chatOffline: 'Talking mode is not available right now. You can still tell your story and Turant will write the complaint.',
   chatBusy: 'Too many questions at once. Please wait a minute and try again.',
   chatBad: 'That was too long. Please say it in a shorter way.',

@@ -24,7 +24,6 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
   const rep = useRef(props.report);
   rep.current = props.report;
   const live = useRef(true);
-  const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     live.current = true;
@@ -35,9 +34,10 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // braces matter: newer Chrome returns a Promise from scrollIntoView, and React would call it as a cleanup
+  // Scroll to the page bottom: the sticky controls then sit below the last message instead of covering it.
+  // (Braces matter: a scroll call must not become the effect's return value.)
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
   }, [msgs, thinking, mic.live]);
 
   const listen = () => {
@@ -138,7 +138,6 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
           {thinking ? <p className="self-start px-4 text-ink/60">{t('state_thinking')}</p> : null}
         </div>
         {problem ? <p className="notice mt-4">{problem}</p> : null}
-        <div ref={end} />
       </main>
 
       <div className="action-zone">
@@ -164,10 +163,10 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
           </form>
         ) : null}
         <div className="flex flex-col items-center gap-2">
-          {ui.voice ? <Presence state={state} bars={mic.bars} label={label} hint={t('tapToStop')} onPress={onPresence} testId="chat-mic" /> : null}
-          <div className="flex flex-wrap items-center justify-center gap-x-5">
+          {ui.voice ? <Presence state={state} bars={mic.bars} label={label} onPress={onPresence} testId="chat-mic" small /> : null}
+          <div className="flex flex-wrap items-center justify-center gap-x-5 text-sm">
             {ui.voice ? (
-              <label className="link-quiet cursor-pointer">
+              <label className="inline-flex min-h-[2.75rem] cursor-pointer items-center text-ink/70">
                 <input type="checkbox" className="mr-2" checked={handsFree} onChange={(e) => setHandsFree(e.target.checked)} />
                 {t('chatHandsFree')}
               </label>
