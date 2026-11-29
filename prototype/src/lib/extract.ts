@@ -623,10 +623,10 @@ function extractTime(text: string, tokens: string[], runs: NumRun[], opts: Extra
 }
 
 const SCAM_RULES: [ScamType, string[]][] = [
-  ['sextortion', ['sextortion', 'nude', 'naked', 'video call record', 'blackmail', 'blackmailing', 'blackmailed', 'ब्लाकमेल', 'ಬ್ಲಾಕ್ ಮೇಲ್', 'ಬ್ಲಾಕ್‌ಮೇಲ್', 'viral kar', 'obscene', 'अश्लील', 'ब्लैकमेल', 'न्यूड', 'ব্ল্যাকমেইল', 'மிரட்டல்', 'బ్లాక్‌మెయిల్', 'బ్లాక్ మేల్', 'ब्लॅकमेल', 'ಬ್ಲ್ಯಾಕ್‌ಮೇಲ್']],
+  ['sextortion', ['sextortion', 'nude', 'naked', 'video call record', 'blackmail', 'blackmailing', 'blackmailed', 'బ్లాక్ మెయిల్', 'ಬ್ಲ್ಯಾಕ್ ಮೇಲ್', 'ಬ್ಲ್ಯಾಕ್ಮಿಲ್', 'ব্ল্যাকমিল', 'ব্ল্যাকমেইন', 'ब्लाकमेल', 'ಬ್ಲಾಕ್ ಮೇಲ್', 'ಬ್ಲಾಕ್‌ಮೇಲ್', 'viral kar', 'obscene', 'अश्लील', 'ब्लैकमेल', 'न्यूड', 'ব্ল্যাকমেইল', 'மிரட்டல்', 'బ్లాక్‌మెయిల్', 'బ్లాక్ మేల్', 'ब्लॅकमेल', 'ಬ್ಲ್ಯಾಕ್‌ಮೇಲ್']],
   ['investment_task', ['investment', 'invest', 'trading', 'stock tip', 'crypto', 'bitcoin', 'task', 'tasks', 'part time job', 'part-time job', 'work from home', 'youtube like', 'like karne', 'rating task', 'telegram', 'paisa double', 'double ho', 'high return', 'निवेश', 'टास्क', 'ट्रेडिंग', 'टेलीग्राम', 'इन्वेस्ट', 'डबल हो', 'दुप्पट', 'दुपट', 'गुंतवणु', 'বিনিয়োগ', 'ইনভেস্ট', 'ডাবল', 'টেলিগ্রাম', 'টাস্ক', 'முதலீடு', 'இன்வெஸ்ட்', 'டெலிகிராம்', 'டாஸ்க்', 'పెట్టుబడి', 'పిటుబడి', 'ఇన్వెస్ట్', 'టెలిగ్రామ్', 'టాస్క్', 'गुंतवणूक', 'ಹೂಡಿಕೆ', 'ಇನ್ವೆಸ್ಟ್', 'ಟೆಲಿಗ್ರಾಮ್', 'ಟಾಸ್ಕ್']],
   ['qr_scan', ['qr', 'qr code', 'scan', 'scanner', 'scanned', 'क्यूआर', 'स्कैन', 'স্ক্যান', 'কিউআর', 'ஸ்கேன்', 'స్కాన్', 'క్యువార', 'క్యూఆర్', 'स्कॅन', 'ಸ್ಕ್ಯಾನ್']],
-  ['fake_customer_care', ['customer care', 'customer service', 'customer support', 'helpline number', 'care number', 'anydesk', 'any desk', 'anydisk', 'any disk', 'एनीडेस्क', 'एनी डेस्क', 'एनीडिस्क', 'teamviewer', 'screen share', 'quick support', 'कस्टमर केयर', 'कस्टमर केअर', 'कस्टमर केर', 'কাস্টমার কেয়ার', 'கஸ்டமர் கேர்', 'కస్టమర్ కేర్', 'ಕಸ್ಟಮರ್ ಕೇರ್']],
+  ['fake_customer_care', ['customer care', 'customer service', 'customer support', 'ক্ষস্টমার', 'కస్టమర్ కి కాల్', 'ಕಸ್ತಮ', 'கஷ்டமா கேக்', 'customer kela phone', 'helpline number', 'care number', 'anydesk', 'any desk', 'anydisk', 'any disk', 'एनीडेस्क', 'एनी डेस्क', 'एनीडिस्क', 'teamviewer', 'screen share', 'quick support', 'कस्टमर केयर', 'कस्टमर केअर', 'कस्टमर केर', 'কাস্টমার কেয়ার', 'கஸ்டமர் கேர்', 'కస్టమర్ కేర్', 'ಕಸ್ಟಮರ್ ಕೇರ್']],
   ['fake_kyc', ['kyc', 'केवाईसी', 'केवायसी', 'কেওয়াইসি', 'কেওয়াইসি', 'கேஒய்சி', 'கேவாயசி', 'கேவைசி', 'కేవైసీ', 'ಕೆವೈಸಿ', 'ಕೈಕ ಅಪ್', 'ಕೈಕ್ಕ', 'pan card update', 'pan update', 'aadhaar update', 'aadhar update', 'account block', 'account band', 'account will be blocked', 'khata band', 'bank se call', 'bank se phone', 'bank wala', 'bank manager', 'bank official', 'bank se bol', 'बैंक से कॉल', 'बैंक से फोन', 'खाता बंद', 'केवाई सी', 'केवाय सी', 'केवा ऐसी', 'केवाऐसी', 'के वाईसी', 'के वाइसी', 'ಕೇವ ಆಯಸಿ', 'ಕೆವಾಯಸಿ', 'ಕೆವಾಯಿಸಿ', 'के वायसी', 'ke vaayisi', 'kevaah aisi', 'kewa aisi', 'keva aisi', 'kvc', 'kvic', 'vc update', 'vaisi update', 'kik update', 'kick update', 'కెవాయసి', 'కేవాయసి', 'కేవ ఆయసి', 'के yc', 'yc अपडेट', 'yc update', 'पैन कार्ड', 'पॅन कार्ड', 'pan card', 'अकाउंट ब्लॉक', 'बैंक वाले', 'প্যান কার্ড', 'பான் கார்டு', 'పాన్ కార్డ్', 'ಪ್ಯಾನ್ ಕಾರ್ಡ್']],
   ['wrong_transfer', ['galti se', 'galati se', 'by mistake', 'mistakenly', 'wrong transfer', 'wrongly sent', 'refund', 'paise wapas', 'paisa wapas', 'wapas bhej', 'return the money', 'गलती से', 'वापस भेज', 'रिफंड', 'ভুল করে', 'রিফান্ড', 'தவறுதலாக', 'தவர்தலா', 'పొరపాటున', 'चुकून', 'ತಪ್ಪಾಗಿ']],
   ['otp_shared', ['otp', 'ओटीपी', 'ওটিপি', 'অটিপি', 'ஓடிபி', 'ஓட்டிப்', 'ஓட்டிபி', 'ఓటీపీ', 'ఓటి పీ', 'ಒಟಿಪಿ', 'code bataya', 'code bata diya', 'pin bataya', 'pin bata diya']],
@@ -665,7 +665,7 @@ export const BANKS: { name: string; keys: string[] }[] = [
   { name: 'Axis Bank', keys: ['axis', 'access bank', 'access account', 'एक्सिस', 'অ্যাক্সিস', 'ஆக்சிஸ்', 'ஆக்சுஸ்', 'యాక్సిస్', 'ಆಕ್ಸಿಸ್'] },
   { name: 'Punjab National Bank (PNB)', keys: ['pnb', 'punjab national', 'पीएनबी', 'पंजाब नेशनल'] },
   { name: 'Bank of Baroda', keys: ['bank of baroda', 'baroda', 'बैंक ऑफ बड़ौदा', 'बड़ौदा', 'बडौदा'] },
-  { name: 'Canara Bank', keys: ['canara', 'kenara', 'केनरा', 'कैनरा', 'ಕೆನರಾ', 'கனரா'] },
+  { name: 'Canara Bank', keys: ['canara', 'kenara', 'kendr bank', 'kendra bank', 'केनरा', 'कैनरा', 'ಕೆನರಾ', 'கனரா'] },
   { name: 'Union Bank of India', keys: ['union bank', 'union bank of india', 'यूनियन बैंक'] },
   { name: 'Kotak Mahindra Bank', keys: ['kotak', 'quota account', 'quota bank', 'कोटक', 'quote account', 'quote bank'] },
   { name: 'IndusInd Bank', keys: ['indusind', 'induslnd', 'इंडसइंड'] },
@@ -706,8 +706,8 @@ function extractBank(text: string, opts: ExtractOptions): Extracted<string> | un
 
 const APPS: { name: string; keys: string[] }[] = [
   { name: 'PhonePe', keys: ['phonepe', 'phone pay', 'phonpe', 'phone-pe', 'fon pay', 'fon pe', 'fonpe', 'फोनपे', 'ফোনপে', 'ফন পে', 'போன்பே', 'ఫోన్‌పే', 'ఫోన్పే', 'ಫೋನ್‌ಪೇ', 'ফোন পে', 'ఫోన్ పే', 'போன் பே', 'ಫೋನ್ ಪೇ', 'ஹோன்பே', 'ஹோன் பே', 'फोन पे वरून', 'फोन पे द्वारे'] },
-  { name: 'Google Pay', keys: ['google pay', 'gpay', 'g pay', 'googlepay', 'tez', 'गूगल पे', 'গুগল পে', 'கூகுள் பே', 'గూగుల్ పే', 'ಗೂಗಲ್ ಪೇ', 'கூபுள் பே', 'గూబుల్ పే', 'गूबल पे'] },
-  { name: 'Paytm', keys: ['paytm', 'pay tm', 'paidum', 'paytem', 'peitum', 'paitm', 'पेटीएम', 'पेटीम', 'पेटीयम', 'পেটিএম', 'পেটিয়ম', 'பேடிஎம்', 'పేటీఎం', 'పేటియం', 'ಪೇಟಿಎಂ', 'ಪೇಟಿಯೆ', 'ಪೇಟಿಯಂ', 'पेटी एम', 'पे टी एम', 'पेटी इन', 'பேடியம்', 'পেটি এম'] },
+  { name: 'Google Pay', keys: ['google pay', 'gpay', 'g pay', 'googlepay', 'tez', 'গোগল্পে', 'ಗೂಗಲ್ಪೆ', 'गूगल पे', 'গুগল পে', 'கூகுள் பே', 'గూగుల్ పే', 'ಗೂಗಲ್ ಪೇ', 'கூபுள் பே', 'గూబుల్ పే', 'गूबल पे'] },
+  { name: 'Paytm', keys: ['paytm', 'pay tm', 'paidum', 'paytem', 'peitum', 'paitm', 'ptm', 'petriyam', 'পেটিয়াম', 'প্রেটিয়াম', 'पेटीएम', 'पेटीम', 'पेटीयम', 'পেটিএম', 'পেটিয়ম', 'பேடிஎம்', 'పేటీఎం', 'పేటియం', 'ಪೇಟಿಎಂ', 'ಪೇಟಿಯೆ', 'ಪೇಟಿಯಂ', 'पेटी एम', 'पे टी एम', 'पेटी इन', 'பேடியம்', 'পেটি এম'] },
   { name: 'BHIM', keys: ['bhim', 'भीम ऐप', 'भीम यूपीआई'] },
   { name: 'Amazon Pay', keys: ['amazon pay', 'अमेज़न पे'] },
   { name: 'CRED', keys: ['cred'] },

@@ -1,0 +1,498 @@
+# Turant pipeline eval: dev4_lv3_72
+
+Generated 2026-11-29T02:25:18.537Z. Extractor: `..\prototype\src\lib\extract.ts`. 280 cases, 224 ASR transcripts scored.
+Speech: edge-tts Indian neural voices (2 per language, 3 for en) -> 16 kHz mono -> optional synthetic noise -> local Whisper large-v3-turbo (int8, OpenVINO) with the language token forced -> `extractFields` / `interpret` / `parseCorrection`. Fixed clock: Sat Nov 21 2026 12:00:00 GMT+0530 (India Standard Time).
+
+## Headline
+
+| Input | Runs | Case fully correct % | Unambiguous-only % | Field P | Field R | Field F1 | WER % | CER % |
+|---|---|---|---|---|---|---|---|---|
+| Reference text (perfect ASR) | 280 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | - | - |
+| ASR clean, normal rate | 0 | - | - | - | - | - | - | - |
+| ASR noise 15 dB | 0 | - | - | - | - | - | - | - |
+| ASR noise 5 dB | 0 | - | - | - | - | - | - | - |
+| ASR rate -15% / +15% | 0 | - | - | - | - | - | - | - |
+| ASR all (forced language) | 224 | 43.8 | 43.8 | 94.1 | 73.1 | 82.3 | 57.6 | 33.6 |
+
+**Ceiling for extract.ts work alone** (every `extractor` and `extractor_form` error below fixed, ASR unchanged): -% of clean runs and 45.1% of all runs fully correct. Per language (clean): hi -%, en -%, bn -%, ta -%, te -%, mr -%, kn -%. The rest needs ASR changes.
+
+"Case fully correct": every expected field right and nothing spurious. Field P/R/F1 are micro-averaged over all fields (a wrong value counts as both a false positive and a false negative). WER/CER are against the native-script reference after light normalisation; Whisper's choice of digits vs number words and Latin vs native script inflates them, so read WER as relative, not absolute.
+
+## Per field
+
+| Field | Support | Ref P | Ref R | Ref F1 | ASR-clean P | ASR-clean R | ASR-clean F1 | ASR-all F1 |
+|---|---|---|---|---|---|---|---|---|
+| amount | 166 | 100.0 | 100.0 | 100.0 | - | - | - | 76.6 |
+| time | 113 | 100.0 | 100.0 | 100.0 | - | - | - | 82.7 |
+| scamType | 81 | 100.0 | 100.0 | 100.0 | - | - | - | 83.2 |
+| bank | 97 | 100.0 | 100.0 | 100.0 | - | - | - | 93.0 |
+| paymentApp | 29 | 100.0 | 100.0 | 100.0 | - | - | - | 87.4 |
+| utr | 21 | 100.0 | 100.0 | 100.0 | - | - | - | 66.7 |
+| suspectUpi | 16 | 100.0 | 100.0 | 100.0 | - | - | - | 80.0 |
+| suspectPhone | 29 | 100.0 | 100.0 | 100.0 | - | - | - | 87.5 |
+| suspectAccount | 7 | 100.0 | 100.0 | 100.0 | - | - | - | - |
+| intent | 7 | 100.0 | 100.0 | 100.0 | - | - | - | - |
+| **micro** | 566 | 100.0 | 100.0 | 100.0 | - | - | - | 82.3 |
+
+## Per language
+
+| Lang | Ref fully correct % | ASR-clean fully correct % | ASR 5 dB fully correct % | Ref F1 | ASR-clean F1 | WER % | CER % | ID digits kept in transcript % |
+|---|---|---|---|---|---|---|---|---|
+| hi | 100.0 | - | - | 100.0 | - | - | - | - (n=0) |
+| en | 100.0 | - | - | 100.0 | - | - | - | - (n=0) |
+| bn | 100.0 | - | - | 100.0 | - | - | - | - (n=0) |
+| ta | 100.0 | - | - | 100.0 | - | - | - | - (n=0) |
+| te | 100.0 | - | - | 100.0 | - | - | - | - (n=0) |
+| mr | 100.0 | - | - | 100.0 | - | - | - | - (n=0) |
+| kn | 100.0 | - | - | 100.0 | - | - | - | - (n=0) |
+
+Per-language, per-field F1 (reference text / ASR clean):
+
+| Lang | amount | time | scamType | bank | paymentApp | utr | suspectUpi | suspectPhone | suspectAccount |
+|---|---|---|---|---|---|---|---|---|---|
+| hi | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - |
+| en | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - |
+| bn | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - |
+| ta | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - |
+| te | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - |
+| mr | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - |
+| kn | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - | 100.0 / - |
+
+## Noise, voice, speaking rate
+
+| Condition | Runs | Fully correct % | Field F1 | WER % | CER % |
+|---|---|---|---|---|---|
+| clean | 112 | 44.6 | 83.2 | 57.0 | 33.6 |
+| fast null dB | 28 | 39.3 | 82.7 | 55.6 | 28.5 |
+| phone8k null dB | 28 | 42.9 | 81.6 | 62.5 | 38.7 |
+| pink10 10 dB | 28 | 32.1 | 74.8 | 58.0 | 32.4 |
+| slow null dB | 28 | 57.1 | 86.7 | 56.5 | 34.7 |
+
+| SNR (clean = all base clips) | Runs | Fully correct % | Field F1 | WER % |
+|---|---|---|---|---|
+| clean | 196 | 45.4 | 83.4 | 57.5 |
+| 10 dB | 28 | 32.1 | 74.8 | 58.0 |
+
+| Voice (clean, normal rate) | Runs | Fully correct % | Field F1 | WER % | CER % |
+|---|---|---|---|---|---|
+
+| Rate (clean) | Runs | Fully correct % | Field F1 | WER % |
+|---|---|---|---|---|
+| +0% | 112 | 44.6 | 83.2 | 57.0 |
+
+## By utterance kind (ASR clean vs reference)
+
+| Kind | Runs | Ref fully correct % | ASR fully correct % | ASR field F1 |
+|---|---|---|---|---|
+
+## Where the errors come from
+
+Every field that is wrong, missing or spurious on an ASR transcript is put in one bucket:
+- **extractor**: the extractor also fails on the clean reference text (fix in extract.ts, no ASR involved).
+- **extractor_form**: the reference passes and the transcript still carries the value (digits present, UPI letters present, or every reference word the extractor relies on survives) but in a form extract.ts does not parse: script switch, digits instead of words, spacing, punctuation. Fixable in extract.ts.
+- **asr**: the recogniser lost or changed the words carrying the value. Fixable only with ASR changes (prompting/hotwords, model) or confirmation UX.
+
+| Scope | Field errors | asr | extractor_form | extractor | ...of which ASR also lost the value |
+|---|---|---|---|---|---|
+| all forced-language runs | 190 | 177 (93%) | 13 (7%) | 0 (0%) | 0 |
+| clean | 156 | 143 (92%) | 13 (8%) | 0 (0%) | 0 |
+| 10 dB | 34 | 34 (100%) | 0 (0%) | 0 (0%) | 0 |
+
+| Field | Errors | asr | extractor_form | extractor |
+|---|---|---|---|---|
+| amount | 67 | 65 | 2 | 0 |
+| time | 39 | 36 | 3 | 0 |
+| scamType | 34 | 33 | 1 | 0 |
+| paymentApp | 17 | 16 | 1 | 0 |
+| bank | 12 | 12 | 0 | 0 |
+| utr | 12 | 6 | 6 | 0 |
+| suspectUpi | 8 | 8 | 0 | 0 |
+| suspectPhone | 1 | 1 | 0 | 0 |
+
+| Lang | Errors | asr | extractor_form | extractor |
+|---|---|---|---|---|
+| hi | 8 | 8 | 0 | 0 |
+| en | 37 | 35 | 2 | 0 |
+| bn | 32 | 31 | 1 | 0 |
+| ta | 22 | 20 | 2 | 0 |
+| te | 42 | 37 | 5 | 0 |
+| mr | 19 | 18 | 1 | 0 |
+| kn | 30 | 28 | 2 | 0 |
+
+## Biggest failure clusters (field x language x cause)
+
+| # | Field | Lang | Cause | Outcome | Runs broken | Cases |
+|---|---|---|---|---|---|---|
+| 1 | time | te | asr | fn | 12 | te-02 te-10 te-12 te-16 |
+| 2 | time | en | asr | fn | 11 | en-02 en-04 en-16 |
+| 3 | amount | kn | asr | fn | 11 | kn-08 kn-10 kn-14 kn-16 |
+| 4 | amount | en | asr | fn | 9 | en-02 en-04 en-12 en-16 |
+| 5 | amount | te | asr | fn | 8 | te-08 te-10 te-14 te-16 |
+| 6 | scamType | mr | asr | fn | 8 | mr-08 mr-16 |
+| 7 | amount | bn | asr | wrong | 7 | bn-02 bn-04 bn-06 bn-12 bn-14 |
+| 8 | amount | bn | asr | fn | 7 | bn-04 bn-06 bn-08 bn-10 |
+| 9 | scamType | bn | asr | fn | 6 | bn-08 bn-16 |
+| 10 | scamType | ta | asr | fn | 6 | ta-06 ta-16 |
+| 11 | scamType | te | asr | fn | 6 | te-08 te-16 |
+| 12 | scamType | en | asr | fn | 5 | en-02 en-16 |
+| 13 | amount | mr | asr | wrong | 5 | mr-04 mr-06 |
+| 14 | amount | hi | asr | wrong | 4 | hi-02 |
+| 15 | paymentApp | en | asr | fn | 4 | en-04 |
+| 16 | amount | en | asr | wrong | 4 | en-04 en-12 |
+| 17 | suspectUpi | bn | asr | fn | 4 | bn-10 |
+| 18 | amount | ta | asr | fn | 4 | ta-12 ta-16 |
+| 19 | utr | ta | asr | fn | 4 | ta-14 |
+| 20 | paymentApp | te | asr | fn | 4 | te-02 |
+| 21 | time | te | asr | wrong | 4 | te-04 |
+| 22 | utr | te | extractor_form | fn | 4 | te-14 |
+| 23 | suspectUpi | kn | asr | fn | 4 | kn-10 |
+| 24 | bank | kn | asr | fn | 4 | kn-16 |
+| 25 | bank | bn | asr | fn | 3 | bn-16 |
+| 26 | time | hi | asr | fn | 2 | hi-04 |
+| 27 | bank | en | asr | fn | 2 | en-02 |
+| 28 | time | bn | asr | fn | 2 | bn-02 bn-12 |
+| 29 | paymentApp | bn | asr | fn | 2 | bn-02 bn-04 |
+| 30 | time | ta | asr | fn | 2 | ta-02 |
+
+## Worst 40 failures
+
+Ranked by the share of a case's ASR runs (all voices, noise, rates) that are not fully correct, at most 6 per language. Transcript shown is one failing run (clean run first where possible).
+
+### 1. en-04 (story) - fails 100% of 4 runs
+
+- Reference: Bhaiya paanch... nahi nahi chhe hazaar rupaye gaye hai, PhonePe se, abhi abhi
+- Transcript (`en-04__WilliamDev4__r0__en`): Bye-bye.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 6000 | - | 6000 | **asr**: value not in the transcript |
+| time | fn | today 12:00 (0 min ago) | - | today 12:00 (0 min ago) | **asr**: ASR lost/changed: abhi |
+| paymentApp | fn | PhonePe | - | PhonePe | **asr**: ASR lost/changed: PhonePe |
+
+### 2. en-16 (story) - fails 100% of 4 runs
+
+- Reference: Aaj subah 10 baje ek message aaya, QR scan karne ko bola, scan kiya aur dhai hazaar rupaye chale gaye
+- Transcript (`en-16__WilliamDev4__r0__en`): Thank you.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 2500 | - | 2500 | **asr**: value not in the transcript |
+| time | fn | today 10:00 (120 min ago) | - | today 10:00 (120 min ago) | **asr**: ASR lost/changed: 10 baje |
+| scamType | fn | qr_scan | - | qr_scan | **asr**: ASR lost/changed: scan |
+
+### 3. te-16 (story) - fails 100% of 4 runs
+
+- Reference: నా account నుండి 20,000 rupees debit అయిపోయాయి, ICICI bank, ఒక గంట క్రితం customer care కి కాల్ చేశాను
+- Transcript (`te-16__WilliamDev4__r0__te`): ನಾ ಅಕಾಂಟ್ జುಂಡಿ 20,000 రುಪಿಸ್ దೇబిట ఏపోయాయి ICICI బంక్ ఒక గంట కృతమ్ కస్టుమా కేయకి కాల్ చేసాను.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 20000 | - | 20000 | **extractor_form**: value is in the transcript but not parsed |
+| time | fn | today 11:00 (60 min ago) | - | today 11:00 (60 min ago) | **asr**: ASR lost/changed: క్రితం |
+| scamType | fn | fake_customer_care | - | fake_customer_care | **asr**: ASR lost/changed: customer care |
+
+### 4. en-02 (story) - fails 100% of 4 runs
+
+- Reference: Mere account se paanch hazaar rupaye kat gaye, das minute pehle ek aadmi ne bola KYC update karo, SBI ka account hai
+- Transcript (`en-02__EmmaDev4__r0__en`): Mir account se panc haza rupa e kat gej. Das minute pelie ka admin nebola ka ysilonce update karo. SBiK account hai.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 5000 | - | 5000 | **asr**: value not in the transcript |
+| scamType | fn | fake_kyc | - | fake_kyc | **asr**: ASR lost/changed: KYC |
+
+### 5. te-02 (story) - fails 100% of 4 runs
+
+- Reference: అన్నా త్వరగా, నా అకౌంట్ నుండి ఐదు వేల రూపాయలు పోయాయి, ఫోన్‌పే ద్వారా, ఇప్పుడే జరిగింది
+- Transcript (`te-02__EmmaDev4__r0__te`): ಅನ್ನತ್ జಾರಗ ನ ಅಕೋಂಟ್ జುಂಡಿ 5000 రೂಪಾಯಲు జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರಗ జಾರ
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| time | fn | today 12:00 (0 min ago) | - | today 12:00 (0 min ago) | **asr**: ASR lost/changed: ఇప్పుడే |
+| paymentApp | fn | PhonePe | - | PhonePe | **asr**: ASR lost/changed: ఫోన్‌పే |
+
+### 6. te-14 (story) - fails 100% of 4 runs
+
+- Reference: UPI రిఫరెన్స్ నంబర్ 4 0 3 2 1 8 7 6 5 4 3 2, ఐదు వేల రూపాయలు పోయాయి
+- Transcript (`te-14__EmmaDev4__r0__te`): UPI reference no. 403218 7654325000 రూపాయలు పోయాఈ
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | wrong | 5000 | 403218 | 5000 | **asr**: value not in the transcript |
+| utr | fn | 403218765432 | - | 403218765432 | **extractor_form**: value is in the transcript but not parsed |
+
+### 7. kn-14 (story) - fails 100% of 4 runs
+
+- Reference: UPI ರೆಫರೆನ್ಸ್ ನಂಬರ್ 4 0 3 2 1 8 7 6 5 4 3 2, ಐದು ಸಾವಿರ ರೂಪಾಯಿ ಹೋಯಿತು
+- Transcript (`kn-14__EmmaDev4__r0__kn`): UPI Reference Number 403218 765432500
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 5000 | - | 5000 | **asr**: value not in the transcript |
+| utr | fn | 403218765432 | - | 403218765432 | **extractor_form**: value is in the transcript but not parsed |
+
+### 8. kn-16 (story) - fails 100% of 4 runs
+
+- Reference: ನನ್ನ account ಇಂದ 20,000 rupees debit ಆಯ್ತು, ICICI bank, ಒಂದು ಗಂಟೆ ಹಿಂದೆ customer care ಗೆ ಕಾಲ್ ಮಾಡಿದ್ದೆ
+- Transcript (`kn-16__WilliamDev4__r0__kn`): ನನ್ನ ಅಕಾಂಟ್ ಇಂದ ಇಪ್ಪತ್ತು ಸಾವಿರ್ ರುಪಿಸ್ ದೇಬಿಟ್ ಆಯತು ಆಯ್ಸಿಯಾಯಿಸಿಯಾಯಿ ಬೇಂಕ್ ಒಂದು ಗಂಟೆ ಹಿಂದೆ ಕಸ್ತಮಕೆಯಗೆ ಕಾಲ್ ಮಾಡಿದ್ದೆ.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 20000 | - | 20000 | **asr**: value not in the transcript |
+| bank | fn | ICICI Bank | - | ICICI Bank | **asr**: ASR lost/changed: ICICI |
+
+### 9. bn-10 (story) - fails 100% of 4 runs
+
+- Reference: আমি UPI ID rahul dot kyc at ybl এ আট হাজার টাকা পাঠিয়েছি, কুড়ি মিনিট আগে
+- Transcript (`bn-10__EmmaDev4__r0__bn`): A-me উপি এদ Rahal.Kick at Yable এ 8000 টাকা পাঠিয়েছি, কুডি মিনিট আগে.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| suspectUpi | fn | rahul.kyc@ybl | - | rahul.kyc@ybl | **asr**: value not in the transcript |
+
+### 10. kn-10 (story) - fails 100% of 4 runs
+
+- Reference: UPI ID rahul dot kyc at ybl ಗೆ ಎಂಟು ಸಾವಿರ ರೂಪಾಯಿ ಕಳುಹಿಸಿದೆ, ಇಪ್ಪತ್ತು ನಿಮಿಷಗಳ ಹಿಂದೆ
+- Transcript (`kn-10__EmmaDev4__r0__kn`): ಯುಪಿಯಾಯಿಡಿ ರಾಹೂಲ್ ಡಾಟ್ ಕೇವಾಯಸಿ ಅತ್ ವಾಯಬಿಲ್ಗೆ ಎಂಟು ಸಾವಿರ ರೂಪಾಯಿ ಕಳುಹಿಸಿದೆ, ಇಪ್ಪತ್ತು ನಿಮಿಷಗಳ ಹಿಂದೆ.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| scamType | fp | - | fake_kyc | - | **asr**: spurious value from a mis-recognised transcript |
+| suspectUpi | fn | rahul.kyc@ybl | - | rahul.kyc@ybl | **asr**: value not in the transcript |
+
+### 11. ta-16 (story) - fails 100% of 4 runs
+
+- Reference: என் account-ல இருந்து 20,000 rupees debit ஆயிடுச்சு, ICICI bank, ஒரு மணி நேரத்துக்கு முன்னாடி customer care-க்கு கால் பண்ணேன்
+- Transcript (`ta-16__WilliamDev4__r0__ta`): என் அக்காண்டில இருந்த இருபதாயரம் ருபீஸ் டெவிட் ஆயிடிச்சு, ICICI பேங்க், ஒரு மணி நிரத்துக்கு முன்னாடி கஸ்ம கேர்க்கு கால் பண்ணேன்.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 20000 | - | 20000 | **asr**: value not in the transcript |
+| scamType | fn | fake_customer_care | - | fake_customer_care | **asr**: ASR lost/changed: customer care-க்கு |
+
+### 12. mr-08 (story) - fails 100% of 4 runs
+
+- Reference: एक व्हिडिओ कॉल आला, रेकॉर्ड करून आता ब्लॅकमेल करत आहेत, पेटीएमवरून पंधरा हजार रुपये दिले
+- Transcript (`mr-08__WilliamDev4__r0__mr`): एक विडियो कॉल आला रेकॉर्ड करून आता बलकमेल करता हेत पेटी एमवरून 15,000 रुपे दिले
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| scamType | fn | sextortion | - | sextortion | **asr**: ASR lost/changed: ब्लॅकमेल |
+
+### 13. bn-08 (story) - fails 100% of 4 runs
+
+- Reference: একটা ভিডিও কল এসেছিল, রেকর্ড করে এখন ব্ল্যাকমেইল করছে, পেটিএম দিয়ে পনেরো হাজার টাকা দিয়ে দিয়েছি
+- Transcript (`bn-08__WilliamDev4__r0__bn`): ্রে একটা ঵িডিও কল এশে ছিলো, রেকোড করে এখন ব্লাক্মেল করছে, পেটিয়ম দিয়ে পনেরো হাজার টাকা দিয়ে দিয়েছি.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| scamType | fn | sextortion | - | sextortion | **asr**: ASR lost/changed: ব্ল্যাকমেইল |
+
+### 14. bn-16 (story) - fails 100% of 4 runs
+
+- Reference: আমার account থেকে 20,000 টাকা debit হয়ে গেছে, ICICI bank, এক ঘণ্টা আগে customer care এ ফোন করেছিলাম
+- Transcript (`bn-16__WilliamDev4__r0__bn`): আমার একখান থেকে বিশ হাজার টাকা ডিবেট হয়ে গাছে, ইসিসি বাংক এক ঘন্টা আগে কস্টমার খের এ ফন করে ছিলাম.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| scamType | fn | fake_customer_care | - | fake_customer_care | **asr**: ASR lost/changed: customer care |
+
+### 15. hi-02 (story) - fails 100% of 4 runs
+
+- Reference: भैया जल्दी करो, मेरे पैसे चले गए... साढ़े तीन हज़ार रुपये, फोनपे से गए हैं, अभी अभी हुआ
+- Transcript (`hi-02__EmmaDev4__r0__hi`): भाईया जल्दी करो मेरे पैसे चले गए सारे तीन हजार रुपे फोन पे से गए है अभी अभी हुआ
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | wrong | 3500 | 3000 | 3500 | **asr**: value not in the transcript |
+
+### 16. en-12 (story) - fails 100% of 4 runs
+
+- Reference: Rs. 2,50,000 debited from my Bank of Baroda account this morning at 9:30
+- Transcript (`en-12__WilliamDev4__r0__en`): RS2 50 000 debited from my Bank of Baroda account this morning at 9.30.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | wrong | 250000 | 50 | 250000 | **asr**: value not in the transcript |
+
+### 17. ta-10 (story) - fails 100% of 4 runs
+
+- Reference: UPI ID rahul dot kyc at ybl க்கு எட்டாயிரம் ரூபாய் அனுப்பினேன், இருபது நிமிஷத்துக்கு முன்னாடி
+- Transcript (`ta-10__EmmaDev4__r0__ta`): upiid rahul.kyc at ybl.com 80000 ரூபாய் அனுப்பினேன் 20 நிமிசத்துக்கு முன்னாடி.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | wrong | 8000 | 80000 | 8000 | **asr**: value not in the transcript |
+
+### 18. ta-14 (story) - fails 100% of 4 runs
+
+- Reference: UPI ரெஃபரன்ஸ் நம்பர் 4 0 3 2 1 8 7 6 5 4 3 2, ஐயாயிரம் ரூபாய் போச்சு
+- Transcript (`ta-14__EmmaDev4__r0__ta`): UPI Rearance Number 4.3218765432, 5000 ரூபாய் போச்சு.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| utr | fn | 403218765432 | - | 403218765432 | **asr**: value not in the transcript |
+
+### 19. te-04 (story) - fails 100% of 4 runs
+
+- Reference: ఒకతను పొరపాటున డబ్బులు పంపించానని, తిరిగి పంపమని అడిగాడు, నేను గూగుల్ పే ద్వారా పన్నెండు వేల ఐదు వందల రూపాయలు పంపాను, రెండు గంటల క్రితం
+- Transcript (`te-04__WilliamDev4__r0__te`): 1. ఉకతను పురపాటున డబ్బలు పంపించానని తిరిగ పంపమని అడిగాడు. నేను గూగుల్ పేద్వారా 12,500 రూపాయలు పంపాను 2 గంటల కృతమ్.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| time | wrong | today 10:00 (120 min ago) | -1d 14:00 (1320 min ago) | today 10:00 (120 min ago) | **asr**: ASR lost/changed: క్రితం |
+
+### 20. te-10 (story) - fails 100% of 4 runs
+
+- Reference: UPI ID rahul dot kyc at ybl కి ఎనిమిది వేల రూపాయలు పంపాను, ఇరవై నిమిషాల క్రితం
+- Transcript (`te-10__EmmaDev4__r0__te`): UPI ID rahul.kyc at ybl.com.in 20 నిమిషాలక్రితమ్
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 8000 | - | 8000 | **asr**: value not in the transcript |
+
+### 21. mr-06 (story) - fails 100% of 4 runs
+
+- Reference: टेलिग्रामवर पार्ट टाइम जॉबचे टास्क दिले, मग गुंतवणूक करायला सांगितली, मी सत्तेचाळीस हजार रुपये भरले, कोटक बँकेतून
+- Transcript (`mr-06__EmmaDev4__r0__mr`): तेली ग्राम वर पार्ट टाइम जॉप चे टास्क दिले, मग गुन्तवनू करायला सांगितली, मी 27,000 रुपे भरले, कोटक बंके तून।
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | wrong | 47000 | 27000 | 47000 | **asr**: value not in the transcript |
+
+### 22. mr-16 (story) - fails 100% of 4 runs
+
+- Reference: माझ्या account मधून 20,000 rupees debit झाले, ICICI bank, एक तासापूर्वी customer care ला फोन केला होता
+- Transcript (`mr-16__WilliamDev4__r0__mr`): माज्य अकाउंट मधून 20,000 रुपीज देबिजाले, ICICI बैंक, एक तासा पूर्वी कस्ट्मा केला फोन केला होता.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| scamType | fn | fake_customer_care | - | fake_customer_care | **asr**: ASR lost/changed: customer care |
+
+### 23. hi-04 (story) - fails 75% of 4 runs
+
+- Reference: उम्म... मतलब, एक आदमी ने बोला गलती से पैसे भेज दिए, वापस भेजो, तो मैंने गूगल पे से बारह हज़ार पाँच सौ रुपये भेज दिए, ये दो घंटे पहले की बात है
+- Transcript (`hi-04__WilliamDev4__r0__fast__hi`): उम, मतलब, एक आदमी ने बोला गलती से पैसे भेज दिये, वापस भेजो, तो मैंने Google पे से 12,500 रुपे भेज दिये, ये दो घंटे पहले की बात है.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| paymentApp | fn | Google Pay | - | Google Pay | **asr**: ASR lost/changed: गूगल |
+
+### 24. bn-06 (story) - fails 75% of 4 runs
+
+- Reference: টেলিগ্রামে পার্ট টাইম জবের টাস্ক দিয়েছিল, তারপর ইনভেস্ট করতে বলল, আমি সাতচল্লিশ হাজার টাকা দিয়ে দিয়েছি, কোটাক ব্যাংক থেকে
+- Transcript (`bn-06__EmmaDev4__r0__bn`): Telegram-e part-time job-e task-e দিয়েছিলো, তারপর invest করতে বল্লো, আমি সাথ চলিশ হাজার টাকা দিয়ে দিয়েছি, কোটাক বেঙ্ক থেকে.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 47000 | - | 47000 | **asr**: value not in the transcript |
+
+### 25. mr-12 (story) - fails 75% of 4 runs
+
+- Reference: अडीच हजार रुपये कापले, अर्ध्या तासापूर्वी, कॅनरा बँक
+- Transcript (`mr-12__WilliamDev4__r0__mr`): अडी छजार रुपे कापले अर्ध्या तासा पूर्वी क्नरा बंक
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 2500 | - | 2500 | **asr**: value not in the transcript |
+
+### 26. kn-04 (story) - fails 75% of 4 runs
+
+- Reference: ಒಬ್ಬರು ತಪ್ಪಾಗಿ ಹಣ ಕಳುಹಿಸಿದ್ದೇನೆ, ವಾಪಸ್ ಕಳುಹಿಸಿ ಎಂದರು, ನಾನು ಗೂಗಲ್ ಪೇ ಮೂಲಕ ಹನ್ನೆರಡು ಸಾವಿರದ ಐನೂರು ರೂಪಾಯಿ ಕಳುಹಿಸಿದೆ, ಎರಡು ಗಂಟೆಗಳ ಹಿಂದೆ
+- Transcript (`kn-04__WilliamDev4__r0__fast__kn`): ಒಬ್ಬರು ತಪ್ಪಾಗಿ ಹಣಕಳುವಿಸಿದೆನೆ ವಾಪಸ್ಕಳುವಿಸಿ ಎಂದರು. ನಾನು ಗೂಗಳ್ ಪೇಮುಲಕ ಹನ್ನೆಡುಸಾವರದ ಐನೂರು ರೂಪಾಯಿ ಕಳುವಿಸಿದೆ. ಎರ್ಡು ಗಂಟೆಗಳ ಹಿಂದೆ.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | wrong | 12500 | 500 | 12500 | **asr**: value not in the transcript |
+
+### 27. bn-02 (story) - fails 50% of 4 runs
+
+- Reference: দাদা তাড়াতাড়ি, আমার স্টেট ব্যাংক থেকে সাড়ে তিন হাজার টাকা চলে গেছে, ফোনপে দিয়ে, এইমাত্র
+- Transcript (`bn-02__EmmaDev4__r0__phone8k__bn`): Dada Tara Tari, আমার State Bank থেকে শাডে তিন হাজার টাকা চোলে গাছে. ফোন পে দিয়ে এই মাত্রো.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | wrong | 3500 | 3000 | 3500 | **asr**: value not in the transcript |
+
+### 28. te-08 (story) - fails 50% of 4 runs
+
+- Reference: ఒక వీడియో కాల్ వచ్చింది, రికార్డ్ చేసి ఇప్పుడు బ్లాక్‌మెయిల్ చేస్తున్నారు, పేటీఎం ద్వారా పదిహేను వేల రూపాయలు ఇచ్చేశాను
+- Transcript (`te-08__WilliamDev4__r0__te`): 1 విడియో కాల్ వచ్చింది. రికార్ట్ చేసి ఇపుడు బ్లాక్మేల్ చేస్తునారు. పేటియం ద్వారా పదిహను వేల రూపాయలు ఇచ్చేసాను.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 15000 | - | 15000 | **asr**: value not in the transcript |
+| scamType | fn | sextortion | - | sextortion | **asr**: ASR lost/changed: బ్లాక్‌మెయిల్ |
+
+### 29. kn-08 (story) - fails 50% of 4 runs
+
+- Reference: ಒಂದು ವೀಡಿಯೊ ಕಾಲ್ ಬಂತು, ರೆಕಾರ್ಡ್ ಮಾಡಿ ಈಗ ಬ್ಲ್ಯಾಕ್‌ಮೇಲ್ ಮಾಡುತ್ತಿದ್ದಾರೆ, ಪೇಟಿಎಂ ಮೂಲಕ ಹದಿನೈದು ಸಾವಿರ ರೂಪಾಯಿ ಕೊಟ್ಟಿದ್ದೇನೆ
+- Transcript (`kn-08__BrianDev4__r0__kn`): ಒಂದು ವಿಡಿಯೋ ಕಾಲ್ ಬಂತು ರೆಕಾರ್ ಮಾಡಿ ಇಗ ಬ್ಲಾಕ್ಮೇಲ್ ಮಾಡುತ್ತಿದ್ದಾರೆ. ಪೇಟಿಯನ್ ಮೂಲಕ ಹದಿನೆಯದು ಸಾವಿರ ರೂಪಾಯಿ ಕೊಟ್ಟಿದ್ದೇನೆ.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 15000 | - | 15000 | **asr**: value not in the transcript |
+| paymentApp | fn | Paytm | - | Paytm | **asr**: ASR lost/changed: ಪೇಟಿಎಂ |
+
+### 30. bn-04 (story) - fails 50% of 4 runs
+
+- Reference: একজন বলল ভুল করে টাকা পাঠিয়ে দিয়েছে, ফেরত দিতে বলল, আমি গুগল পে দিয়ে বারো হাজার পাঁচশো টাকা পাঠিয়ে দিলাম, দুই ঘণ্টা আগে
+- Transcript (`bn-04__WilliamDev4__r0__fast__bn`): 1 জন বলল ভুল করে টাকা পাঠিয় দিয় ছে, ফেরত দিতে বল্লো, আমি গুগল পে দিয় বারো হাজা পাছ্ছ টাকা পাঠিয় দিলাম, দুই ঘন্টা আগে.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | fn | 12500 | - | 12500 | **asr**: value not in the transcript |
+
+### 31. ta-02 (story) - fails 50% of 4 runs
+
+- Reference: அண்ணா சீக்கிரம், என் அக்கவுண்ட்ல இருந்து ஐயாயிரம் ரூபாய் போச்சு, போன்பே மூலமா, இப்பதான் நடந்தது
+- Transcript (`ta-02__EmmaDev4__r0__ta`): அண்ணா சீக்கிரம் என் அக்கவுண்ல இருந்து ஐயாயிரம் ரூபாய் போச்சு போன்பே மூலமா இப்பதா நடந்தது.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| time | fn | today 12:00 (0 min ago) | - | today 12:00 (0 min ago) | **asr**: ASR lost/changed: இப்பதான் |
+
+### 32. ta-06 (story) - fails 50% of 4 runs
+
+- Reference: டெலிகிராம்ல பார்ட் டைம் ஜாப் டாஸ்க் கொடுத்தாங்க, அப்புறம் இன்வெஸ்ட் பண்ண சொன்னாங்க, நான் நாற்பத்தேழாயிரம் ரூபாய் போட்டுட்டேன், கோட்டக் பேங்க்ல இருந்து
+- Transcript (`ta-06__HyunsuDev4__r0__ta`): டிலிக்ராம்ல பார்ட் டையம் ஜாப்டாஸ் கொடுத்தாங்க, அப்புறம் இன்வெஸ் சொன்னாங்க, நான் 47,000 ரூபாய் போட்டுட்டேன் கோட்டப் பேங்கில இருந்து.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| scamType | fn | investment_task | - | investment_task | **asr**: ASR lost/changed: இன்வெஸ்ட் |
+
+### 33. ta-08 (story) - fails 50% of 4 runs
+
+- Reference: ஒரு வீடியோ கால் வந்தது, ரெக்கார்ட் பண்ணி இப்போ மிரட்டல் பண்றாங்க, பேடிஎம் மூலமா பதினைந்தாயிரம் ரூபாய் கொடுத்துட்டேன்
+- Transcript (`ta-08__WilliamDev4__r0__ta`): ஒரு வீடியோ கால் வந்தது. ரெக்கார்ட் பண்ணி இப்போ மிரட்டல் பண்டாங்க. பேடிய மூலமா 15,000 ரூபாய் கொடுத்துட்டேன்.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| paymentApp | fn | Paytm | - | Paytm | **asr**: ASR lost/changed: பேடிஎம் |
+
+### 34. mr-04 (story) - fails 50% of 4 runs
+
+- Reference: एकाने सांगितलं चुकून पैसे पाठवले, परत पाठवा, मी गूगल पे वरून बारा हजार पाचशे रुपये पाठवले, दोन तासांपूर्वी
+- Transcript (`mr-04__WilliamDev4__r0__mr`): एकाने सांगितलन चुकून पैसे पाठले, परत पाठवा, मी गूगल पे वरून 12,056 रुपे पाठले, दोन तासाम पूर्वी.
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| amount | wrong | 12500 | 12056 | 12500 | **asr**: value not in the transcript |
+
+### 35. hi-16 (story) - fails 25% of 4 runs
+
+- Reference: उसका नंबर था नौ नौ आठ आठ सात सात छह छह पाँच पाँच
+- Transcript (`hi-16__WilliamDev4__r0__pink10__hi`): उसका नमबर था 998-877-4655
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| suspectPhone | wrong | 9988776655 | 9988774655 | 9988776655 | **asr**: value not in the transcript |
+
+### 36. en-14 (story) - fails 25% of 4 runs
+
+- Reference: My dad shared the OTP with someone who said he was from the bank, thirty thousand rupees were debited from his Axis bank account at 11 in the morning
+- Transcript (`en-14__HyunsuDev4__r0__phone8k__en`): my dad shared the o t p with someone who said he was from the bank thirty thousand rupees were debited from his axis bank account at eleven in the morning
+
+| Field | Outcome | Expected | Got (ASR) | Got (reference) | Diagnosis |
+|---|---|---|---|---|---|
+| time | wrong | today 11:00 (60 min ago) | today 09:00 (180 min ago) | today 11:00 (60 min ago) | **extractor_form**: key words survive (at 11) but the extractor fails |

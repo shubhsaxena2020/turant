@@ -813,3 +813,28 @@ describe('dev set 4, Marathi in the page (round 71)', () => {
     expect([ok?.value, (ok?.confidence ?? 0) >= 0.5]).toEqual([12500, true]); // a readable tail stays sure
   });
 });
+
+describe('in-page Hinglish model hears केनरा as "kendr(a) bank" (round 72)', () => {
+  it('maps it to Canara Bank', () => {
+    expect(extractFields('Dhai hazaar rupe kate aadha ghanta pahle kendr Bank.', { now: NOW }).bank?.value).toBe('Canara Bank');
+    expect(extractFields('dhai hazaar rupaye kate kendra bank se', { now: NOW }).bank?.value).toBe('Canara Bank');
+  });
+});
+
+describe('dev set 4 half A, in-page spellings (round 72)', () => {
+  const e = (t: string, lang: 'mr-IN' | 'bn-IN' | 'te-IN' | 'kn-IN' | 'ta-IN') => extractFields(t, { now: NOW, lang });
+  it('customer care as the in-page models write it', () => {
+    expect(e('আমার এক কাউন থেকে টাকা ডিবেট হয়ে গেছে, এক ঘন্টা আগে ক্ষস্টমার খেয়ার এ ফোন করেছিলাম', 'bn-IN').scamType?.value).toBe('fake_customer_care');
+    expect(e('ఐసిఐసిఐ బ్యాంక్ ఒక గంట క్రితం కస్టమర్ కి కాల్ చేశాను', 'te-IN').scamType?.value).toBe('fake_customer_care');
+    expect(e('ಒಂದು ಗಂಟೆ ಹಿಂದೆ ಕಸ್ತಮಕ್ಕೆಯಾಗಿ ಕಾಲ್ ಮಾಡಿದೆ', 'kn-IN').scamType?.value).toBe('fake_customer_care');
+    expect(e('ஒரு மணி நேரத்துக்கு முன்னாடி கஷ்டமா கேக்க கால் பண்ணேன்', 'ta-IN').scamType?.value).toBe('fake_customer_care');
+    expect(e('ICICI bank ektaasa poorvi customer kela phone kaila hota', 'mr-IN').scamType?.value).toBe('fake_customer_care');
+  });
+  it('blackmail, Google Pay, Paytm and Tamil twelve', () => {
+    expect(e('రికార్డు చేసి ఇప్పుడు బ్లాక్ మెయిల్ చేస్తున్నారు', 'te-IN').scamType?.value).toBe('sextortion');
+    expect(e('ರೆಕಾರ ಮಾಡಿ ಈಗ ಬ್ಲ್ಯಾಕ್ ಮೇಲ್ ಮಾಡುತ್ತಿದ್ದಾರೆ', 'kn-IN').scamType?.value).toBe('sextortion');
+    expect(e('রেকর্ড করে এখন ব্ল্যাকমিল করছে পেটিয়াম দিয়ে', 'bn-IN').paymentApp?.value).toBe('Paytm');
+    expect(e('ನಾನು ಗೂಗಲ್ಪೆ ಮೂಲಕ ಹನ್ನೆರಡು ಸಾವಿರದ ಐನೂರು ರೂಪಾಯಿ ಕಳುಹಿಸಿದೆ', 'kn-IN').paymentApp?.value).toBe('Google Pay');
+    expect(e('நான் கூகுள் பே மூலமா பன்னெண்டு ஆயிரத்து ஐநூறு ரூபாய் அனுப்பிட்டேன்', 'ta-IN').amount?.value).toBe(12500);
+  });
+});
