@@ -2,11 +2,28 @@
 
 Deadline: **Mon 30 Nov 2026, 11:59 pm**. The form fields and the YouTube text are in [`SUBMISSION.md`](SUBMISSION.md). This file covers what is ready, what only Shubh can do, and where every number in the deck comes from.
 
+## Organisers' emails checked (29 Nov, 17:00 IST)
+
+Read: "Round 2 is live" (27 Nov) and "~31 hours left in Round 2" (29 Nov), from the Scaler × Wispr Flow Hackathon. **Deadline: Mon 30 Nov, 11:59 PM** (the submit button turns off; late entries are not accepted). Required: public repo + `docker compose up`, a public YouTube walkthrough, and an investment-style idea deck. A deployed link is optional. If a required item is missing, the submission is incomplete. The deck is checked against the code.
+
+| Requirement (from the emails) | Our status | Evidence | Action |
+|---|---|---|---|
+| Public repo | Done | github.com/shubhsaxena2020/turant, visibility PUBLIC (checked with `gh`, 29 Nov) | None |
+| `docker compose up` starts the app on a fresh clone, no extra steps | Done | Strict check (fresh clone, empty cache, no .env): 351 s on d19174f, judge flows pass in typed / Hindi / Telugu, no page errors (`harness/JOURNAL.md`) | Re-run on the final commit (done after every app change) |
+| Env vars and API keys listed in the README | Done (made explicit 29 Nov) | README "Environment variables and API keys" table: none needed for Docker; optional `TURANT_PORT`, brain and `/api/chat` variables | None |
+| Core flow works | Done | Live site and Docker: story → fields → complaint, 7 languages | None |
+| Video walkthrough: **public** YouTube link showing the prototype running and its core flow | **Shubh** | `demo/turant_demo_landscape.mp4` (1:52) shows the core flow | Upload as **Public**, paste the link (see below) |
+| Idea deck: problem and solution, addressable market, downstream dependencies (voice providers, models, APIs), go-to-market | Done (titles now match these words) | `deck/Turant-pitch-deck.pdf`: slides 2/4 problem and solution, 9 "Addressable market", 10 "Downstream dependencies", 11 "Go-to-market plan" | Attach / link it in the form |
+| Deck matches the code | Fixed 29 Nov | Slide 10 said "LLM or paid API: none used", stale since Talk to Turant and the neural voices; now lists Claude via our gateway, web search and Microsoft's neural voices, with fallbacks. Red-team figure updated to 27 + 7. Slide 12 notes the conversation's cost | None |
+| Deployed link (optional) | Done | https://turant-voice.vercel.app (live bundle checked after each deploy) | Paste in the form |
+| "Build it with Wispr Flow" (dictate requirements, prompts, README, deck) | Process advice, not a submission item | — | Shubh: mention in the form if there is a field for it |
+| Eligibility | **Shubh** | — | The 18+ question stays with you |
+
 ## Only Shubh can do these
 
 - [ ] **Eligibility (18+ question):** read the FAQ / form wording and answer it yourself. Nothing here answers it for you.
 - [ ] **State** field in the form.
-- [ ] **Upload the demo video** to YouTube as **Unlisted** (`demo/turant_demo_landscape.mp4`, 1:52), using the title and description in `SUBMISSION.md`, and paste the youtu.be link into the form.
+- [ ] **Upload the demo video** to YouTube as **Public** (the organisers' emails say "public YouTube link"; Unlisted risks being marked incomplete) (`demo/turant_demo_landscape.mp4`, 1:52), using the title and description in `SUBMISSION.md`, and paste the youtu.be link into the form.
 - [ ] **Try it with your own voice** on your phone: open https://turant-voice.vercel.app, tap "Tap to speak", tell a short fraud story in Hindi or English. Expect most fields filled; the app asks for the rest.
 - [ ] **Submit the form.** It is final once the links verify.
 

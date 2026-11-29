@@ -80,7 +80,7 @@ h1 { font-family: 'EB Garamond', Georgia, serif; font-weight: 400; font-size: 46
 </ul>
 </li>
 <li><strong>Rules, not an LLM:</strong> the rules read numbers, dates, banks and IDs in 7 languages, including recogniser slips ("to lock rupees" = ₹2,00,000; "9 बजकर 30 मिनट" = 9:30; a UTR read digit by digit). On the same transcripts an LLM invented times and scam types: 16.5% fully correct, against 43.5% for the rules then.</li>
-<li><strong>Talk to Turant (optional):</strong> Claude through our server answers out loud, teaches, searches the web, and declines homework, essays and code. Guards: fixed instructions, search results treated as data, any reply asking for an OTP / PIN replaced, rate limits; 23 of 23 attack cases refused. Voice: natural Indian neural voices in 7 languages, phone voice as fallback.</li>
+<li><strong>Talk to Turant (optional):</strong> Claude through our server answers out loud, teaches, searches the web, and declines homework, essays and code. Guards: fixed instructions, search results treated as data, any reply asking for an OTP / PIN replaced, rate limits; 27 of 27 attack and safety cases pass, plus 7 of 7 HTTP checks. Voice: natural Indian neural voices in 7 languages, phone voice as fallback.</li>
 <li><strong>Asking beats guessing:</strong> a wrong amount on a police complaint is worse than a missing one. A spoken "₹5" is offered back as "₹5,000?". Unclear values are asked again.</li>
 </ul></div><div class="foot"><span class="mark"><svg viewBox="0 0 44 24"><rect width="44" height="24" rx="12" fill="#1A1A1A"/><rect x="10" y="9" width="3" height="6" rx="1.5" fill="#F0D7FF"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#F0D7FF"/><rect x="22" y="4" width="3" height="16" rx="1.5" fill="#FFBCF2"/><rect x="28" y="7" width="3" height="10" rx="1.5" fill="#FFA946"/><rect x="34" y="10" width="3" height="4" rx="1.5" fill="#F0D7FF"/></svg> Turant</span><span>Build for Bharat 2026 · 7 / 15</span></div></section><section class="slide"><div class="eyebrow">Turant · 08</div><h1>Measured quality</h1><div class="body"><p><strong>Method:</strong> 280 fraud reports in 7 languages, spoken by Indian neural voices (edge-tts), with noise at 15 and 5 dB, transcribed by Whisper, scored on every field. "Fully correct" = every field right, nothing invented.</p>
 <table>
@@ -132,14 +132,14 @@ h1 { font-family: 'EB Garamond', Georgia, serif; font-weight: 400; font-size: 46
 <ul>
 <li><strong>New speakers:</strong> 4 voices never used for tuning: large-v3 62.7% (tuned voice 71.8%), matching the blind set. In the page, Telugu 70.0%, Hindi 83.8%, Kannada 57.5% and Tamil 53.8% hold up; Marathi and English drop to about 45%.</li>
 <li><strong>Limits:</strong> synthetic voices (edge-tts). Real phone tests in every language come next.</li>
-</ul></div><div class="foot"><span class="mark"><svg viewBox="0 0 44 24"><rect width="44" height="24" rx="12" fill="#1A1A1A"/><rect x="10" y="9" width="3" height="6" rx="1.5" fill="#F0D7FF"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#F0D7FF"/><rect x="22" y="4" width="3" height="16" rx="1.5" fill="#FFBCF2"/><rect x="28" y="7" width="3" height="10" rx="1.5" fill="#FFA946"/><rect x="34" y="10" width="3" height="4" rx="1.5" fill="#F0D7FF"/></svg> Turant</span><span>Build for Bharat 2026 · 8 / 15</span></div></section><section class="slide"><div class="eyebrow">Turant · 09</div><h1>Users and how many</h1><div class="body"><p><strong>Core users: people reporting a financial fraud.</strong></p>
+</ul></div><div class="foot"><span class="mark"><svg viewBox="0 0 44 24"><rect width="44" height="24" rx="12" fill="#1A1A1A"/><rect x="10" y="9" width="3" height="6" rx="1.5" fill="#F0D7FF"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#F0D7FF"/><rect x="22" y="4" width="3" height="16" rx="1.5" fill="#FFBCF2"/><rect x="28" y="7" width="3" height="10" rx="1.5" fill="#FFA946"/><rect x="34" y="10" width="3" height="4" rx="1.5" fill="#F0D7FF"/></svg> Turant</span><span>Build for Bharat 2026 · 8 / 15</span></div></section><section class="slide"><div class="eyebrow">Turant · 09</div><h1>Addressable market</h1><div class="body"><p><strong>Core users: people reporting a financial fraud.</strong></p>
 <ul>
 <li>24,02,579 complaints in 2025 (MHA): ÷ 365 ≈ 6,580 a day. 2024: 36,37,288 incidents.</li>
 <li>At stake per complaint: ₹22,495 crore ÷ 24,02,579 ≈ ₹93,600.</li>
 </ul>
 <p><strong>Wider reach:</strong> 870 million Indian-language internet users; 140 million voice users (IAMAI-Kantar 2024). UPI handled 25.47 billion transactions worth ₹31.53 lakh crore in Oct 2026 alone (NPCI, via media).</p>
 <p><strong>Second users:</strong> 1930 operators get a complete, ordered complaint. Banks get the UTR they need to freeze money.</p>
-<p><strong>Planning number (assumption, not a forecast):</strong> 10% of 2025's complainants ≈ 2.4 lakh reports a year, about 660 a day.</p></div><div class="foot"><span class="mark"><svg viewBox="0 0 44 24"><rect width="44" height="24" rx="12" fill="#1A1A1A"/><rect x="10" y="9" width="3" height="6" rx="1.5" fill="#F0D7FF"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#F0D7FF"/><rect x="22" y="4" width="3" height="16" rx="1.5" fill="#FFBCF2"/><rect x="28" y="7" width="3" height="10" rx="1.5" fill="#FFA946"/><rect x="34" y="10" width="3" height="4" rx="1.5" fill="#F0D7FF"/></svg> Turant</span><span>Build for Bharat 2026 · 9 / 15</span></div></section><section class="slide"><div class="eyebrow">Turant · 10</div><h1>What it depends on, and what if it fails</h1><div class="body"><table>
+<p><strong>Planning number (assumption, not a forecast):</strong> 10% of 2025's complainants ≈ 2.4 lakh reports a year, about 660 a day.</p></div><div class="foot"><span class="mark"><svg viewBox="0 0 44 24"><rect width="44" height="24" rx="12" fill="#1A1A1A"/><rect x="10" y="9" width="3" height="6" rx="1.5" fill="#F0D7FF"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#F0D7FF"/><rect x="22" y="4" width="3" height="16" rx="1.5" fill="#FFBCF2"/><rect x="28" y="7" width="3" height="10" rx="1.5" fill="#FFA946"/><rect x="34" y="10" width="3" height="4" rx="1.5" fill="#F0D7FF"/></svg> Turant</span><span>Build for Bharat 2026 · 9 / 15</span></div></section><section class="slide"><div class="eyebrow">Turant · 10</div><h1>Downstream dependencies, and what if they fail</h1><div class="body"><table>
 <thead>
 <tr>
 <th>Dependency</th>
@@ -168,20 +168,26 @@ h1 { font-family: 'EB Garamond', Georgia, serif; font-weight: 400; font-size: 46
 <td>Serve them from our own host, as we already do for Telugu, Kannada and Tamil</td>
 </tr>
 <tr>
-<td>Static hosting (Vercel)</td>
-<td>Near zero, no backend</td>
+<td>Static hosting and two small functions (Vercel)</td>
+<td>Near zero</td>
 <td>Pricing changes</td>
-<td>Any static host or our Docker image; PWA works offline</td>
+<td>Any host or our Docker image; the report flow is static and works offline</td>
 </tr>
 <tr>
-<td>LLM or paid API</td>
-<td>None used</td>
-<td>Nothing to get costly</td>
-<td>Not needed</td>
+<td>Neural voices (Microsoft's read-aloud voices, through <code>/api/tts</code>)</td>
+<td>Free</td>
+<td>An unofficial endpoint; could be limited or withdrawn</td>
+<td>The phone's own voice, automatically</td>
+</tr>
+<tr>
+<td>Talk to Turant only: Claude (Anthropic) through our AI gateway, web search (DuckDuckGo / Bing)</td>
+<td>Our existing subscription; grows with use</td>
+<td>Needs our server up; cost per conversation at scale</td>
+<td>Optional: the report flow never uses it, and the link hides itself when the server is off; any OpenAI-compatible model can replace it</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Planned Indian-language ASR</strong> for Bengali, Kannada, Tamil and Telugu: Bhashini (MeitY, 23 voice languages per its Mar 2026 announcement; we will check each language), AI4Bharat IndicConformer (open models), or Sarvam (commercial). All plug in behind the same interface. If one gets costly, we switch, or fall back to the free path.</p></div><div class="foot"><span class="mark"><svg viewBox="0 0 44 24"><rect width="44" height="24" rx="12" fill="#1A1A1A"/><rect x="10" y="9" width="3" height="6" rx="1.5" fill="#F0D7FF"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#F0D7FF"/><rect x="22" y="4" width="3" height="16" rx="1.5" fill="#FFBCF2"/><rect x="28" y="7" width="3" height="10" rx="1.5" fill="#FFA946"/><rect x="34" y="10" width="3" height="4" rx="1.5" fill="#F0D7FF"/></svg> Turant</span><span>Build for Bharat 2026 · 10 / 15</span></div></section><section class="slide"><div class="eyebrow">Turant · 11</div><h1>Launch plan</h1><div class="body"><p><strong>Reach victims where they already turn for help. These are plans; no partnership is signed.</strong></p>
+<p><strong>Planned Indian-language ASR</strong> for Bengali, Kannada, Tamil and Telugu: Bhashini (MeitY, 23 voice languages per its Mar 2026 announcement; we will check each language), AI4Bharat IndicConformer (open models), or Sarvam (commercial). All plug in behind the same interface. If one gets costly, we switch, or fall back to the free path.</p></div><div class="foot"><span class="mark"><svg viewBox="0 0 44 24"><rect width="44" height="24" rx="12" fill="#1A1A1A"/><rect x="10" y="9" width="3" height="6" rx="1.5" fill="#F0D7FF"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#F0D7FF"/><rect x="22" y="4" width="3" height="16" rx="1.5" fill="#FFBCF2"/><rect x="28" y="7" width="3" height="10" rx="1.5" fill="#FFA946"/><rect x="34" y="10" width="3" height="4" rx="1.5" fill="#F0D7FF"/></svg> Turant</span><span>Build for Bharat 2026 · 10 / 15</span></div></section><section class="slide"><div class="eyebrow">Turant · 11</div><h1>Go-to-market plan</h1><div class="body"><p><strong>Reach victims where they already turn for help. These are plans; no partnership is signed.</strong></p>
 <ul>
 <li><strong>Weeks 1-4:</strong> real-phone tests with 30-50 people across 7 languages, including seniors and first-time smartphone users.</li>
 <li><strong>Weeks 3-8:</strong> approach one district cyber cell or state 1930 centre. After each call, operators send the Turant link by SMS or WhatsApp.</li>
@@ -200,7 +206,7 @@ h1 { font-family: 'EB Garamond', Georgia, serif; font-weight: 400; font-size: 46
 </ol>
 <p>Turant keeps no server data, so we will measure with an opt-in anonymous count (language, fields filled, never content) agreed with the partner, plus the partner's records.</p></div><div class="foot"><span class="mark"><svg viewBox="0 0 44 24"><rect width="44" height="24" rx="12" fill="#1A1A1A"/><rect x="10" y="9" width="3" height="6" rx="1.5" fill="#F0D7FF"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#F0D7FF"/><rect x="22" y="4" width="3" height="16" rx="1.5" fill="#FFBCF2"/><rect x="28" y="7" width="3" height="10" rx="1.5" fill="#FFA946"/><rect x="34" y="10" width="3" height="4" rx="1.5" fill="#F0D7FF"/></svg> Turant</span><span>Build for Bharat 2026 · 11 / 15</span></div></section><section class="slide"><div class="eyebrow">Turant · 12</div><h1>Sustainability</h1><div class="body"><ul>
 <li><strong>Free for citizens, always.</strong></li>
-<li><strong>Near-zero running cost:</strong> speech and understanding run on the user's phone, so one more user costs almost nothing. Hosting is static files.</li>
+<li><strong>Near-zero running cost:</strong> speech and understanding run on the user's phone, so one more user costs almost nothing. The report flow is static files. The optional Talk to Turant uses a paid model, so at scale it would be capped per user or funded by the partner.</li>
 <li><strong>Funding to pursue:</strong> a state police or I4C pilot; bank CSR or fraud-prevention budgets; a white-label version for banks, routed to their own fraud desk.</li>
 <li><strong>Reuse:</strong> the engine is also a voice kit, where one config file makes a new form-filling voice app (examples in the repo: khata ledger, health intake, civic grievance).</li>
 </ul></div><div class="foot"><span class="mark"><svg viewBox="0 0 44 24"><rect width="44" height="24" rx="12" fill="#1A1A1A"/><rect x="10" y="9" width="3" height="6" rx="1.5" fill="#F0D7FF"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#F0D7FF"/><rect x="22" y="4" width="3" height="16" rx="1.5" fill="#FFBCF2"/><rect x="28" y="7" width="3" height="10" rx="1.5" fill="#FFA946"/><rect x="34" y="10" width="3" height="4" rx="1.5" fill="#F0D7FF"/></svg> Turant</span><span>Build for Bharat 2026 · 12 / 15</span></div></section><section class="slide"><div class="eyebrow">Turant · 13</div><h1>Accessibility</h1><div class="body"><ul>

@@ -69,7 +69,7 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
   - Turant also records the audio. If the browser returns nothing, one misheard word, or stops early (all seen on Chrome for Windows), Whisper transcribes it in the page via transformers.js and ONNX Runtime Web. For Hindi, English and Marathi it uses Oriserve's Hindi2Hinglish Whisper, which writes clean Hinglish; Bengali, Telugu, Kannada and Tamil use Indian-language fine-tunes (a Bangla whisper-small; IIT Madras IndicWhisper). About 100 MB (Bengali and Tamil about 290 MB), downloaded once, then cached; a 12-second story takes about 8 seconds.
   - Turant's own voice detection decides when the person has finished.
 - **Rules, not an LLM:** the rules read numbers, dates, banks and IDs in 7 languages, including recogniser slips ("to lock rupees" = ₹2,00,000; "9 बजकर 30 मिनट" = 9:30; a UTR read digit by digit). On the same transcripts an LLM invented times and scam types: 16.5% fully correct, against 43.5% for the rules then.
-- **Talk to Turant (optional):** Claude through our server answers out loud, teaches, searches the web, and declines homework, essays and code. Guards: fixed instructions, search results treated as data, any reply asking for an OTP / PIN replaced, rate limits; 23 of 23 attack cases refused. Voice: natural Indian neural voices in 7 languages, phone voice as fallback.
+- **Talk to Turant (optional):** Claude through our server answers out loud, teaches, searches the web, and declines homework, essays and code. Guards: fixed instructions, search results treated as data, any reply asking for an OTP / PIN replaced, rate limits; 27 of 27 attack and safety cases pass, plus 7 of 7 HTTP checks. Voice: natural Indian neural voices in 7 languages, phone voice as fallback.
 - **Asking beats guessing:** a wrong amount on a police complaint is worse than a missing one. A spoken "₹5" is offered back as "₹5,000?". Unclear values are asked again.
 
 ## Slide 8: Measured quality
@@ -95,7 +95,7 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
 - **New speakers:** 4 voices never used for tuning: large-v3 62.7% (tuned voice 71.8%), matching the blind set. In the page, Telugu 70.0%, Hindi 83.8%, Kannada 57.5% and Tamil 53.8% hold up; Marathi and English drop to about 45%.
 - **Limits:** synthetic voices (edge-tts). Real phone tests in every language come next.
 
-## Slide 9: Users and how many
+## Slide 9: Addressable market
 
 **Core users: people reporting a financial fraud.**
 - 24,02,579 complaints in 2025 (MHA): ÷ 365 ≈ 6,580 a day. 2024: 36,37,288 incidents.
@@ -107,19 +107,20 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
 
 **Planning number (assumption, not a forecast):** 10% of 2025's complainants ≈ 2.4 lakh reports a year, about 660 a day.
 
-## Slide 10: What it depends on, and what if it fails
+## Slide 10: Downstream dependencies, and what if they fail
 
 | Dependency | Cost today | Risk | Fallback |
 |---|---|---|---|
 | Browser speech recognition | Free | Fails on some machines; may process audio off the device | In-page Whisper; typing and tapping |
 | In-page Whisper models (Hinglish, IndicWhisper, Bangla), transformers.js, ONNX Runtime Web | Free, open source (Apache-2.0) | 100-290 MB first download; slow on low-end phones | Cached after first use; whisper-base if a model fails to load; typing |
 | Hugging Face model hosting (Hinglish and Bengali models) | Free | Outage or policy change | Serve them from our own host, as we already do for Telugu, Kannada and Tamil |
-| Static hosting (Vercel) | Near zero, no backend | Pricing changes | Any static host or our Docker image; PWA works offline |
-| LLM or paid API | None used | Nothing to get costly | Not needed |
+| Static hosting and two small functions (Vercel) | Near zero | Pricing changes | Any host or our Docker image; the report flow is static and works offline |
+| Neural voices (Microsoft's read-aloud voices, through `/api/tts`) | Free | An unofficial endpoint; could be limited or withdrawn | The phone's own voice, automatically |
+| Talk to Turant only: Claude (Anthropic) through our AI gateway, web search (DuckDuckGo / Bing) | Our existing subscription; grows with use | Needs our server up; cost per conversation at scale | Optional: the report flow never uses it, and the link hides itself when the server is off; any OpenAI-compatible model can replace it |
 
 **Planned Indian-language ASR** for Bengali, Kannada, Tamil and Telugu: Bhashini (MeitY, 23 voice languages per its Mar 2026 announcement; we will check each language), AI4Bharat IndicConformer (open models), or Sarvam (commercial). All plug in behind the same interface. If one gets costly, we switch, or fall back to the free path.
 
-## Slide 11: Launch plan
+## Slide 11: Go-to-market plan
 
 **Reach victims where they already turn for help. These are plans; no partnership is signed.**
 
@@ -142,7 +143,7 @@ Turant keeps no server data, so we will measure with an opt-in anonymous count (
 ## Slide 12: Sustainability
 
 - **Free for citizens, always.**
-- **Near-zero running cost:** speech and understanding run on the user's phone, so one more user costs almost nothing. Hosting is static files.
+- **Near-zero running cost:** speech and understanding run on the user's phone, so one more user costs almost nothing. The report flow is static files. The optional Talk to Turant uses a paid model, so at scale it would be capped per user or funded by the partner.
 - **Funding to pursue:** a state police or I4C pilot; bank CSR or fraud-prevention budgets; a white-label version for banks, routed to their own fraud desk.
 - **Reuse:** the engine is also a voice kit, where one config file makes a new form-filling voice app (examples in the repo: khata ledger, health intake, civic grievance).
 

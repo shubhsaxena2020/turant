@@ -149,11 +149,27 @@ npm test                         # unit tests
 ```
 
 `docker compose up` needs nothing else: no API keys, no `.env`, no GPU, no git-lfs and no local model files.
-- **Docker:** Docker with Compose v2 (the `docker compose` command): Docker Desktop, or Docker Engine 20.10+ with the compose plugin. Checked on 28 Nov with Docker 29.9.3 and Compose 5.7.0, from a fresh GitHub clone with an empty build cache: ready on http://localhost:3000 in 164 s, and in 464 s on a slower connection the same evening; re-checked on 29 Nov after the conversation-mode release: 224 s (commit e53fcbe), 203 s (e6611d4) 353 s (95d2600, a slower model download) and 175 s (54d50be), judge flow in Hindi and Telugu passing.
+- **Docker:** Docker with Compose v2 (the `docker compose` command): Docker Desktop, or Docker Engine 20.10+ with the compose plugin. Checked on 28 Nov with Docker 29.9.3 and Compose 5.7.0, from a fresh GitHub clone with an empty build cache: ready on http://localhost:3000 in 164 s, and in 464 s on a slower connection the same evening; re-checked on 29 Nov after the conversation-mode release: 224 s (commit e53fcbe), 203 s (e6611d4) 353 s (95d2600, a slower model download), 175 s (54d50be), 360 s (0852d2d), 214 s (e7b19d1) and 351 s (d19174f), judge flow in Hindi and Telugu passing.
 - **Machine:** about 4 GB free disk (base images, build cache and the 0.9 GB image) and about 2 GB of memory available to Docker (the build peaked at 1.1 GB); the running server uses about 10 MB.
 - **Internet during the build:** npm packages, the two Docker base images, and the Telugu, Kannada and Tamil speech models (about 490 MB, fetched from the live site). Each file is retried, and a stalled download times out and is retried. A model that still fails is skipped: the build finishes and the app uses stock whisper-base for that language (checked with the model host blocked).
 - **In the browser:** on first use, the Hindi, English and Marathi model and the Bengali model download from Hugging Face, and the speech runtime from cdn.jsdelivr.net. Typing a report works without them.
 - **Port 3000 taken?** `TURANT_PORT=3001 docker compose up`, or put `TURANT_PORT=3001` in a `.env` file (see `.env.example`).
+
+### Environment variables and API keys
+
+`docker compose up` needs **none**. Everything below is optional.
+
+| Variable | Where | Needed for | Default |
+|---|---|---|---|
+| `TURANT_PORT` | `docker compose` (`.env` or the shell) | A different host port | `3000` |
+| `TURANT_BRAIN_URL` | Vercel project settings (`/api/chat`) | Talk to Turant: the HTTPS address of `brain/server.mjs` | unset: the conversation link stays hidden |
+| `TURANT_BRAIN_SECRET` | Vercel (`/api/chat`) and `brain/server.mjs` | The shared secret between them | unset: same as above |
+| `NINEROUTER_API_KEY` | `brain/server.mjs` | The API key for the OpenAI-compatible model gateway | none (required to run the brain) |
+| `NINEROUTER_URL` | `brain/server.mjs` | The gateway's base URL (any OpenAI-compatible API) | `http://127.0.0.1:20128/v1` |
+| `BRAIN_MODEL` | `brain/server.mjs` | Which model answers | `cc/claude-sonnet-5-5` |
+| `BRAIN_PORT` | `brain/server.mjs` | Port the brain listens on | `8791` |
+
+No keys are in the repo. The neural voices (`/api/tts`) need no key.
 
 - **Talk to Turant in Docker:** not included (it needs the AI server and its key), so the Docker build shows only the report flow and uses the phone's own voice.
 
@@ -179,7 +195,7 @@ Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `
 |---|---|---|
 | Browser speech recognition (Chrome / Edge) | Live words while speaking | Free. It already fails on some machines, and the in-page Whisper takes over. |
 | Whisper via transformers.js + ONNX Runtime Web (open source); models: Oriserve Hindi2Hinglish-Swift and a Bangla whisper-small (from Hugging Face), IIT Madras IndicWhisper Telugu / Kannada / Tamil (converted, served by Turant), whisper-base; all Apache-2.0 | On-device speech recognition fallback | Free and open source; self-hosted where the app serves them. |
-| Hosting (Vercel now; any static host or the Docker image) | Serving the app | Static files only, so near-zero cost. |
+| Hosting (Vercel now; any static host or the Docker image) | Serving the app, plus two small functions on Vercel (`/api/chat`, `/api/tts`) | The report flow is static files, so near-zero cost; the Docker image serves the static app only. |
 | Claude (Anthropic) through the team's AI gateway, behind `/api/chat` and `brain/` | "Talk to Turant": two-way conversation and web search (DuckDuckGo / Bing results) | Optional: the report flow never depends on it. Any OpenAI-compatible model can replace it (`BRAIN_MODEL`, `NINEROUTER_URL`). |
 | Microsoft neural voices (the free voices behind Edge's Read Aloud), via `/api/tts` | Turant's spoken voice in 7 Indian languages | Unofficial endpoint, so it may stop; the app then uses the phone's built-in voice. Same text is cached by the CDN. |
 | Server-grade Indian-language ASR (option: Bhashini / AI4Bharat IndicConformer / Sarvam) | Accuracy beyond the on-device models, mainly Bengali | Behind one small interface (`src/lib/speech.ts`), so the provider can be swapped without touching the screens. |
@@ -189,7 +205,7 @@ Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `
 - **Speech accuracy:** about 6 in 10 brand-new spoken reports come out fully correct (blind set and unseen speakers); the app asks for the rest. Bengali is the weakest (in the page about 37%); Marathi and English drop on accented, unseen speakers. Most remaining errors are the recogniser losing words, not the parsing.
 - **Whisper fallback:** the first use downloads about 100 MB (290 MB for Bengali and Tamil). Live words appear only when the browser's own recogniser works. Every language now has an Indian-language model for the in-page fallback.
 - **Filing:** Turant prepares the complaint and the call script. Filing still happens on the official 1930 line or cybercrime.gov.in, which have no public API.
-- **Talk to Turant:** runs on the team's own machine for now (a Tailscale Funnel to `brain/server.mjs`), so it is available only while that machine is on. It is rate-limited per person and guarded against prompt injection (`node brain/redteam.mjs`: 23 attack and behaviour cases, all passing on 29 Nov), but it is an AI model: it can be wrong, and the official 1930 line decides what happens next.
+- **Talk to Turant:** runs on the team's own machine for now (a Tailscale Funnel to `brain/server.mjs`), so it is available only while that machine is on. It is rate-limited per person and guarded against prompt injection (`node brain/redteam.mjs`: 27 attack and behaviour cases plus 7 HTTP checks, all passing on 29 Nov), but it is an AI model: it can be wrong, and the official 1930 line decides what happens next.
 - **Test speech:** our harness voices are synthetic (edge-tts). Real phone tests in each language are the next step.
 
 ## Team
