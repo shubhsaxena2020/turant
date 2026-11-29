@@ -21,6 +21,9 @@ const THREADS = Number(arg('--threads', '3'));
 // --model <hf id> --out <dir>: compare other browser-sized models on the same clips
 const MODEL = arg('--model', 'onnx-community/whisper-base');
 const OUT = path.join(HERE, arg('--out', 'transcripts_wb'));
+// --prep: experiment, run an audio clean-up (audioprep.ts: DC, trim, level) before the model. Measured on dev set 4 half A: -4 +4, not adopted
+const PREP = args.includes('--prep');
+const { prepAudio } = PREP ? await import(pathToFileURL(path.join(HERE, 'audioprep.ts')).href) : { prepAudio: (x) => x };
 const LANG = { hi: 'hindi', en: 'english', bn: 'bengali', ta: 'tamil', te: 'telugu', mr: 'marathi', kn: 'kannada' };
 
 const { pipeline, env } = await import(pathToFileURL(path.join(HERE, '..', 'prototype', 'node_modules', '@huggingface', 'transformers', 'src', 'transformers.js')).href).catch(
@@ -69,7 +72,7 @@ const audioPath = (a) => (a.noise === 'clean' ? path.join(HERE, 'audio', 'clean'
 fs.mkdirSync(OUT, { recursive: true });
 let todo = plan.jobs.filter((j) => TIERS.includes('all') || TIERS.includes(j.tier)).filter((j) => !fs.existsSync(path.join(OUT, j.tid + '.json')));
 if (LIMIT) todo = todo.slice(0, LIMIT);
-console.log(`${todo.length} clips to transcribe with ${MODEL} q8 (${THREADS} threads)`);
+console.log(`${todo.length} clips to transcribe with ${MODEL} q8 (${THREADS} threads)${PREP ? ', audio clean-up on' : ''}`);
 if (!todo.length) process.exit(0);
 
 const asr = await pipeline('automatic-speech-recognition', MODEL, {
@@ -83,7 +86,7 @@ for (const j of todo) {
   const a = audios[j.audio];
   const lang = j.asr_lang ? LANG[j.lang] : undefined; // "auto" tier: let Whisper detect
   try {
-    const out = await asr(readWav(audioPath(a)), { language: lang, task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 });
+    const out = await asr(prepAudio(readWav(audioPath(a))), { language: lang, task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 });
     const text = (Array.isArray(out) ? out.map((o) => o.text).join(' ') : out.text).replace(/\s+/g, ' ').trim();
     fs.writeFileSync(path.join(OUT, j.tid + '.json'), JSON.stringify({ text }));
   } catch (e) {

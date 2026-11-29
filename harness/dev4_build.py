@@ -2,7 +2,7 @@
 harness has never used, each clip also put through one channel condition.
 
   analysis half A: Emma (en-US), William (en-AU)      check half B: Brian, Ava (en-US), Hyunsu (ko-KR)
-  conditions (one per clip, rotating): phone8k = G.711 mu-law at 8 kHz, 300-3400 Hz band (a phone call);
+  conditions (one per clip; each half gets all four across its cases): phone8k = G.711 mu-law at 8 kHz, 300-3400 Hz band (a phone call);
                                        fast = 1.15x tempo; slow = 0.88x tempo; pink10 = pink noise at 10 dB SNR
 Writes plan_dev4.json and audio/{clean,noisy}/ files; re-running renders only what is missing.
 
@@ -67,14 +67,13 @@ def condition(src, cond, dst):
 
 async def main():
     clips, audios, jobs = [], [], []
-    k = 0
     for i, c in enumerate(pick_cases()):
         for half, voices in (("A", A), ("B", B)):
             voice = voices[i % len(voices)]
             clip = f"{c['id']}__{short(voice)}Dev4__r0"
             await tts(c["text"], voice, os.path.join(CLEAN_DIR, clip + ".wav"))
-            cond = CONDITIONS[k % len(CONDITIONS)]
-            k += 1
+            # each half sees all four conditions across its cases (A: case i -> i % 4, B: shifted by 2)
+            cond = CONDITIONS[(i + (0 if half == "A" else 2)) % len(CONDITIONS)]
             condition(os.path.join(CLEAN_DIR, clip + ".wav"), cond, os.path.join(NOISY_DIR, f"{clip}__{cond}.wav"))
             clips.append({"clip": clip, "case": c["id"], "lang": c["lang"], "voice": voice, "rate": "r0", "half": half})
             audios.append({"audio": clip, "clip": clip, "noise": "clean", "snr": None})

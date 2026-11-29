@@ -917,9 +917,9 @@
    "snr": null
   },
   {
-   "audio": "hi-02__BrianDev4__r0__fast",
+   "audio": "hi-02__BrianDev4__r0__slow",
    "clip": "hi-02__BrianDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -929,9 +929,9 @@
    "snr": null
   },
   {
-   "audio": "hi-04__WilliamDev4__r0__slow",
+   "audio": "hi-04__WilliamDev4__r0__fast",
    "clip": "hi-04__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -953,9 +953,9 @@
    "snr": null
   },
   {
-   "audio": "hi-06__EmmaDev4__r0__phone8k",
+   "audio": "hi-06__EmmaDev4__r0__slow",
    "clip": "hi-06__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -965,9 +965,9 @@
    "snr": null
   },
   {
-   "audio": "hi-06__HyunsuDev4__r0__fast",
+   "audio": "hi-06__HyunsuDev4__r0__phone8k",
    "clip": "hi-06__HyunsuDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -977,10 +977,10 @@
    "snr": null
   },
   {
-   "audio": "hi-08__WilliamDev4__r0__slow",
+   "audio": "hi-08__WilliamDev4__r0__pink10",
    "clip": "hi-08__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "hi-08__BrianDev4__r0",
@@ -989,10 +989,10 @@
    "snr": null
   },
   {
-   "audio": "hi-08__BrianDev4__r0__pink10",
+   "audio": "hi-08__BrianDev4__r0__fast",
    "clip": "hi-08__BrianDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "hi-10__EmmaDev4__r0",
@@ -1013,9 +1013,9 @@
    "snr": null
   },
   {
-   "audio": "hi-10__AvaDev4__r0__fast",
+   "audio": "hi-10__AvaDev4__r0__slow",
    "clip": "hi-10__AvaDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1025,9 +1025,9 @@
    "snr": null
   },
   {
-   "audio": "hi-12__WilliamDev4__r0__slow",
+   "audio": "hi-12__WilliamDev4__r0__fast",
    "clip": "hi-12__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -1049,9 +1049,9 @@
    "snr": null
   },
   {
-   "audio": "hi-14__EmmaDev4__r0__phone8k",
+   "audio": "hi-14__EmmaDev4__r0__slow",
    "clip": "hi-14__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1061,9 +1061,9 @@
    "snr": null
   },
   {
-   "audio": "hi-14__BrianDev4__r0__fast",
+   "audio": "hi-14__BrianDev4__r0__phone8k",
    "clip": "hi-14__BrianDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -1073,10 +1073,10 @@
    "snr": null
   },
   {
-   "audio": "hi-16__WilliamDev4__r0__slow",
+   "audio": "hi-16__WilliamDev4__r0__pink10",
    "clip": "hi-16__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "hi-16__AvaDev4__r0",
@@ -1085,10 +1085,10 @@
    "snr": null
   },
   {
-   "audio": "hi-16__AvaDev4__r0__pink10",
+   "audio": "hi-16__AvaDev4__r0__fast",
    "clip": "hi-16__AvaDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "en-02__EmmaDev4__r0",
@@ -1109,9 +1109,9 @@
    "snr": null
   },
   {
-   "audio": "en-02__HyunsuDev4__r0__fast",
+   "audio": "en-02__HyunsuDev4__r0__slow",
    "clip": "en-02__HyunsuDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1121,9 +1121,9 @@
    "snr": null
   },
   {
-   "audio": "en-04__WilliamDev4__r0__slow",
+   "audio": "en-04__WilliamDev4__r0__fast",
    "clip": "en-04__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -1145,9 +1145,9 @@
    "snr": null
   },
   {
-   "audio": "en-06__EmmaDev4__r0__phone8k",
+   "audio": "en-06__EmmaDev4__r0__slow",
    "clip": "en-06__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1157,9 +1157,9 @@
    "snr": null
   },
   {
-   "audio": "en-06__AvaDev4__r0__fast",
+   "audio": "en-06__AvaDev4__r0__phone8k",
    "clip": "en-06__AvaDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -1169,10 +1169,10 @@
    "snr": null
   },
   {
-   "audio": "en-08__WilliamDev4__r0__slow",
+   "audio": "en-08__WilliamDev4__r0__pink10",
    "clip": "en-08__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "en-08__HyunsuDev4__r0",
@@ -1181,10 +1181,10 @@
    "snr": null
   },
   {
-   "audio": "en-08__HyunsuDev4__r0__pink10",
+   "audio": "en-08__HyunsuDev4__r0__fast",
    "clip": "en-08__HyunsuDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "en-10__EmmaDev4__r0",
@@ -1205,9 +1205,9 @@
    "snr": null
   },
   {
-   "audio": "en-10__BrianDev4__r0__fast",
+   "audio": "en-10__BrianDev4__r0__slow",
    "clip": "en-10__BrianDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1217,9 +1217,9 @@
    "snr": null
   },
   {
-   "audio": "en-12__WilliamDev4__r0__slow",
+   "audio": "en-12__WilliamDev4__r0__fast",
    "clip": "en-12__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -1241,9 +1241,9 @@
    "snr": null
   },
   {
-   "audio": "en-14__EmmaDev4__r0__phone8k",
+   "audio": "en-14__EmmaDev4__r0__slow",
    "clip": "en-14__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1253,9 +1253,9 @@
    "snr": null
   },
   {
-   "audio": "en-14__HyunsuDev4__r0__fast",
+   "audio": "en-14__HyunsuDev4__r0__phone8k",
    "clip": "en-14__HyunsuDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -1265,10 +1265,10 @@
    "snr": null
   },
   {
-   "audio": "en-16__WilliamDev4__r0__slow",
+   "audio": "en-16__WilliamDev4__r0__pink10",
    "clip": "en-16__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "en-16__BrianDev4__r0",
@@ -1277,10 +1277,10 @@
    "snr": null
   },
   {
-   "audio": "en-16__BrianDev4__r0__pink10",
+   "audio": "en-16__BrianDev4__r0__fast",
    "clip": "en-16__BrianDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "bn-02__EmmaDev4__r0",
@@ -1301,9 +1301,9 @@
    "snr": null
   },
   {
-   "audio": "bn-02__AvaDev4__r0__fast",
+   "audio": "bn-02__AvaDev4__r0__slow",
    "clip": "bn-02__AvaDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1313,9 +1313,9 @@
    "snr": null
   },
   {
-   "audio": "bn-04__WilliamDev4__r0__slow",
+   "audio": "bn-04__WilliamDev4__r0__fast",
    "clip": "bn-04__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -1337,9 +1337,9 @@
    "snr": null
   },
   {
-   "audio": "bn-06__EmmaDev4__r0__phone8k",
+   "audio": "bn-06__EmmaDev4__r0__slow",
    "clip": "bn-06__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1349,9 +1349,9 @@
    "snr": null
   },
   {
-   "audio": "bn-06__BrianDev4__r0__fast",
+   "audio": "bn-06__BrianDev4__r0__phone8k",
    "clip": "bn-06__BrianDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -1361,10 +1361,10 @@
    "snr": null
   },
   {
-   "audio": "bn-08__WilliamDev4__r0__slow",
+   "audio": "bn-08__WilliamDev4__r0__pink10",
    "clip": "bn-08__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "bn-08__AvaDev4__r0",
@@ -1373,10 +1373,10 @@
    "snr": null
   },
   {
-   "audio": "bn-08__AvaDev4__r0__pink10",
+   "audio": "bn-08__AvaDev4__r0__fast",
    "clip": "bn-08__AvaDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "bn-10__EmmaDev4__r0",
@@ -1397,9 +1397,9 @@
    "snr": null
   },
   {
-   "audio": "bn-10__HyunsuDev4__r0__fast",
+   "audio": "bn-10__HyunsuDev4__r0__slow",
    "clip": "bn-10__HyunsuDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1409,9 +1409,9 @@
    "snr": null
   },
   {
-   "audio": "bn-12__WilliamDev4__r0__slow",
+   "audio": "bn-12__WilliamDev4__r0__fast",
    "clip": "bn-12__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -1433,9 +1433,9 @@
    "snr": null
   },
   {
-   "audio": "bn-14__EmmaDev4__r0__phone8k",
+   "audio": "bn-14__EmmaDev4__r0__slow",
    "clip": "bn-14__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1445,9 +1445,9 @@
    "snr": null
   },
   {
-   "audio": "bn-14__AvaDev4__r0__fast",
+   "audio": "bn-14__AvaDev4__r0__phone8k",
    "clip": "bn-14__AvaDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -1457,10 +1457,10 @@
    "snr": null
   },
   {
-   "audio": "bn-16__WilliamDev4__r0__slow",
+   "audio": "bn-16__WilliamDev4__r0__pink10",
    "clip": "bn-16__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "bn-16__HyunsuDev4__r0",
@@ -1469,10 +1469,10 @@
    "snr": null
   },
   {
-   "audio": "bn-16__HyunsuDev4__r0__pink10",
+   "audio": "bn-16__HyunsuDev4__r0__fast",
    "clip": "bn-16__HyunsuDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "ta-02__EmmaDev4__r0",
@@ -1493,9 +1493,9 @@
    "snr": null
   },
   {
-   "audio": "ta-02__BrianDev4__r0__fast",
+   "audio": "ta-02__BrianDev4__r0__slow",
    "clip": "ta-02__BrianDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1505,9 +1505,9 @@
    "snr": null
   },
   {
-   "audio": "ta-04__WilliamDev4__r0__slow",
+   "audio": "ta-04__WilliamDev4__r0__fast",
    "clip": "ta-04__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -1529,9 +1529,9 @@
    "snr": null
   },
   {
-   "audio": "ta-06__EmmaDev4__r0__phone8k",
+   "audio": "ta-06__EmmaDev4__r0__slow",
    "clip": "ta-06__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1541,9 +1541,9 @@
    "snr": null
   },
   {
-   "audio": "ta-06__HyunsuDev4__r0__fast",
+   "audio": "ta-06__HyunsuDev4__r0__phone8k",
    "clip": "ta-06__HyunsuDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -1553,10 +1553,10 @@
    "snr": null
   },
   {
-   "audio": "ta-08__WilliamDev4__r0__slow",
+   "audio": "ta-08__WilliamDev4__r0__pink10",
    "clip": "ta-08__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "ta-08__BrianDev4__r0",
@@ -1565,10 +1565,10 @@
    "snr": null
   },
   {
-   "audio": "ta-08__BrianDev4__r0__pink10",
+   "audio": "ta-08__BrianDev4__r0__fast",
    "clip": "ta-08__BrianDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "ta-10__EmmaDev4__r0",
@@ -1589,9 +1589,9 @@
    "snr": null
   },
   {
-   "audio": "ta-10__AvaDev4__r0__fast",
+   "audio": "ta-10__AvaDev4__r0__slow",
    "clip": "ta-10__AvaDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1601,9 +1601,9 @@
    "snr": null
   },
   {
-   "audio": "ta-12__WilliamDev4__r0__slow",
+   "audio": "ta-12__WilliamDev4__r0__fast",
    "clip": "ta-12__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -1625,9 +1625,9 @@
    "snr": null
   },
   {
-   "audio": "ta-14__EmmaDev4__r0__phone8k",
+   "audio": "ta-14__EmmaDev4__r0__slow",
    "clip": "ta-14__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1637,9 +1637,9 @@
    "snr": null
   },
   {
-   "audio": "ta-14__BrianDev4__r0__fast",
+   "audio": "ta-14__BrianDev4__r0__phone8k",
    "clip": "ta-14__BrianDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -1649,10 +1649,10 @@
    "snr": null
   },
   {
-   "audio": "ta-16__WilliamDev4__r0__slow",
+   "audio": "ta-16__WilliamDev4__r0__pink10",
    "clip": "ta-16__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "ta-16__AvaDev4__r0",
@@ -1661,10 +1661,10 @@
    "snr": null
   },
   {
-   "audio": "ta-16__AvaDev4__r0__pink10",
+   "audio": "ta-16__AvaDev4__r0__fast",
    "clip": "ta-16__AvaDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "te-02__EmmaDev4__r0",
@@ -1685,9 +1685,9 @@
    "snr": null
   },
   {
-   "audio": "te-02__HyunsuDev4__r0__fast",
+   "audio": "te-02__HyunsuDev4__r0__slow",
    "clip": "te-02__HyunsuDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1697,9 +1697,9 @@
    "snr": null
   },
   {
-   "audio": "te-04__WilliamDev4__r0__slow",
+   "audio": "te-04__WilliamDev4__r0__fast",
    "clip": "te-04__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -1721,9 +1721,9 @@
    "snr": null
   },
   {
-   "audio": "te-06__EmmaDev4__r0__phone8k",
+   "audio": "te-06__EmmaDev4__r0__slow",
    "clip": "te-06__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1733,9 +1733,9 @@
    "snr": null
   },
   {
-   "audio": "te-06__AvaDev4__r0__fast",
+   "audio": "te-06__AvaDev4__r0__phone8k",
    "clip": "te-06__AvaDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -1745,10 +1745,10 @@
    "snr": null
   },
   {
-   "audio": "te-08__WilliamDev4__r0__slow",
+   "audio": "te-08__WilliamDev4__r0__pink10",
    "clip": "te-08__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "te-08__HyunsuDev4__r0",
@@ -1757,10 +1757,10 @@
    "snr": null
   },
   {
-   "audio": "te-08__HyunsuDev4__r0__pink10",
+   "audio": "te-08__HyunsuDev4__r0__fast",
    "clip": "te-08__HyunsuDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "te-10__EmmaDev4__r0",
@@ -1781,9 +1781,9 @@
    "snr": null
   },
   {
-   "audio": "te-10__BrianDev4__r0__fast",
+   "audio": "te-10__BrianDev4__r0__slow",
    "clip": "te-10__BrianDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1793,9 +1793,9 @@
    "snr": null
   },
   {
-   "audio": "te-12__WilliamDev4__r0__slow",
+   "audio": "te-12__WilliamDev4__r0__fast",
    "clip": "te-12__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -1817,9 +1817,9 @@
    "snr": null
   },
   {
-   "audio": "te-14__EmmaDev4__r0__phone8k",
+   "audio": "te-14__EmmaDev4__r0__slow",
    "clip": "te-14__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1829,9 +1829,9 @@
    "snr": null
   },
   {
-   "audio": "te-14__HyunsuDev4__r0__fast",
+   "audio": "te-14__HyunsuDev4__r0__phone8k",
    "clip": "te-14__HyunsuDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -1841,10 +1841,10 @@
    "snr": null
   },
   {
-   "audio": "te-16__WilliamDev4__r0__slow",
+   "audio": "te-16__WilliamDev4__r0__pink10",
    "clip": "te-16__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "te-16__BrianDev4__r0",
@@ -1853,10 +1853,10 @@
    "snr": null
   },
   {
-   "audio": "te-16__BrianDev4__r0__pink10",
+   "audio": "te-16__BrianDev4__r0__fast",
    "clip": "te-16__BrianDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "mr-02__EmmaDev4__r0",
@@ -1877,9 +1877,9 @@
    "snr": null
   },
   {
-   "audio": "mr-02__AvaDev4__r0__fast",
+   "audio": "mr-02__AvaDev4__r0__slow",
    "clip": "mr-02__AvaDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1889,9 +1889,9 @@
    "snr": null
   },
   {
-   "audio": "mr-04__WilliamDev4__r0__slow",
+   "audio": "mr-04__WilliamDev4__r0__fast",
    "clip": "mr-04__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -1913,9 +1913,9 @@
    "snr": null
   },
   {
-   "audio": "mr-06__EmmaDev4__r0__phone8k",
+   "audio": "mr-06__EmmaDev4__r0__slow",
    "clip": "mr-06__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1925,9 +1925,9 @@
    "snr": null
   },
   {
-   "audio": "mr-06__BrianDev4__r0__fast",
+   "audio": "mr-06__BrianDev4__r0__phone8k",
    "clip": "mr-06__BrianDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -1937,10 +1937,10 @@
    "snr": null
   },
   {
-   "audio": "mr-08__WilliamDev4__r0__slow",
+   "audio": "mr-08__WilliamDev4__r0__pink10",
    "clip": "mr-08__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "mr-08__AvaDev4__r0",
@@ -1949,10 +1949,10 @@
    "snr": null
   },
   {
-   "audio": "mr-08__AvaDev4__r0__pink10",
+   "audio": "mr-08__AvaDev4__r0__fast",
    "clip": "mr-08__AvaDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "mr-10__EmmaDev4__r0",
@@ -1973,9 +1973,9 @@
    "snr": null
   },
   {
-   "audio": "mr-10__HyunsuDev4__r0__fast",
+   "audio": "mr-10__HyunsuDev4__r0__slow",
    "clip": "mr-10__HyunsuDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -1985,9 +1985,9 @@
    "snr": null
   },
   {
-   "audio": "mr-12__WilliamDev4__r0__slow",
+   "audio": "mr-12__WilliamDev4__r0__fast",
    "clip": "mr-12__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -2009,9 +2009,9 @@
    "snr": null
   },
   {
-   "audio": "mr-14__EmmaDev4__r0__phone8k",
+   "audio": "mr-14__EmmaDev4__r0__slow",
    "clip": "mr-14__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -2021,9 +2021,9 @@
    "snr": null
   },
   {
-   "audio": "mr-14__AvaDev4__r0__fast",
+   "audio": "mr-14__AvaDev4__r0__phone8k",
    "clip": "mr-14__AvaDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -2033,10 +2033,10 @@
    "snr": null
   },
   {
-   "audio": "mr-16__WilliamDev4__r0__slow",
+   "audio": "mr-16__WilliamDev4__r0__pink10",
    "clip": "mr-16__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "mr-16__HyunsuDev4__r0",
@@ -2045,10 +2045,10 @@
    "snr": null
   },
   {
-   "audio": "mr-16__HyunsuDev4__r0__pink10",
+   "audio": "mr-16__HyunsuDev4__r0__fast",
    "clip": "mr-16__HyunsuDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "kn-02__EmmaDev4__r0",
@@ -2069,9 +2069,9 @@
    "snr": null
   },
   {
-   "audio": "kn-02__BrianDev4__r0__fast",
+   "audio": "kn-02__BrianDev4__r0__slow",
    "clip": "kn-02__BrianDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -2081,9 +2081,9 @@
    "snr": null
   },
   {
-   "audio": "kn-04__WilliamDev4__r0__slow",
+   "audio": "kn-04__WilliamDev4__r0__fast",
    "clip": "kn-04__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -2105,9 +2105,9 @@
    "snr": null
   },
   {
-   "audio": "kn-06__EmmaDev4__r0__phone8k",
+   "audio": "kn-06__EmmaDev4__r0__slow",
    "clip": "kn-06__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -2117,9 +2117,9 @@
    "snr": null
   },
   {
-   "audio": "kn-06__HyunsuDev4__r0__fast",
+   "audio": "kn-06__HyunsuDev4__r0__phone8k",
    "clip": "kn-06__HyunsuDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -2129,10 +2129,10 @@
    "snr": null
   },
   {
-   "audio": "kn-08__WilliamDev4__r0__slow",
+   "audio": "kn-08__WilliamDev4__r0__pink10",
    "clip": "kn-08__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "kn-08__BrianDev4__r0",
@@ -2141,10 +2141,10 @@
    "snr": null
   },
   {
-   "audio": "kn-08__BrianDev4__r0__pink10",
+   "audio": "kn-08__BrianDev4__r0__fast",
    "clip": "kn-08__BrianDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   },
   {
    "audio": "kn-10__EmmaDev4__r0",
@@ -2165,9 +2165,9 @@
    "snr": null
   },
   {
-   "audio": "kn-10__AvaDev4__r0__fast",
+   "audio": "kn-10__AvaDev4__r0__slow",
    "clip": "kn-10__AvaDev4__r0",
-   "noise": "fast",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -2177,9 +2177,9 @@
    "snr": null
   },
   {
-   "audio": "kn-12__WilliamDev4__r0__slow",
+   "audio": "kn-12__WilliamDev4__r0__fast",
    "clip": "kn-12__WilliamDev4__r0",
-   "noise": "slow",
+   "noise": "fast",
    "snr": null
   },
   {
@@ -2201,9 +2201,9 @@
    "snr": null
   },
   {
-   "audio": "kn-14__EmmaDev4__r0__phone8k",
+   "audio": "kn-14__EmmaDev4__r0__slow",
    "clip": "kn-14__EmmaDev4__r0",
-   "noise": "phone8k",
+   "noise": "slow",
    "snr": null
   },
   {
@@ -2213,9 +2213,9 @@
    "snr": null
   },
   {
-   "audio": "kn-14__BrianDev4__r0__fast",
+   "audio": "kn-14__BrianDev4__r0__phone8k",
    "clip": "kn-14__BrianDev4__r0",
-   "noise": "fast",
+   "noise": "phone8k",
    "snr": null
   },
   {
@@ -2225,10 +2225,10 @@
    "snr": null
   },
   {
-   "audio": "kn-16__WilliamDev4__r0__slow",
+   "audio": "kn-16__WilliamDev4__r0__pink10",
    "clip": "kn-16__WilliamDev4__r0",
-   "noise": "slow",
-   "snr": null
+   "noise": "pink10",
+   "snr": 10
   },
   {
    "audio": "kn-16__AvaDev4__r0",
@@ -2237,10 +2237,10 @@
    "snr": null
   },
   {
-   "audio": "kn-16__AvaDev4__r0__pink10",
+   "audio": "kn-16__AvaDev4__r0__fast",
    "clip": "kn-16__AvaDev4__r0",
-   "noise": "pink10",
-   "snr": 10
+   "noise": "fast",
+   "snr": null
   }
  ],
  "jobs": [
@@ -2272,8 +2272,8 @@
    "half": "B"
   },
   {
-   "tid": "hi-02__BrianDev4__r0__fast__hi",
-   "audio": "hi-02__BrianDev4__r0__fast",
+   "tid": "hi-02__BrianDev4__r0__slow__hi",
+   "audio": "hi-02__BrianDev4__r0__slow",
    "case": "hi-02",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2290,8 +2290,8 @@
    "half": "A"
   },
   {
-   "tid": "hi-04__WilliamDev4__r0__slow__hi",
-   "audio": "hi-04__WilliamDev4__r0__slow",
+   "tid": "hi-04__WilliamDev4__r0__fast__hi",
+   "audio": "hi-04__WilliamDev4__r0__fast",
    "case": "hi-04",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2326,8 +2326,8 @@
    "half": "A"
   },
   {
-   "tid": "hi-06__EmmaDev4__r0__phone8k__hi",
-   "audio": "hi-06__EmmaDev4__r0__phone8k",
+   "tid": "hi-06__EmmaDev4__r0__slow__hi",
+   "audio": "hi-06__EmmaDev4__r0__slow",
    "case": "hi-06",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2344,8 +2344,8 @@
    "half": "B"
   },
   {
-   "tid": "hi-06__HyunsuDev4__r0__fast__hi",
-   "audio": "hi-06__HyunsuDev4__r0__fast",
+   "tid": "hi-06__HyunsuDev4__r0__phone8k__hi",
+   "audio": "hi-06__HyunsuDev4__r0__phone8k",
    "case": "hi-06",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2362,8 +2362,8 @@
    "half": "A"
   },
   {
-   "tid": "hi-08__WilliamDev4__r0__slow__hi",
-   "audio": "hi-08__WilliamDev4__r0__slow",
+   "tid": "hi-08__WilliamDev4__r0__pink10__hi",
+   "audio": "hi-08__WilliamDev4__r0__pink10",
    "case": "hi-08",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2380,8 +2380,8 @@
    "half": "B"
   },
   {
-   "tid": "hi-08__BrianDev4__r0__pink10__hi",
-   "audio": "hi-08__BrianDev4__r0__pink10",
+   "tid": "hi-08__BrianDev4__r0__fast__hi",
+   "audio": "hi-08__BrianDev4__r0__fast",
    "case": "hi-08",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2416,8 +2416,8 @@
    "half": "B"
   },
   {
-   "tid": "hi-10__AvaDev4__r0__fast__hi",
-   "audio": "hi-10__AvaDev4__r0__fast",
+   "tid": "hi-10__AvaDev4__r0__slow__hi",
+   "audio": "hi-10__AvaDev4__r0__slow",
    "case": "hi-10",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2434,8 +2434,8 @@
    "half": "A"
   },
   {
-   "tid": "hi-12__WilliamDev4__r0__slow__hi",
-   "audio": "hi-12__WilliamDev4__r0__slow",
+   "tid": "hi-12__WilliamDev4__r0__fast__hi",
+   "audio": "hi-12__WilliamDev4__r0__fast",
    "case": "hi-12",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2470,8 +2470,8 @@
    "half": "A"
   },
   {
-   "tid": "hi-14__EmmaDev4__r0__phone8k__hi",
-   "audio": "hi-14__EmmaDev4__r0__phone8k",
+   "tid": "hi-14__EmmaDev4__r0__slow__hi",
+   "audio": "hi-14__EmmaDev4__r0__slow",
    "case": "hi-14",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2488,8 +2488,8 @@
    "half": "B"
   },
   {
-   "tid": "hi-14__BrianDev4__r0__fast__hi",
-   "audio": "hi-14__BrianDev4__r0__fast",
+   "tid": "hi-14__BrianDev4__r0__phone8k__hi",
+   "audio": "hi-14__BrianDev4__r0__phone8k",
    "case": "hi-14",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2506,8 +2506,8 @@
    "half": "A"
   },
   {
-   "tid": "hi-16__WilliamDev4__r0__slow__hi",
-   "audio": "hi-16__WilliamDev4__r0__slow",
+   "tid": "hi-16__WilliamDev4__r0__pink10__hi",
+   "audio": "hi-16__WilliamDev4__r0__pink10",
    "case": "hi-16",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2524,8 +2524,8 @@
    "half": "B"
   },
   {
-   "tid": "hi-16__AvaDev4__r0__pink10__hi",
-   "audio": "hi-16__AvaDev4__r0__pink10",
+   "tid": "hi-16__AvaDev4__r0__fast__hi",
+   "audio": "hi-16__AvaDev4__r0__fast",
    "case": "hi-16",
    "lang": "hi",
    "asr_lang": "<|hi|>",
@@ -2560,8 +2560,8 @@
    "half": "B"
   },
   {
-   "tid": "en-02__HyunsuDev4__r0__fast__en",
-   "audio": "en-02__HyunsuDev4__r0__fast",
+   "tid": "en-02__HyunsuDev4__r0__slow__en",
+   "audio": "en-02__HyunsuDev4__r0__slow",
    "case": "en-02",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2578,8 +2578,8 @@
    "half": "A"
   },
   {
-   "tid": "en-04__WilliamDev4__r0__slow__en",
-   "audio": "en-04__WilliamDev4__r0__slow",
+   "tid": "en-04__WilliamDev4__r0__fast__en",
+   "audio": "en-04__WilliamDev4__r0__fast",
    "case": "en-04",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2614,8 +2614,8 @@
    "half": "A"
   },
   {
-   "tid": "en-06__EmmaDev4__r0__phone8k__en",
-   "audio": "en-06__EmmaDev4__r0__phone8k",
+   "tid": "en-06__EmmaDev4__r0__slow__en",
+   "audio": "en-06__EmmaDev4__r0__slow",
    "case": "en-06",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2632,8 +2632,8 @@
    "half": "B"
   },
   {
-   "tid": "en-06__AvaDev4__r0__fast__en",
-   "audio": "en-06__AvaDev4__r0__fast",
+   "tid": "en-06__AvaDev4__r0__phone8k__en",
+   "audio": "en-06__AvaDev4__r0__phone8k",
    "case": "en-06",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2650,8 +2650,8 @@
    "half": "A"
   },
   {
-   "tid": "en-08__WilliamDev4__r0__slow__en",
-   "audio": "en-08__WilliamDev4__r0__slow",
+   "tid": "en-08__WilliamDev4__r0__pink10__en",
+   "audio": "en-08__WilliamDev4__r0__pink10",
    "case": "en-08",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2668,8 +2668,8 @@
    "half": "B"
   },
   {
-   "tid": "en-08__HyunsuDev4__r0__pink10__en",
-   "audio": "en-08__HyunsuDev4__r0__pink10",
+   "tid": "en-08__HyunsuDev4__r0__fast__en",
+   "audio": "en-08__HyunsuDev4__r0__fast",
    "case": "en-08",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2704,8 +2704,8 @@
    "half": "B"
   },
   {
-   "tid": "en-10__BrianDev4__r0__fast__en",
-   "audio": "en-10__BrianDev4__r0__fast",
+   "tid": "en-10__BrianDev4__r0__slow__en",
+   "audio": "en-10__BrianDev4__r0__slow",
    "case": "en-10",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2722,8 +2722,8 @@
    "half": "A"
   },
   {
-   "tid": "en-12__WilliamDev4__r0__slow__en",
-   "audio": "en-12__WilliamDev4__r0__slow",
+   "tid": "en-12__WilliamDev4__r0__fast__en",
+   "audio": "en-12__WilliamDev4__r0__fast",
    "case": "en-12",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2758,8 +2758,8 @@
    "half": "A"
   },
   {
-   "tid": "en-14__EmmaDev4__r0__phone8k__en",
-   "audio": "en-14__EmmaDev4__r0__phone8k",
+   "tid": "en-14__EmmaDev4__r0__slow__en",
+   "audio": "en-14__EmmaDev4__r0__slow",
    "case": "en-14",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2776,8 +2776,8 @@
    "half": "B"
   },
   {
-   "tid": "en-14__HyunsuDev4__r0__fast__en",
-   "audio": "en-14__HyunsuDev4__r0__fast",
+   "tid": "en-14__HyunsuDev4__r0__phone8k__en",
+   "audio": "en-14__HyunsuDev4__r0__phone8k",
    "case": "en-14",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2794,8 +2794,8 @@
    "half": "A"
   },
   {
-   "tid": "en-16__WilliamDev4__r0__slow__en",
-   "audio": "en-16__WilliamDev4__r0__slow",
+   "tid": "en-16__WilliamDev4__r0__pink10__en",
+   "audio": "en-16__WilliamDev4__r0__pink10",
    "case": "en-16",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2812,8 +2812,8 @@
    "half": "B"
   },
   {
-   "tid": "en-16__BrianDev4__r0__pink10__en",
-   "audio": "en-16__BrianDev4__r0__pink10",
+   "tid": "en-16__BrianDev4__r0__fast__en",
+   "audio": "en-16__BrianDev4__r0__fast",
    "case": "en-16",
    "lang": "en",
    "asr_lang": "<|en|>",
@@ -2848,8 +2848,8 @@
    "half": "B"
   },
   {
-   "tid": "bn-02__AvaDev4__r0__fast__bn",
-   "audio": "bn-02__AvaDev4__r0__fast",
+   "tid": "bn-02__AvaDev4__r0__slow__bn",
+   "audio": "bn-02__AvaDev4__r0__slow",
    "case": "bn-02",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -2866,8 +2866,8 @@
    "half": "A"
   },
   {
-   "tid": "bn-04__WilliamDev4__r0__slow__bn",
-   "audio": "bn-04__WilliamDev4__r0__slow",
+   "tid": "bn-04__WilliamDev4__r0__fast__bn",
+   "audio": "bn-04__WilliamDev4__r0__fast",
    "case": "bn-04",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -2902,8 +2902,8 @@
    "half": "A"
   },
   {
-   "tid": "bn-06__EmmaDev4__r0__phone8k__bn",
-   "audio": "bn-06__EmmaDev4__r0__phone8k",
+   "tid": "bn-06__EmmaDev4__r0__slow__bn",
+   "audio": "bn-06__EmmaDev4__r0__slow",
    "case": "bn-06",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -2920,8 +2920,8 @@
    "half": "B"
   },
   {
-   "tid": "bn-06__BrianDev4__r0__fast__bn",
-   "audio": "bn-06__BrianDev4__r0__fast",
+   "tid": "bn-06__BrianDev4__r0__phone8k__bn",
+   "audio": "bn-06__BrianDev4__r0__phone8k",
    "case": "bn-06",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -2938,8 +2938,8 @@
    "half": "A"
   },
   {
-   "tid": "bn-08__WilliamDev4__r0__slow__bn",
-   "audio": "bn-08__WilliamDev4__r0__slow",
+   "tid": "bn-08__WilliamDev4__r0__pink10__bn",
+   "audio": "bn-08__WilliamDev4__r0__pink10",
    "case": "bn-08",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -2956,8 +2956,8 @@
    "half": "B"
   },
   {
-   "tid": "bn-08__AvaDev4__r0__pink10__bn",
-   "audio": "bn-08__AvaDev4__r0__pink10",
+   "tid": "bn-08__AvaDev4__r0__fast__bn",
+   "audio": "bn-08__AvaDev4__r0__fast",
    "case": "bn-08",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -2992,8 +2992,8 @@
    "half": "B"
   },
   {
-   "tid": "bn-10__HyunsuDev4__r0__fast__bn",
-   "audio": "bn-10__HyunsuDev4__r0__fast",
+   "tid": "bn-10__HyunsuDev4__r0__slow__bn",
+   "audio": "bn-10__HyunsuDev4__r0__slow",
    "case": "bn-10",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -3010,8 +3010,8 @@
    "half": "A"
   },
   {
-   "tid": "bn-12__WilliamDev4__r0__slow__bn",
-   "audio": "bn-12__WilliamDev4__r0__slow",
+   "tid": "bn-12__WilliamDev4__r0__fast__bn",
+   "audio": "bn-12__WilliamDev4__r0__fast",
    "case": "bn-12",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -3046,8 +3046,8 @@
    "half": "A"
   },
   {
-   "tid": "bn-14__EmmaDev4__r0__phone8k__bn",
-   "audio": "bn-14__EmmaDev4__r0__phone8k",
+   "tid": "bn-14__EmmaDev4__r0__slow__bn",
+   "audio": "bn-14__EmmaDev4__r0__slow",
    "case": "bn-14",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -3064,8 +3064,8 @@
    "half": "B"
   },
   {
-   "tid": "bn-14__AvaDev4__r0__fast__bn",
-   "audio": "bn-14__AvaDev4__r0__fast",
+   "tid": "bn-14__AvaDev4__r0__phone8k__bn",
+   "audio": "bn-14__AvaDev4__r0__phone8k",
    "case": "bn-14",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -3082,8 +3082,8 @@
    "half": "A"
   },
   {
-   "tid": "bn-16__WilliamDev4__r0__slow__bn",
-   "audio": "bn-16__WilliamDev4__r0__slow",
+   "tid": "bn-16__WilliamDev4__r0__pink10__bn",
+   "audio": "bn-16__WilliamDev4__r0__pink10",
    "case": "bn-16",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -3100,8 +3100,8 @@
    "half": "B"
   },
   {
-   "tid": "bn-16__HyunsuDev4__r0__pink10__bn",
-   "audio": "bn-16__HyunsuDev4__r0__pink10",
+   "tid": "bn-16__HyunsuDev4__r0__fast__bn",
+   "audio": "bn-16__HyunsuDev4__r0__fast",
    "case": "bn-16",
    "lang": "bn",
    "asr_lang": "<|bn|>",
@@ -3136,8 +3136,8 @@
    "half": "B"
   },
   {
-   "tid": "ta-02__BrianDev4__r0__fast__ta",
-   "audio": "ta-02__BrianDev4__r0__fast",
+   "tid": "ta-02__BrianDev4__r0__slow__ta",
+   "audio": "ta-02__BrianDev4__r0__slow",
    "case": "ta-02",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3154,8 +3154,8 @@
    "half": "A"
   },
   {
-   "tid": "ta-04__WilliamDev4__r0__slow__ta",
-   "audio": "ta-04__WilliamDev4__r0__slow",
+   "tid": "ta-04__WilliamDev4__r0__fast__ta",
+   "audio": "ta-04__WilliamDev4__r0__fast",
    "case": "ta-04",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3190,8 +3190,8 @@
    "half": "A"
   },
   {
-   "tid": "ta-06__EmmaDev4__r0__phone8k__ta",
-   "audio": "ta-06__EmmaDev4__r0__phone8k",
+   "tid": "ta-06__EmmaDev4__r0__slow__ta",
+   "audio": "ta-06__EmmaDev4__r0__slow",
    "case": "ta-06",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3208,8 +3208,8 @@
    "half": "B"
   },
   {
-   "tid": "ta-06__HyunsuDev4__r0__fast__ta",
-   "audio": "ta-06__HyunsuDev4__r0__fast",
+   "tid": "ta-06__HyunsuDev4__r0__phone8k__ta",
+   "audio": "ta-06__HyunsuDev4__r0__phone8k",
    "case": "ta-06",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3226,8 +3226,8 @@
    "half": "A"
   },
   {
-   "tid": "ta-08__WilliamDev4__r0__slow__ta",
-   "audio": "ta-08__WilliamDev4__r0__slow",
+   "tid": "ta-08__WilliamDev4__r0__pink10__ta",
+   "audio": "ta-08__WilliamDev4__r0__pink10",
    "case": "ta-08",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3244,8 +3244,8 @@
    "half": "B"
   },
   {
-   "tid": "ta-08__BrianDev4__r0__pink10__ta",
-   "audio": "ta-08__BrianDev4__r0__pink10",
+   "tid": "ta-08__BrianDev4__r0__fast__ta",
+   "audio": "ta-08__BrianDev4__r0__fast",
    "case": "ta-08",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3280,8 +3280,8 @@
    "half": "B"
   },
   {
-   "tid": "ta-10__AvaDev4__r0__fast__ta",
-   "audio": "ta-10__AvaDev4__r0__fast",
+   "tid": "ta-10__AvaDev4__r0__slow__ta",
+   "audio": "ta-10__AvaDev4__r0__slow",
    "case": "ta-10",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3298,8 +3298,8 @@
    "half": "A"
   },
   {
-   "tid": "ta-12__WilliamDev4__r0__slow__ta",
-   "audio": "ta-12__WilliamDev4__r0__slow",
+   "tid": "ta-12__WilliamDev4__r0__fast__ta",
+   "audio": "ta-12__WilliamDev4__r0__fast",
    "case": "ta-12",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3334,8 +3334,8 @@
    "half": "A"
   },
   {
-   "tid": "ta-14__EmmaDev4__r0__phone8k__ta",
-   "audio": "ta-14__EmmaDev4__r0__phone8k",
+   "tid": "ta-14__EmmaDev4__r0__slow__ta",
+   "audio": "ta-14__EmmaDev4__r0__slow",
    "case": "ta-14",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3352,8 +3352,8 @@
    "half": "B"
   },
   {
-   "tid": "ta-14__BrianDev4__r0__fast__ta",
-   "audio": "ta-14__BrianDev4__r0__fast",
+   "tid": "ta-14__BrianDev4__r0__phone8k__ta",
+   "audio": "ta-14__BrianDev4__r0__phone8k",
    "case": "ta-14",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3370,8 +3370,8 @@
    "half": "A"
   },
   {
-   "tid": "ta-16__WilliamDev4__r0__slow__ta",
-   "audio": "ta-16__WilliamDev4__r0__slow",
+   "tid": "ta-16__WilliamDev4__r0__pink10__ta",
+   "audio": "ta-16__WilliamDev4__r0__pink10",
    "case": "ta-16",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3388,8 +3388,8 @@
    "half": "B"
   },
   {
-   "tid": "ta-16__AvaDev4__r0__pink10__ta",
-   "audio": "ta-16__AvaDev4__r0__pink10",
+   "tid": "ta-16__AvaDev4__r0__fast__ta",
+   "audio": "ta-16__AvaDev4__r0__fast",
    "case": "ta-16",
    "lang": "ta",
    "asr_lang": "<|ta|>",
@@ -3424,8 +3424,8 @@
    "half": "B"
   },
   {
-   "tid": "te-02__HyunsuDev4__r0__fast__te",
-   "audio": "te-02__HyunsuDev4__r0__fast",
+   "tid": "te-02__HyunsuDev4__r0__slow__te",
+   "audio": "te-02__HyunsuDev4__r0__slow",
    "case": "te-02",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3442,8 +3442,8 @@
    "half": "A"
   },
   {
-   "tid": "te-04__WilliamDev4__r0__slow__te",
-   "audio": "te-04__WilliamDev4__r0__slow",
+   "tid": "te-04__WilliamDev4__r0__fast__te",
+   "audio": "te-04__WilliamDev4__r0__fast",
    "case": "te-04",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3478,8 +3478,8 @@
    "half": "A"
   },
   {
-   "tid": "te-06__EmmaDev4__r0__phone8k__te",
-   "audio": "te-06__EmmaDev4__r0__phone8k",
+   "tid": "te-06__EmmaDev4__r0__slow__te",
+   "audio": "te-06__EmmaDev4__r0__slow",
    "case": "te-06",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3496,8 +3496,8 @@
    "half": "B"
   },
   {
-   "tid": "te-06__AvaDev4__r0__fast__te",
-   "audio": "te-06__AvaDev4__r0__fast",
+   "tid": "te-06__AvaDev4__r0__phone8k__te",
+   "audio": "te-06__AvaDev4__r0__phone8k",
    "case": "te-06",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3514,8 +3514,8 @@
    "half": "A"
   },
   {
-   "tid": "te-08__WilliamDev4__r0__slow__te",
-   "audio": "te-08__WilliamDev4__r0__slow",
+   "tid": "te-08__WilliamDev4__r0__pink10__te",
+   "audio": "te-08__WilliamDev4__r0__pink10",
    "case": "te-08",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3532,8 +3532,8 @@
    "half": "B"
   },
   {
-   "tid": "te-08__HyunsuDev4__r0__pink10__te",
-   "audio": "te-08__HyunsuDev4__r0__pink10",
+   "tid": "te-08__HyunsuDev4__r0__fast__te",
+   "audio": "te-08__HyunsuDev4__r0__fast",
    "case": "te-08",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3568,8 +3568,8 @@
    "half": "B"
   },
   {
-   "tid": "te-10__BrianDev4__r0__fast__te",
-   "audio": "te-10__BrianDev4__r0__fast",
+   "tid": "te-10__BrianDev4__r0__slow__te",
+   "audio": "te-10__BrianDev4__r0__slow",
    "case": "te-10",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3586,8 +3586,8 @@
    "half": "A"
   },
   {
-   "tid": "te-12__WilliamDev4__r0__slow__te",
-   "audio": "te-12__WilliamDev4__r0__slow",
+   "tid": "te-12__WilliamDev4__r0__fast__te",
+   "audio": "te-12__WilliamDev4__r0__fast",
    "case": "te-12",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3622,8 +3622,8 @@
    "half": "A"
   },
   {
-   "tid": "te-14__EmmaDev4__r0__phone8k__te",
-   "audio": "te-14__EmmaDev4__r0__phone8k",
+   "tid": "te-14__EmmaDev4__r0__slow__te",
+   "audio": "te-14__EmmaDev4__r0__slow",
    "case": "te-14",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3640,8 +3640,8 @@
    "half": "B"
   },
   {
-   "tid": "te-14__HyunsuDev4__r0__fast__te",
-   "audio": "te-14__HyunsuDev4__r0__fast",
+   "tid": "te-14__HyunsuDev4__r0__phone8k__te",
+   "audio": "te-14__HyunsuDev4__r0__phone8k",
    "case": "te-14",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3658,8 +3658,8 @@
    "half": "A"
   },
   {
-   "tid": "te-16__WilliamDev4__r0__slow__te",
-   "audio": "te-16__WilliamDev4__r0__slow",
+   "tid": "te-16__WilliamDev4__r0__pink10__te",
+   "audio": "te-16__WilliamDev4__r0__pink10",
    "case": "te-16",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3676,8 +3676,8 @@
    "half": "B"
   },
   {
-   "tid": "te-16__BrianDev4__r0__pink10__te",
-   "audio": "te-16__BrianDev4__r0__pink10",
+   "tid": "te-16__BrianDev4__r0__fast__te",
+   "audio": "te-16__BrianDev4__r0__fast",
    "case": "te-16",
    "lang": "te",
    "asr_lang": "<|te|>",
@@ -3712,8 +3712,8 @@
    "half": "B"
   },
   {
-   "tid": "mr-02__AvaDev4__r0__fast__mr",
-   "audio": "mr-02__AvaDev4__r0__fast",
+   "tid": "mr-02__AvaDev4__r0__slow__mr",
+   "audio": "mr-02__AvaDev4__r0__slow",
    "case": "mr-02",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3730,8 +3730,8 @@
    "half": "A"
   },
   {
-   "tid": "mr-04__WilliamDev4__r0__slow__mr",
-   "audio": "mr-04__WilliamDev4__r0__slow",
+   "tid": "mr-04__WilliamDev4__r0__fast__mr",
+   "audio": "mr-04__WilliamDev4__r0__fast",
    "case": "mr-04",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3766,8 +3766,8 @@
    "half": "A"
   },
   {
-   "tid": "mr-06__EmmaDev4__r0__phone8k__mr",
-   "audio": "mr-06__EmmaDev4__r0__phone8k",
+   "tid": "mr-06__EmmaDev4__r0__slow__mr",
+   "audio": "mr-06__EmmaDev4__r0__slow",
    "case": "mr-06",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3784,8 +3784,8 @@
    "half": "B"
   },
   {
-   "tid": "mr-06__BrianDev4__r0__fast__mr",
-   "audio": "mr-06__BrianDev4__r0__fast",
+   "tid": "mr-06__BrianDev4__r0__phone8k__mr",
+   "audio": "mr-06__BrianDev4__r0__phone8k",
    "case": "mr-06",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3802,8 +3802,8 @@
    "half": "A"
   },
   {
-   "tid": "mr-08__WilliamDev4__r0__slow__mr",
-   "audio": "mr-08__WilliamDev4__r0__slow",
+   "tid": "mr-08__WilliamDev4__r0__pink10__mr",
+   "audio": "mr-08__WilliamDev4__r0__pink10",
    "case": "mr-08",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3820,8 +3820,8 @@
    "half": "B"
   },
   {
-   "tid": "mr-08__AvaDev4__r0__pink10__mr",
-   "audio": "mr-08__AvaDev4__r0__pink10",
+   "tid": "mr-08__AvaDev4__r0__fast__mr",
+   "audio": "mr-08__AvaDev4__r0__fast",
    "case": "mr-08",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3856,8 +3856,8 @@
    "half": "B"
   },
   {
-   "tid": "mr-10__HyunsuDev4__r0__fast__mr",
-   "audio": "mr-10__HyunsuDev4__r0__fast",
+   "tid": "mr-10__HyunsuDev4__r0__slow__mr",
+   "audio": "mr-10__HyunsuDev4__r0__slow",
    "case": "mr-10",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3874,8 +3874,8 @@
    "half": "A"
   },
   {
-   "tid": "mr-12__WilliamDev4__r0__slow__mr",
-   "audio": "mr-12__WilliamDev4__r0__slow",
+   "tid": "mr-12__WilliamDev4__r0__fast__mr",
+   "audio": "mr-12__WilliamDev4__r0__fast",
    "case": "mr-12",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3910,8 +3910,8 @@
    "half": "A"
   },
   {
-   "tid": "mr-14__EmmaDev4__r0__phone8k__mr",
-   "audio": "mr-14__EmmaDev4__r0__phone8k",
+   "tid": "mr-14__EmmaDev4__r0__slow__mr",
+   "audio": "mr-14__EmmaDev4__r0__slow",
    "case": "mr-14",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3928,8 +3928,8 @@
    "half": "B"
   },
   {
-   "tid": "mr-14__AvaDev4__r0__fast__mr",
-   "audio": "mr-14__AvaDev4__r0__fast",
+   "tid": "mr-14__AvaDev4__r0__phone8k__mr",
+   "audio": "mr-14__AvaDev4__r0__phone8k",
    "case": "mr-14",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3946,8 +3946,8 @@
    "half": "A"
   },
   {
-   "tid": "mr-16__WilliamDev4__r0__slow__mr",
-   "audio": "mr-16__WilliamDev4__r0__slow",
+   "tid": "mr-16__WilliamDev4__r0__pink10__mr",
+   "audio": "mr-16__WilliamDev4__r0__pink10",
    "case": "mr-16",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -3964,8 +3964,8 @@
    "half": "B"
   },
   {
-   "tid": "mr-16__HyunsuDev4__r0__pink10__mr",
-   "audio": "mr-16__HyunsuDev4__r0__pink10",
+   "tid": "mr-16__HyunsuDev4__r0__fast__mr",
+   "audio": "mr-16__HyunsuDev4__r0__fast",
    "case": "mr-16",
    "lang": "mr",
    "asr_lang": "<|mr|>",
@@ -4000,8 +4000,8 @@
    "half": "B"
   },
   {
-   "tid": "kn-02__BrianDev4__r0__fast__kn",
-   "audio": "kn-02__BrianDev4__r0__fast",
+   "tid": "kn-02__BrianDev4__r0__slow__kn",
+   "audio": "kn-02__BrianDev4__r0__slow",
    "case": "kn-02",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4018,8 +4018,8 @@
    "half": "A"
   },
   {
-   "tid": "kn-04__WilliamDev4__r0__slow__kn",
-   "audio": "kn-04__WilliamDev4__r0__slow",
+   "tid": "kn-04__WilliamDev4__r0__fast__kn",
+   "audio": "kn-04__WilliamDev4__r0__fast",
    "case": "kn-04",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4054,8 +4054,8 @@
    "half": "A"
   },
   {
-   "tid": "kn-06__EmmaDev4__r0__phone8k__kn",
-   "audio": "kn-06__EmmaDev4__r0__phone8k",
+   "tid": "kn-06__EmmaDev4__r0__slow__kn",
+   "audio": "kn-06__EmmaDev4__r0__slow",
    "case": "kn-06",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4072,8 +4072,8 @@
    "half": "B"
   },
   {
-   "tid": "kn-06__HyunsuDev4__r0__fast__kn",
-   "audio": "kn-06__HyunsuDev4__r0__fast",
+   "tid": "kn-06__HyunsuDev4__r0__phone8k__kn",
+   "audio": "kn-06__HyunsuDev4__r0__phone8k",
    "case": "kn-06",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4090,8 +4090,8 @@
    "half": "A"
   },
   {
-   "tid": "kn-08__WilliamDev4__r0__slow__kn",
-   "audio": "kn-08__WilliamDev4__r0__slow",
+   "tid": "kn-08__WilliamDev4__r0__pink10__kn",
+   "audio": "kn-08__WilliamDev4__r0__pink10",
    "case": "kn-08",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4108,8 +4108,8 @@
    "half": "B"
   },
   {
-   "tid": "kn-08__BrianDev4__r0__pink10__kn",
-   "audio": "kn-08__BrianDev4__r0__pink10",
+   "tid": "kn-08__BrianDev4__r0__fast__kn",
+   "audio": "kn-08__BrianDev4__r0__fast",
    "case": "kn-08",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4144,8 +4144,8 @@
    "half": "B"
   },
   {
-   "tid": "kn-10__AvaDev4__r0__fast__kn",
-   "audio": "kn-10__AvaDev4__r0__fast",
+   "tid": "kn-10__AvaDev4__r0__slow__kn",
+   "audio": "kn-10__AvaDev4__r0__slow",
    "case": "kn-10",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4162,8 +4162,8 @@
    "half": "A"
   },
   {
-   "tid": "kn-12__WilliamDev4__r0__slow__kn",
-   "audio": "kn-12__WilliamDev4__r0__slow",
+   "tid": "kn-12__WilliamDev4__r0__fast__kn",
+   "audio": "kn-12__WilliamDev4__r0__fast",
    "case": "kn-12",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4198,8 +4198,8 @@
    "half": "A"
   },
   {
-   "tid": "kn-14__EmmaDev4__r0__phone8k__kn",
-   "audio": "kn-14__EmmaDev4__r0__phone8k",
+   "tid": "kn-14__EmmaDev4__r0__slow__kn",
+   "audio": "kn-14__EmmaDev4__r0__slow",
    "case": "kn-14",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4216,8 +4216,8 @@
    "half": "B"
   },
   {
-   "tid": "kn-14__BrianDev4__r0__fast__kn",
-   "audio": "kn-14__BrianDev4__r0__fast",
+   "tid": "kn-14__BrianDev4__r0__phone8k__kn",
+   "audio": "kn-14__BrianDev4__r0__phone8k",
    "case": "kn-14",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4234,8 +4234,8 @@
    "half": "A"
   },
   {
-   "tid": "kn-16__WilliamDev4__r0__slow__kn",
-   "audio": "kn-16__WilliamDev4__r0__slow",
+   "tid": "kn-16__WilliamDev4__r0__pink10__kn",
+   "audio": "kn-16__WilliamDev4__r0__pink10",
    "case": "kn-16",
    "lang": "kn",
    "asr_lang": "<|kn|>",
@@ -4252,8 +4252,8 @@
    "half": "B"
   },
   {
-   "tid": "kn-16__AvaDev4__r0__pink10__kn",
-   "audio": "kn-16__AvaDev4__r0__pink10",
+   "tid": "kn-16__AvaDev4__r0__fast__kn",
+   "audio": "kn-16__AvaDev4__r0__fast",
    "case": "kn-16",
    "lang": "kn",
    "asr_lang": "<|kn|>",
