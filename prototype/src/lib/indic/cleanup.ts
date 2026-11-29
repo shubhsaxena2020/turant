@@ -213,6 +213,7 @@ export function marathiRoman(text: string): string {
   t = t.replace(/\bdonon\s+(?=laakh|lakh|hazaar)/gi, 'don ');
   t = t.replace(/\bdid\s+(?=laakh|lakh|hazaar)/gi, 'dedh ');
   t = t.replace(/\b(?:aisi|aishi|ainshi)\s+(?=hazaar|laakh|lakh)/gi, 'assi '); // ऐंशी (80); "aisi" alone is Hindi "such"
+  t = t.replace(/\bmee(?=kotak|hdfc|sbi|axis|icici|canara)/gi, 'mee '); // "Meekotak khaate" = मी कोटक खाते
   t = t.replace(/\badhik\s+(?=laakh|lakh|hazaar)/gi, 'adich '); // अडीच लाख = 2.5 lakh
   t = t.replace(/\bna\s+hi\b/gi, 'naahi'); // नाही ("no") split in two
   t = t.replace(/\bsaa?ha?hazaar\b/gi, 'saha hazaar');

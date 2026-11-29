@@ -122,7 +122,7 @@ export interface BankDef {
 export const BANKS: BankDef[] = [
   { key: 'sbi', name: 'State Bank of India (SBI)', acronyms: ['sbi'], needsBankWord: ['state', 'stet', 'estet'] },
   { key: 'hdfc', name: 'HDFC Bank', acronyms: ['hdfc'], names: ['hechdiefsi', 'aichdiefsi'] },
-  { key: 'icici', name: 'ICICI Bank', acronyms: ['icici'], needsBankWord: ['ici'] }, // "ICI bank": the recogniser drops a syllable
+  { key: 'icici', name: 'ICICI Bank', acronyms: ['icici'], needsBankWord: ['ici', 'aisisi', 'aisisie'] }, // "ICI bank", ಐಸಿಸಿಎ ಬ್ಯಾಂಕ್: the recogniser drops a syllable
   { key: 'axis', name: 'Axis Bank', names: ['aksis', 'eksis', 'aksisa', 'aiksis', 'yaksis'] },
   { key: 'kotak', name: 'Kotak Mahindra Bank', names: ['kotak', 'kotek', 'kottak', 'kotakmahindra'] },
   { key: 'pnb', name: 'Punjab National Bank (PNB)', acronyms: ['pnb'], names: ['panjab', 'punjab', 'panjabnesanal'] },

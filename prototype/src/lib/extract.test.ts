@@ -927,3 +927,11 @@ describe('dev set 5 half A, in-page spellings (round 76)', () => {
     expect(e('நேத்து ராத்திரி எட்டு மணிக்கு கஸ்டமர் கேனு சொல்லி கால் பண்ணாங்க', 'ta-IN').scamType?.value).toBe('fake_customer_care');
   });
 });
+
+describe('dev set 5 half A (round 77)', () => {
+  it('ಐಸಿಸಿಎ ಬ್ಯಾಂಕ್ = ICICI, Tamil பேடியன் = Paytm, Marathi "Meekotak" = मी कोटक', () => {
+    expect(extractFields('ಕರೆ ಬಂತು ಐಸಿಸಿಎ ಬ್ಯಾಂಕ್ನಿಂದ ಹದಿನಾರು ಸಾವಿರ ರೂಪಾಯಿ ಹೋಯಿತು', { now: NOW, lang: 'kn-IN' }).bank?.value).toBe('ICICI Bank');
+    expect(extractFields('பேடியன் மூலமா இருபத்தி அஞ்சாயிரம் ரூபாய் அனுப்பினேன்', { now: NOW, lang: 'ta-IN' }).paymentApp?.value).toBe('Paytm');
+    expect(extractFields('Meekotak khaate ya toon ek laakh aisi hazaar rupe bhar le.', { now: NOW, lang: 'mr-IN' }).bank?.value).toBe('Kotak Mahindra Bank');
+  });
+});
