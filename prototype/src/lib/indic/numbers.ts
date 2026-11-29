@@ -81,7 +81,7 @@ add(7, 'সাত');
 add(8, 'আট');
 add(9, 'নয়', 'নয়'); // not a lone 'ন': a fragment (Whisper splits শুন্ন into 'শুন ন', জন্য into 'জন ন')
 add(10, 'দশ');
-add(11, 'এগারো');
+add(11, 'এগারো', 'এগারু'); // এগারু(টায়): as the recogniser writes it
 add(12, 'বারো');
 add(13, 'তেরো');
 add(14, 'চোদ্দ', 'চৌদ্দ');
@@ -108,14 +108,14 @@ add(47, 'সাতচল্লিশ');
 add(50, 'পঞ্চাশ');
 add(60, 'ষাট');
 add(70, 'সত্তর', 'সত্তোর');
-add(75, 'পঁচাত্তর');
+add(75, 'পঁচাত্তর', 'প্রচাত্তর'); // প্রচাত্তর: as the recogniser writes it
 add(80, 'আশি');
 add(90, 'নব্বই');
 add(99, 'নিরানব্বই', 'নিরানবই', 'নিরানবী'); // as the in-page Bengali model spells it
 add(1.5, 'দেড়', 'দেড়', 'দেড');
 add(2.5, 'আড়াই', 'আড়াই', 'আরাই'); // আরাই: ASR
 add(900, 'নশো', 'ন’শো', 'নসো', 'নৈশ্য', 'নৈশো', 'নয়শো');
-add(200, 'দূষো', 'দুষো', 'দুশ্য');
+add(200, 'দূষো', 'দুষো', 'দুশ্য', 'দুশো', 'দূশ', 'দুশ');
 
 // Telugu
 add(1, 'ఒకటి', 'ఒక', 'ఒంటి'); // ఒంటి: 'one' as in ఒంటి గంట
@@ -152,7 +152,7 @@ add(1, 'ಒಂದು', 'ವಂದು', 'ವನ್ದು', 'ಒನ್ದು'); //
 add(2, 'ಎರಡು', 'ಇರಡು', 'ಎರ್ಡು', 'ಇರ್ಡು');
 add(3, 'ಮೂರು');
 add(4, 'ನಾಲ್ಕು');
-add(5, 'ಐದು', 'ಅಯಿದು'); // not ಆಯದು / ಆಯಿದು: also how Whisper writes ಆಯಿತು ("happened"); see READOUT_ONLY // not ಆಯಿದು: that is also ಆಯಿತು ("happened") as ASR writes it
+add(5, 'ಐದು', 'ಅಯಿದು', 'ಅಯ್ದು'); // not ಆಯದು / ಆಯಿದು: also how Whisper writes ಆಯಿತು ("happened"); see READOUT_ONLY // not ಆಯಿದು: that is also ಆಯಿತು ("happened") as ASR writes it
 add(6, 'ಆರು');
 add(7, 'ಏಳು', 'ಇಳು');
 add(8, 'ಎಂಟು');
@@ -271,7 +271,7 @@ function splitTamil(w: string): Part[] | undefined {
   const parts: Part[] = [];
   // thousand / lakh / hundred tails
   const tails: [RegExp, number][] = [
-    [/ாயிர(ம்|த்து)$/, 1000],
+    [/ாயிர(ம்|த்து|த்தி)$/, 1000], // ஒன்பதாயிரத்தி ஐநூறு = 9,500
     [/ஆயிர(ம்|த்து)$/, 1000],
     [/நூற(ு|்று)$/, 100],
   ];
@@ -382,7 +382,8 @@ function splitBengali(w: string): Part[] | undefined {
       if (pre !== undefined) return [{ v: pre }, { mul: m }];
     }
   }
-  for (const suf of ['শো', 'শ']) {
+  // hundreds glued as the recogniser writes them: চারশো / চার্শ / চারস্ব / চারস্য (400)
+  for (const suf of ['শো', 'শ', '্শ', 'স্ব', 'স্য']) {
     if (w.endsWith(suf) && w.length > suf.length) {
       const pre = WORDS[w.slice(0, -suf.length)];
       if (pre !== undefined) return [{ v: pre * 100 }];
@@ -664,7 +665,7 @@ const POSSESSIVE = ['मेरे', 'मेरा', 'मेरी', 'हमा�
 const ONE_THOUSAND = ['ஆயிரம்', 'ஆயிரத்து', 'వెయ్యి'].map((w) => fold(w));
 // Multipliers only between numbers: "चार सो पचास" = 450, but सो alone is "sleep" / "so".
 const CONTEXT_MULT: Record<string, number> = Object.fromEntries(
-  Object.entries({ 'सो': 100, 'লাক': 100000, 'laak': 100000, 'ಸಾವರು': 1000, lock: 100000, lack: 100000, locks: 100000 }).map(([w, v]) => [w.normalize('NFC'), v]),
+  Object.entries({ 'सो': 100, 'লাক': 100000, 'লাগ': 100000, 'laak': 100000, 'ಸಾವರು': 1000, lock: 100000, lack: 100000, locks: 100000 }).map(([w, v]) => [w.normalize('NFC'), v]),
 ); // লাক alone = "luck"
 // Number only right before "thousand / lakh": ಆಯಿದು ಸಾವಿರ = 5,000, but "ಕಟ್ ಆಯಿದು" = "got cut" (ಆಯಿತು).
 const BEFORE_MULT: Record<string, number> = Object.fromEntries(

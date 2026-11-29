@@ -900,3 +900,30 @@ describe('dev set 5: new stories, written text (round 75)', () => {
     expect(t.scamType?.value).toBe('sextortion');
   });
 });
+
+describe('dev set 5 half A, in-page spellings (round 76)', () => {
+  const e = (t: string, lang: 'hi-IN' | 'en-IN' | 'mr-IN' | 'bn-IN' | 'ta-IN' | 'kn-IN') => extractFields(t, { now: NOW, lang });
+  it('Bengali hundreds and lakh as the recogniser writes them', () => {
+    expect(e('দশ মিনিট আগেই ফোন পে থেকে চারস্ব-পঞ্চাশ টাকার কেটে গেছে', 'bn-IN').amount?.value).toBe(450);
+    expect(e('গোগোলপে দিয়ে আমার থেকে তিন হাজার দূশ টাকা ফেরোট নিল', 'bn-IN').amount?.value).toBe(3200);
+    expect(e('আমি এসবিআই অ্যাকাউন্ট থেকে দুই লাগ চল্লিশ হাজার তাকা দিয়েছি', 'bn-IN').amount?.value).toBe(240000);
+    expect(e('আজ সকাল এগারুটায় কিউআর কোট স্ক্যান করে প্রচাত্তর হাজার টাকা চলে গেছে', 'bn-IN').amount?.value).toBe(75000);
+  });
+  it('a lakh with an unreadable tail asks instead of writing 1 lakh', () => {
+    expect(e('দুই লাখ চল্লি টাকা দিয়েছি', 'bn-IN').amount).toBeUndefined();
+    expect(e('দুই লাখ টাকা দিয়েছি', 'bn-IN').amount?.value).toBe(200000);
+  });
+  it('Tamil ஒன்பதாயிரத்தி ஐநூறு, Kannada ಅಯ್ದು ನೂರು, Marathi "aisi hazaar" and "vaajas"', () => {
+    expect(e('எஸ்பி அக்கவுண்ட் இருந்து ஒன்பதாயிரத்தி ஐநூறு ரூபாய் டெபிட் ஆயிருச்சு', 'ta-IN').amount?.value).toBe(9500);
+    expect(e('ಪೇಟಿಯಂನಲ್ಲಿ ನಾಲ್ಕು ಸಾವಿರದ ಅಯ್ದು ನೂರು ರೂಪಾಯಿ ವಾಪಸ್ ತೆಗೆದುಕೊಂಡ', 'kn-IN').amount?.value).toBe(4500);
+    expect(e('Meekotak khaate ya toon ek laakh aisi hazaar rupe bhar le.', 'mr-IN').amount?.value).toBe(180000);
+    const nine = new Date(NOW); nine.setHours(9, 0, 0, 0);
+    expect(e('Aaj sakaali nau vaajas ka QR code scan kela', 'mr-IN').time?.value).toBe(nine.toISOString());
+  });
+  it('Hinglish video-call threat, "excess account" = Axis, "phone paid" = PhonePe, Tamil கஸ்டமர் கே(னு)', () => {
+    expect(e('Video call par record karke dhamki de rahe hain.', 'hi-IN').scamType?.value).toBe('sextortion');
+    expect(e('mere excess account se athaarah hazaar paanch sau rupe debit ho gae.', 'hi-IN').bank?.value).toBe('Axis Bank');
+    expect(e('so I returned 6400 rupees on phone paid 2 hours ago.', 'en-IN').paymentApp?.value).toBe('PhonePe');
+    expect(e('நேத்து ராத்திரி எட்டு மணிக்கு கஸ்டமர் கேனு சொல்லி கால் பண்ணாங்க', 'ta-IN').scamType?.value).toBe('fake_customer_care');
+  });
+});
