@@ -9,7 +9,7 @@ Read: "Round 2 is live" (27 Nov) and "~31 hours left in Round 2" (29 Nov), from 
 | Requirement (from the emails) | Our status | Evidence | Action |
 |---|---|---|---|
 | Public repo | Done | github.com/shubhsaxena2020/turant, visibility PUBLIC (checked with `gh`, 29 Nov) | None |
-| `docker compose up` starts the app on a fresh clone, no extra steps | Done | Strict check (fresh clone, empty cache, no .env): 165 s on 57f475b (round 79, the last app change), judge flows pass in typed / Hindi / Telugu, no page errors (`harness/JOURNAL.md`) | Re-run on the final commit (done after every app change) |
+| `docker compose up` starts the app on a fresh clone, no extra steps | Done | Strict check (fresh clone, empty cache, no .env): 162 s on 921a3d6 (round 88, the last app change), judge flows pass in typed / Hindi / Telugu with a scam type in all three, no page errors (`harness/JOURNAL.md`) | Re-run on the final commit (done after every app change) |
 | Env vars and API keys listed in the README | Done (made explicit 29 Nov) | README "Environment variables and API keys" table: none needed for Docker; optional `TURANT_PORT`, brain and `/api/chat` variables | None |
 | Core flow works | Done | Live site and Docker: story → fields → complaint, 7 languages | None |
 | Video walkthrough: **public** YouTube link showing the prototype running and its core flow | **Shubh** | `demo/turant_demo_landscape.mp4` (1:52) shows the core flow | Upload as **Public**, paste the link (see below) |
@@ -78,7 +78,7 @@ Recomputed on 28 Nov from the round-58 reports in `harness/reports/` (current ru
 | Unseen, in-page: Hindi 83.8, English 47.5, Marathi 43.8; Telugu 70.0, Kannada 57.5, Tamil 53.8, Bengali 38.5 | | `unseen_swift65`; `te/kn/ta/bn_unseen65` |
 | Blind set 2: large-v3 68% / 73% unseen; in-page 71% / 69% | | `blind2_report.sh 56` (frozen after three aggregate scorings) |
 | "About 92% of remaining errors are the recogniser" | | Round 21 error split on turbo (`harness/JOURNAL.md`); round 58 in-page bn/te/kn/ta: 69 of 72 |
-| 681 automated tests (slide 8) | | app 236 + parsers 152 + kit 261 + assistant 12 + quiz 11 + brain 9, all pass (29 Nov, round 84) |
+| 689 automated tests (slide 8) | | app 244 + parsers 152 + kit 261 + assistant 12 + quiz 11 + brain 9, all pass (30 Nov, round 88) |
 | Lighthouse 96 / 100 / 100 / 100 (slide 13) | | live site, 28 Nov |
 | Blind set 3 (headline) | **pending** | scored once at the 12:00 IST freeze by `harness/blind3_report.sh --final` |
 
