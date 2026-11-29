@@ -1088,3 +1088,25 @@ describe('dev set 7, written text (round 85)', () => {
     expect(e('என் ஆக்சிஸ் பேங்க் அக்கவுண்ட்ல இருந்து தொள்ளாயிரத்து தொண்ணூற்றொன்பது ரூபாய் போயிடுச்சு', 'ta-IN').amount?.value).toBe(999);
   });
 });
+
+describe('dev set 7, in-page spellings (round 86)', () => {
+  const e = (t: string, lang: 'mr-IN' | 'bn-IN') => extractFields(t, { now: NOW, lang });
+  it('Marathi in Latin letters: akra (11), panchaahattar (75), navshay navyaan (999), "don\'t share" (दोनशे), paach sau (500)', () => {
+    const night11 = () => { const d = new Date(NOW); d.setDate(d.getDate() - 1); d.setHours(23, 0, 0, 0); return d.toISOString(); };
+    expect(e('Kaal raatri akra vaajata ek a bina video call kela', 'mr-IN').time?.value).toBe(night11());
+    expect(e('Me maajhya HDFC khaate aata un tin laakh panchaahattar hazaar rupe guntaable.', 'mr-IN').amount?.value).toBe(375000);
+    expect(e('maajhya kis bank khaataatoon navshay navyaan roope gelen.', 'mr-IN').amount?.value).toBe(999);
+    expect(e("Me phone par varon saat hazaar don't share rupe paath vaale.", 'mr-IN').amount?.value).toBe(7200);
+    expect(e('saat hazaar paach sau rupe gele', 'mr-IN').amount?.value).toBe(7500);
+  });
+  it('Bengali গোগোল পে, পাচ্য (500), আচ্ছিলিস (48), নোষণ (900), প্যানকার্ড, হেলপ লাইন নম্বর', () => {
+    const a = e('আমি গোগোল পে দিয়ে বারো হাজার পাচ্য টাকা দিয়ে দিলাম।', 'bn-IN');
+    expect(a.amount?.value).toBe(12500);
+    expect(a.paymentApp?.value).toBe('Google Pay');
+    const k = e('মেসেজ-এল-প্যানকার্ড আপ্নেটনা করলে অ্যাকাউন্ড বন্ধ হয়ে যাবে, তিন ঘন্টা আগে আমার পাঞ্জাব ন্যেশনাল ব্যাংক অ্যাকাউন্ট থেকে আচ্ছিলিস হাজার টাকা কেটে গেল।', 'bn-IN');
+    expect(k.amount?.value).toBe(48000);
+    expect(k.scamType?.value).toBe('fake_kyc');
+    expect(e('অ্যাকাউন্ট থেকে নোষণ নিরানবই টাকা কেটে গেল।', 'bn-IN').amount?.value).toBe(999);
+    expect(e('বিদ্যুতের বিল দিতে হেলপ লাইন নম্বরে ফোন করলাম', 'bn-IN').scamType?.value).toBe('fake_customer_care');
+  });
+});

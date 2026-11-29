@@ -216,7 +216,9 @@ export function marathiRoman(text: string): string {
   t = t.replace(/(toon|tun)(saa?ha?h?)\s+(?=hazaar|laakh|lakh)/gi, '$1 saha '); // "khaadya toonsaah hazaar" = खात्यातून सहा हजार
   t = t.replace(/\b(mee|maajhaa?|majhaa?)(?=kotak|hdfc|sbi|axis|icici|canara)/gi, '$1 '); // "Meekotak khaate" = मी कोटक खाते
   t = t.replace(/\bmikaal\b/gi, 'mee kaal'); // मी काल (I, yesterday) glued
-  t = t.replace(/\bnavv?yaa?nn?a?v\b/gi, 'ninyanve'); // नव्व्याण्णव (99); "navyaanv"
+  t = t.replace(/\bnavv?yaa?nn?a?v?\b/gi, 'ninyanve'); // नव्व्याण्णव (99); "navyaanv", "navyaan"
+  t = t.replace(/\b(ek|don|tin|teen|chaar|paach|saha|saat|aath|nau)(?:'?t)?\s+share\b/gi, '$1 sau'); // "saat hazaar don't share" = दोनशे (the -she rule above already ran)
+  t = t.replace(/\bpaach\b/gi, 'paanch'); // पाच (5): "paach sau" read as a bare hundred
   t = t.replace(/\badhik\s+(?=laakh|lakh|hazaar)/gi, 'adich '); // अडीच लाख = 2.5 lakh
   t = t.replace(/\bna\s+hi\b/gi, 'naahi'); // नाही ("no") split in two
   t = t.replace(/\bsaa?ha?hazaar\b/gi, 'saha hazaar');
