@@ -212,7 +212,8 @@ export function marathiRoman(text: string): string {
   // more number spellings: "donon laakh" (don), "did laakh" (दीड = 1.5), "saahazaar" / "paanchhazaar" (glued)
   t = t.replace(/\bdonon\s+(?=laakh|lakh|hazaar)/gi, 'don ');
   t = t.replace(/\bdid\s+(?=laakh|lakh|hazaar)/gi, 'dedh ');
-  t = t.replace(/\b(?:aisi|aishi|ainshi)\s+(?=hazaar|laakh|lakh)/gi, 'assi '); // ऐंशी (80); "aisi" alone is Hindi "such"
+  t = t.replace(/\b(?:aisi|aishi|ainshi|tainshi)\s+(?=hazaar|laakh|lakh)/gi, 'assi '); // ऐंशी (80); "aisi" alone is Hindi "such"
+  t = t.replace(/(toon|tun)(saa?ha?h?)\s+(?=hazaar|laakh|lakh)/gi, '$1 saha '); // "khaadya toonsaah hazaar" = खात्यातून सहा हजार
   t = t.replace(/\b(mee|maajhaa?|majhaa?)(?=kotak|hdfc|sbi|axis|icici|canara)/gi, '$1 '); // "Meekotak khaate" = मी कोटक खाते
   t = t.replace(/\bmikaal\b/gi, 'mee kaal'); // मी काल (I, yesterday) glued
   t = t.replace(/\bnavv?yaa?nn?a?v\b/gi, 'ninyanve'); // नव्व्याण्णव (99); "navyaanv"

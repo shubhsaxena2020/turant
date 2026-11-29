@@ -120,7 +120,7 @@ export interface BankDef {
 }
 
 export const BANKS: BankDef[] = [
-  { key: 'sbi', name: 'State Bank of India (SBI)', acronyms: ['sbi'], needsBankWord: ['state', 'stet', 'estet'] },
+  { key: 'sbi', name: 'State Bank of India (SBI)', acronyms: ['sbi'], needsBankWord: ['state', 'stet', 'estet', 'esbi'] }, // எஸ்பி அக்கவுண்ட்
   { key: 'hdfc', name: 'HDFC Bank', acronyms: ['hdfc'], names: ['hechdiefsi', 'aichdiefsi'] },
   { key: 'icici', name: 'ICICI Bank', acronyms: ['icici'], needsBankWord: ['ici', 'aisisi', 'aisisie'] }, // "ICI bank", ಐಸಿಸಿಎ ಬ್ಯಾಂಕ್: the recogniser drops a syllable
   { key: 'axis', name: 'Axis Bank', names: ['aksis', 'eksis', 'aksisa', 'aiksis', 'yaksis'] },
@@ -166,6 +166,7 @@ const KEYS = BANKS.map((b) => ({
   generic: (b.needsBankWord ?? []).map(soundKey),
 }));
 
+const ACCOUNT = /^(account|अकाउंट|अकाउन्ट|অ্যাকাউন্ট|அக்கவுண்ட|అకౌంట|ಅಕೌಂಟ)/u;
 const CARD = /^(card|कार्ड|কার্ড|কার|কারড|கார்டு|కార్డ|ಕಾರ್ಡ್|ಕಾರ್)/u;
 /** "ಕೋಟಕಾರನಿಂದ", "கூட்டக்கார்டிலிருந்து": a card word glued onto a bank name; split it off when the front sounds like a bank. */
 function splitCard(tok: string): string[] {
@@ -212,7 +213,7 @@ export function findBank(text: string): BankHit | undefined {
     const latin = /^[a-z]+$/.test(low) ? low : romanize(raw);
     const key = soundKey(latin);
     // a card names its bank too: "কুটাক কার্ড", "ಕೋಟಾ ಕಾರ್ನಿಂದ" (Kotak card)
-    const bankOrCard = (t: string | undefined) => !!t && (isBankWord(t) || CARD.test(t.normalize('NFC')));
+    const bankOrCard = (t: string | undefined) => !!t && (isBankWord(t) || CARD.test(t.normalize('NFC')) || ACCOUNT.test(t.normalize('NFC').toLowerCase()));
     const nextIsBank = bankOrCard(toks[i + 1]);
     // the recogniser splits a name in two before "card": "ko tak card" (Kotak)
     if (/^[a-z]{2,4}$/.test(low) && /^[a-z]{2,4}$/i.test(toks[i + 1] ?? '') && bankOrCard(toks[i + 2])) {

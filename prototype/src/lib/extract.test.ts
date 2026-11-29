@@ -1027,3 +1027,26 @@ describe('dev set 6, in-page spellings (round 81)', () => {
     expect(e('ಅರ್ಧಗಂಟೆ ಹಿಂದೆ ಪೇಟೆ ಮೂಲಕ ಹದಿನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ', 'kn-IN').paymentApp?.value).toBe('Paytm');
   });
 });
+
+describe('dev set 5, in-page spellings (round 82)', () => {
+  type L = 'en-IN' | 'kn-IN' | 'ta-IN' | 'mr-IN';
+  const e = (t: string, lang: L) => extractFields(t, { now: NOW, lang });
+  it('"refund" inside a UPI ID is not a refund', () => {
+    expect(e('The fraudsters UPI ID is priya dot refund at OXB. I sent him 1250 rupees.', 'en-IN').scamType).toBeUndefined();
+    expect(e('He said he will refund at once', 'en-IN').scamType?.value).toBe('wrong_transfer');
+  });
+  it('a bank acronym before "account": ஐசிசி / எஸ்பி அக்கவுண்ட்', () => {
+    expect(e('நான் ஐசிசி அக்கவுண்ட் இருந்து மூணு லட்சம் ரூபாய் போட்டேன்', 'ta-IN').bank?.value).toBe('ICICI Bank');
+    expect(e('ஓடிபி சொந்ததம் எஸ்பி அக்கவுண்ட் இருந்து ஒன்பதாயிரத்தி ஐநூறு ரூபாய்', 'ta-IN').bank?.value).toBe('State Bank of India (SBI)');
+    expect(e('என் அக்கவுண்ட் இருந்து பணம் போச்சு', 'ta-IN').bank).toBeUndefined();
+  });
+  it('payment apps heard as போன்றே / ಪೊನ್ತೆ / ಗೂಗಲ್ ತೆ before "via"', () => {
+    expect(e('கியூர் கோர்ட் ஸ்கேன் பண்ணேன் போன்றே மூலமா நாலாயிரம் ரூபாய்', 'ta-IN').paymentApp?.value).toBe('PhonePe');
+    expect(e('ಪೊನ್ತೆ ಮೂಲಕ ಆರು ಸಾವಿರ ರೂಪಾಯಿ', 'kn-IN').paymentApp?.value).toBe('PhonePe');
+    expect(e('ಗೂಗಲ್ ತೆ ಮೂಲಕ ಐನೂರು ರೂಪಾಯಿ', 'kn-IN').paymentApp?.value).toBe('Google Pay');
+  });
+  it('Marathi "toonsaah hazaar" = 6,000 and "tainshi hazaar" = 80,000', () => {
+    expect(e('OTP sanghitlavar HDFC khaadya toonsaah hazaar chaar se rupe debit jhale.', 'mr-IN').amount?.value).toBe(6400);
+    expect(e('kotak khaataatoon ek laakh tainshi hazaar rupe bhare', 'mr-IN').amount?.value).toBe(180000);
+  });
+});
