@@ -1125,3 +1125,15 @@ describe('dev set 7, in-page spellings (round 87)', () => {
     expect(e('Kaal raatri aakra vaajida ek aabaani video call kela', 'mr-IN').time?.value).toBe(night11());
   });
 });
+
+describe('dev set 7, in-page spellings (round 88)', () => {
+  it('"kyaarhar" (11), "ek se bank" = Axis, నలదే (40), హెల్ప్లైన్ నెంబర్, শোষো (600)', () => {
+    const night11 = () => { const d = new Date(NOW); d.setDate(d.getDate() - 1); d.setHours(23, 0, 0, 0); return d.toISOString(); };
+    expect(extractFields('Kal raat kyaarhar baje ek aurat ne video call kiya', { now: NOW, lang: 'hi-IN' }).time?.value).toBe(night11());
+    expect(extractFields('bataate hi mere ek se bank khaate se nau sau ninyaanve rupe cut gae.', { now: NOW, lang: 'hi-IN' }).bank?.value).toBe('Axis Bank');
+    expect(extractFields('maine ek bank se loan liya', { now: NOW, lang: 'hi-IN' }).bank).toBeUndefined();
+    expect(extractFields('నా పంజాబ్ నేషనల్ బ్యాంక్ అకౌంట్ నుండి నలదే ఎనిమిది వేల రూపాయలు పోయాయి', { now: NOW, lang: 'te-IN' }).amount?.value).toBe(48000);
+    expect(extractFields('కరెంట్ బిల్లు కట్టడానికి హెల్ప్లైన్ నెంబర్ కి కాల్ చేశాను', { now: NOW, lang: 'te-IN' }).scamType?.value).toBe('fake_customer_care');
+    expect(extractFields('আমি তিন হাজার শোষো টাকা পাঠিয়ে দিলাম।', { now: NOW, lang: 'bn-IN' }).amount?.value).toBe(3600);
+  });
+});

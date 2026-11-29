@@ -25,7 +25,7 @@ add(7, 'सात', 'saat', 'seven');
 add(8, 'आठ', 'aath', 'eight');
 add(9, 'नौ', 'नऊ', 'नव', 'nau', 'nine'); // नव: Marathi spoken form
 add(10, 'दस', 'दहा', 'das', 'dus', 'dahaa', 'daha', 'dahaan', 'daah', 'ten');
-add(11, 'ग्यारह', 'ग्यारा', 'ज्यारा', 'अकरा', 'gyarah', 'eleven'); // ग्यारा / ज्यारा: ASR spellings
+add(11, 'ग्यारह', 'ग्यारा', 'ज्यारा', 'अकरा', 'gyarah', 'gyaarah', 'kyaarhar', 'eleven'); // ग्यारा / ज्यारा: ASR spellings
 add(12, 'बारह', 'बारा', 'barah', 'baarah', 'twelve');
 add(13, 'तेरह', 'तेरा', 'terah', 'thirteen');
 add(14, 'चौदह', 'चौदा', 'chaudah', 'fourteen');
@@ -43,7 +43,9 @@ add(50, 'पचास', 'पन्नास', 'pachaas', 'pachas', 'paanchas', '
 add(60, 'साठ', 'saath', 'sixty');
 add(70, 'सत्तर', 'sattar', 'seventy');
 add(75, 'पचहत्तर', 'पंचाहत्तर', 'panchaahattar', 'panchahattar'); // Marathi पंचाहत्तर in Latin letters
-add(11, 'akra', 'aakra'); // Marathi अकरा in Latin letters
+add(11, 'akra', 'aakra');
+add(40, 'నలదే'); // నలభై as the in-page Telugu model writes it
+add(600, 'শোষো'); // ছশো as the in-page Bengali model writes it // Marathi अकरा in Latin letters
 add(900, 'navshe', 'navshay', 'naushe'); // Marathi नऊशे in Latin letters
 add(48, 'আচ্ছিলিস', 'এতাচলিস'); // আটচল্লিশ as the in-page Bengali model writes it
 add(500, 'পাচ্য', 'পাচ্যে'); // পাঁচশো as the in-page Bengali model writes it
