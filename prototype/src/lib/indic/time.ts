@@ -42,7 +42,7 @@ const HALF_UNIT_WORDS: [string, number][] = [
 
 const TODAY = N(['आज', 'aaj', 'today', 'আজ', 'இன்று', 'இன்னைக்கு', 'இன்னிக்கு', 'ఈరోజు', 'ఈ రోజు', 'ಇಂದು', 'ಇವತ್ತು']);
 const YESTERDAY = N(['kaal', 'कल', 'kal', 'काल', 'yesterday', 'গতকাল', 'গতোকাল', 'গতুকাল', 'কাল', 'நேற்று', 'நேத்து', 'నిన్న', 'ನಿನ್ನೆ']);
-const DAY_BEFORE = N(['परसों', 'parso', 'parson', 'परवा', 'parvaa', 'parvaadh', 'পরশু', 'முந்தாநாள்', 'మొన్న', 'ಮೊನ್ನೆ']);
+const DAY_BEFORE = N(['परसों', 'parso', 'parson', 'परवा', 'parvaa', 'parvaadh', 'পর্শু', 'ಮುನ್ನೆ', 'পরশু', 'முந்தாநாள்', 'మొన్న', 'ಮೊನ್ನೆ']);
 
 const MORNING = N(['sakaali', 'sakaari', 'sakali', 'सुबह', 'सुभा', 'सुबा', 'subah', 'सकाळी', 'सकाळ', 'ಬಳಿಗ್ಗೆ', 'ಬಳಿಗೆ', 'morning', 'সকাল', 'সকালে', 'காலை', 'காலைல', 'ఉదయం', 'ಬೆಳಿಗ್ಗೆ', 'ಬೆಳಗ್ಗೆ', 'am']);
 const AFTERNOON = N(['doopaari', 'dupari', 'dupaari', 'dubaari', 'दोपहर', 'dopahar', 'dopehar', 'दुपारी', 'afternoon', 'দুপুর', 'দুপুরে', 'மதியம்', 'మధ్యాహ్నం', 'ಮಧ್ಯಾಹ್ನ']);

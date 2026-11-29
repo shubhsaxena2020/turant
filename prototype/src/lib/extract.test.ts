@@ -985,3 +985,21 @@ describe('Tamil teens and -nine compounds before a thousand (round 78)', () => {
     expect(extractFields('இருபத்தொன்பதாயிரம் ரூபாய் போச்சு', { now: NOW, lang: 'ta-IN' }).amount?.value).toBe(29000);
   });
 });
+
+describe('dev set 6, in-page spellings (round 79)', () => {
+  const e = (t: string, lang: 'hi-IN' | 'en-IN' | 'bn-IN' | 'kn-IN') => extractFields(t, { now: NOW, lang });
+  const dayBefore2pm = () => { const d = new Date(NOW); d.setDate(d.getDate() - 2); d.setHours(14, 0, 0, 0); return d.toISOString(); };
+  it('a misheard bank name right before "card" (Kotak card)', () => {
+    expect(e('তিন দিন আগে আমার কুটাক কার থেকে এক লাগ পনেরও হাজার তাকা চলে গেছে।', 'bn-IN').bank?.value).toBe('Kotak Mahindra Bank');
+    expect(e('ಮೂರು ದಿನಗಳ ಹಿಂದೆ ನನ್ನ ಕೋಟಾ ಕಾರ್ನಿಂದ ಒಂದು ಲಕ್ಷ ಹದಿನೈದು ಸಾವಿರ ರೂಪಾಯಿಯಿತು', 'kn-IN').bank?.value).toBe('Kotak Mahindra Bank');
+  });
+  it('the day before yesterday as পর্শু / ಮುನ್ನೆ', () => {
+    expect(e('স্ক্যান করতেই পর্শু দুপুরে আমার অ্যাকাউন থেকে', 'bn-IN').time?.value).toBe(dayBefore2pm());
+    expect(e('ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ತಕ್ಷಣ ಮುನ್ನೆ ಮಧ್ಯಾಹ್ನ ಖಾತೆಯಿಂದ', 'kn-IN').time?.value).toBe(dayBefore2pm());
+  });
+  it('Bengali চৌদ্য হাজার নৌস্ব নিরানবই = 14,999; "paidam" = Paytm; "customer ke number" = customer care', () => {
+    expect(e('আর আদ ঘণটা আগে পেটিয়াম থেকে চৌদ্য হাজার নৌস্ব নিরানবই টাকা', 'bn-IN').amount?.value).toBe(14999);
+    expect(e('14999 rupees were taken through paidam half an hour ago', 'en-IN').paymentApp?.value).toBe('Paytm');
+    expect(e('Google par customer ke number dhoondh kar call kiya. Unhonne ek app dalvaaya', 'hi-IN').scamType?.value).toBe('fake_customer_care');
+  });
+});

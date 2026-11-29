@@ -201,7 +201,8 @@ export function findBank(text: string): BankHit | undefined {
     if (/^(?:ঘণ|ঘন|घंट|घण)/u.test(raw.normalize('NFC'))) continue; // ঘণটা (hour) sounds like kanada, not Canara
     const latin = /^[a-z]+$/.test(low) ? low : romanize(raw);
     const key = soundKey(latin);
-    const nextIsBank = !!toks[i + 1] && isBankWord(toks[i + 1]);
+    // a card names its bank too: "কুটাক কার্ড", "ಕೋಟಾ ಕಾರ್ನಿಂದ" (Kotak card)
+    const nextIsBank = !!toks[i + 1] && (isBankWord(toks[i + 1]) || /^(card|कार्ड|কার্ড|কার|কারড|கார்டு|కార్డ్|ಕಾರ್ಡ್|ಕಾರ್)/u.test(toks[i + 1].normalize('NFC')));
     // "Bank of Baroda" / "Bank of India" / "State Bank of India"
     const ofNext = ['of', 'ऑफ', 'অফ', 'ஆஃப்', 'ఆఫ్', 'ಆಫ್', 'ऑफ़'].includes(toks[i + 1] ?? '') || ['op', 'ap'].includes(soundKey(romanize(toks[i + 1] ?? ''))); // आफ
     if (isBankWord(raw) && ofNext) {
