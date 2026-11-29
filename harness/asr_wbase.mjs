@@ -29,6 +29,9 @@ const { prepAudio } = PREP ? await import(pathToFileURL(path.join(HERE, 'audiopr
 const LOOP = args.includes('--loop-retry');
 const { hasLoop, LOOP_RETRY } = await import(pathToFileURL(path.join(HERE, 'asrloop.ts')).href);
 const RETRY = arg('--gen', '') ? JSON.parse(arg('--gen', '')) : LOOP_RETRY;
+// --opts '<json>': experiment, extra decode options for every clip; the app does not use them. transformers.js 3.8.1
+// ignores num_beams (greedy only: "TODO: Support beam search" in generate) and prompt_ids (commented out), checked 29 Nov
+const EXTRA = arg('--opts', '') ? JSON.parse(arg('--opts', '')) : {};
 const LANG = { hi: 'hindi', en: 'english', bn: 'bengali', ta: 'tamil', te: 'telugu', mr: 'marathi', kn: 'kannada' };
 
 const { pipeline, env } = await import(pathToFileURL(path.join(HERE, '..', 'prototype', 'node_modules', '@huggingface', 'transformers', 'src', 'transformers.js')).href).catch(
@@ -92,7 +95,7 @@ for (const j of todo) {
   const lang = j.asr_lang ? LANG[j.lang] : undefined; // "auto" tier: let Whisper detect
   try {
     const pcm = prepAudio(readWav(audioPath(a)));
-    const opts = { language: lang, task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 };
+    const opts = { language: lang, task: 'transcribe', chunk_length_s: 30, stride_length_s: 5, ...EXTRA };
     const join = (out) => (Array.isArray(out) ? out.map((o) => o.text).join(' ') : out.text).replace(/\s+/g, ' ').trim();
     let text = join(await asr(pcm, opts));
     if (LOOP && hasLoop(text)) {
