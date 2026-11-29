@@ -1110,3 +1110,18 @@ describe('dev set 7, in-page spellings (round 86)', () => {
     expect(e('বিদ্যুতের বিল দিতে হেলপ লাইন নম্বরে ফোন করলাম', 'bn-IN').scamType?.value).toBe('fake_customer_care');
   });
 });
+
+describe('dev set 7, in-page spellings (round 87)', () => {
+  const e = (t: string, lang: 'kn-IN' | 'ta-IN' | 'mr-IN') => extractFields(t, { now: NOW, lang });
+  it('a cut-off "PAN card" or "account will be blocked" is a KYC scam', () => {
+    expect(e('ಪ್ಯಾನ್ ಕಾರ್ ಅಪ್ಟೆಂಟ್ ಮಾಡದಿದ್ದರೆ ಖಾತೆ ಬ್ಲಾಕ್ ಆಗುತ್ತದೆ ಎಂದು ಮೆಸೆದ್ ಬಂತು', 'kn-IN').scamType?.value).toBe('fake_kyc');
+    expect(e('பான் கார்த்து அப்டேட் பண்ணை அக்கவுட் பிளாக் ஆயிடும் மெசேஸ் வந்துச்சு', 'ta-IN').scamType?.value).toBe('fake_kyc');
+    expect(e('ನನ್ನ ಕಾರ್ ಬ್ಲಾಕ್ ಆಯಿತು', 'kn-IN').scamType).toBeUndefined();
+  });
+  it('ಒಟ್ಟಿಪಿ (OTP), ಟೆಲಿಗ್ರಾಂ (Telegram), Marathi "vaajida" (o\'clock)', () => {
+    expect(e('ಒಬ್ಬಡೆಲಿವರಿ ಹುಡುಗ ಪಾರ್ಸಿಲ್ಲಿ ಒಟ್ಟಿಪಿ ಕೇಳಿದ', 'kn-IN').scamType?.value).toBe('otp_shared');
+    expect(e('ಟೆಲಿಗ್ರಾಂ ಪ್ರೇಡಿಂಗ್ ರೂಪ್ನಲ್ಲಿ ಹಣ ಡಬಲ್ ಮಾಡುತ್ತೇವೆ ಎಂದರು', 'kn-IN').scamType?.value).toBe('investment_task');
+    const night11 = () => { const d = new Date(NOW); d.setDate(d.getDate() - 1); d.setHours(23, 0, 0, 0); return d.toISOString(); };
+    expect(e('Kaal raatri aakra vaajida ek aabaani video call kela', 'mr-IN').time?.value).toBe(night11());
+  });
+});

@@ -224,7 +224,7 @@ export function marathiRoman(text: string): string {
   t = t.replace(/\bsaa?ha?hazaar\b/gi, 'saha hazaar');
   t = t.replace(new RegExp(`\\b${MR_UNIT}hazaar\\b`, 'gi'), '$1 hazaar');
   // वाजता as the model hears it: "vaaj tak", "vaajhata", "vaadta", "baajta"; glued to the hour: "daavaajta" = daha vaajta
-  t = t.replace(/\bvaaj\s+tak\b/gi, 'vaajata').replace(/\b(vaajhata|vaadta|baajta|baajata|vaajas)\b/gi, 'vaajata');
+  t = t.replace(/\bvaaj\s+tak\b/gi, 'vaajata').replace(/\b(vaajhata|vaadta|baajta|baajata|vaajas|vaajida)\b/gi, 'vaajata');
   t = t.replace(/\b(daa|dhaa)(vaajta|vaajata|baajta|baajata|baaj\s*tha)\b/gi, 'dahaa vaajata');
   t = t.replace(/\b(adhik|adich|adeech)\s+(?=vaa)/gi, 'saadhe don ');
   t = t.replace(/\bdhaan\s+(?=vaa)/gi, 'dahaa ');
