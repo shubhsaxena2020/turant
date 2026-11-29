@@ -211,6 +211,11 @@ function clockHours(text: string, toks: string[]): number | undefined {
     /(?:around|at|about|karib|lagbhag)\s+(\d{1,2})\b(?![,.]\d)(?!\s*(?:lakhs?|lacs?|laakhs?|thousand|hazaa?r|hajar|crores?|k\b|hundred|sau|rupees?|rs\b|rupaye|rupaiye|₹|%|percent|times|minutes?|mins?|hours?|hrs?|days?|ghante|din))/i,
   );
   if (around && Number(around[1]) <= 12) return Number(around[1]);
+  // English hour in words with a part of the day nearby: "this morning at eight", "yesterday at six thirty in the evening"
+  const H12 = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  const atWord = text.match(/\b(?:at|around|about)\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\s+(fifteen|thirty|forty[- ]five))?\b(?!\s*(?:lakhs?|thousand|hundred|crores?|rupees?|minutes?|hours?|days?|times|people))/i);
+  if (atWord && /\b(morning|evening|night|afternoon|yesterday|today|tonight|am|pm)\b/i.test(text))
+    return H12.indexOf(atWord[1].toLowerCase()) + 1 + (atWord[2] ? { fifteen: 0.25, thirty: 0.5 }[atWord[2].toLowerCase()] ?? 0.75 : 0);
   return undefined;
 }
 

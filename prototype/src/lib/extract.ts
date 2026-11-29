@@ -623,7 +623,7 @@ function extractTime(text: string, tokens: string[], runs: NumRun[], opts: Extra
 }
 
 const SCAM_RULES: [ScamType, string[]][] = [
-  ['sextortion', ['sextortion', 'nude', 'naked', 'video call record', 'video call aala record', 'blackmail', 'blackmailing', 'blackmailed', 'బ్లాక్ మెయిల్', 'ಬ್ಲ್ಯಾಕ್ ಮೇಲ್', 'ಬ್ಲ್ಯಾಕ್ಮಿಲ್', 'ব্ল্যাকমিল', 'ব্ল্যাকমেইন', 'ब्लाकमेल', 'ಬ್ಲಾಕ್ ಮೇಲ್', 'ಬ್ಲಾಕ್‌ಮೇಲ್', 'viral kar', 'obscene', 'अश्लील', 'ब्लैकमेल', 'न्यूड', 'ব্ল্যাকমেইল', 'மிரட்டல்', 'బ్లాక్‌మెయిల్', 'బ్లాక్ మేల్', 'ब्लॅकमेल', 'ಬ್ಲ್ಯಾಕ್‌ಮೇಲ್']],
+  ['sextortion', ['sextortion', 'nude', 'naked', 'video call record', 'video call aala record', 'वीडियो कॉल पर रिकॉर्ड', 'वीडियो कॉल रिकॉर्ड', 'रिकॉर्ड करके धमकी', 'வீடியோ கால் ரெக்கார்ட்', 'மிரட்டுறாங்க', 'மிரட்டுகிறார்கள்', 'blackmail', 'blackmailing', 'blackmailed', 'బ్లాక్ మెయిల్', 'ಬ್ಲ್ಯಾಕ್ ಮೇಲ್', 'ಬ್ಲ್ಯಾಕ್ಮಿಲ್', 'ব্ল্যাকমিল', 'ব্ল্যাকমেইন', 'ब्लाकमेल', 'ಬ್ಲಾಕ್ ಮೇಲ್', 'ಬ್ಲಾಕ್‌ಮೇಲ್', 'viral kar', 'obscene', 'अश्लील', 'ब्लैकमेल', 'न्यूड', 'ব্ল্যাকমেইল', 'மிரட்டல்', 'బ్లాక్‌మెయిల్', 'బ్లాక్ మేల్', 'ब्लॅकमेल', 'ಬ್ಲ್ಯಾಕ್‌ಮೇಲ್']],
   ['investment_task', ['investment', 'invest', 'trading', 'stock tip', 'crypto', 'bitcoin', 'task', 'tasks', 'part time job', 'part-time job', 'work from home', 'youtube like', 'like karne', 'rating task', 'telegram', 'paisa double', 'double ho', 'high return', 'निवेश', 'टास्क', 'ट्रेडिंग', 'टेलीग्राम', 'इन्वेस्ट', 'डबल हो', 'दुप्पट', 'दुपट', 'गुंतवणु', 'বিনিয়োগ', 'ইনভেস্ট', 'ডাবল', 'টেলিগ্রাম', 'টাস্ক', 'முதலீடு', 'இன்வெஸ்ட்', 'டெலிகிராம்', 'டாஸ்க்', 'పెట్టుబడి', 'పిటుబడి', 'ఇన్వెస్ట్', 'టెలిగ్రామ్', 'టాస్క్', 'गुंतवणूक', 'ಹೂಡಿಕೆ', 'ಇನ್ವೆಸ್ಟ್', 'ಟೆಲಿಗ್ರಾಮ್', 'ಟಾಸ್ಕ್']],
   ['qr_scan', ['qr', 'qr code', 'scan', 'scanner', 'scanned', 'क्यूआर', 'स्कैन', 'স্ক্যান', 'কিউআর', 'ஸ்கேன்', 'స్కాన్', 'క్యువార', 'క్యూఆర్', 'स्कॅन', 'ಸ್ಕ್ಯಾನ್']],
   ['fake_customer_care', ['customer care', 'customer service', 'customer support', 'ক্ষস্টমার', 'కస్టమర్ కి కాల్', 'ಕಸ್ತಮ', 'ಕಸ್ತಾನಕ್ಕೆ', 'கஷ்டமா கேக்', 'கஷ்மா கேக்', 'customer kela phone', 'helpline number', 'care number', 'anydesk', 'any desk', 'anydisk', 'any disk', 'एनीडेस्क', 'एनी डेस्क', 'एनीडिस्क', 'teamviewer', 'screen share', 'quick support', 'कस्टमर केयर', 'कस्टमर केअर', 'कस्टमर केर', 'কাস্টমার কেয়ার', 'கஸ்டமர் கேர்', 'కస్టమర్ కేర్', 'ಕಸ್ಟಮರ್ ಕೇರ್']],
@@ -631,6 +631,9 @@ const SCAM_RULES: [ScamType, string[]][] = [
   ['wrong_transfer', ['galti se', 'galati se', 'by mistake', 'mistakenly', 'wrong transfer', 'wrongly sent', 'refund', 'paise wapas', 'paisa wapas', 'wapas bhej', 'return the money', 'गलती से', 'वापस भेज', 'रिफंड', 'ভুল করে', 'রিফান্ড', 'தவறுதலாக', 'தவர்தலா', 'పొరపాటున', 'चुकून', 'ತಪ್ಪಾಗಿ']],
   ['otp_shared', ['otp', 'ओटीपी', 'ওটিপি', 'অটিপি', 'ஓடிபி', 'ஓட்டிப்', 'ஓட்டிபி', 'ఓటీపీ', 'ఓటి పీ', 'ಒಟಿಪಿ', 'code bataya', 'code bata diya', 'pin bataya', 'pin bata diya']],
 ];
+
+const BANK_CALLER = ['bank se call', 'bank se phone', 'bank wala', 'bank manager', 'bank official', 'bank se bol', 'बैंक से कॉल', 'बैंक से फोन', 'बैंक वाले'];
+const KYC_NOT_CALLER = SCAM_RULES.find(([t]) => t === 'fake_kyc')![1].filter((w) => !BANK_CALLER.includes(w));
 
 const OTHER_WORDS = ['other', 'kuch aur', 'kuch or', 'dusra', 'something else', 'अन्य', 'कुछ और', 'दूसरा', 'অন্য', 'மற்றவை', 'ఇతర', 'इतर', 'ಇತರೆ'];
 
@@ -643,6 +646,8 @@ function extractScamType(text: string, opts: ExtractOptions): Extracted<ScamType
   if (hits.length) {
     let pick = hits[0];
     if (opts.preferLast) pick = hits.reduce((a, b) => (b.idx > a.idx ? b : a));
+    // "the bank called and I shared the OTP": a caller posing as the bank is the setting, the OTP is the fraud
+    else if (pick.type === 'fake_kyc' && hits.some((h) => h.type === 'otp_shared') && hasPhrase(text, KYC_NOT_CALLER) < 0) pick = hits.find((h) => h.type === 'otp_shared')!;
     // OTP alone is a mechanism, not the story: lower confidence.
     return { value: pick.type, confidence: pick.type === 'otp_shared' ? 0.75 : 0.88 };
   }

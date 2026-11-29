@@ -1,0 +1,464 @@
+{
+ "clips": [
+  {
+   "clip": "d5kn-01__SapnaDev5__r0",
+   "case": "d5kn-01",
+   "lang": "kn",
+   "voice": "kn-IN-SapnaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5kn-01__GaganDev5__r0",
+   "case": "d5kn-01",
+   "lang": "kn",
+   "voice": "kn-IN-GaganNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d5kn-02__SapnaDev5__r0",
+   "case": "d5kn-02",
+   "lang": "kn",
+   "voice": "kn-IN-SapnaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5kn-02__GaganDev5__r0",
+   "case": "d5kn-02",
+   "lang": "kn",
+   "voice": "kn-IN-GaganNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d5kn-03__SapnaDev5__r0",
+   "case": "d5kn-03",
+   "lang": "kn",
+   "voice": "kn-IN-SapnaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5kn-03__GaganDev5__r0",
+   "case": "d5kn-03",
+   "lang": "kn",
+   "voice": "kn-IN-GaganNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d5kn-04__SapnaDev5__r0",
+   "case": "d5kn-04",
+   "lang": "kn",
+   "voice": "kn-IN-SapnaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5kn-04__GaganDev5__r0",
+   "case": "d5kn-04",
+   "lang": "kn",
+   "voice": "kn-IN-GaganNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d5kn-05__SapnaDev5__r0",
+   "case": "d5kn-05",
+   "lang": "kn",
+   "voice": "kn-IN-SapnaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5kn-05__GaganDev5__r0",
+   "case": "d5kn-05",
+   "lang": "kn",
+   "voice": "kn-IN-GaganNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d5kn-06__SapnaDev5__r0",
+   "case": "d5kn-06",
+   "lang": "kn",
+   "voice": "kn-IN-SapnaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5kn-06__GaganDev5__r0",
+   "case": "d5kn-06",
+   "lang": "kn",
+   "voice": "kn-IN-GaganNeural",
+   "rate": "r0",
+   "half": "B"
+  }
+ ],
+ "audios": [
+  {
+   "audio": "d5kn-01__SapnaDev5__r0",
+   "clip": "d5kn-01__SapnaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-01__SapnaDev5__r0__phone8k",
+   "clip": "d5kn-01__SapnaDev5__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-01__GaganDev5__r0",
+   "clip": "d5kn-01__GaganDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-01__GaganDev5__r0__slow",
+   "clip": "d5kn-01__GaganDev5__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-02__SapnaDev5__r0",
+   "clip": "d5kn-02__SapnaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-02__SapnaDev5__r0__fast",
+   "clip": "d5kn-02__SapnaDev5__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-02__GaganDev5__r0",
+   "clip": "d5kn-02__GaganDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-02__GaganDev5__r0__pink10",
+   "clip": "d5kn-02__GaganDev5__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d5kn-03__SapnaDev5__r0",
+   "clip": "d5kn-03__SapnaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-03__SapnaDev5__r0__slow",
+   "clip": "d5kn-03__SapnaDev5__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-03__GaganDev5__r0",
+   "clip": "d5kn-03__GaganDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-03__GaganDev5__r0__phone8k",
+   "clip": "d5kn-03__GaganDev5__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-04__SapnaDev5__r0",
+   "clip": "d5kn-04__SapnaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-04__SapnaDev5__r0__pink10",
+   "clip": "d5kn-04__SapnaDev5__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d5kn-04__GaganDev5__r0",
+   "clip": "d5kn-04__GaganDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-04__GaganDev5__r0__fast",
+   "clip": "d5kn-04__GaganDev5__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-05__SapnaDev5__r0",
+   "clip": "d5kn-05__SapnaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-05__SapnaDev5__r0__phone8k",
+   "clip": "d5kn-05__SapnaDev5__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-05__GaganDev5__r0",
+   "clip": "d5kn-05__GaganDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-05__GaganDev5__r0__slow",
+   "clip": "d5kn-05__GaganDev5__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-06__SapnaDev5__r0",
+   "clip": "d5kn-06__SapnaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-06__SapnaDev5__r0__fast",
+   "clip": "d5kn-06__SapnaDev5__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-06__GaganDev5__r0",
+   "clip": "d5kn-06__GaganDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5kn-06__GaganDev5__r0__pink10",
+   "clip": "d5kn-06__GaganDev5__r0",
+   "noise": "pink10",
+   "snr": 10
+  }
+ ],
+ "jobs": [
+  {
+   "tid": "d5kn-01__SapnaDev5__r0__kn",
+   "audio": "d5kn-01__SapnaDev5__r0",
+   "case": "d5kn-01",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-01__SapnaDev5__r0__phone8k__kn",
+   "audio": "d5kn-01__SapnaDev5__r0__phone8k",
+   "case": "d5kn-01",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-01__GaganDev5__r0__kn",
+   "audio": "d5kn-01__GaganDev5__r0",
+   "case": "d5kn-01",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-01__GaganDev5__r0__slow__kn",
+   "audio": "d5kn-01__GaganDev5__r0__slow",
+   "case": "d5kn-01",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-02__SapnaDev5__r0__kn",
+   "audio": "d5kn-02__SapnaDev5__r0",
+   "case": "d5kn-02",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-02__SapnaDev5__r0__fast__kn",
+   "audio": "d5kn-02__SapnaDev5__r0__fast",
+   "case": "d5kn-02",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-02__GaganDev5__r0__kn",
+   "audio": "d5kn-02__GaganDev5__r0",
+   "case": "d5kn-02",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-02__GaganDev5__r0__pink10__kn",
+   "audio": "d5kn-02__GaganDev5__r0__pink10",
+   "case": "d5kn-02",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-03__SapnaDev5__r0__kn",
+   "audio": "d5kn-03__SapnaDev5__r0",
+   "case": "d5kn-03",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-03__SapnaDev5__r0__slow__kn",
+   "audio": "d5kn-03__SapnaDev5__r0__slow",
+   "case": "d5kn-03",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-03__GaganDev5__r0__kn",
+   "audio": "d5kn-03__GaganDev5__r0",
+   "case": "d5kn-03",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-03__GaganDev5__r0__phone8k__kn",
+   "audio": "d5kn-03__GaganDev5__r0__phone8k",
+   "case": "d5kn-03",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-04__SapnaDev5__r0__kn",
+   "audio": "d5kn-04__SapnaDev5__r0",
+   "case": "d5kn-04",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-04__SapnaDev5__r0__pink10__kn",
+   "audio": "d5kn-04__SapnaDev5__r0__pink10",
+   "case": "d5kn-04",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-04__GaganDev5__r0__kn",
+   "audio": "d5kn-04__GaganDev5__r0",
+   "case": "d5kn-04",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-04__GaganDev5__r0__fast__kn",
+   "audio": "d5kn-04__GaganDev5__r0__fast",
+   "case": "d5kn-04",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-05__SapnaDev5__r0__kn",
+   "audio": "d5kn-05__SapnaDev5__r0",
+   "case": "d5kn-05",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-05__SapnaDev5__r0__phone8k__kn",
+   "audio": "d5kn-05__SapnaDev5__r0__phone8k",
+   "case": "d5kn-05",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-05__GaganDev5__r0__kn",
+   "audio": "d5kn-05__GaganDev5__r0",
+   "case": "d5kn-05",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-05__GaganDev5__r0__slow__kn",
+   "audio": "d5kn-05__GaganDev5__r0__slow",
+   "case": "d5kn-05",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-06__SapnaDev5__r0__kn",
+   "audio": "d5kn-06__SapnaDev5__r0",
+   "case": "d5kn-06",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-06__SapnaDev5__r0__fast__kn",
+   "audio": "d5kn-06__SapnaDev5__r0__fast",
+   "case": "d5kn-06",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5kn-06__GaganDev5__r0__kn",
+   "audio": "d5kn-06__GaganDev5__r0",
+   "case": "d5kn-06",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5kn-06__GaganDev5__r0__pink10__kn",
+   "audio": "d5kn-06__GaganDev5__r0__pink10",
+   "case": "d5kn-06",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev5",
+   "half": "B"
+  }
+ ]
+}

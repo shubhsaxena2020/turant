@@ -1,0 +1,464 @@
+{
+ "clips": [
+  {
+   "clip": "d5bn-01__TanishaaDev5__r0",
+   "case": "d5bn-01",
+   "lang": "bn",
+   "voice": "bn-IN-TanishaaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5bn-01__BashkarDev5__r0",
+   "case": "d5bn-01",
+   "lang": "bn",
+   "voice": "bn-IN-BashkarNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d5bn-02__TanishaaDev5__r0",
+   "case": "d5bn-02",
+   "lang": "bn",
+   "voice": "bn-IN-TanishaaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5bn-02__BashkarDev5__r0",
+   "case": "d5bn-02",
+   "lang": "bn",
+   "voice": "bn-IN-BashkarNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d5bn-03__TanishaaDev5__r0",
+   "case": "d5bn-03",
+   "lang": "bn",
+   "voice": "bn-IN-TanishaaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5bn-03__BashkarDev5__r0",
+   "case": "d5bn-03",
+   "lang": "bn",
+   "voice": "bn-IN-BashkarNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d5bn-04__TanishaaDev5__r0",
+   "case": "d5bn-04",
+   "lang": "bn",
+   "voice": "bn-IN-TanishaaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5bn-04__BashkarDev5__r0",
+   "case": "d5bn-04",
+   "lang": "bn",
+   "voice": "bn-IN-BashkarNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d5bn-05__TanishaaDev5__r0",
+   "case": "d5bn-05",
+   "lang": "bn",
+   "voice": "bn-IN-TanishaaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5bn-05__BashkarDev5__r0",
+   "case": "d5bn-05",
+   "lang": "bn",
+   "voice": "bn-IN-BashkarNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d5bn-06__TanishaaDev5__r0",
+   "case": "d5bn-06",
+   "lang": "bn",
+   "voice": "bn-IN-TanishaaNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d5bn-06__BashkarDev5__r0",
+   "case": "d5bn-06",
+   "lang": "bn",
+   "voice": "bn-IN-BashkarNeural",
+   "rate": "r0",
+   "half": "B"
+  }
+ ],
+ "audios": [
+  {
+   "audio": "d5bn-01__TanishaaDev5__r0",
+   "clip": "d5bn-01__TanishaaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-01__TanishaaDev5__r0__phone8k",
+   "clip": "d5bn-01__TanishaaDev5__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-01__BashkarDev5__r0",
+   "clip": "d5bn-01__BashkarDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-01__BashkarDev5__r0__slow",
+   "clip": "d5bn-01__BashkarDev5__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-02__TanishaaDev5__r0",
+   "clip": "d5bn-02__TanishaaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-02__TanishaaDev5__r0__fast",
+   "clip": "d5bn-02__TanishaaDev5__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-02__BashkarDev5__r0",
+   "clip": "d5bn-02__BashkarDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-02__BashkarDev5__r0__pink10",
+   "clip": "d5bn-02__BashkarDev5__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d5bn-03__TanishaaDev5__r0",
+   "clip": "d5bn-03__TanishaaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-03__TanishaaDev5__r0__slow",
+   "clip": "d5bn-03__TanishaaDev5__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-03__BashkarDev5__r0",
+   "clip": "d5bn-03__BashkarDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-03__BashkarDev5__r0__phone8k",
+   "clip": "d5bn-03__BashkarDev5__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-04__TanishaaDev5__r0",
+   "clip": "d5bn-04__TanishaaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-04__TanishaaDev5__r0__pink10",
+   "clip": "d5bn-04__TanishaaDev5__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d5bn-04__BashkarDev5__r0",
+   "clip": "d5bn-04__BashkarDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-04__BashkarDev5__r0__fast",
+   "clip": "d5bn-04__BashkarDev5__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-05__TanishaaDev5__r0",
+   "clip": "d5bn-05__TanishaaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-05__TanishaaDev5__r0__phone8k",
+   "clip": "d5bn-05__TanishaaDev5__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-05__BashkarDev5__r0",
+   "clip": "d5bn-05__BashkarDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-05__BashkarDev5__r0__slow",
+   "clip": "d5bn-05__BashkarDev5__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-06__TanishaaDev5__r0",
+   "clip": "d5bn-06__TanishaaDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-06__TanishaaDev5__r0__fast",
+   "clip": "d5bn-06__TanishaaDev5__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-06__BashkarDev5__r0",
+   "clip": "d5bn-06__BashkarDev5__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d5bn-06__BashkarDev5__r0__pink10",
+   "clip": "d5bn-06__BashkarDev5__r0",
+   "noise": "pink10",
+   "snr": 10
+  }
+ ],
+ "jobs": [
+  {
+   "tid": "d5bn-01__TanishaaDev5__r0__bn",
+   "audio": "d5bn-01__TanishaaDev5__r0",
+   "case": "d5bn-01",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-01__TanishaaDev5__r0__phone8k__bn",
+   "audio": "d5bn-01__TanishaaDev5__r0__phone8k",
+   "case": "d5bn-01",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-01__BashkarDev5__r0__bn",
+   "audio": "d5bn-01__BashkarDev5__r0",
+   "case": "d5bn-01",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-01__BashkarDev5__r0__slow__bn",
+   "audio": "d5bn-01__BashkarDev5__r0__slow",
+   "case": "d5bn-01",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-02__TanishaaDev5__r0__bn",
+   "audio": "d5bn-02__TanishaaDev5__r0",
+   "case": "d5bn-02",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-02__TanishaaDev5__r0__fast__bn",
+   "audio": "d5bn-02__TanishaaDev5__r0__fast",
+   "case": "d5bn-02",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-02__BashkarDev5__r0__bn",
+   "audio": "d5bn-02__BashkarDev5__r0",
+   "case": "d5bn-02",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-02__BashkarDev5__r0__pink10__bn",
+   "audio": "d5bn-02__BashkarDev5__r0__pink10",
+   "case": "d5bn-02",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-03__TanishaaDev5__r0__bn",
+   "audio": "d5bn-03__TanishaaDev5__r0",
+   "case": "d5bn-03",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-03__TanishaaDev5__r0__slow__bn",
+   "audio": "d5bn-03__TanishaaDev5__r0__slow",
+   "case": "d5bn-03",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-03__BashkarDev5__r0__bn",
+   "audio": "d5bn-03__BashkarDev5__r0",
+   "case": "d5bn-03",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-03__BashkarDev5__r0__phone8k__bn",
+   "audio": "d5bn-03__BashkarDev5__r0__phone8k",
+   "case": "d5bn-03",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-04__TanishaaDev5__r0__bn",
+   "audio": "d5bn-04__TanishaaDev5__r0",
+   "case": "d5bn-04",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-04__TanishaaDev5__r0__pink10__bn",
+   "audio": "d5bn-04__TanishaaDev5__r0__pink10",
+   "case": "d5bn-04",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-04__BashkarDev5__r0__bn",
+   "audio": "d5bn-04__BashkarDev5__r0",
+   "case": "d5bn-04",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-04__BashkarDev5__r0__fast__bn",
+   "audio": "d5bn-04__BashkarDev5__r0__fast",
+   "case": "d5bn-04",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-05__TanishaaDev5__r0__bn",
+   "audio": "d5bn-05__TanishaaDev5__r0",
+   "case": "d5bn-05",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-05__TanishaaDev5__r0__phone8k__bn",
+   "audio": "d5bn-05__TanishaaDev5__r0__phone8k",
+   "case": "d5bn-05",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-05__BashkarDev5__r0__bn",
+   "audio": "d5bn-05__BashkarDev5__r0",
+   "case": "d5bn-05",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-05__BashkarDev5__r0__slow__bn",
+   "audio": "d5bn-05__BashkarDev5__r0__slow",
+   "case": "d5bn-05",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-06__TanishaaDev5__r0__bn",
+   "audio": "d5bn-06__TanishaaDev5__r0",
+   "case": "d5bn-06",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-06__TanishaaDev5__r0__fast__bn",
+   "audio": "d5bn-06__TanishaaDev5__r0__fast",
+   "case": "d5bn-06",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "A"
+  },
+  {
+   "tid": "d5bn-06__BashkarDev5__r0__bn",
+   "audio": "d5bn-06__BashkarDev5__r0",
+   "case": "d5bn-06",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  },
+  {
+   "tid": "d5bn-06__BashkarDev5__r0__pink10__bn",
+   "audio": "d5bn-06__BashkarDev5__r0__pink10",
+   "case": "d5bn-06",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev5",
+   "half": "B"
+  }
+ ]
+}

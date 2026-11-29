@@ -875,3 +875,28 @@ describe('dev set 4 half A (round 74)', () => {
     expect(extractFields('ಐಸಿಐಸಿಐ ಬ್ಯಾಂಕ್ ಒಂದು ಗಂಟೆ ಹಿಂದೆ ಕಸ್ತಾನಕ್ಕೆಗೆ ಕಾಲ್ ಮಾಡಿದೆ', { now: NOW, lang: 'kn-IN' }).scamType?.value).toBe('fake_customer_care');
   });
 });
+
+describe('dev set 5: new stories, written text (round 75)', () => {
+  const e = (t: string, lang: 'hi-IN' | 'en-IN' | 'mr-IN' | 'ta-IN') => extractFields(t, { now: NOW, lang });
+  it('Marathi 21-98 as words', () => {
+    expect(e('एसबीआय खात्यातून सत्तावीस हजार रुपये गेले', 'mr-IN').amount?.value).toBe(27000);
+    expect(e('पासष्ट हजार रुपये गेले', 'mr-IN').amount?.value).toBe(65000);
+    expect(e('तेरा भाई पचास हज़ार रुपये ले गया', 'hi-IN').amount?.value).toBe(50000);
+  });
+  it('English hour in words next to a part of the day', () => {
+    const at = (h: number, m: number, dayOff: number) => { const d = new Date(NOW); d.setDate(d.getDate() + dayOff); d.setHours(h, m, 0, 0); return d.toISOString(); };
+    expect(e('Yesterday at six thirty in the evening a fake customer care agent took 22,750 rupees', 'en-IN').time?.value).toBe(at(18, 30, -1));
+    expect(e('I scanned a QR code this morning at eight and lost one point two lakh rupees', 'en-IN').time?.value).toBe(at(8, 0, 0));
+  });
+  it('a bank caller plus a shared OTP is otp_shared; KYC / account-block calls stay fake_kyc', () => {
+    expect(e('कल रात नौ बजे बैंक वाले का कॉल आया, मैंने OTP शेयर कर दिया', 'hi-IN').scamType?.value).toBe('otp_shared');
+    expect(e('बैंक वाले ने केवाईसी अपडेट के लिए ओटीपी माँगा', 'hi-IN').scamType?.value).toBe('fake_kyc');
+    expect(e('bank wala called, said account block ho jayega, OTP de diya', 'hi-IN').scamType?.value).toBe('fake_kyc');
+  });
+  it('video-call threats, Tamil இருபத்தஞ்சாயிரம் = 25,000', () => {
+    expect(e('वीडियो कॉल पर रिकॉर्ड करके धमकी दे रहे हैं, मैंने फोनपे से नौ सौ निन्यानवे रुपये भेज दिए', 'hi-IN').scamType?.value).toBe('sextortion');
+    const t = e('வீடியோ கால் ரெக்கார்ட் பண்ணி மிரட்டுறாங்க, பேடிஎம் மூலமா இருபத்தஞ்சாயிரம் ரூபாய் அனுப்பினேன்', 'ta-IN');
+    expect(t.amount?.value).toBe(25000);
+    expect(t.scamType?.value).toBe('sextortion');
+  });
+});
