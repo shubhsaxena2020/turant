@@ -1061,3 +1061,10 @@ describe('a transaction ID read out with a two-digit word inside (round 83)', ()
     expect(e.suspectPhone?.value).toBe('9876543210');
   });
 });
+
+describe('the judge demo flows as the in-page models hear them (round 84)', () => {
+  it('"ki vaah si update karo" = KYC update (Hindi); "అప్ డేట్ చేయమని" = told to update (Telugu)', () => {
+    expect(extractFields('Das minute pahle ek aadmi ne bola ki vaah si update karo SBI ka account hai.', { now: NOW, lang: 'hi-IN' }).scamType?.value).toBe('fake_kyc');
+    expect(extractFields('నా ఎస్బీఐ ఖాతా నుండి ఐదు వేలు రూపాయలు పోయాయి పది నిమిషాల క్రితం ఒకరు అప్ డేట్ చేయమని చెప్పారు', { now: NOW, lang: 'te-IN' }).scamType?.value).toBe('fake_kyc');
+  });
+});
