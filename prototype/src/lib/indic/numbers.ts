@@ -490,13 +490,28 @@ function shortMultiplier(raw: string): Part[] | undefined {
 }
 
 /** Words that are digits only inside a digit read-out (alone they are ordinary words: ಆಯದು = ಆಯಿತು "happened"). */
-const READOUT_ONLY: Record<string, number> = Object.fromEntries(Object.entries({ 'ಆಯದು': 5, 'ಆಯಿದು': 5 }).map(([w, v]) => [w.normalize('NFC'), v]));
+const READOUT_ONLY: Record<string, number> = Object.fromEntries(Object.entries({ 'ಆಯದು': 5, 'ಆಯಿದು': 5, 'ஒன்பத்தி': 9 }).map(([w, v]) => [w.normalize('NFC'), v]));
 
 /**
  * One digit (0-9) of a number read out word by word ("ನಾಲ್ಕು ಸೊನ್ನೆ ಮೂರು…", "चार पाच सहा साथ…").
  * first: the first word of the run must be a digit word or a one-letter slip of one; inside the run, looser
  * sound matches (साथ = सात) and read-out-only words are accepted too. "ref नो" never starts a run.
  */
+/**
+ * Inside a digit read-out, a word that names two digits: a pair said as one number ("ಅರವತ್ತೈದು" = 6, 5) or two digit
+ * words glued together ("ಒಂಬತ್ತೆರಡು" = 9, 2). Only for a run already under way (the caller checks).
+ */
+export function readoutPair(t: string | undefined): string | undefined {
+  if (!t || !/[^\x00-\x7f]/.test(t)) return undefined;
+  const p = wordParts(t.normalize('NFC'), 2);
+  if (!p) return undefined;
+  if (!p.every((q) => 'v' in q && Number.isInteger(q.v))) return undefined;
+  const vs = p.map((q) => ('v' in q ? q.v : -1));
+  if (vs.length === 2 && vs.every((v) => v <= 9)) return vs.join('');
+  const v = combine(p);
+  return v !== undefined && v >= 10 && v <= 99 ? String(v) : undefined;
+}
+
 export function readoutDigit(t: string | undefined, first = false): number | undefined {
   if (!t || !/[^\x00-\x7f]/.test(t)) return undefined;
   const one = (p: Part[] | undefined) => (p?.length === 1 && 'v' in p[0] && Number.isInteger(p[0].v) && p[0].v <= 9 ? p[0].v : undefined);

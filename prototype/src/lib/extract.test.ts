@@ -1050,3 +1050,14 @@ describe('dev set 5, in-page spellings (round 82)', () => {
     expect(e('kotak khaataatoon ek laakh tainshi hazaar rupe bhare', 'mr-IN').amount?.value).toBe(180000);
   });
 });
+
+describe('a transaction ID read out with a two-digit word inside (round 83)', () => {
+  it('ಅರವತ್ತೈದು (65) and the Tamil joining form ஒன்பத்தி (9) inside a read-out', () => {
+    expect(extractFields('ಟ್ರಾನ್ಸಾಕ್ಷನ್ ಐಡಿ ಮೂರು ಒಂದು ನಾಲ್ಕು ಒಂದು ಐದು ಒಂಬತ್ತು ಎರಡು ಅರವತ್ತೈದು ಮೂರು ಐದು ಎಂಟು ಮತ್ತೆ ಎರಡು ಸಾವಿರದ ಮೂರು ನೂರು ರೂಪಾಯಿ', { now: NOW, lang: 'kn-IN' }).utr?.value).toBe('314159265358');
+    expect(extractFields('திரான் சாக்சன் டி மூன்று ஒன்னு நான்கு ஒன்னு ஐந்து ஒன்பத்தி இரண்டு ஆறு ஐந்து மூன்று ஐந்து எட்டு தொகை இரண்டாயிரத்து முன்னூறு ரூபாய்', { now: NOW, lang: 'ta-IN' }).utr?.value).toBe('314159265358');
+  });
+  it('a two-digit amount right after a read-out phone number stays the amount', () => {
+    const e = extractFields('ನಂಬರ್ ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು ಸೊನ್ನೆ ಐವತ್ತು ರೂಪಾಯಿ', { now: NOW, lang: 'kn-IN' });
+    expect(e.suspectPhone?.value).toBe('9876543210');
+  });
+});

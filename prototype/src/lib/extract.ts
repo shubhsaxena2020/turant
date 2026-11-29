@@ -3,7 +3,7 @@
 // Handles Hinglish (romanised Hindi), English, Devanagari Hindi/Marathi and the
 // most common words in Bengali, Tamil, Telugu and Kannada.
 
-import { findAmountHit, fold, numberGroups, readoutDigit } from './indic/numbers.ts';
+import { findAmountHit, fold, numberGroups, readoutDigit, readoutPair } from './indic/numbers.ts';
 import { joinSpelled, marathiRoman, spokenDigits, unifyScript } from './indic/cleanup.ts';
 import { findTime, hourMinutePhrase, notInFuture, type TimeHit } from './indic/time.ts';
 import { findBank, romanize, soundKey } from './indic/bank.ts';
@@ -854,7 +854,9 @@ function spokenDigitRuns(tokens: string[]): { start: number; digits: string }[] 
   while (i < tokens.length) {
     let j = i;
     let d = '';
-    for (let x = digit(tokens[j], false); x !== undefined && j < tokens.length; x = digit(tokens[++j])) {
+    // a two-digit word mid-run ("... ಒಂಬತ್ತು ಎರಡು ಅರವತ್ತೈದು ಮೂರು ...") gives both digits, unless it is the amount ("... ಐವತ್ತು ರೂಪಾಯಿ")
+    const next = (k: number, d: string) => digit(tokens[k]) ?? (d.length >= 3 && !isCurrency(tokens[k + 1]) ? readoutPair(tokens[k]) : undefined);
+    for (let x = digit(tokens[j], false); x !== undefined && j < tokens.length; x = next(++j, d)) {
       d += x;
       // Telugu: Whisper writes the digit 1 as ఒంటి గంట ("one o'clock"), sometimes glued to a zero (గంటసున్నా)
       if (tokens[j] === 'ఒంటి' && /^గంటా?$/.test(tokens[j + 1] ?? '')) j++;
