@@ -24,6 +24,11 @@ const OUT = path.join(HERE, arg('--out', 'transcripts_wb'));
 // --prep: experiment, run an audio clean-up (audioprep.ts: DC, trim, level) before the model. Measured on dev set 4 half A: -4 +4, not adopted
 const PREP = args.includes('--prep');
 const { prepAudio } = PREP ? await import(pathToFileURL(path.join(HERE, 'audioprep.ts')).href) : { prepAudio: (x) => x };
+// --loop-retry: experiment (asrloop.ts), decode again with repeated token runs blocked when the first result is stuck in a loop.
+// --gen '<json>' overrides the retry options
+const LOOP = args.includes('--loop-retry');
+const { hasLoop, LOOP_RETRY } = await import(pathToFileURL(path.join(HERE, 'asrloop.ts')).href);
+const RETRY = arg('--gen', '') ? JSON.parse(arg('--gen', '')) : LOOP_RETRY;
 const LANG = { hi: 'hindi', en: 'english', bn: 'bengali', ta: 'tamil', te: 'telugu', mr: 'marathi', kn: 'kannada' };
 
 const { pipeline, env } = await import(pathToFileURL(path.join(HERE, '..', 'prototype', 'node_modules', '@huggingface', 'transformers', 'src', 'transformers.js')).href).catch(
@@ -86,8 +91,15 @@ for (const j of todo) {
   const a = audios[j.audio];
   const lang = j.asr_lang ? LANG[j.lang] : undefined; // "auto" tier: let Whisper detect
   try {
-    const out = await asr(prepAudio(readWav(audioPath(a))), { language: lang, task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 });
-    const text = (Array.isArray(out) ? out.map((o) => o.text).join(' ') : out.text).replace(/\s+/g, ' ').trim();
+    const pcm = prepAudio(readWav(audioPath(a)));
+    const opts = { language: lang, task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 };
+    const join = (out) => (Array.isArray(out) ? out.map((o) => o.text).join(' ') : out.text).replace(/\s+/g, ' ').trim();
+    let text = join(await asr(pcm, opts));
+    if (LOOP && hasLoop(text)) {
+      const again = join(await asr(pcm, { ...opts, ...RETRY }));
+      console.log(`${j.tid}: loop, retry ${hasLoop(again) ? 'still loops' : 'used'}`);
+      if (!hasLoop(again)) text = again;
+    }
     fs.writeFileSync(path.join(OUT, j.tid + '.json'), JSON.stringify({ text }));
   } catch (e) {
     console.error(`${j.tid}: ${e.message}`);

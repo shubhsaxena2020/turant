@@ -122,7 +122,7 @@ export interface BankDef {
 export const BANKS: BankDef[] = [
   { key: 'sbi', name: 'State Bank of India (SBI)', acronyms: ['sbi'], needsBankWord: ['state', 'stet', 'estet'] },
   { key: 'hdfc', name: 'HDFC Bank', acronyms: ['hdfc'], names: ['hechdiefsi', 'aichdiefsi'] },
-  { key: 'icici', name: 'ICICI Bank', acronyms: ['icici'] },
+  { key: 'icici', name: 'ICICI Bank', acronyms: ['icici'], needsBankWord: ['ici'] }, // "ICI bank": the recogniser drops a syllable
   { key: 'axis', name: 'Axis Bank', names: ['aksis', 'eksis', 'aksisa', 'aiksis', 'yaksis'] },
   { key: 'kotak', name: 'Kotak Mahindra Bank', names: ['kotak', 'kotek', 'kottak', 'kotakmahindra'] },
   { key: 'pnb', name: 'Punjab National Bank (PNB)', acronyms: ['pnb'], names: ['panjab', 'punjab', 'panjabnesanal'] },
@@ -198,6 +198,7 @@ export function findBank(text: string): BankHit | undefined {
       if (near.length === 1) consider({ key: near[0].b.key, name: near[0].b.name, confidence: 0.8 });
     }
     if (wordParts(raw)) continue; // पचास / পঞ্চাশ are numbers, not Punjab
+    if (/^(?:ঘণ|ঘন|घंट|घण)/u.test(raw.normalize('NFC'))) continue; // ঘণটা (hour) sounds like kanada, not Canara
     const latin = /^[a-z]+$/.test(low) ? low : romanize(raw);
     const key = soundKey(latin);
     const nextIsBank = !!toks[i + 1] && isBankWord(toks[i + 1]);

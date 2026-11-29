@@ -227,6 +227,9 @@ export function marathiRoman(text: string): string {
   t = t.replace(/\bsaka(?:a?hi|i)\b/gi, 'sakaali');
   t = t.replace(/purvin\b/gi, ' purvi');
   t = t.replace(/\baa?pp?ur\s+bhi\b/gi, 'purvi');
+  // glued to the count: "adhyaataasaapoorvi" / "artya taasaapurvi" (अर्ध्या तासापूर्वी), "ektaasa poorvi" / "ekta sapur bhi" (एक तासापूर्वी)
+  t = t.replace(/\b(?:adhyaa?|artya|ardhyaa?)\s*taa?saa?\s*(?:p[ou]+rvi|pur\s*bhi)\b/gi, 'ardha taas purvi');
+  t = t.replace(/\bek\s*taa?\s*saa?\s*(?:p[ou]+rvi|pur\s*bhi)\b/gi, 'ek taas purvi');
   t = t.replace(/\btaa[sz]aa?(?:\s*poorvi|\s*purvi|pur\s+bhi)\b/gi, 'taas purvi');
   t = t.replace(/pur\s+bhi\b/gi, 'purvi'); // glued to the unit: "divsaampur bhi"
   t = t.replace(/\barthaat\s+(?=taas)/gi, 'ardha ');

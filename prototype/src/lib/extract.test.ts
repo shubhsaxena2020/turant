@@ -838,3 +838,32 @@ describe('dev set 4 half A, in-page spellings (round 72)', () => {
     expect(e('நான் கூகுள் பே மூலமா பன்னெண்டு ஆயிரத்து ஐநூறு ரூபாய் அனுப்பிட்டேன்', 'ta-IN').amount?.value).toBe(12500);
   });
 });
+
+describe('dev set 4 half A, numbers / time / bank (round 73)', () => {
+  const e = (t: string, lang: 'hi-IN' | 'mr-IN' | 'bn-IN' | 'te-IN' | 'ta-IN') => extractFields(t, { now: NOW, lang });
+  it('Tamil tens said as their own word before the thousands: நாற்பத்து ஏழாயிரம் = 47,000', () => {
+    expect(e('நான் நாற்பத்து ஏழாயிரம் ரூபாய் போட்டுட்டேன்', 'ta-IN').amount?.value).toBe(47000);
+    expect(e('இருபத்து ஐயாயிரம் ரூபாய் போச்சு', 'ta-IN').amount?.value).toBe(25000);
+  });
+  it('a read-out ID ending in a digit does not add into a glued "five thousand"', () => {
+    const r = e('யூபிஐ நம்பர் நான்கு பூஜ்ஜியம் மூன்று இரண்டு ஒன்று எட்டு ஏழ் ஆறு ஐந்து நான்கு மூன்று இரண்டு ஐயாயிரம் ரூபாய் போச்சு', 'ta-IN');
+    expect(r.amount?.value).toBe(5000);
+    expect(r.utr?.value).toBe('403218765432');
+  });
+  it('rupees as ரூபிஸ் / రుపీస్, Bengali পনেরও = 15', () => {
+    expect(e('இருபதாயிரம் ரூபிஸ் டெபிட் ஆயிடுச்சு', 'ta-IN').amount?.value).toBe(20000);
+    expect(e('ఇరవై వేల రుపీస్ డెబిట్ అయిపోయాయి', 'te-IN').amount?.value).toBe(20000);
+    expect(e('পেটিয়াম দিয়ে পনেরও হাজার টাকা দিয়ে দিয়েছি', 'bn-IN').amount?.value).toBe(15000);
+  });
+  it('half an hour / one hour ago glued (Bengali আতঘণটা, Marathi in Latin letters)', () => {
+    const half = new Date(NOW.getTime() - 30 * 60000).toISOString();
+    const hour = new Date(NOW.getTime() - 60 * 60000).toISOString();
+    expect(e('আডাই হাজা টাকা কেটেছে আদঘনটা আগে কানাডা ব্যাংক', 'bn-IN').time?.value).toBe(half);
+    expect(e('Adhik hazaar rupe ka play, artya taasaapurvi, knaara bank.', 'mr-IN').time?.value).toBe(half);
+    expect(e('bis hazaar rupe debit jaale ICICI bank ekta sapur bhi customer kela phone kela', 'mr-IN').time?.value).toBe(hour);
+  });
+  it('ঘণটা (hour) is not Canara; "ICI bank" is ICICI', () => {
+    expect(e('পাঠিয়ে দিলাম দুই ঘণটা আগে', 'bn-IN').bank).toBeUndefined();
+    expect(e('ICI bank ke customer care ka number Google par search kiya tha', 'hi-IN').bank?.value).toBe('ICICI Bank');
+  });
+});

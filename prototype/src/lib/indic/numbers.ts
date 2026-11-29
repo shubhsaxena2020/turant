@@ -83,7 +83,7 @@ add(11, 'এগারো');
 add(12, 'বারো');
 add(13, 'তেরো');
 add(14, 'চোদ্দ', 'চৌদ্দ');
-add(15, 'পনেরো');
+add(15, 'পনেরো', 'পনেরও'); // পনেরও: as the recogniser writes it
 add(16, 'ষোলো');
 add(17, 'সতেরো');
 add(18, 'আঠারো');
@@ -206,6 +206,15 @@ add(60, 'அறுபது');
 add(70, 'எழுபது');
 add(80, 'எண்பது');
 add(90, 'தொண்ணூறு');
+// the joining forms said as a separate word before the unit: நாற்பத்து ஏழாயிரம் = 47,000
+add(20, 'இருபத்து', 'இருபத்தி');
+add(30, 'முப்பத்து', 'முப்பத்தி');
+add(40, 'நாற்பத்து', 'நாற்பத்தி');
+add(50, 'ஐம்பத்து', 'ஐம்பத்தி');
+add(60, 'அறுபத்து', 'அறுபத்தி');
+add(70, 'எழுபத்து', 'எழுபத்தி');
+add(80, 'எண்பத்து', 'எண்பத்தி');
+add(90, 'தொண்ணூற்று');
 add(200, 'இருநூறு');
 add(300, 'முந்நூறு', 'முன்னூறு');
 add(400, 'நானூறு');
@@ -587,7 +596,7 @@ export function combine(parts: Part[]): number | undefined {
 }
 
 // ---------- amounts in sentences ----------
-const CURRENCY = ['roope', 'roopij', 'দাকা', 'रुपये', 'रुपए', 'रुपया', 'रुपयांचे', 'रूपये', 'rupees', 'rupee', 'rupaye', 'rupaiya', 'rs', 'inr', 'টাকা', 'টাকার', 'ரூபாய்', 'ரூபா', 'ருபாய்', 'ருபீஸ்', 'ரூபீஸ்', 'రూపాయలు', 'రూపాయల', 'రూపాయి', 'ರೂಪಾಯಿ', 'ರೂಪಾಯ್', 'ರೂ', 'taka', 'paise', 'पैसे'].map((w) => w.normalize('NFC'));
+const CURRENCY = ['roope', 'roopij', 'দাকা', 'रुपये', 'रुपए', 'रुपया', 'रुपयांचे', 'रूपये', 'rupees', 'rupee', 'rupaye', 'rupaiya', 'rs', 'inr', 'টাকা', 'টাকার', 'ரூபாய்', 'ரூபா', 'ருபாய்', 'ருபீஸ்', 'ரூபீஸ்', 'ரூபிஸ்', 'ருபிஸ்', 'రుపీస్', 'రూపీస్', 'రూపాయలు', 'రూపాయల', 'రూపాయి', 'ರೂಪಾಯಿ', 'ರೂಪಾಯ್', 'ರೂ', 'taka', 'paise', 'पैसे'].map((w) => w.normalize('NFC'));
 // Currency words as ASR spells them: ருபாய், ரூபாயி, তাকা, రోపాయలు. Compared after folding
 // sound-alike letters and vowel length (same table as above), by prefix.
 // Folding also merges aspirated / unaspirated letters (আধ ~ আদ, ঘণ্টা ~ গন্টা); those are left out of the
@@ -708,6 +717,8 @@ export function numberGroups(text: string): Group[] {
       // two bare single digits are never one amount ("…3 రెండు, 5 వేల" = an ID's last digit, then 5,000)
       const prev = parts[parts.length - 1];
       if (prev && 'v' in prev && prev.v < 10 && q.length === 1 && 'v' in q[0] && q[0].v < 10 && Number.isInteger(q[0].v) && !spokenRun(toks, start, i)) break; // a half (ಅರೆ) joins
+      // ...nor a digit and a glued "unit thousand": "… இரண்டு ஐயாயிரம்" = an ID's last digit, then 5,000 (not 7,000)
+      if (prev && 'v' in prev && prev.v < 10 && Number.isInteger(prev.v) && q.length === 2 && 'v' in q[0] && q[0].v < 10 && Number.isInteger(q[0].v) && 'mul' in q[1] && q[1].mul >= 1000) break;
       const nextMul = !!toks[i + 1] && !!wordParts(toks[i + 1])?.every((x) => 'mul' in x && x.mul >= 1000);
       if (nextMul && q.length === 1 && 'v' in q[0] && q[0].v < 10 && spokenRun(toks, start, i)) break;
       parts.push(...q);
