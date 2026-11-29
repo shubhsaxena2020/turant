@@ -772,6 +772,18 @@ const ACCOUNT_STEMS = ['अकाउंट', 'खात', 'खत्य', 'অ�
 const UTR_STEMS = ['यूटीआर', 'यूपीआय रेफरन्स', 'रेफरन्स', 'रेफरेंस', 'ইউটিআর', 'রেফারেন্স', 'யூடிஆர்', 'యూటీఆర్', 'ಯುಟಿಆರ್'].map(fold);
 const nativeStem = (t: string, stems: string[]) => /[^\x00-\x7f]/.test(t) && stems.some((st) => fold(t).startsWith(st));
 
+/** A thousands word, then two single-digit words, then the currency word. */
+function unreadableTail(tokens: string[]): boolean {
+  for (let i = 0; i + 3 < tokens.length; i++) {
+    const m = MULTS.get(tokens[i]);
+    if (m !== 1000 && m !== 100000) continue;
+    const a = UNITS.get(tokens[i + 1]);
+    const b = UNITS.get(tokens[i + 2]);
+    if (a !== undefined && b !== undefined && a >= 1 && a <= 9 && b >= 1 && b <= 9 && isCurrency(tokens[i + 3])) return true;
+  }
+  return false;
+}
+
 const REPEAT_WORD: Record<string, number> = {
   double: 2, triple: 3, 'डबल': 2, 'ट्रिपल': 3, 'ডাবল': 2, 'ট্রিপল': 3, 'ত্রিপল': 3, 'டபுள்': 2, 'ட்ரிபிள்': 3, 'ட்ரிப்பிள்': 3,
   'డబుల్': 2, 'ట్రిపుల్': 3, 'ట్రిపల్': 3, 'ಡಬಲ್': 2, 'ಟ್ರಿಪಲ್': 3, 'ತ್ರಿಪಲ್': 3, 'ಟ್ರಿಪಲ್‌': 3,
@@ -995,6 +1007,8 @@ export function extractFields(text: string, opts: ExtractOptions = {}): Extracti
   // "phone par se 2600 rupe gae": "from phone-par" is PhonePe as the recogniser hears it ("phone par" alone = on the phone)
   text = text.replace(/\bphone\s*(?:par|pe|pay)\s+se\b/gi, 'PhonePe se');
   text = text.replace(/\b(through|via|using)\s+phone\s*(?:par|pe|pay)\b/gi, '$1 PhonePe'); // "gaye through phone par"
+  // "…do, paanch, hazaar rupe": a comma before a thousand / lakh word never separates two numbers in speech
+  text = text.replace(/,\s*(?=(?:hazaa?r|hajaa?r|thousand|lakhs?|laakh|crores?|हज़ार|हजार|लाख|করোড়|হাজার|লাখ|ஆயிரம்|லட்சம்|వేల|వేలు|లక్ష|ಸಾವಿರ|ಲಕ್ಷ)(?![\p{L}\p{M}]))/giu, ' ');
   text = hourMinutePhrase(splitGluedUtr(spokenAmountDigits(spokenDigits(joinSpelled(unifyScript(text))))));
   const norm = normalize(text);
   const prepped = prepUpi(norm);
@@ -1008,6 +1022,9 @@ export function extractFields(text: string, opts: ExtractOptions = {}): Extracti
   // Under ₹100 in a fraud report: every one in the harness was a dropped "thousand" / "lakh" (5 for 5,000).
   // Keep it, but unsure: the app asks and offers ₹5,000 / ₹5,00,000.
   if (amount) out.amount = amount.value < 100 ? { ...amount, confidence: Math.min(amount.confidence, 0.45) } : amount;
+  // "baarah hazaar paanch chhah rupe": two bare digits after the thousands are a lost "sau" / "saath" (12,560?),
+  // not 12,005. Keep it unsure so the app asks instead of writing a wrong amount.
+  if (out.amount && unreadableTail(tokens)) out.amount = { ...out.amount, confidence: Math.min(out.amount.confidence, 0.45) };
   const currency = out.amount && foreignCurrency(tokens);
   if (out.amount && currency) out.amount = { ...out.amount, currency };
   const now = opts.now ?? new Date();

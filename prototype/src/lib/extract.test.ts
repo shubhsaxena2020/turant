@@ -800,3 +800,16 @@ describe('dev set 4, half A spellings (round 70)', () => {
     expect(ext('Das minute pelie ka admin nebola. SBiK account hai.').bank?.value).toBe('State Bank of India (SBI)');
   });
 });
+
+describe('dev set 4, Marathi in the page (round 71)', () => {
+  it('a comma before "hazaar" does not split the amount from its digit', () => {
+    const e = extractFields('UPI reference number chaar shoony tin, do ek aath, saat, chhah, paanch, chaar, tin, do, paanch, hazaar rupe gaye', { now: NOW, lang: 'mr-IN' });
+    expect([e.amount?.value, e.utr?.value]).toEqual([5000, '403218765432']);
+  });
+  it('two bare digits after the thousands: unsure, so the app asks', () => {
+    const a = extractFields('me Google par varun baarah hazaar paanch chhah rupe gele', { now: NOW, lang: 'mr-IN' }).amount;
+    expect(a?.confidence).toBeLessThan(0.5);
+    const ok = extractFields('baarah hazaar paanch sau rupe gele', { now: NOW }).amount;
+    expect([ok?.value, (ok?.confidence ?? 0) >= 0.5]).toEqual([12500, true]); // a readable tail stays sure
+  });
+});
