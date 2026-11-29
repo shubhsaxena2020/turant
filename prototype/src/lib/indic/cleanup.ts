@@ -213,14 +213,16 @@ export function marathiRoman(text: string): string {
   t = t.replace(/\bdonon\s+(?=laakh|lakh|hazaar)/gi, 'don ');
   t = t.replace(/\bdid\s+(?=laakh|lakh|hazaar)/gi, 'dedh ');
   t = t.replace(/\b(?:aisi|aishi|ainshi)\s+(?=hazaar|laakh|lakh)/gi, 'assi '); // ऐंशी (80); "aisi" alone is Hindi "such"
-  t = t.replace(/\bmee(?=kotak|hdfc|sbi|axis|icici|canara)/gi, 'mee '); // "Meekotak khaate" = मी कोटक खाते
+  t = t.replace(/\b(mee|maajhaa?|majhaa?)(?=kotak|hdfc|sbi|axis|icici|canara)/gi, '$1 '); // "Meekotak khaate" = मी कोटक खाते
+  t = t.replace(/\bmikaal\b/gi, 'mee kaal'); // मी काल (I, yesterday) glued
+  t = t.replace(/\bnavv?yaa?nn?av\b/gi, 'ninyanve'); // नव्व्याण्णव (99)
   t = t.replace(/\badhik\s+(?=laakh|lakh|hazaar)/gi, 'adich '); // अडीच लाख = 2.5 lakh
   t = t.replace(/\bna\s+hi\b/gi, 'naahi'); // नाही ("no") split in two
   t = t.replace(/\bsaa?ha?hazaar\b/gi, 'saha hazaar');
   t = t.replace(new RegExp(`\\b${MR_UNIT}hazaar\\b`, 'gi'), '$1 hazaar');
   // वाजता as the model hears it: "vaaj tak", "vaajhata", "vaadta", "baajta"; glued to the hour: "daavaajta" = daha vaajta
   t = t.replace(/\bvaaj\s+tak\b/gi, 'vaajata').replace(/\b(vaajhata|vaadta|baajta|baajata|vaajas)\b/gi, 'vaajata');
-  t = t.replace(/\b(daa|dhaa)(vaajta|vaajata|baajta|baaj\s*tha)\b/gi, 'dahaa vaajata');
+  t = t.replace(/\b(daa|dhaa)(vaajta|vaajata|baajta|baajata|baaj\s*tha)\b/gi, 'dahaa vaajata');
   t = t.replace(/\b(adhik|adich|adeech)\s+(?=vaa)/gi, 'saadhe don ');
   t = t.replace(/\bdhaan\s+(?=vaa)/gi, 'dahaa ');
   t = t.replace(new RegExp(`\\b${MR_HOUR}(vaajata|vaajta|vajta|vaajastha|vaastha|vaasta|vaaraasta)\\b`, 'gi'), '$1 vaajata');
@@ -230,7 +232,7 @@ export function marathiRoman(text: string): string {
   t = t.replace(/purvin\b/gi, ' purvi');
   t = t.replace(/\baa?pp?ur\s+bhi\b/gi, 'purvi');
   // glued to the count: "adhyaataasaapoorvi" / "artya taasaapurvi" (अर्ध्या तासापूर्वी), "ektaasa poorvi" / "ekta sapur bhi" (एक तासापूर्वी)
-  t = t.replace(/\b(?:adhyaa?|artya|ardhyaa?)\s*taa?saa?\s*(?:p[ou]+rvi|pur\s*bhi)\b/gi, 'ardha taas purvi');
+  t = t.replace(/\b(?:adhyaa?|artya|ardhyaa?|aradhyaa?)[\s,]*taa?[sz]aa?\s*(?:p[ou]+rvi|pur\s*bhi)\b/gi, 'ardha taas purvi');
   t = t.replace(/\bek\s*taa?\s*saa?\s*(?:p[ou]+rvi|pur\s*bhi)\b/gi, 'ek taas purvi');
   t = t.replace(/\btaa[sz]aa?(?:\s*poorvi|\s*purvi|pur\s+bhi)\b/gi, 'taas purvi');
   t = t.replace(/pur\s+bhi\b/gi, 'purvi'); // glued to the unit: "divsaampur bhi"

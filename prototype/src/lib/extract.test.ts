@@ -935,3 +935,53 @@ describe('dev set 5 half A (round 77)', () => {
     expect(extractFields('Meekotak khaate ya toon ek laakh aisi hazaar rupe bhar le.', { now: NOW, lang: 'mr-IN' }).bank?.value).toBe('Kotak Mahindra Bank');
   });
 });
+
+describe('dev set 6: new plots, written text (round 78)', () => {
+  const e = (t: string, lang: 'en-IN' | 'hi-IN' | 'bn-IN' | 'ta-IN') => extractFields(t, { now: NOW, lang });
+  it('Bengali 21-99 as words', () => {
+    expect(e('আমার ব্যাংক অফ বরোদা অ্যাকাউন্ট থেকে বাষট্টি হাজার টাকা চলে গেল', 'bn-IN').amount?.value).toBe(62000);
+    expect(e('আটচল্লিশ হাজার টাকা কেটে গেছে', 'bn-IN').amount?.value).toBe(48000);
+  });
+  it('"and half an hour" is half an hour (আর folds like আধ)', () => {
+    expect(e('ওরা একটা অ্যাপ ইনস্টল করাল আর আধ ঘণ্টা আগে টাকা কেটে গেল', 'bn-IN').time?.value).toBe(new Date(NOW.getTime() - 30 * 60000).toISOString());
+  });
+  it('"the day before yesterday in the afternoon" is two days back, not "a day before"', () => {
+    const d = new Date(NOW); d.setDate(d.getDate() - 2); d.setHours(14, 0, 0, 0);
+    expect(e('8,750 rupees went from my account the day before yesterday in the afternoon', 'en-IN').time?.value).toBe(d.toISOString());
+  });
+  it('part-time job in Indian scripts; Tamil 62,000 / 14,999 and தவறுதலா (by mistake)', () => {
+    expect(e('व्हाट्सऐप पर वीडियो लाइक करने की पार्ट टाइम जॉब दी, फिर पैसे जमा करवाए', 'hi-IN').scamType?.value).toBe('investment_task');
+    expect(e('என் பேங்க் ஆஃப் பரோடா அக்கவுண்ட்ல இருந்து அறுபத்திரண்டாயிரம் ரூபாய் போச்சு', 'ta-IN').amount?.value).toBe(62000);
+    expect(e('பேடிஎம் மூலமா பதினாலாயிரத்து தொள்ளாயிரத்து தொண்ணூத்தொன்பது ரூபாய் போச்சு', 'ta-IN').amount?.value).toBe(14999);
+    expect(e('ஒரு பொண்ணு கால் பண்ணி தவறுதலா என் போன்பே-க்கு ஐயாயிரம் ரூபாய் அனுப்பிட்டேன்னு சொன்னாங்க', 'ta-IN').scamType?.value).toBe('wrong_transfer');
+  });
+});
+
+describe('dev set 6, in-page spellings (round 78)', () => {
+  const e = (t: string, lang: 'mr-IN' | 'ta-IN') => extractFields(t, { now: NOW, lang });
+  it('Marathi in Latin letters: pannaas, navvyaanav, parvaadh dubaari, aradhya taaza poorvi, chukun, mikaal … dhaabaajata, maajhaakotak', () => {
+    const r1 = e('QR code paath vaala, parvaadh dubaari maajha khaatiyaatoon aath hazaar saat se pannaas rupe ke lie', 'mr-IN');
+    expect(r1.amount?.value).toBe(8750);
+    const d = new Date(NOW); d.setDate(d.getDate() - 2); d.setHours(14, 0, 0, 0);
+    expect(r1.time?.value).toBe(d.toISOString());
+    const r2 = e('aani aradhya taaza poorvi Paytm varun chaudah hazaar nau se navvyaanav rupe ke lie', 'mr-IN');
+    expect(r2.amount?.value).toBe(14999);
+    expect(r2.time?.value).toBe(new Date(NOW.getTime() - 30 * 60000).toISOString());
+    const r3 = e('saangitle ki chukun maajha phone par var paanch hazaar rupe paath vaale, mikaal sakai dhaabaajata paise paath vaale.', 'mr-IN');
+    expect(r3.scamType?.value).toBe('wrong_transfer');
+    const ten = new Date(NOW); ten.setDate(ten.getDate() - 1); ten.setHours(10, 0, 0, 0);
+    expect(r3.time?.value).toBe(ten.toISOString());
+    expect(e('aani tin divsampur bhi maajhaakotak cardam dhoondh ek laakh pandrah hazaar rupe ke lie', 'mr-IN').bank?.value).toBe('Kotak Mahindra Bank');
+  });
+  it('Tamil ஒன்னு = 1 in a read-out ID, பேடி மூலம = Paytm', () => {
+    expect(e('டிரான்சாக்ஷன் ஐடி மூன்று ஒன்னு நான்கு ஒன்னு ஐந்து ஒன்பது இரண்டு ஆறு ஐந்து மூன்று ஐந்து எட்டு', 'ta-IN').utr?.value).toBe('314159265358');
+    expect(e('அரை மணி நேரத்துக்கு முன்னாடி பேடி மூலமா பதினாலாயிரம் ரூபாய்', 'ta-IN').paymentApp?.value).toBe('Paytm');
+  });
+});
+
+describe('Tamil teens and -nine compounds before a thousand (round 78)', () => {
+  it('பதினெட்டாயிரம் = 18,000, இருபத்தொன்பதாயிரம் = 29,000', () => {
+    expect(extractFields('கனரா பேங்க்ல இருந்து பதினெட்டாயிரம் ரூபாய் போச்சு', { now: NOW, lang: 'ta-IN' }).amount?.value).toBe(18000);
+    expect(extractFields('இருபத்தொன்பதாயிரம் ரூபாய் போச்சு', { now: NOW, lang: 'ta-IN' }).amount?.value).toBe(29000);
+  });
+});

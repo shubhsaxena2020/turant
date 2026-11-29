@@ -1,0 +1,3200 @@
+{
+ "clips": [
+  {
+   "clip": "d6hi-01__VivienneDev6__r0",
+   "case": "d6hi-01",
+   "lang": "hi",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6hi-01__RemyDev6__r0",
+   "case": "d6hi-01",
+   "lang": "hi",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6hi-02__VivienneDev6__r0",
+   "case": "d6hi-02",
+   "lang": "hi",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6hi-02__RemyDev6__r0",
+   "case": "d6hi-02",
+   "lang": "hi",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6hi-03__VivienneDev6__r0",
+   "case": "d6hi-03",
+   "lang": "hi",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6hi-03__RemyDev6__r0",
+   "case": "d6hi-03",
+   "lang": "hi",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6hi-04__VivienneDev6__r0",
+   "case": "d6hi-04",
+   "lang": "hi",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6hi-04__RemyDev6__r0",
+   "case": "d6hi-04",
+   "lang": "hi",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6hi-05__VivienneDev6__r0",
+   "case": "d6hi-05",
+   "lang": "hi",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6hi-05__RemyDev6__r0",
+   "case": "d6hi-05",
+   "lang": "hi",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6hi-06__VivienneDev6__r0",
+   "case": "d6hi-06",
+   "lang": "hi",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6hi-06__RemyDev6__r0",
+   "case": "d6hi-06",
+   "lang": "hi",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6en-01__VivienneDev6__r0",
+   "case": "d6en-01",
+   "lang": "en",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6en-01__RemyDev6__r0",
+   "case": "d6en-01",
+   "lang": "en",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6en-02__VivienneDev6__r0",
+   "case": "d6en-02",
+   "lang": "en",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6en-02__RemyDev6__r0",
+   "case": "d6en-02",
+   "lang": "en",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6en-03__VivienneDev6__r0",
+   "case": "d6en-03",
+   "lang": "en",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6en-03__RemyDev6__r0",
+   "case": "d6en-03",
+   "lang": "en",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6en-04__VivienneDev6__r0",
+   "case": "d6en-04",
+   "lang": "en",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6en-04__RemyDev6__r0",
+   "case": "d6en-04",
+   "lang": "en",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6en-05__VivienneDev6__r0",
+   "case": "d6en-05",
+   "lang": "en",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6en-05__RemyDev6__r0",
+   "case": "d6en-05",
+   "lang": "en",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6en-06__VivienneDev6__r0",
+   "case": "d6en-06",
+   "lang": "en",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6en-06__RemyDev6__r0",
+   "case": "d6en-06",
+   "lang": "en",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6bn-01__VivienneDev6__r0",
+   "case": "d6bn-01",
+   "lang": "bn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6bn-01__RemyDev6__r0",
+   "case": "d6bn-01",
+   "lang": "bn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6bn-02__VivienneDev6__r0",
+   "case": "d6bn-02",
+   "lang": "bn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6bn-02__RemyDev6__r0",
+   "case": "d6bn-02",
+   "lang": "bn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6bn-03__VivienneDev6__r0",
+   "case": "d6bn-03",
+   "lang": "bn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6bn-03__RemyDev6__r0",
+   "case": "d6bn-03",
+   "lang": "bn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6bn-04__VivienneDev6__r0",
+   "case": "d6bn-04",
+   "lang": "bn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6bn-04__RemyDev6__r0",
+   "case": "d6bn-04",
+   "lang": "bn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6bn-05__VivienneDev6__r0",
+   "case": "d6bn-05",
+   "lang": "bn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6bn-05__RemyDev6__r0",
+   "case": "d6bn-05",
+   "lang": "bn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6bn-06__VivienneDev6__r0",
+   "case": "d6bn-06",
+   "lang": "bn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6bn-06__RemyDev6__r0",
+   "case": "d6bn-06",
+   "lang": "bn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6ta-01__VivienneDev6__r0",
+   "case": "d6ta-01",
+   "lang": "ta",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6ta-01__RemyDev6__r0",
+   "case": "d6ta-01",
+   "lang": "ta",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6ta-02__VivienneDev6__r0",
+   "case": "d6ta-02",
+   "lang": "ta",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6ta-02__RemyDev6__r0",
+   "case": "d6ta-02",
+   "lang": "ta",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6ta-03__VivienneDev6__r0",
+   "case": "d6ta-03",
+   "lang": "ta",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6ta-03__RemyDev6__r0",
+   "case": "d6ta-03",
+   "lang": "ta",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6ta-04__VivienneDev6__r0",
+   "case": "d6ta-04",
+   "lang": "ta",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6ta-04__RemyDev6__r0",
+   "case": "d6ta-04",
+   "lang": "ta",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6ta-05__VivienneDev6__r0",
+   "case": "d6ta-05",
+   "lang": "ta",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6ta-05__RemyDev6__r0",
+   "case": "d6ta-05",
+   "lang": "ta",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6ta-06__VivienneDev6__r0",
+   "case": "d6ta-06",
+   "lang": "ta",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6ta-06__RemyDev6__r0",
+   "case": "d6ta-06",
+   "lang": "ta",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6te-01__VivienneDev6__r0",
+   "case": "d6te-01",
+   "lang": "te",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6te-01__RemyDev6__r0",
+   "case": "d6te-01",
+   "lang": "te",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6te-02__VivienneDev6__r0",
+   "case": "d6te-02",
+   "lang": "te",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6te-02__RemyDev6__r0",
+   "case": "d6te-02",
+   "lang": "te",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6te-03__VivienneDev6__r0",
+   "case": "d6te-03",
+   "lang": "te",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6te-03__RemyDev6__r0",
+   "case": "d6te-03",
+   "lang": "te",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6te-04__VivienneDev6__r0",
+   "case": "d6te-04",
+   "lang": "te",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6te-04__RemyDev6__r0",
+   "case": "d6te-04",
+   "lang": "te",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6te-05__VivienneDev6__r0",
+   "case": "d6te-05",
+   "lang": "te",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6te-05__RemyDev6__r0",
+   "case": "d6te-05",
+   "lang": "te",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6te-06__VivienneDev6__r0",
+   "case": "d6te-06",
+   "lang": "te",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6te-06__RemyDev6__r0",
+   "case": "d6te-06",
+   "lang": "te",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6mr-01__VivienneDev6__r0",
+   "case": "d6mr-01",
+   "lang": "mr",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6mr-01__RemyDev6__r0",
+   "case": "d6mr-01",
+   "lang": "mr",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6mr-02__VivienneDev6__r0",
+   "case": "d6mr-02",
+   "lang": "mr",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6mr-02__RemyDev6__r0",
+   "case": "d6mr-02",
+   "lang": "mr",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6mr-03__VivienneDev6__r0",
+   "case": "d6mr-03",
+   "lang": "mr",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6mr-03__RemyDev6__r0",
+   "case": "d6mr-03",
+   "lang": "mr",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6mr-04__VivienneDev6__r0",
+   "case": "d6mr-04",
+   "lang": "mr",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6mr-04__RemyDev6__r0",
+   "case": "d6mr-04",
+   "lang": "mr",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6mr-05__VivienneDev6__r0",
+   "case": "d6mr-05",
+   "lang": "mr",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6mr-05__RemyDev6__r0",
+   "case": "d6mr-05",
+   "lang": "mr",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6mr-06__VivienneDev6__r0",
+   "case": "d6mr-06",
+   "lang": "mr",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6mr-06__RemyDev6__r0",
+   "case": "d6mr-06",
+   "lang": "mr",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6kn-01__VivienneDev6__r0",
+   "case": "d6kn-01",
+   "lang": "kn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6kn-01__RemyDev6__r0",
+   "case": "d6kn-01",
+   "lang": "kn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6kn-02__VivienneDev6__r0",
+   "case": "d6kn-02",
+   "lang": "kn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6kn-02__RemyDev6__r0",
+   "case": "d6kn-02",
+   "lang": "kn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6kn-03__VivienneDev6__r0",
+   "case": "d6kn-03",
+   "lang": "kn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6kn-03__RemyDev6__r0",
+   "case": "d6kn-03",
+   "lang": "kn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6kn-04__VivienneDev6__r0",
+   "case": "d6kn-04",
+   "lang": "kn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6kn-04__RemyDev6__r0",
+   "case": "d6kn-04",
+   "lang": "kn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6kn-05__VivienneDev6__r0",
+   "case": "d6kn-05",
+   "lang": "kn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6kn-05__RemyDev6__r0",
+   "case": "d6kn-05",
+   "lang": "kn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  },
+  {
+   "clip": "d6kn-06__VivienneDev6__r0",
+   "case": "d6kn-06",
+   "lang": "kn",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "half": "A"
+  },
+  {
+   "clip": "d6kn-06__RemyDev6__r0",
+   "case": "d6kn-06",
+   "lang": "kn",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "half": "B"
+  }
+ ],
+ "audios": [
+  {
+   "audio": "d6hi-01__VivienneDev6__r0",
+   "clip": "d6hi-01__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-01__VivienneDev6__r0__phone8k",
+   "clip": "d6hi-01__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-01__RemyDev6__r0",
+   "clip": "d6hi-01__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-01__RemyDev6__r0__slow",
+   "clip": "d6hi-01__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-02__VivienneDev6__r0",
+   "clip": "d6hi-02__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-02__VivienneDev6__r0__fast",
+   "clip": "d6hi-02__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-02__RemyDev6__r0",
+   "clip": "d6hi-02__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-02__RemyDev6__r0__pink10",
+   "clip": "d6hi-02__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6hi-03__VivienneDev6__r0",
+   "clip": "d6hi-03__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-03__VivienneDev6__r0__slow",
+   "clip": "d6hi-03__VivienneDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-03__RemyDev6__r0",
+   "clip": "d6hi-03__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-03__RemyDev6__r0__phone8k",
+   "clip": "d6hi-03__RemyDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-04__VivienneDev6__r0",
+   "clip": "d6hi-04__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-04__VivienneDev6__r0__pink10",
+   "clip": "d6hi-04__VivienneDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6hi-04__RemyDev6__r0",
+   "clip": "d6hi-04__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-04__RemyDev6__r0__fast",
+   "clip": "d6hi-04__RemyDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-05__VivienneDev6__r0",
+   "clip": "d6hi-05__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-05__VivienneDev6__r0__phone8k",
+   "clip": "d6hi-05__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-05__RemyDev6__r0",
+   "clip": "d6hi-05__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-05__RemyDev6__r0__slow",
+   "clip": "d6hi-05__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-06__VivienneDev6__r0",
+   "clip": "d6hi-06__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-06__VivienneDev6__r0__fast",
+   "clip": "d6hi-06__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-06__RemyDev6__r0",
+   "clip": "d6hi-06__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6hi-06__RemyDev6__r0__pink10",
+   "clip": "d6hi-06__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6en-01__VivienneDev6__r0",
+   "clip": "d6en-01__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-01__VivienneDev6__r0__slow",
+   "clip": "d6en-01__VivienneDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6en-01__RemyDev6__r0",
+   "clip": "d6en-01__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-01__RemyDev6__r0__phone8k",
+   "clip": "d6en-01__RemyDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6en-02__VivienneDev6__r0",
+   "clip": "d6en-02__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-02__VivienneDev6__r0__pink10",
+   "clip": "d6en-02__VivienneDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6en-02__RemyDev6__r0",
+   "clip": "d6en-02__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-02__RemyDev6__r0__fast",
+   "clip": "d6en-02__RemyDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6en-03__VivienneDev6__r0",
+   "clip": "d6en-03__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-03__VivienneDev6__r0__phone8k",
+   "clip": "d6en-03__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6en-03__RemyDev6__r0",
+   "clip": "d6en-03__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-03__RemyDev6__r0__slow",
+   "clip": "d6en-03__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6en-04__VivienneDev6__r0",
+   "clip": "d6en-04__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-04__VivienneDev6__r0__fast",
+   "clip": "d6en-04__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6en-04__RemyDev6__r0",
+   "clip": "d6en-04__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-04__RemyDev6__r0__pink10",
+   "clip": "d6en-04__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6en-05__VivienneDev6__r0",
+   "clip": "d6en-05__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-05__VivienneDev6__r0__slow",
+   "clip": "d6en-05__VivienneDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6en-05__RemyDev6__r0",
+   "clip": "d6en-05__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-05__RemyDev6__r0__phone8k",
+   "clip": "d6en-05__RemyDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6en-06__VivienneDev6__r0",
+   "clip": "d6en-06__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-06__VivienneDev6__r0__pink10",
+   "clip": "d6en-06__VivienneDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6en-06__RemyDev6__r0",
+   "clip": "d6en-06__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6en-06__RemyDev6__r0__fast",
+   "clip": "d6en-06__RemyDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-01__VivienneDev6__r0",
+   "clip": "d6bn-01__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-01__VivienneDev6__r0__phone8k",
+   "clip": "d6bn-01__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-01__RemyDev6__r0",
+   "clip": "d6bn-01__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-01__RemyDev6__r0__slow",
+   "clip": "d6bn-01__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-02__VivienneDev6__r0",
+   "clip": "d6bn-02__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-02__VivienneDev6__r0__fast",
+   "clip": "d6bn-02__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-02__RemyDev6__r0",
+   "clip": "d6bn-02__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-02__RemyDev6__r0__pink10",
+   "clip": "d6bn-02__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6bn-03__VivienneDev6__r0",
+   "clip": "d6bn-03__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-03__VivienneDev6__r0__slow",
+   "clip": "d6bn-03__VivienneDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-03__RemyDev6__r0",
+   "clip": "d6bn-03__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-03__RemyDev6__r0__phone8k",
+   "clip": "d6bn-03__RemyDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-04__VivienneDev6__r0",
+   "clip": "d6bn-04__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-04__VivienneDev6__r0__pink10",
+   "clip": "d6bn-04__VivienneDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6bn-04__RemyDev6__r0",
+   "clip": "d6bn-04__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-04__RemyDev6__r0__fast",
+   "clip": "d6bn-04__RemyDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-05__VivienneDev6__r0",
+   "clip": "d6bn-05__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-05__VivienneDev6__r0__phone8k",
+   "clip": "d6bn-05__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-05__RemyDev6__r0",
+   "clip": "d6bn-05__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-05__RemyDev6__r0__slow",
+   "clip": "d6bn-05__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-06__VivienneDev6__r0",
+   "clip": "d6bn-06__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-06__VivienneDev6__r0__fast",
+   "clip": "d6bn-06__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-06__RemyDev6__r0",
+   "clip": "d6bn-06__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6bn-06__RemyDev6__r0__pink10",
+   "clip": "d6bn-06__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6ta-01__VivienneDev6__r0",
+   "clip": "d6ta-01__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-01__VivienneDev6__r0__slow",
+   "clip": "d6ta-01__VivienneDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-01__RemyDev6__r0",
+   "clip": "d6ta-01__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-01__RemyDev6__r0__phone8k",
+   "clip": "d6ta-01__RemyDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-02__VivienneDev6__r0",
+   "clip": "d6ta-02__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-02__VivienneDev6__r0__pink10",
+   "clip": "d6ta-02__VivienneDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6ta-02__RemyDev6__r0",
+   "clip": "d6ta-02__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-02__RemyDev6__r0__fast",
+   "clip": "d6ta-02__RemyDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-03__VivienneDev6__r0",
+   "clip": "d6ta-03__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-03__VivienneDev6__r0__phone8k",
+   "clip": "d6ta-03__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-03__RemyDev6__r0",
+   "clip": "d6ta-03__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-03__RemyDev6__r0__slow",
+   "clip": "d6ta-03__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-04__VivienneDev6__r0",
+   "clip": "d6ta-04__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-04__VivienneDev6__r0__fast",
+   "clip": "d6ta-04__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-04__RemyDev6__r0",
+   "clip": "d6ta-04__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-04__RemyDev6__r0__pink10",
+   "clip": "d6ta-04__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6ta-05__VivienneDev6__r0",
+   "clip": "d6ta-05__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-05__VivienneDev6__r0__slow",
+   "clip": "d6ta-05__VivienneDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-05__RemyDev6__r0",
+   "clip": "d6ta-05__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-05__RemyDev6__r0__phone8k",
+   "clip": "d6ta-05__RemyDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-06__VivienneDev6__r0",
+   "clip": "d6ta-06__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-06__VivienneDev6__r0__pink10",
+   "clip": "d6ta-06__VivienneDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6ta-06__RemyDev6__r0",
+   "clip": "d6ta-06__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6ta-06__RemyDev6__r0__fast",
+   "clip": "d6ta-06__RemyDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6te-01__VivienneDev6__r0",
+   "clip": "d6te-01__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-01__VivienneDev6__r0__phone8k",
+   "clip": "d6te-01__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6te-01__RemyDev6__r0",
+   "clip": "d6te-01__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-01__RemyDev6__r0__slow",
+   "clip": "d6te-01__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6te-02__VivienneDev6__r0",
+   "clip": "d6te-02__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-02__VivienneDev6__r0__fast",
+   "clip": "d6te-02__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6te-02__RemyDev6__r0",
+   "clip": "d6te-02__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-02__RemyDev6__r0__pink10",
+   "clip": "d6te-02__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6te-03__VivienneDev6__r0",
+   "clip": "d6te-03__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-03__VivienneDev6__r0__slow",
+   "clip": "d6te-03__VivienneDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6te-03__RemyDev6__r0",
+   "clip": "d6te-03__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-03__RemyDev6__r0__phone8k",
+   "clip": "d6te-03__RemyDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6te-04__VivienneDev6__r0",
+   "clip": "d6te-04__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-04__VivienneDev6__r0__pink10",
+   "clip": "d6te-04__VivienneDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6te-04__RemyDev6__r0",
+   "clip": "d6te-04__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-04__RemyDev6__r0__fast",
+   "clip": "d6te-04__RemyDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6te-05__VivienneDev6__r0",
+   "clip": "d6te-05__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-05__VivienneDev6__r0__phone8k",
+   "clip": "d6te-05__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6te-05__RemyDev6__r0",
+   "clip": "d6te-05__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-05__RemyDev6__r0__slow",
+   "clip": "d6te-05__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6te-06__VivienneDev6__r0",
+   "clip": "d6te-06__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-06__VivienneDev6__r0__fast",
+   "clip": "d6te-06__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6te-06__RemyDev6__r0",
+   "clip": "d6te-06__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6te-06__RemyDev6__r0__pink10",
+   "clip": "d6te-06__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6mr-01__VivienneDev6__r0",
+   "clip": "d6mr-01__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-01__VivienneDev6__r0__slow",
+   "clip": "d6mr-01__VivienneDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-01__RemyDev6__r0",
+   "clip": "d6mr-01__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-01__RemyDev6__r0__phone8k",
+   "clip": "d6mr-01__RemyDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-02__VivienneDev6__r0",
+   "clip": "d6mr-02__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-02__VivienneDev6__r0__pink10",
+   "clip": "d6mr-02__VivienneDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6mr-02__RemyDev6__r0",
+   "clip": "d6mr-02__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-02__RemyDev6__r0__fast",
+   "clip": "d6mr-02__RemyDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-03__VivienneDev6__r0",
+   "clip": "d6mr-03__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-03__VivienneDev6__r0__phone8k",
+   "clip": "d6mr-03__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-03__RemyDev6__r0",
+   "clip": "d6mr-03__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-03__RemyDev6__r0__slow",
+   "clip": "d6mr-03__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-04__VivienneDev6__r0",
+   "clip": "d6mr-04__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-04__VivienneDev6__r0__fast",
+   "clip": "d6mr-04__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-04__RemyDev6__r0",
+   "clip": "d6mr-04__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-04__RemyDev6__r0__pink10",
+   "clip": "d6mr-04__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6mr-05__VivienneDev6__r0",
+   "clip": "d6mr-05__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-05__VivienneDev6__r0__slow",
+   "clip": "d6mr-05__VivienneDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-05__RemyDev6__r0",
+   "clip": "d6mr-05__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-05__RemyDev6__r0__phone8k",
+   "clip": "d6mr-05__RemyDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-06__VivienneDev6__r0",
+   "clip": "d6mr-06__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-06__VivienneDev6__r0__pink10",
+   "clip": "d6mr-06__VivienneDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6mr-06__RemyDev6__r0",
+   "clip": "d6mr-06__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6mr-06__RemyDev6__r0__fast",
+   "clip": "d6mr-06__RemyDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-01__VivienneDev6__r0",
+   "clip": "d6kn-01__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-01__VivienneDev6__r0__phone8k",
+   "clip": "d6kn-01__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-01__RemyDev6__r0",
+   "clip": "d6kn-01__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-01__RemyDev6__r0__slow",
+   "clip": "d6kn-01__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-02__VivienneDev6__r0",
+   "clip": "d6kn-02__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-02__VivienneDev6__r0__fast",
+   "clip": "d6kn-02__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-02__RemyDev6__r0",
+   "clip": "d6kn-02__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-02__RemyDev6__r0__pink10",
+   "clip": "d6kn-02__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6kn-03__VivienneDev6__r0",
+   "clip": "d6kn-03__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-03__VivienneDev6__r0__slow",
+   "clip": "d6kn-03__VivienneDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-03__RemyDev6__r0",
+   "clip": "d6kn-03__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-03__RemyDev6__r0__phone8k",
+   "clip": "d6kn-03__RemyDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-04__VivienneDev6__r0",
+   "clip": "d6kn-04__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-04__VivienneDev6__r0__pink10",
+   "clip": "d6kn-04__VivienneDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  },
+  {
+   "audio": "d6kn-04__RemyDev6__r0",
+   "clip": "d6kn-04__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-04__RemyDev6__r0__fast",
+   "clip": "d6kn-04__RemyDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-05__VivienneDev6__r0",
+   "clip": "d6kn-05__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-05__VivienneDev6__r0__phone8k",
+   "clip": "d6kn-05__VivienneDev6__r0",
+   "noise": "phone8k",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-05__RemyDev6__r0",
+   "clip": "d6kn-05__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-05__RemyDev6__r0__slow",
+   "clip": "d6kn-05__RemyDev6__r0",
+   "noise": "slow",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-06__VivienneDev6__r0",
+   "clip": "d6kn-06__VivienneDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-06__VivienneDev6__r0__fast",
+   "clip": "d6kn-06__VivienneDev6__r0",
+   "noise": "fast",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-06__RemyDev6__r0",
+   "clip": "d6kn-06__RemyDev6__r0",
+   "noise": "clean",
+   "snr": null
+  },
+  {
+   "audio": "d6kn-06__RemyDev6__r0__pink10",
+   "clip": "d6kn-06__RemyDev6__r0",
+   "noise": "pink10",
+   "snr": 10
+  }
+ ],
+ "jobs": [
+  {
+   "tid": "d6hi-01__VivienneDev6__r0__hi",
+   "audio": "d6hi-01__VivienneDev6__r0",
+   "case": "d6hi-01",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-01__VivienneDev6__r0__phone8k__hi",
+   "audio": "d6hi-01__VivienneDev6__r0__phone8k",
+   "case": "d6hi-01",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-01__RemyDev6__r0__hi",
+   "audio": "d6hi-01__RemyDev6__r0",
+   "case": "d6hi-01",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-01__RemyDev6__r0__slow__hi",
+   "audio": "d6hi-01__RemyDev6__r0__slow",
+   "case": "d6hi-01",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-02__VivienneDev6__r0__hi",
+   "audio": "d6hi-02__VivienneDev6__r0",
+   "case": "d6hi-02",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-02__VivienneDev6__r0__fast__hi",
+   "audio": "d6hi-02__VivienneDev6__r0__fast",
+   "case": "d6hi-02",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-02__RemyDev6__r0__hi",
+   "audio": "d6hi-02__RemyDev6__r0",
+   "case": "d6hi-02",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-02__RemyDev6__r0__pink10__hi",
+   "audio": "d6hi-02__RemyDev6__r0__pink10",
+   "case": "d6hi-02",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-03__VivienneDev6__r0__hi",
+   "audio": "d6hi-03__VivienneDev6__r0",
+   "case": "d6hi-03",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-03__VivienneDev6__r0__slow__hi",
+   "audio": "d6hi-03__VivienneDev6__r0__slow",
+   "case": "d6hi-03",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-03__RemyDev6__r0__hi",
+   "audio": "d6hi-03__RemyDev6__r0",
+   "case": "d6hi-03",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-03__RemyDev6__r0__phone8k__hi",
+   "audio": "d6hi-03__RemyDev6__r0__phone8k",
+   "case": "d6hi-03",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-04__VivienneDev6__r0__hi",
+   "audio": "d6hi-04__VivienneDev6__r0",
+   "case": "d6hi-04",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-04__VivienneDev6__r0__pink10__hi",
+   "audio": "d6hi-04__VivienneDev6__r0__pink10",
+   "case": "d6hi-04",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-04__RemyDev6__r0__hi",
+   "audio": "d6hi-04__RemyDev6__r0",
+   "case": "d6hi-04",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-04__RemyDev6__r0__fast__hi",
+   "audio": "d6hi-04__RemyDev6__r0__fast",
+   "case": "d6hi-04",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-05__VivienneDev6__r0__hi",
+   "audio": "d6hi-05__VivienneDev6__r0",
+   "case": "d6hi-05",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-05__VivienneDev6__r0__phone8k__hi",
+   "audio": "d6hi-05__VivienneDev6__r0__phone8k",
+   "case": "d6hi-05",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-05__RemyDev6__r0__hi",
+   "audio": "d6hi-05__RemyDev6__r0",
+   "case": "d6hi-05",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-05__RemyDev6__r0__slow__hi",
+   "audio": "d6hi-05__RemyDev6__r0__slow",
+   "case": "d6hi-05",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-06__VivienneDev6__r0__hi",
+   "audio": "d6hi-06__VivienneDev6__r0",
+   "case": "d6hi-06",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-06__VivienneDev6__r0__fast__hi",
+   "audio": "d6hi-06__VivienneDev6__r0__fast",
+   "case": "d6hi-06",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6hi-06__RemyDev6__r0__hi",
+   "audio": "d6hi-06__RemyDev6__r0",
+   "case": "d6hi-06",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6hi-06__RemyDev6__r0__pink10__hi",
+   "audio": "d6hi-06__RemyDev6__r0__pink10",
+   "case": "d6hi-06",
+   "lang": "hi",
+   "asr_lang": "<|hi|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-01__VivienneDev6__r0__en",
+   "audio": "d6en-01__VivienneDev6__r0",
+   "case": "d6en-01",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-01__VivienneDev6__r0__slow__en",
+   "audio": "d6en-01__VivienneDev6__r0__slow",
+   "case": "d6en-01",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-01__RemyDev6__r0__en",
+   "audio": "d6en-01__RemyDev6__r0",
+   "case": "d6en-01",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-01__RemyDev6__r0__phone8k__en",
+   "audio": "d6en-01__RemyDev6__r0__phone8k",
+   "case": "d6en-01",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-02__VivienneDev6__r0__en",
+   "audio": "d6en-02__VivienneDev6__r0",
+   "case": "d6en-02",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-02__VivienneDev6__r0__pink10__en",
+   "audio": "d6en-02__VivienneDev6__r0__pink10",
+   "case": "d6en-02",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-02__RemyDev6__r0__en",
+   "audio": "d6en-02__RemyDev6__r0",
+   "case": "d6en-02",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-02__RemyDev6__r0__fast__en",
+   "audio": "d6en-02__RemyDev6__r0__fast",
+   "case": "d6en-02",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-03__VivienneDev6__r0__en",
+   "audio": "d6en-03__VivienneDev6__r0",
+   "case": "d6en-03",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-03__VivienneDev6__r0__phone8k__en",
+   "audio": "d6en-03__VivienneDev6__r0__phone8k",
+   "case": "d6en-03",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-03__RemyDev6__r0__en",
+   "audio": "d6en-03__RemyDev6__r0",
+   "case": "d6en-03",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-03__RemyDev6__r0__slow__en",
+   "audio": "d6en-03__RemyDev6__r0__slow",
+   "case": "d6en-03",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-04__VivienneDev6__r0__en",
+   "audio": "d6en-04__VivienneDev6__r0",
+   "case": "d6en-04",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-04__VivienneDev6__r0__fast__en",
+   "audio": "d6en-04__VivienneDev6__r0__fast",
+   "case": "d6en-04",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-04__RemyDev6__r0__en",
+   "audio": "d6en-04__RemyDev6__r0",
+   "case": "d6en-04",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-04__RemyDev6__r0__pink10__en",
+   "audio": "d6en-04__RemyDev6__r0__pink10",
+   "case": "d6en-04",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-05__VivienneDev6__r0__en",
+   "audio": "d6en-05__VivienneDev6__r0",
+   "case": "d6en-05",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-05__VivienneDev6__r0__slow__en",
+   "audio": "d6en-05__VivienneDev6__r0__slow",
+   "case": "d6en-05",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-05__RemyDev6__r0__en",
+   "audio": "d6en-05__RemyDev6__r0",
+   "case": "d6en-05",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-05__RemyDev6__r0__phone8k__en",
+   "audio": "d6en-05__RemyDev6__r0__phone8k",
+   "case": "d6en-05",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-06__VivienneDev6__r0__en",
+   "audio": "d6en-06__VivienneDev6__r0",
+   "case": "d6en-06",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-06__VivienneDev6__r0__pink10__en",
+   "audio": "d6en-06__VivienneDev6__r0__pink10",
+   "case": "d6en-06",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6en-06__RemyDev6__r0__en",
+   "audio": "d6en-06__RemyDev6__r0",
+   "case": "d6en-06",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6en-06__RemyDev6__r0__fast__en",
+   "audio": "d6en-06__RemyDev6__r0__fast",
+   "case": "d6en-06",
+   "lang": "en",
+   "asr_lang": "<|en|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-01__VivienneDev6__r0__bn",
+   "audio": "d6bn-01__VivienneDev6__r0",
+   "case": "d6bn-01",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-01__VivienneDev6__r0__phone8k__bn",
+   "audio": "d6bn-01__VivienneDev6__r0__phone8k",
+   "case": "d6bn-01",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-01__RemyDev6__r0__bn",
+   "audio": "d6bn-01__RemyDev6__r0",
+   "case": "d6bn-01",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-01__RemyDev6__r0__slow__bn",
+   "audio": "d6bn-01__RemyDev6__r0__slow",
+   "case": "d6bn-01",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-02__VivienneDev6__r0__bn",
+   "audio": "d6bn-02__VivienneDev6__r0",
+   "case": "d6bn-02",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-02__VivienneDev6__r0__fast__bn",
+   "audio": "d6bn-02__VivienneDev6__r0__fast",
+   "case": "d6bn-02",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-02__RemyDev6__r0__bn",
+   "audio": "d6bn-02__RemyDev6__r0",
+   "case": "d6bn-02",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-02__RemyDev6__r0__pink10__bn",
+   "audio": "d6bn-02__RemyDev6__r0__pink10",
+   "case": "d6bn-02",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-03__VivienneDev6__r0__bn",
+   "audio": "d6bn-03__VivienneDev6__r0",
+   "case": "d6bn-03",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-03__VivienneDev6__r0__slow__bn",
+   "audio": "d6bn-03__VivienneDev6__r0__slow",
+   "case": "d6bn-03",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-03__RemyDev6__r0__bn",
+   "audio": "d6bn-03__RemyDev6__r0",
+   "case": "d6bn-03",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-03__RemyDev6__r0__phone8k__bn",
+   "audio": "d6bn-03__RemyDev6__r0__phone8k",
+   "case": "d6bn-03",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-04__VivienneDev6__r0__bn",
+   "audio": "d6bn-04__VivienneDev6__r0",
+   "case": "d6bn-04",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-04__VivienneDev6__r0__pink10__bn",
+   "audio": "d6bn-04__VivienneDev6__r0__pink10",
+   "case": "d6bn-04",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-04__RemyDev6__r0__bn",
+   "audio": "d6bn-04__RemyDev6__r0",
+   "case": "d6bn-04",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-04__RemyDev6__r0__fast__bn",
+   "audio": "d6bn-04__RemyDev6__r0__fast",
+   "case": "d6bn-04",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-05__VivienneDev6__r0__bn",
+   "audio": "d6bn-05__VivienneDev6__r0",
+   "case": "d6bn-05",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-05__VivienneDev6__r0__phone8k__bn",
+   "audio": "d6bn-05__VivienneDev6__r0__phone8k",
+   "case": "d6bn-05",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-05__RemyDev6__r0__bn",
+   "audio": "d6bn-05__RemyDev6__r0",
+   "case": "d6bn-05",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-05__RemyDev6__r0__slow__bn",
+   "audio": "d6bn-05__RemyDev6__r0__slow",
+   "case": "d6bn-05",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-06__VivienneDev6__r0__bn",
+   "audio": "d6bn-06__VivienneDev6__r0",
+   "case": "d6bn-06",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-06__VivienneDev6__r0__fast__bn",
+   "audio": "d6bn-06__VivienneDev6__r0__fast",
+   "case": "d6bn-06",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6bn-06__RemyDev6__r0__bn",
+   "audio": "d6bn-06__RemyDev6__r0",
+   "case": "d6bn-06",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6bn-06__RemyDev6__r0__pink10__bn",
+   "audio": "d6bn-06__RemyDev6__r0__pink10",
+   "case": "d6bn-06",
+   "lang": "bn",
+   "asr_lang": "<|bn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-01__VivienneDev6__r0__ta",
+   "audio": "d6ta-01__VivienneDev6__r0",
+   "case": "d6ta-01",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-01__VivienneDev6__r0__slow__ta",
+   "audio": "d6ta-01__VivienneDev6__r0__slow",
+   "case": "d6ta-01",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-01__RemyDev6__r0__ta",
+   "audio": "d6ta-01__RemyDev6__r0",
+   "case": "d6ta-01",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-01__RemyDev6__r0__phone8k__ta",
+   "audio": "d6ta-01__RemyDev6__r0__phone8k",
+   "case": "d6ta-01",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-02__VivienneDev6__r0__ta",
+   "audio": "d6ta-02__VivienneDev6__r0",
+   "case": "d6ta-02",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-02__VivienneDev6__r0__pink10__ta",
+   "audio": "d6ta-02__VivienneDev6__r0__pink10",
+   "case": "d6ta-02",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-02__RemyDev6__r0__ta",
+   "audio": "d6ta-02__RemyDev6__r0",
+   "case": "d6ta-02",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-02__RemyDev6__r0__fast__ta",
+   "audio": "d6ta-02__RemyDev6__r0__fast",
+   "case": "d6ta-02",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-03__VivienneDev6__r0__ta",
+   "audio": "d6ta-03__VivienneDev6__r0",
+   "case": "d6ta-03",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-03__VivienneDev6__r0__phone8k__ta",
+   "audio": "d6ta-03__VivienneDev6__r0__phone8k",
+   "case": "d6ta-03",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-03__RemyDev6__r0__ta",
+   "audio": "d6ta-03__RemyDev6__r0",
+   "case": "d6ta-03",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-03__RemyDev6__r0__slow__ta",
+   "audio": "d6ta-03__RemyDev6__r0__slow",
+   "case": "d6ta-03",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-04__VivienneDev6__r0__ta",
+   "audio": "d6ta-04__VivienneDev6__r0",
+   "case": "d6ta-04",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-04__VivienneDev6__r0__fast__ta",
+   "audio": "d6ta-04__VivienneDev6__r0__fast",
+   "case": "d6ta-04",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-04__RemyDev6__r0__ta",
+   "audio": "d6ta-04__RemyDev6__r0",
+   "case": "d6ta-04",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-04__RemyDev6__r0__pink10__ta",
+   "audio": "d6ta-04__RemyDev6__r0__pink10",
+   "case": "d6ta-04",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-05__VivienneDev6__r0__ta",
+   "audio": "d6ta-05__VivienneDev6__r0",
+   "case": "d6ta-05",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-05__VivienneDev6__r0__slow__ta",
+   "audio": "d6ta-05__VivienneDev6__r0__slow",
+   "case": "d6ta-05",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-05__RemyDev6__r0__ta",
+   "audio": "d6ta-05__RemyDev6__r0",
+   "case": "d6ta-05",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-05__RemyDev6__r0__phone8k__ta",
+   "audio": "d6ta-05__RemyDev6__r0__phone8k",
+   "case": "d6ta-05",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-06__VivienneDev6__r0__ta",
+   "audio": "d6ta-06__VivienneDev6__r0",
+   "case": "d6ta-06",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-06__VivienneDev6__r0__pink10__ta",
+   "audio": "d6ta-06__VivienneDev6__r0__pink10",
+   "case": "d6ta-06",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6ta-06__RemyDev6__r0__ta",
+   "audio": "d6ta-06__RemyDev6__r0",
+   "case": "d6ta-06",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6ta-06__RemyDev6__r0__fast__ta",
+   "audio": "d6ta-06__RemyDev6__r0__fast",
+   "case": "d6ta-06",
+   "lang": "ta",
+   "asr_lang": "<|ta|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-01__VivienneDev6__r0__te",
+   "audio": "d6te-01__VivienneDev6__r0",
+   "case": "d6te-01",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-01__VivienneDev6__r0__phone8k__te",
+   "audio": "d6te-01__VivienneDev6__r0__phone8k",
+   "case": "d6te-01",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-01__RemyDev6__r0__te",
+   "audio": "d6te-01__RemyDev6__r0",
+   "case": "d6te-01",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-01__RemyDev6__r0__slow__te",
+   "audio": "d6te-01__RemyDev6__r0__slow",
+   "case": "d6te-01",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-02__VivienneDev6__r0__te",
+   "audio": "d6te-02__VivienneDev6__r0",
+   "case": "d6te-02",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-02__VivienneDev6__r0__fast__te",
+   "audio": "d6te-02__VivienneDev6__r0__fast",
+   "case": "d6te-02",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-02__RemyDev6__r0__te",
+   "audio": "d6te-02__RemyDev6__r0",
+   "case": "d6te-02",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-02__RemyDev6__r0__pink10__te",
+   "audio": "d6te-02__RemyDev6__r0__pink10",
+   "case": "d6te-02",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-03__VivienneDev6__r0__te",
+   "audio": "d6te-03__VivienneDev6__r0",
+   "case": "d6te-03",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-03__VivienneDev6__r0__slow__te",
+   "audio": "d6te-03__VivienneDev6__r0__slow",
+   "case": "d6te-03",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-03__RemyDev6__r0__te",
+   "audio": "d6te-03__RemyDev6__r0",
+   "case": "d6te-03",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-03__RemyDev6__r0__phone8k__te",
+   "audio": "d6te-03__RemyDev6__r0__phone8k",
+   "case": "d6te-03",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-04__VivienneDev6__r0__te",
+   "audio": "d6te-04__VivienneDev6__r0",
+   "case": "d6te-04",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-04__VivienneDev6__r0__pink10__te",
+   "audio": "d6te-04__VivienneDev6__r0__pink10",
+   "case": "d6te-04",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-04__RemyDev6__r0__te",
+   "audio": "d6te-04__RemyDev6__r0",
+   "case": "d6te-04",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-04__RemyDev6__r0__fast__te",
+   "audio": "d6te-04__RemyDev6__r0__fast",
+   "case": "d6te-04",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-05__VivienneDev6__r0__te",
+   "audio": "d6te-05__VivienneDev6__r0",
+   "case": "d6te-05",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-05__VivienneDev6__r0__phone8k__te",
+   "audio": "d6te-05__VivienneDev6__r0__phone8k",
+   "case": "d6te-05",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-05__RemyDev6__r0__te",
+   "audio": "d6te-05__RemyDev6__r0",
+   "case": "d6te-05",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-05__RemyDev6__r0__slow__te",
+   "audio": "d6te-05__RemyDev6__r0__slow",
+   "case": "d6te-05",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-06__VivienneDev6__r0__te",
+   "audio": "d6te-06__VivienneDev6__r0",
+   "case": "d6te-06",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-06__VivienneDev6__r0__fast__te",
+   "audio": "d6te-06__VivienneDev6__r0__fast",
+   "case": "d6te-06",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6te-06__RemyDev6__r0__te",
+   "audio": "d6te-06__RemyDev6__r0",
+   "case": "d6te-06",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6te-06__RemyDev6__r0__pink10__te",
+   "audio": "d6te-06__RemyDev6__r0__pink10",
+   "case": "d6te-06",
+   "lang": "te",
+   "asr_lang": "<|te|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-01__VivienneDev6__r0__mr",
+   "audio": "d6mr-01__VivienneDev6__r0",
+   "case": "d6mr-01",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-01__VivienneDev6__r0__slow__mr",
+   "audio": "d6mr-01__VivienneDev6__r0__slow",
+   "case": "d6mr-01",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-01__RemyDev6__r0__mr",
+   "audio": "d6mr-01__RemyDev6__r0",
+   "case": "d6mr-01",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-01__RemyDev6__r0__phone8k__mr",
+   "audio": "d6mr-01__RemyDev6__r0__phone8k",
+   "case": "d6mr-01",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-02__VivienneDev6__r0__mr",
+   "audio": "d6mr-02__VivienneDev6__r0",
+   "case": "d6mr-02",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-02__VivienneDev6__r0__pink10__mr",
+   "audio": "d6mr-02__VivienneDev6__r0__pink10",
+   "case": "d6mr-02",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-02__RemyDev6__r0__mr",
+   "audio": "d6mr-02__RemyDev6__r0",
+   "case": "d6mr-02",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-02__RemyDev6__r0__fast__mr",
+   "audio": "d6mr-02__RemyDev6__r0__fast",
+   "case": "d6mr-02",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-03__VivienneDev6__r0__mr",
+   "audio": "d6mr-03__VivienneDev6__r0",
+   "case": "d6mr-03",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-03__VivienneDev6__r0__phone8k__mr",
+   "audio": "d6mr-03__VivienneDev6__r0__phone8k",
+   "case": "d6mr-03",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-03__RemyDev6__r0__mr",
+   "audio": "d6mr-03__RemyDev6__r0",
+   "case": "d6mr-03",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-03__RemyDev6__r0__slow__mr",
+   "audio": "d6mr-03__RemyDev6__r0__slow",
+   "case": "d6mr-03",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-04__VivienneDev6__r0__mr",
+   "audio": "d6mr-04__VivienneDev6__r0",
+   "case": "d6mr-04",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-04__VivienneDev6__r0__fast__mr",
+   "audio": "d6mr-04__VivienneDev6__r0__fast",
+   "case": "d6mr-04",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-04__RemyDev6__r0__mr",
+   "audio": "d6mr-04__RemyDev6__r0",
+   "case": "d6mr-04",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-04__RemyDev6__r0__pink10__mr",
+   "audio": "d6mr-04__RemyDev6__r0__pink10",
+   "case": "d6mr-04",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-05__VivienneDev6__r0__mr",
+   "audio": "d6mr-05__VivienneDev6__r0",
+   "case": "d6mr-05",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-05__VivienneDev6__r0__slow__mr",
+   "audio": "d6mr-05__VivienneDev6__r0__slow",
+   "case": "d6mr-05",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-05__RemyDev6__r0__mr",
+   "audio": "d6mr-05__RemyDev6__r0",
+   "case": "d6mr-05",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-05__RemyDev6__r0__phone8k__mr",
+   "audio": "d6mr-05__RemyDev6__r0__phone8k",
+   "case": "d6mr-05",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-06__VivienneDev6__r0__mr",
+   "audio": "d6mr-06__VivienneDev6__r0",
+   "case": "d6mr-06",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-06__VivienneDev6__r0__pink10__mr",
+   "audio": "d6mr-06__VivienneDev6__r0__pink10",
+   "case": "d6mr-06",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6mr-06__RemyDev6__r0__mr",
+   "audio": "d6mr-06__RemyDev6__r0",
+   "case": "d6mr-06",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6mr-06__RemyDev6__r0__fast__mr",
+   "audio": "d6mr-06__RemyDev6__r0__fast",
+   "case": "d6mr-06",
+   "lang": "mr",
+   "asr_lang": "<|mr|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-01__VivienneDev6__r0__kn",
+   "audio": "d6kn-01__VivienneDev6__r0",
+   "case": "d6kn-01",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-01__VivienneDev6__r0__phone8k__kn",
+   "audio": "d6kn-01__VivienneDev6__r0__phone8k",
+   "case": "d6kn-01",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-01__RemyDev6__r0__kn",
+   "audio": "d6kn-01__RemyDev6__r0",
+   "case": "d6kn-01",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-01__RemyDev6__r0__slow__kn",
+   "audio": "d6kn-01__RemyDev6__r0__slow",
+   "case": "d6kn-01",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-02__VivienneDev6__r0__kn",
+   "audio": "d6kn-02__VivienneDev6__r0",
+   "case": "d6kn-02",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-02__VivienneDev6__r0__fast__kn",
+   "audio": "d6kn-02__VivienneDev6__r0__fast",
+   "case": "d6kn-02",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-02__RemyDev6__r0__kn",
+   "audio": "d6kn-02__RemyDev6__r0",
+   "case": "d6kn-02",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-02__RemyDev6__r0__pink10__kn",
+   "audio": "d6kn-02__RemyDev6__r0__pink10",
+   "case": "d6kn-02",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-03__VivienneDev6__r0__kn",
+   "audio": "d6kn-03__VivienneDev6__r0",
+   "case": "d6kn-03",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-03__VivienneDev6__r0__slow__kn",
+   "audio": "d6kn-03__VivienneDev6__r0__slow",
+   "case": "d6kn-03",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-03__RemyDev6__r0__kn",
+   "audio": "d6kn-03__RemyDev6__r0",
+   "case": "d6kn-03",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-03__RemyDev6__r0__phone8k__kn",
+   "audio": "d6kn-03__RemyDev6__r0__phone8k",
+   "case": "d6kn-03",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-04__VivienneDev6__r0__kn",
+   "audio": "d6kn-04__VivienneDev6__r0",
+   "case": "d6kn-04",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-04__VivienneDev6__r0__pink10__kn",
+   "audio": "d6kn-04__VivienneDev6__r0__pink10",
+   "case": "d6kn-04",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-04__RemyDev6__r0__kn",
+   "audio": "d6kn-04__RemyDev6__r0",
+   "case": "d6kn-04",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-04__RemyDev6__r0__fast__kn",
+   "audio": "d6kn-04__RemyDev6__r0__fast",
+   "case": "d6kn-04",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-05__VivienneDev6__r0__kn",
+   "audio": "d6kn-05__VivienneDev6__r0",
+   "case": "d6kn-05",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-05__VivienneDev6__r0__phone8k__kn",
+   "audio": "d6kn-05__VivienneDev6__r0__phone8k",
+   "case": "d6kn-05",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-05__RemyDev6__r0__kn",
+   "audio": "d6kn-05__RemyDev6__r0",
+   "case": "d6kn-05",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-05__RemyDev6__r0__slow__kn",
+   "audio": "d6kn-05__RemyDev6__r0__slow",
+   "case": "d6kn-05",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-06__VivienneDev6__r0__kn",
+   "audio": "d6kn-06__VivienneDev6__r0",
+   "case": "d6kn-06",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-06__VivienneDev6__r0__fast__kn",
+   "audio": "d6kn-06__VivienneDev6__r0__fast",
+   "case": "d6kn-06",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "A"
+  },
+  {
+   "tid": "d6kn-06__RemyDev6__r0__kn",
+   "audio": "d6kn-06__RemyDev6__r0",
+   "case": "d6kn-06",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  },
+  {
+   "tid": "d6kn-06__RemyDev6__r0__pink10__kn",
+   "audio": "d6kn-06__RemyDev6__r0__pink10",
+   "case": "d6kn-06",
+   "lang": "kn",
+   "asr_lang": "<|kn|>",
+   "tier": "dev6",
+   "half": "B"
+  }
+ ]
+}

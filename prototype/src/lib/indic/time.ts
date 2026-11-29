@@ -32,7 +32,7 @@ const wordHas = (t: string, list: string[]) =>
 const NOW_WORDS = N(['अभी', 'abhi', 'এইমাত্র', 'এইমাত্রো', 'এইমত্র', 'এখনই', 'இப்பதான்', 'இப்போதான்', 'ఇప్పుడే', 'ఇపుడే', 'ಈಗಷ್ಟೇ', 'आत्ताच', 'just']);
 const MIN = N(['minitaan', 'minutean', 'मिनट', 'मिनिट', 'minute', 'min', 'মিনিট', 'நிமிட', 'நிமிஷ', 'நிமிச', 'நிமிண', 'నిమిష', 'ನಿಮಿಷ']);
 const HOUR = N(['taas', 'taasa', 'taasaa', 'घंटा', 'घंटे', 'घण्टा', 'तास', 'ghanta', 'ghante', 'hour', 'hr', 'ঘণ্টা', 'ঘন্টা', 'மணி நேர', 'நேரத்', 'గంట', 'ಗಂಟೆ']);
-const DAY = N(['divas', 'divsaan', 'divasaan', 'दिन', 'दिवस', 'din', 'day', 'দিন', 'நாள', 'நாட்', 'రోజు', 'రోజుల', 'రోజిల', 'రోజల', 'ದಿನ']);
+const DAY = N(['divas', 'divsaan', 'divasaan', 'divsam', 'दिन', 'दिवस', 'din', 'day', 'দিন', 'நாள', 'நாட்', 'రోజు', 'రోజుల', 'రోజిల', 'రోజల', 'ದಿನ']);
 const AGO = N(['poorvi', 'purvi', 'apurvi', 'aappurvi', 'पहले', 'pehle', 'pahle', 'पूर्वी', 'पूर्वे', 'कूर्वी', 'कूरवी', // कूर्वी: how Whisper writes Marathi पूर्वी
   'ago', 'back', 'before', 'আগে', 'முன்னாடி', 'முன்பு', 'முன்', 'க்கு', 'క్రితం', 'కృతం', 'క్రతం', 'ಹಿಂದೆ']);
 const HALF_UNIT_WORDS: [string, number][] = [
@@ -42,10 +42,10 @@ const HALF_UNIT_WORDS: [string, number][] = [
 
 const TODAY = N(['आज', 'aaj', 'today', 'আজ', 'இன்று', 'இன்னைக்கு', 'இன்னிக்கு', 'ఈరోజు', 'ఈ రోజు', 'ಇಂದು', 'ಇವತ್ತು']);
 const YESTERDAY = N(['kaal', 'कल', 'kal', 'काल', 'yesterday', 'গতকাল', 'গতোকাল', 'গতুকাল', 'কাল', 'நேற்று', 'நேத்து', 'నిన్న', 'ನಿನ್ನೆ']);
-const DAY_BEFORE = N(['परसों', 'parso', 'parson', 'परवा', 'পরশু', 'முந்தாநாள்', 'మొన్న', 'ಮೊನ್ನೆ']);
+const DAY_BEFORE = N(['परसों', 'parso', 'parson', 'परवा', 'parvaa', 'parvaadh', 'পরশু', 'முந்தாநாள்', 'మొన్న', 'ಮೊನ್ನೆ']);
 
 const MORNING = N(['sakaali', 'sakaari', 'sakali', 'सुबह', 'सुभा', 'सुबा', 'subah', 'सकाळी', 'सकाळ', 'ಬಳಿಗ್ಗೆ', 'ಬಳಿಗೆ', 'morning', 'সকাল', 'সকালে', 'காலை', 'காலைல', 'ఉదయం', 'ಬೆಳಿಗ್ಗೆ', 'ಬೆಳಗ್ಗೆ', 'am']);
-const AFTERNOON = N(['doopaari', 'dupari', 'dupaari', 'दोपहर', 'dopahar', 'dopehar', 'दुपारी', 'afternoon', 'দুপুর', 'দুপুরে', 'மதியம்', 'మధ్యాహ్నం', 'ಮಧ್ಯಾಹ್ನ']);
+const AFTERNOON = N(['doopaari', 'dupari', 'dupaari', 'dubaari', 'दोपहर', 'dopahar', 'dopehar', 'दुपारी', 'afternoon', 'দুপুর', 'দুপুরে', 'மதியம்', 'మధ్యాహ్నం', 'ಮಧ್ಯಾಹ್ನ']);
 const EVENING = N(['sandhya', 'sandhyaakaari', 'sandhyakali', 'sandhyaakaali', 'शाम', 'shaam', 'sham', 'संध्याकाळी', 'संध्या', // संध्याकाली / संध्याकारी (ASR)
   'evening', 'সন্ধ্যা', 'সন্ধ্যায়', 'সন্ধা', 'সুন্ধা', 'বিকেল', 'বিকেলে', 'மாலை', 'சாயங்காலம்', 'సాయంత్రం', 'ಸಂಜೆ', 'ಸಂಜಿ', 'pm']);
 const NIGHT = N(['raatri', 'ratri', 'रात', 'raat', 'rat', 'रात्री', 'night', 'রাত', 'রাতে', 'இரவு', 'ராத்திரி', 'రాత్రి', 'ರಾತ್ರಿ']);
@@ -238,6 +238,8 @@ function agoMinutes(toks: string[]): number | undefined {
     while (j >= 0 && j >= i - 3) {
       // a hedge word starts the count: "Rs 12,500 about 2 hours ago" is 2 hours, not 12,502
       if (['about', 'around', 'karib', 'lagbhag', 'करीब', 'लगभग'].includes(toks[j])) break;
+      // "and" ends the count too: আর ("and") folds to the same sound key as আধ ("half"), "আর আধ ঘণ্টা" is not an hour
+      if (['আর', 'और', 'and', 'aur', 'आणि'].includes(toks[j])) break;
       // "half an hour": skip the article, but written digits before it are not the count ("Rs 500 an hour ago")
       if (['an', 'a'].includes(toks[j])) {
         if (/^[\d,.]+$/.test(toks[j - 1] ?? '')) break;
@@ -313,6 +315,8 @@ export function findTime(text: string, now: Date = new Date()): TimeHit | undefi
 
 function resolveTime(text: string, now: Date): TimeHit | undefined {
   text = hourMinutePhrase(text.replace(/\b([ap])\.\s?m\b\.?/gi, '$1m')); // "7 p.m."
+  // "the day before yesterday" is a day word, not "a day ago" ("day" + "before")
+  text = text.replace(/\b(?:the\s+)?day\s+before\s+yesterday\b/gi, 'parso');
   const toks = tokenize(text).map((t) => t.toLowerCase());
   const low = text.toLowerCase();
   const ago = agoMinutes(toks);
