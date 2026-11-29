@@ -867,3 +867,11 @@ describe('dev set 4 half A, numbers / time / bank (round 73)', () => {
     expect(e('ICI bank ke customer care ka number Google par search kiya tha', 'hi-IN').bank?.value).toBe('ICICI Bank');
   });
 });
+
+describe('dev set 4 half A (round 74)', () => {
+  it('Tamil zero as பூச்சிய, Marathi "video call aala record", Kannada ಕಸ್ತಾನಕ್ಕೆ (customer care)', () => {
+    expect(extractFields('யூபிஐ நம்பர் நான்கு பூச்சிய மூன்று இரண்டு ஒன்று எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஐயாயிரம் ரூபாய் போச்சு', { now: NOW, lang: 'ta-IN' }).utr?.value).toBe('403218765432');
+    expect(extractFields('Ek video call aala record karoon aata balki mil karta hai. PTM varoorn pandrah hazaar rupe dile.', { now: NOW, lang: 'mr-IN' }).scamType?.value).toBe('sextortion');
+    expect(extractFields('ಐಸಿಐಸಿಐ ಬ್ಯಾಂಕ್ ಒಂದು ಗಂಟೆ ಹಿಂದೆ ಕಸ್ತಾನಕ್ಕೆಗೆ ಕಾಲ್ ಮಾಡಿದೆ', { now: NOW, lang: 'kn-IN' }).scamType?.value).toBe('fake_customer_care');
+  });
+});
