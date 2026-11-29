@@ -45,7 +45,7 @@ const YESTERDAY = N(['kaal', 'कल', 'kal', 'काल', 'yesterday', 'গত�
 const DAY_BEFORE = N(['परसों', 'parso', 'parson', 'परवा', 'parvaa', 'parvaadh', 'পর্শু', 'ಮುನ್ನೆ', 'পরশু', 'முந்தாநாள்', 'మొన్న', 'ಮೊನ್ನೆ']);
 
 const MORNING = N(['sakaali', 'sakaari', 'sakali', 'सुबह', 'सुभा', 'सुबा', 'subah', 'सकाळी', 'सकाळ', 'ಬಳಿಗ್ಗೆ', 'ಬಳಿಗೆ', 'morning', 'সকাল', 'সকালে', 'காலை', 'காலைல', 'ఉదయం', 'ಬೆಳಿಗ್ಗೆ', 'ಬೆಳಗ್ಗೆ', 'am']);
-const AFTERNOON = N(['doopaari', 'dupari', 'dupaari', 'dubaari', 'दोपहर', 'dopahar', 'dopehar', 'दुपारी', 'afternoon', 'দুপুর', 'দুপুরে', 'மதியம்', 'మధ్యాహ్నం', 'ಮಧ್ಯಾಹ್ನ']);
+const AFTERNOON = N(['doopaari', 'dupari', 'dupaari', 'dubaari', 'dubaadi', 'दोपहर', 'dopahar', 'dopehar', 'दुपारी', 'afternoon', 'দুপুর', 'দুপুরে', 'மதியம்', 'మధ్యాహ్నం', 'ಮಧ್ಯಾಹ್ನ']);
 const EVENING = N(['sandhya', 'sandhyaakaari', 'sandhyakali', 'sandhyaakaali', 'शाम', 'shaam', 'sham', 'संध्याकाळी', 'संध्या', // संध्याकाली / संध्याकारी (ASR)
   'evening', 'সন্ধ্যা', 'সন্ধ্যায়', 'সন্ধা', 'সুন্ধা', 'বিকেল', 'বিকেলে', 'மாலை', 'சாயங்காலம்', 'సాయంత్రం', 'ಸಂಜೆ', 'ಸಂಜಿ', 'pm']);
 const NIGHT = N(['raatri', 'ratri', 'रात', 'raat', 'rat', 'रात्री', 'night', 'রাত', 'রাতে', 'இரவு', 'ராத்திரி', 'రాత్రి', 'ರಾತ್ರಿ']);

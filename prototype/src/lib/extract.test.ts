@@ -1003,3 +1003,27 @@ describe('dev set 6, in-page spellings (round 79)', () => {
     expect(e('Google par customer ke number dhoondh kar call kiya. Unhonne ek app dalvaaya', 'hi-IN').scamType?.value).toBe('fake_customer_care');
   });
 });
+
+describe('dev set 6, in-page spellings (round 81)', () => {
+  type L = 'hi-IN' | 'en-IN' | 'bn-IN' | 'kn-IN' | 'te-IN' | 'ta-IN' | 'mr-IN';
+  const e = (t: string, lang: L) => extractFields(t, { now: NOW, lang });
+  it('Kotak card: split name, dropped last vowel, card word glued on', () => {
+    expect(e('tin din pahle mere ko tak card se ek laakh pandrah hazaar rupe chale gae', 'hi-IN').bank?.value).toBe('Kotak Mahindra Bank');
+    expect(e('మూడు రోజుల క్రితం నా కోట కార్డు నుండి ఒక లక్ష పదిహేను వేల రూపాయలు పోయాయి', 'te-IN').bank?.value).toBe('Kotak Mahindra Bank');
+    expect(e('ಮೂರು ದಿನಗಳ ಹಿಂದೆ ನನ್ನ ಕೋಟಕಾರನಿಂದ ಒಂದು ಲಕ್ಷ ಹದಿನೈದು ಸಾವಿರ ರೂಪಾಯಿಯಿತು', 'kn-IN').bank?.value).toBe('Kotak Mahindra Bank');
+    expect(e('என் கூட்டக்கார்டிலிருந்து ஒரு லட்சத்து பதினைந்தாயிரம் ரூபாய்', 'ta-IN').bank?.value).toBe('Kotak Mahindra Bank');
+    expect(e('ಸರ್ಕಾರ ಹಣ ಕೊಟ್ಟಿದೆ', 'kn-IN').bank).toBeUndefined();
+  });
+  it('liking videos is a task scam; sending the money back is a wrong transfer', () => {
+    expect(e('On WhatsApp they gave me a first time job of liking videos', 'en-IN').scamType?.value).toBe('investment_task');
+    expect(e('వాట్సప్లో వీడియోలు లైక్ చేసే పాటయం జాబిచ్చారు', 'te-IN').scamType?.value).toBe('investment_task');
+    expect(e('ఐదు వేల రూపాయలు పంపానని చెప్పింది నేను నిన్న ఉదయం పది గంటలకు తిరిగి పంపేశాను', 'te-IN').scamType?.value).toBe('wrong_transfer');
+  });
+  it('Bengali বাঁচটি = 62, নোস্য = 900; Marathi pranaas = 50, navyaanv = 99; ಪೇಟೆ ಮೂಲಕ = via Paytm', () => {
+    expect(e('আমার ব্যাংক অফ বরোদা অ্যাকাউন থেকে বাঁচটি হাজার তাকা চলে গেল।', 'bn-IN').amount?.value).toBe(62000);
+    expect(e('পেটিয়াম থেকে চৌদ্য হাজার নোস্য নিরানবই তাকা কেটে গেল', 'bn-IN').amount?.value).toBe(14999);
+    expect(e('maajha khaatiyaatoon aath hazaar saat se pranaas rupe', 'mr-IN').amount?.value).toBe(8750);
+    expect(e('Paytm varun chaudah hazaar nau se navyaanv roope ke lie', 'mr-IN').amount?.value).toBe(14999);
+    expect(e('ಅರ್ಧಗಂಟೆ ಹಿಂದೆ ಪೇಟೆ ಮೂಲಕ ಹದಿನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ', 'kn-IN').paymentApp?.value).toBe('Paytm');
+  });
+});

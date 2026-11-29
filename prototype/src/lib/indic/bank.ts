@@ -166,6 +166,16 @@ const KEYS = BANKS.map((b) => ({
   generic: (b.needsBankWord ?? []).map(soundKey),
 }));
 
+const CARD = /^(card|कार्ड|কার্ড|কার|কারড|கார்டு|కార్డ|ಕಾರ್ಡ್|ಕಾರ್)/u;
+/** "ಕೋಟಕಾರನಿಂದ", "கூட்டக்கார்டிலிருந்து": a card word glued onto a bank name; split it off when the front sounds like a bank. */
+function splitCard(tok: string): string[] {
+  const m = /^(.+?)(கார்ட|ಕಾರ್ಡ|ಕಾರ|కార్డ|কার্ড|कार्ड)(.*)$/u.exec(tok.normalize('NFC'));
+  if (!m) return [tok];
+  const k = soundKey(romanize(m[1]));
+  const near = k.length >= 3 && KEYS.some((x) => x.nameSounds.some((n) => n.length >= 5 && Math.max(similarity(k, n), similarity(k + 'a', n)) >= 0.75));
+  return near ? [m[1], 'card'] : [tok];
+}
+
 export interface BankHit {
   key: string;
   name: string;
@@ -174,7 +184,7 @@ export interface BankHit {
 
 export function findBank(text: string): BankHit | undefined {
   // "S.B.I." -> sbi
-  const toks = tokenize(text).filter((t) => t !== '|').map((t) => (/^([a-z]\.)+[a-z]$/i.test(t) ? t.replace(/\./g, '') : t));
+  const toks = tokenize(text).filter((t) => t !== '|').map((t) => (/^([a-z]\.)+[a-z]$/i.test(t) ? t.replace(/\./g, '') : t)).flatMap(splitCard);
   const short = (t: string | undefined) => !!t && !wordParts(t) && (/^[a-z]+$/i.test(t) ? t : romanize(t)).length <= 5;
   const hits: (BankHit & { at: number })[] = [];
   let at = 0;
@@ -202,7 +212,16 @@ export function findBank(text: string): BankHit | undefined {
     const latin = /^[a-z]+$/.test(low) ? low : romanize(raw);
     const key = soundKey(latin);
     // a card names its bank too: "কুটাক কার্ড", "ಕೋಟಾ ಕಾರ್ನಿಂದ" (Kotak card)
-    const nextIsBank = !!toks[i + 1] && (isBankWord(toks[i + 1]) || /^(card|कार्ड|কার্ড|কার|কারড|கார்டு|కార్డ్|ಕಾರ್ಡ್|ಕಾರ್)/u.test(toks[i + 1].normalize('NFC')));
+    const bankOrCard = (t: string | undefined) => !!t && (isBankWord(t) || CARD.test(t.normalize('NFC')));
+    const nextIsBank = bankOrCard(toks[i + 1]);
+    // the recogniser splits a name in two before "card": "ko tak card" (Kotak)
+    if (/^[a-z]{2,4}$/.test(low) && /^[a-z]{2,4}$/i.test(toks[i + 1] ?? '') && bankOrCard(toks[i + 2])) {
+      const joined = soundKey(low + toks[i + 1].toLowerCase());
+      const hit = KEYS.find((k) => k.nameSounds.some((n) => n.length >= 5 && similarity(joined, n) >= 0.85));
+      if (hit) consider({ key: hit.b.key, name: hit.b.name, confidence: 0.85 });
+    }
+    // Telugu/Kannada drop the last inherent vowel when romanized (కోట -> kot); put it back for a name before "card"/"bank"
+    const keyA = indic(raw) && !/[aeiou]$/.test(key) ? key + 'a' : key;
     // "Bank of Baroda" / "Bank of India" / "State Bank of India"
     const ofNext = ['of', 'ऑफ', 'অফ', 'ஆஃப்', 'ఆఫ్', 'ಆಫ್', 'ऑफ़'].includes(toks[i + 1] ?? '') || ['op', 'ap'].includes(soundKey(romanize(toks[i + 1] ?? ''))); // आफ
     if (isBankWord(raw) && ofNext) {
@@ -237,7 +256,7 @@ export function findBank(text: string): BankHit | undefined {
         // allow case suffixes glued on (बँकेतून, ব্যাংকের): compare the token's prefix too
         let sim = Math.max(similarity(key, s), key.length > s.length ? similarity(key.slice(0, s.length + 1), s) : 0);
         // a name one sound off (কুটাক, একসিস, కినరా) counts only right before the word "bank"
-        if (sim >= 0.85 || (sim >= 0.75 && nextIsBank && nameSounds.includes(s) && s.length >= 5)) {
+        if (sim >= 0.85 || (Math.max(sim, similarity(keyA, s)) >= 0.75 && nextIsBank && nameSounds.includes(s) && s.length >= 5)) {
           if (DEBUG) console.log('  name/acronym', raw, key, '~', s, sim.toFixed(2), b.key);
           consider({ key: b.key, name: b.name, confidence: 0.6 + 0.4 * sim });
         }

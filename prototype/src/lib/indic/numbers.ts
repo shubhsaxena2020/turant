@@ -39,7 +39,7 @@ add(25, 'पच्चीस', 'पंचवीस', 'pachchis', 'pachees', 'twen
 add(30, 'तीस', 'tees', 'thirty');
 add(40, 'चालीस', 'चाळीस', 'chalis', 'forty');
 add(47, 'सैंतालीस', 'सत्तेचाळीस');
-add(50, 'पचास', 'पन्नास', 'pachaas', 'pachas', 'paanchas', 'pannaas', 'pannas', 'fifty'); // pannaas: Marathi पन्नास in Latin letters
+add(50, 'पचास', 'पन्नास', 'pachaas', 'pachas', 'paanchas', 'pannaas', 'pannas', 'pranaas', 'fifty'); // pannaas: Marathi पन्नास in Latin letters
 add(60, 'साठ', 'saath', 'sixty');
 add(70, 'सत्तर', 'sattar', 'seventy');
 add(75, 'पचहत्तर', 'पंचाहत्तर');
@@ -109,6 +109,7 @@ add(45, 'পঁয়তাল্লিশ', 'পঁয়তাল্লিশ'
 add(47, 'সাতচল্লিশ');
 add(50, 'পঞ্চাশ');
 add(60, 'ষাট');
+add(62, 'বাঁচটি', 'বাঁশটি'); // বাষট্টি as the in-page Bengali model writes it
 add(70, 'সত্তর', 'সত্তোর');
 add(75, 'পঁচাত্তর', 'প্রচাত্তর'); // প্রচাত্তর: as the recogniser writes it
 add(80, 'আশি');
@@ -116,7 +117,7 @@ add(90, 'নব্বই');
 add(99, 'নিরানব্বই', 'নিরানবই', 'নিরানবী'); // as the in-page Bengali model spells it
 add(1.5, 'দেড়', 'দেড়', 'দেড');
 add(2.5, 'আড়াই', 'আড়াই', 'আরাই'); // আরাই: ASR
-add(900, 'নশো', 'ন’শো', 'নসো', 'নৈশ্য', 'নৈশো', 'নয়শো', 'নৌস্ব', 'নৌশো');
+add(900, 'নশো', 'ন’শো', 'নসো', 'নৈশ্য', 'নৈশো', 'নয়শো', 'নৌস্ব', 'নৌশো', 'নোস্য');
 add(200, 'দূষো', 'দুষো', 'দুশ্য', 'দুশো', 'দূশ', 'দুশ');
 
 // Telugu

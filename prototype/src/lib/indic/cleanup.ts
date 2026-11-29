@@ -215,7 +215,7 @@ export function marathiRoman(text: string): string {
   t = t.replace(/\b(?:aisi|aishi|ainshi)\s+(?=hazaar|laakh|lakh)/gi, 'assi '); // ऐंशी (80); "aisi" alone is Hindi "such"
   t = t.replace(/\b(mee|maajhaa?|majhaa?)(?=kotak|hdfc|sbi|axis|icici|canara)/gi, '$1 '); // "Meekotak khaate" = मी कोटक खाते
   t = t.replace(/\bmikaal\b/gi, 'mee kaal'); // मी काल (I, yesterday) glued
-  t = t.replace(/\bnavv?yaa?nn?av\b/gi, 'ninyanve'); // नव्व्याण्णव (99)
+  t = t.replace(/\bnavv?yaa?nn?a?v\b/gi, 'ninyanve'); // नव्व्याण्णव (99); "navyaanv"
   t = t.replace(/\badhik\s+(?=laakh|lakh|hazaar)/gi, 'adich '); // अडीच लाख = 2.5 lakh
   t = t.replace(/\bna\s+hi\b/gi, 'naahi'); // नाही ("no") split in two
   t = t.replace(/\bsaa?ha?hazaar\b/gi, 'saha hazaar');
