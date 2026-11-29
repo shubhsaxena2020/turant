@@ -1068,3 +1068,23 @@ describe('the judge demo flows as the in-page models hear them (round 84)', () =
     expect(extractFields('నా ఎస్బీఐ ఖాతా నుండి ఐదు వేలు రూపాయలు పోయాయి పది నిమిషాల క్రితం ఒకరు అప్ డేట్ చేయమని చెప్పారు', { now: NOW, lang: 'te-IN' }).scamType?.value).toBe('fake_kyc');
   });
 });
+
+describe('dev set 7, written text (round 85)', () => {
+  type L = 'hi-IN' | 'en-IN' | 'ta-IN' | 'te-IN';
+  const e = (t: string, lang: L) => extractFields(t, { now: NOW, lang });
+  it('a video call plus a recording / viral threat is sextortion, even when the words are apart', () => {
+    expect(e('कल रात ग्यारह बजे एक औरत ने वीडियो कॉल किया, रिकॉर्ड करके वायरल करने की धमकी दी', 'hi-IN').scamType?.value).toBe('sextortion');
+    expect(e('A woman video called me last night at eleven, recorded it and threatened to make it viral', 'en-IN').scamType?.value).toBe('sextortion');
+    expect(e('నిన్న రాత్రి ఒక అమ్మాయి వీడియో కాల్ చేసి రికార్డ్ చేసి వైరల్ చేస్తానని బెదిరించింది', 'te-IN').scamType?.value).toBe('sextortion');
+    expect(e('My friend video called me about the KYC update', 'en-IN').scamType?.value).toBe('fake_kyc');
+  });
+  it('a helpline number in Indian scripts is fake customer care', () => {
+    expect(e('बिजली का बिल भरने के लिए हेल्पलाइन नंबर पर कॉल किया', 'hi-IN').scamType?.value).toBe('fake_customer_care');
+    expect(e('కరెంట్ బిల్లు కట్టడానికి హెల్ప్‌లైన్ నంబర్‌కి కాల్ చేశాను', 'te-IN').scamType?.value).toBe('fake_customer_care');
+  });
+  it('Tamil பதினொரு (11) and the 90s glued to a vowel (தொண்ணூற்றொன்பது = 99)', () => {
+    const night11 = () => { const d = new Date(NOW); d.setDate(d.getDate() - 1); d.setHours(23, 0, 0, 0); return d.toISOString(); };
+    expect(e('நேத்து ராத்திரி பதினொரு மணிக்கு ஒரு பெண் வீடியோ கால் பண்ணாங்க', 'ta-IN').time?.value).toBe(night11());
+    expect(e('என் ஆக்சிஸ் பேங்க் அக்கவுண்ட்ல இருந்து தொள்ளாயிரத்து தொண்ணூற்றொன்பது ரூபாய் போயிடுச்சு', 'ta-IN').amount?.value).toBe(999);
+  });
+});
