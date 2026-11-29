@@ -30,7 +30,7 @@ const wordHas = (t: string, list: string[]) =>
   /^[a-z]+$/.test(t) ? list.some((w) => t === w || (w.length >= 4 && t.startsWith(w))) || folded(list).some((k) => fuzzyPrefix(fold(t), k)) : has(t, list);
 
 const NOW_WORDS = N(['अभी', 'abhi', 'এইমাত্র', 'এইমাত্রো', 'এইমত্র', 'এখনই', 'இப்பதான்', 'இப்போதான்', 'ఇప్పుడే', 'ఇపుడే', 'ಈಗಷ್ಟೇ', 'आत्ताच', 'just']);
-const MIN = N(['minitaan', 'minutean', 'मिनट', 'मिनिट', 'minute', 'min', 'মিনিট', 'நிமிட', 'நிமிஷ', 'நிமிண', 'నిమిష', 'ನಿಮಿಷ']);
+const MIN = N(['minitaan', 'minutean', 'मिनट', 'मिनिट', 'minute', 'min', 'মিনিট', 'நிமிட', 'நிமிஷ', 'நிமிச', 'நிமிண', 'నిమిష', 'ನಿಮಿಷ']);
 const HOUR = N(['taas', 'taasa', 'taasaa', 'घंटा', 'घंटे', 'घण्टा', 'तास', 'ghanta', 'ghante', 'hour', 'hr', 'ঘণ্টা', 'ঘন্টা', 'மணி நேர', 'நேரத்', 'గంట', 'ಗಂಟೆ']);
 const DAY = N(['divas', 'divsaan', 'divasaan', 'दिन', 'दिवस', 'din', 'day', 'দিন', 'நாள', 'நாட்', 'రోజు', 'రోజుల', 'రోజిల', 'రోజల', 'ದಿನ']);
 const AGO = N(['poorvi', 'purvi', 'apurvi', 'aappurvi', 'पहले', 'pehle', 'pahle', 'पूर्वी', 'पूर्वे', 'कूर्वी', 'कूरवी', // कूर्वी: how Whisper writes Marathi पूर्वी

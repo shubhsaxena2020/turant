@@ -783,3 +783,20 @@ describe('round 63: "today" + a time still ahead keeps today, uses now and is fl
     expect(fixed.fields.time?.note).toBeUndefined();
   });
 });
+
+describe('dev set 4, half A spellings (round 70)', () => {
+  const ext = (t: string, lang?: 'hi-IN' | 'bn-IN' | 'ta-IN') => extractFields(t, { now: NOW, lang });
+  it('Paytm and PhonePe as the recogniser spells them', () => {
+    expect(ext('अब तक 15,000 रुपे दे चुका हूं पेटीम से').paymentApp?.value).toBe('Paytm');
+    expect(ext('पंद्रहजार रुपे दे चुका हूँ पेटीयम से').paymentApp?.value).toBe('Paytm');
+    expect(ext('পেটিয়ম দিয়ে পনেরো হাজার টাকা দিয়ে দিয়েছি', 'bn-IN').paymentApp?.value).toBe('Paytm');
+    expect(ext('আমার স্টেট ব্যাংক থেকে 3,500 টাকা চলে গেছে, ফন পে দিয়ে', 'bn-IN').paymentApp?.value).toBe('PhonePe');
+  });
+  it('Tamil minutes with an s sound', () => {
+    const t = ext('80000 ரூபாய் அனுப்பினேன் 20 நிமிசத்துக்கு முன்னாடி', 'ta-IN').time?.value;
+    expect(t && (NOW.getTime() - new Date(t).getTime()) / 60000).toBe(20);
+  });
+  it('"SBI ka" glued as SBiK', () => {
+    expect(ext('Das minute pelie ka admin nebola. SBiK account hai.').bank?.value).toBe('State Bank of India (SBI)');
+  });
+});
