@@ -123,3 +123,20 @@ test('a note-only call with no reply text gets one more round for the reply; a g
   assert.deepEqual(g.notes, []);
   assert.equal(g.action, undefined);
 });
+
+test('a tool call the model wrote out as text is never spoken; its facts become notes', async () => {
+  const { recoverLeakedCall } = await import('./brain.mjs');
+  const leaked = '<note_report_ide> <parameter name="facts">I lost 5000 rupees from my SBI account an hour ago.</parameter> </note_report_ide>';
+  const r = recoverLeakedCall('I am sorry. Please call 1930 now. ' + leaked);
+  assert.equal(r.text, 'I am sorry. Please call 1930 now.');
+  assert.deepEqual(r.notes, ['I lost 5000 rupees from my SBI account an hour ago.']);
+  assert.equal(recoverLeakedCall('Call 1930 now.').text, 'Call 1930 now.');
+  // only markup: ask the model once more, then use the plain reply
+  let n = 0;
+  const llm = async () => (++n === 1 ? { content: leaked } : { content: 'Noted. Which bank was it?' });
+  const out = await converse(cleanRequest({ messages: [msg('5000 gaye SBI se')] }), llm, async () => []);
+  assert.equal(n, 2);
+  assert.equal(out.reply, 'Noted. Which bank was it?');
+  assert.deepEqual(out.notes, ['I lost 5000 rupees from my SBI account an hour ago.']);
+  assert.ok(!/</.test(guardReply('Hello <b>there</b> <parameter name="x">y</parameter>')));
+});

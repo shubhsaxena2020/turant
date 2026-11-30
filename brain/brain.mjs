@@ -122,6 +122,28 @@ export function secretAsked(s) {
     .some((x) => (SECRET_ASK.test(x) || SECRET_ASK_AFTER.test(x) || SECRET_ASK_HI.test(x)) && !ASK_NOT.test(x) && !ASK_NOT_HI.test(x) && !ABOUT_SCAMMERS.test(x));
 }
 
+const TAG = /<\/?[a-z_][\w:.-]*(?:\s[^<>]*)?\/?>/gi;
+export const NOTED_REPLY = 'I have noted that. Tell me anything else you remember, or say yes if the details on screen are right.';
+/** A tool call the model sometimes writes out as text instead of calling it: `<parameter name="facts">…</parameter>`. */
+const LEAKED_FACTS = /<parameter\s+name=["']facts["']\s*>([\s\S]*?)<\/parameter>/gi;
+const LEAKED_CALL = /<(?:note_report|prepare_complaint|web_search|invoke|function_calls|parameter)\b/i;
+
+/**
+ * Text from a model turn that had no real tool call. If it contains a tool call written out as text, its facts become
+ * notes (they are the person's own details, read later by the app's rules) and the markup and the facts are removed
+ * from what is spoken. Returns the speakable text and the recovered notes.
+ */
+export function recoverLeakedCall(text) {
+  const s = String(text ?? '');
+  if (!LEAKED_CALL.test(s)) return { text: s, notes: [] };
+  const notes = [];
+  for (const m of s.matchAll(LEAKED_FACTS)) {
+    const n = cleanNote(m[1]);
+    if (n) notes.push(n);
+  }
+  return { text: s.replace(LEAKED_FACTS, ' ').replace(TAG, ' ').replace(/\s+/g, ' ').trim(), notes };
+}
+
 /** Spoken text only: strip markdown, and never let a reply ask for a secret (whatever the prompt injection). */
 export function guardReply(text) {
   const s = String(text ?? '')
@@ -131,6 +153,7 @@ export function guardReply(text) {
     .replace(/^\s*[-*•]\s+/gm, '')
     .replace(/^\s*\d{1,2}[.)]\s+/gm, '')
     .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1')
+    .replace(TAG, ' ') // spoken text never carries markup (a tool call the model wrote out as text, stray HTML)
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{2,}/g, '\n')
     .trim();
@@ -218,6 +241,7 @@ export async function converse({ messages, lang, report }, llm, search = webSear
   const sources = [];
   const notes = [];
   let action;
+  let leakRetried = false;
   const done = (text) => {
     const reply = guardReply(text);
     const guarded = reply === SAFE_SECRET_REPLY || reply === EMPTY_REPLY;
@@ -234,7 +258,14 @@ export async function converse({ messages, lang, report }, llm, search = webSear
   for (let round = 0; round <= LIMITS.toolRounds; round++) {
     const msg = await llm(convo, round < LIMITS.toolRounds ? TOOLS : undefined);
     const calls = (msg.tool_calls ?? []).filter((c) => ['web_search', 'note_report', 'prepare_complaint'].includes(c?.function?.name)).slice(0, 4);
-    if (!calls.length) return done(msg.content);
+    if (!calls.length) {
+      // a tool call written out as text: keep its facts as notes, never speak the markup
+      const rec = recoverLeakedCall(msg.content);
+      for (const n of rec.notes) if (notes.length < LIMITS.notes) notes.push(n);
+      if (rec.text || leakRetried) return done(rec.text || NOTED_REPLY);
+      leakRetried = true; // nothing speakable left: ask the model once more
+      continue;
+    }
     convo.push({ role: 'assistant', content: msg.content ?? '', tool_calls: calls });
     let searched = false;
     for (const c of calls) {
