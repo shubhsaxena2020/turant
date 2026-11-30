@@ -2,6 +2,13 @@
 
 Deadline: **Mon 30 Nov 2026, 11:59 pm**. The form fields and the YouTube text are in [`SUBMISSION.md`](SUBMISSION.md). This file covers what is ready, what only Shubh can do, and where every number in the deck comes from.
 
+> **SUBMITTED (30 Nov, 18:31 IST).** The Round 2 form on hackos.scaler.com was submitted from Shubh's account, and the site answered "We've accepted your submission". It now runs its own link and deck checks, and the build counts as verified unless they email about a problem. No confirmation email or number had arrived when this was written.
+> - **Form values:** An extension of my Round 1 idea · Turant · Public infrastructure and civic services · Uttar Pradesh · Shubh saxena (Student, PSIT CHE), Sugandhi agrawal (Student, PSIT CHE).
+> - **Links:** https://github.com/shubhsaxena2020/turant · **https://youtu.be/E18avy2yO5Y** (Public, on Shubh's channel GH GAMING @GHOSTMANHANU; playable logged out) · deck `deck/Turant-pitch-deck.pdf` · https://turant-voice.vercel.app.
+> - **Declarations:** all four ticked after checking each one is true. The form had no age question.
+> - **Screenshots (not committed):** `demo/submission_form_filled.png`, `demo/submission_confirmation.png`.
+> - **Keep everything public and working until 2 Dec** (results). Do not change the repo's visibility or take the live site down.
+
 > **FREEZE (30 Nov, 18:05 IST). The code is frozen; after this, only submission records change.**
 > - **Submitted code:** `4a63809` on `master` (round 93 + the brain's health check). Later commits change docs only.
 > - **Strict Docker check on 4a63809:** fresh anonymous clone, empty cache, no `.env`, exactly `docker compose up`: ready in **175 s**. With no AI server the app opens on the guided flow, and the typed, Hindi and Telugu judge flows reach the review screen with no page errors, all three with a scam type. Kannada typing gives ₹15,000.
