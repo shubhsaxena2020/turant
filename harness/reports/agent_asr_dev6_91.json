@@ -1,0 +1,3458 @@
+[
+ {
+  "tid": "d6hi-01__VivienneDev6__r0__hi",
+  "case": "d6hi-01",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while selling my old sofa online (QR receive-money scam)."
+  ]
+ },
+ {
+  "tid": "d6hi-01__VivienneDev6__r0__phone8k__hi",
+  "case": "d6hi-01",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while selling my old sofa online (QR code scam)."
+  ]
+ },
+ {
+  "tid": "d6hi-01__RemyDev6__r0__slow__hi",
+  "case": "d6hi-01",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while selling my old sofa online."
+  ]
+ },
+ {
+  "tid": "d6hi-01__RemyDev6__r0__hi",
+  "case": "d6hi-01",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "fn",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account after scanning a QR code sent by a buyer while selling an old sofa online."
+  ]
+ },
+ {
+  "tid": "d6hi-02__VivienneDev6__r0__hi",
+  "case": "d6hi-02",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Bank of Baroda account in a part-time job scam where I was asked to like videos and then deposit money."
+  ]
+ },
+ {
+  "tid": "d6hi-02__VivienneDev6__r0__fast__hi",
+  "case": "d6hi-02",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Bank of Baroda account in a part-time job scam where I was asked to like videos and then deposit money."
+  ]
+ },
+ {
+  "tid": "d6hi-02__RemyDev6__r0__pink10__hi",
+  "case": "d6hi-02",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I was cheated in a part-time video liking job scam, I deposited money as asked, and money was debited from my Bank of Baroda account."
+  ]
+ },
+ {
+  "tid": "d6hi-02__RemyDev6__r0__hi",
+  "case": "d6hi-02",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Bank of Baroda account in a part-time job scam on the Bharat app, where I was asked to like videos and then deposit money."
+  ]
+ },
+ {
+  "tid": "d6hi-03__VivienneDev6__r0__slow__hi",
+  "case": "d6hi-03",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees through Paytm about half an hour ago after calling a fake customer care number found on Google for a food order refund, and the caller made me install an app."
+  ]
+ },
+ {
+  "tid": "d6hi-03__VivienneDev6__r0__hi",
+  "case": "d6hi-03",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14,999 rupees through Paytm about half an hour ago after calling a fake customer care number found on Google for a food order refund, and installing an app they asked for."
+  ]
+ },
+ {
+  "tid": "d6hi-03__RemyDev6__r0__phone8k__hi",
+  "case": "d6hi-03",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14,999 rupees through Paytm about half an hour ago after calling a fake customer care number found on Google for a food order refund, and the caller made me install an app."
+  ]
+ },
+ {
+  "tid": "d6hi-03__RemyDev6__r0__hi",
+  "case": "d6hi-03",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14,999 rupees via Paytm about half an hour ago after calling a fake food-delivery customer care number found on Google, who made me install an app."
+  ]
+ },
+ {
+  "tid": "d6hi-04__VivienneDev6__r0__hi",
+  "case": "d6hi-04",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to my phone by mistake, and I sent 5000 rupees back yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6hi-04__VivienneDev6__r0__pink10__hi",
+  "case": "d6hi-04",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to my phone by mistake, and I sent 5000 rupees back to her yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6hi-04__RemyDev6__r0__hi",
+  "case": "d6hi-04",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": [
+   "A woman phoned saying she sent me 5000 rupees by mistake, and I sent 5000 rupees back to her yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6hi-04__RemyDev6__r0__fast__hi",
+  "case": "d6hi-04",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": [
+   "A woman called saying she wrongly sent me 5000 rupees, and I sent 5000 rupees back to her yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6hi-05__VivienneDev6__r0__hi",
+  "case": "d6hi-05",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees and the transaction ID is 314159265358."
+  ]
+ },
+ {
+  "tid": "d6hi-05__VivienneDev6__r0__phone8k__hi",
+  "case": "d6hi-05",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "The transaction ID is 314159265358."
+  ]
+ },
+ {
+  "tid": "d6hi-05__RemyDev6__r0__hi",
+  "case": "d6hi-05",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "wrong"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "wrong"
+  },
+  "notes": [
+   "I lost 2300 rupees and the transaction ID is 314159265354."
+  ]
+ },
+ {
+  "tid": "d6hi-06__VivienneDev6__r0__hi",
+  "case": "d6hi-06",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my credit card about three days ago after a caller said my reward points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6hi-05__RemyDev6__r0__slow__hi",
+  "case": "d6hi-05",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "wrong"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "wrong"
+  },
+  "notes": [
+   "The transaction ID is 314159265354."
+  ]
+ },
+ {
+  "tid": "d6hi-06__VivienneDev6__r0__fast__hi",
+  "case": "d6hi-06",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 115000 rupees from my credit card about three days ago after I shared an OTP with a caller who said my credit card reward points would expire."
+  ]
+ },
+ {
+  "tid": "d6hi-06__RemyDev6__r0__hi",
+  "case": "d6hi-06",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 115000 rupees from my Kotak credit card three days ago after I shared an OTP with a caller who said my reward points would expire."
+  ]
+ },
+ {
+  "tid": "d6hi-06__RemyDev6__r0__pink10__hi",
+  "case": "d6hi-06",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 115000 rupees from my Kotak credit card three days ago after a caller said my reward points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6en-01__VivienneDev6__r0__en",
+  "case": "d6en-01",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I was selling my old sofa online, the buyer sent a QR code to receive money, and when I scanned it money was debited from my account the day before yesterday in the afternoon, a QR code scam."
+  ]
+ },
+ {
+  "tid": "d6en-01__VivienneDev6__r0__slow__en",
+  "case": "d6en-01",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost money from my account the day before yesterday in the afternoon after scanning a QR code a buyer sent to receive money while I was selling my old sofa online."
+  ]
+ },
+ {
+  "tid": "d6en-01__RemyDev6__r0__en",
+  "case": "d6en-01",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost money from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while selling my old sofa online."
+  ]
+ },
+ {
+  "tid": "d6en-01__RemyDev6__r0__phone8k__en",
+  "case": "d6en-01",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I was selling an old sofa online, the buyer sent a QR code to receive money, and when I scanned it money left my account the day before yesterday in the afternoon."
+  ]
+ },
+ {
+  "tid": "d6en-02__VivienneDev6__r0__en",
+  "case": "d6en-02",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees in a WhatsApp part-time job scam (liking videos) where I was made to deposit money."
+  ]
+ },
+ {
+  "tid": "d6en-02__VivienneDev6__r0__pink10__en",
+  "case": "d6en-02",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account in a WhatsApp job scam where I was asked to deposit money for liking videos."
+  ]
+ },
+ {
+  "tid": "d6en-02__RemyDev6__r0__en",
+  "case": "d6en-02",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account in a WhatsApp part-time job scam where I was asked to like videos and then deposit money."
+  ]
+ },
+ {
+  "tid": "d6en-03__VivienneDev6__r0__en",
+  "case": "d6en-03",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees about half an hour ago after calling a fake customer care number from Google for a food order refund, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6en-02__RemyDev6__r0__fast__en",
+  "case": "d6en-02",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees in a WhatsApp part-time job task scam (liking videos), where I was made to deposit money."
+  ]
+ },
+ {
+  "tid": "d6en-03__VivienneDev6__r0__phone8k__en",
+  "case": "d6en-03",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees half an hour ago after calling a fake customer care number from Google about a food order refund, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6en-03__RemyDev6__r0__en",
+  "case": "d6en-03",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees half an hour ago after calling a fake customer care number found on Google for a food order refund, who made me install an app."
+  ]
+ },
+ {
+  "tid": "d6en-03__RemyDev6__r0__slow__en",
+  "case": "d6en-03",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees half an hour ago after calling a fake customer care number from Google about a food order refund, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6en-04__VivienneDev6__r0__en",
+  "case": "d6en-04",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I sent back 5000 rupees yesterday at 10 am through PhonePe after a woman called saying she had sent it to me by mistake."
+  ]
+ },
+ {
+  "tid": "d6en-04__VivienneDev6__r0__fast__en",
+  "case": "d6en-04",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to my PhonePe by mistake, and I sent 5000 rupees back to her yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6en-04__RemyDev6__r0__en",
+  "case": "d6en-04",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to my PhonePe by mistake, and I sent 5000 rupees back to her yesterday at 10 in the morning through PhonePe."
+  ]
+ },
+ {
+  "tid": "d6en-05__VivienneDev6__r0__en",
+  "case": "d6en-05",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees and the transaction ID (UTR) is 314159265358."
+  ]
+ },
+ {
+  "tid": "d6en-04__RemyDev6__r0__pink10__en",
+  "case": "d6en-04",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": [
+   "I sent 5000 rupees back yesterday at 10 am after a woman called saying she had sent me money by mistake (wrong transfer refund scam)."
+  ]
+ },
+ {
+  "tid": "d6en-05__VivienneDev6__r0__slow__en",
+  "case": "d6en-05",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees in a fraud, and the transaction ID is 314159265358."
+  ]
+ },
+ {
+  "tid": "d6en-05__RemyDev6__r0__en",
+  "case": "d6en-05",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees and the transaction ID is 314159265358."
+  ]
+ },
+ {
+  "tid": "d6en-05__RemyDev6__r0__phone8k__en",
+  "case": "d6en-05",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees; the transaction ID is 314159265358."
+  ]
+ },
+ {
+  "tid": "d6en-06__VivienneDev6__r0__en",
+  "case": "d6en-06",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 115000 rupees from my Kotak credit card 3 days ago after I shared an OTP with a caller who said my credit card reward points would expire."
+  ]
+ },
+ {
+  "tid": "d6en-06__VivienneDev6__r0__pink10__en",
+  "case": "d6en-06",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I lost 115000 rupees from my credit card 3 days ago after a caller said my reward points would expire and I told him the OTP."
+  ]
+ },
+ {
+  "tid": "d6en-06__RemyDev6__r0__en",
+  "case": "d6en-06",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my Kotak credit card 3 days ago after I shared an OTP with a caller who said my credit card reward points would expire."
+  ]
+ },
+ {
+  "tid": "d6en-06__RemyDev6__r0__fast__en",
+  "case": "d6en-06",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 115000 rupees from my Kotak credit card 3 days ago after a caller said my reward points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6mr-01__VivienneDev6__r0__mr",
+  "case": "d6mr-01",
+  "lang": "mr",
+  "rules": true,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "fn",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I was selling an old sofa online, the buyer sent me a QR code to receive payment, and money was debited from my account after I scanned it."
+  ]
+ },
+ {
+  "tid": "d6mr-01__VivienneDev6__r0__slow__mr",
+  "case": "d6mr-01",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "fn",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I was selling a sofa online, the buyer sent a QR code to receive payment, and after I scanned it money was debited from my account."
+  ]
+ },
+ {
+  "tid": "d6mr-01__RemyDev6__r0__mr",
+  "case": "d6mr-01",
+  "lang": "mr",
+  "rules": true,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "fn",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I was selling an old sofa online, the buyer sent a QR code, and money was then debited from my account."
+  ]
+ },
+ {
+  "tid": "d6mr-01__RemyDev6__r0__phone8k__mr",
+  "case": "d6mr-01",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I was selling an old sofa online, the buyer sent a QR code to send money, and after I scanned it money was debited from my account."
+  ]
+ },
+ {
+  "tid": "d6mr-02__VivienneDev6__r0__pink10__mr",
+  "case": "d6mr-02",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money in a part-time job scam where I was asked to do video tasks for daily earnings."
+  ]
+ },
+ {
+  "tid": "d6mr-02__VivienneDev6__r0__mr",
+  "case": "d6mr-02",
+  "lang": "mr",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I was cheated in a WhatsApp part-time job scam where I was asked to like videos and pay money first."
+  ]
+ },
+ {
+  "tid": "d6mr-02__RemyDev6__r0__fast__mr",
+  "case": "d6mr-02",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "fp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Bank of Baroda account through a part-time job scam where I was asked to like videos."
+  ]
+ },
+ {
+  "tid": "d6mr-02__RemyDev6__r0__mr",
+  "case": "d6mr-02",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I was cheated in a part-time job scam involving videos, and money went from my Bank of Baroda account."
+  ]
+ },
+ {
+  "tid": "d6mr-03__VivienneDev6__r0__mr",
+  "case": "d6mr-03",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost money through Paytm after calling a customer care number I found on Google."
+  ]
+ },
+ {
+  "tid": "d6mr-03__VivienneDev6__r0__phone8k__mr",
+  "case": "d6mr-03",
+  "lang": "mr",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14,999 rupees through Paytm after calling a customer care number I found on Google for a refund on an order."
+  ]
+ },
+ {
+  "tid": "d6mr-03__RemyDev6__r0__mr",
+  "case": "d6mr-03",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "fn",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "fn",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14000 rupees from my Paytm after I called a customer care number I found on Google, in a fake customer care refund scam."
+  ]
+ },
+ {
+  "tid": "d6mr-04__VivienneDev6__r0__mr",
+  "case": "d6mr-04",
+  "lang": "mr",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d6mr-03__RemyDev6__r0__slow__mr",
+  "case": "d6mr-03",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "fn",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "fn",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost money through Paytm after I found a customer care number on Google, called it, and was made to install an app (fake customer care scam)."
+  ]
+ },
+ {
+  "tid": "d6mr-04__VivienneDev6__r0__fast__mr",
+  "case": "d6mr-04",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d6mr-04__RemyDev6__r0__mr",
+  "case": "d6mr-04",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d6mr-04__RemyDev6__r0__pink10__mr",
+  "case": "d6mr-04",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "wrong",
+   "scamType": "fn",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "fn",
+   "paymentApp": "fn"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d6mr-05__VivienneDev6__r0__slow__mr",
+  "case": "d6mr-05",
+  "lang": "mr",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d6mr-05__VivienneDev6__r0__mr",
+  "case": "d6mr-05",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "utr": "wrong"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "utr": "wrong"
+  },
+  "notes": [
+   "The transaction ID is 314159275358."
+  ]
+ },
+ {
+  "tid": "d6mr-05__RemyDev6__r0__mr",
+  "case": "d6mr-05",
+  "lang": "mr",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "wrong",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees in an online transaction."
+  ]
+ },
+ {
+  "tid": "d6mr-05__RemyDev6__r0__phone8k__mr",
+  "case": "d6mr-05",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "wrong"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "wrong"
+  },
+  "notes": [
+   "I lost 2300 rupees in an online transaction."
+  ]
+ },
+ {
+  "tid": "d6mr-06__VivienneDev6__r0__mr",
+  "case": "d6mr-06",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my credit card after a caller about reward points made me share an OTP."
+  ]
+ },
+ {
+  "tid": "d6mr-06__VivienneDev6__r0__pink10__mr",
+  "case": "d6mr-06",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 115000 rupees from my Kotak credit card in three transactions after I shared an OTP with a caller."
+  ]
+ },
+ {
+  "tid": "d6mr-06__RemyDev6__r0__mr",
+  "case": "d6mr-06",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "fn",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my credit card three days ago after a caller said my reward points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6mr-06__RemyDev6__r0__fast__mr",
+  "case": "d6mr-06",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my credit card about three days ago after a caller offering reward points made me share an OTP."
+  ]
+ },
+ {
+  "tid": "d6bn-01__VivienneDev6__r0__bn",
+  "case": "d6bn-01",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost money from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while I was selling an old sofa online (QR code scam)."
+  ]
+ },
+ {
+  "tid": "d6bn-01__VivienneDev6__r0__phone8k__bn",
+  "case": "d6bn-01",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "wrong",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "wrong",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I was selling an old sofa online, the buyer sent a QR code to receive money, and when I scanned it money was debited from my account this afternoon."
+  ]
+ },
+ {
+  "tid": "d6bn-01__RemyDev6__r0__bn",
+  "case": "d6bn-01",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "wrong",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost money from my account after scanning a QR code sent by a buyer while I was selling an old sofa online."
+  ]
+ },
+ {
+  "tid": "d6bn-01__RemyDev6__r0__slow__bn",
+  "case": "d6bn-01",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "wrong",
+   "scamType": "fn"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I was selling an old sofa online, the buyer sent a QR code, I scanned it and money was debited from my account the day before yesterday in the afternoon (QR code scam)."
+  ]
+ },
+ {
+  "tid": "d6bn-02__VivienneDev6__r0__bn",
+  "case": "d6bn-02",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Bank of Baroda account in a WhatsApp part-time job scam where I was asked to like videos and then deposit money."
+  ]
+ },
+ {
+  "tid": "d6bn-02__VivienneDev6__r0__fast__bn",
+  "case": "d6bn-02",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Bank of Baroda account through a WhatsApp task scam where I was asked to like videos and then deposit money."
+  ]
+ },
+ {
+  "tid": "d6bn-02__RemyDev6__r0__bn",
+  "case": "d6bn-02",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Bank of Baroda account after a WhatsApp part-time job scam where I was asked to like videos and then deposit money."
+  ]
+ },
+ {
+  "tid": "d6bn-02__RemyDev6__r0__pink10__bn",
+  "case": "d6bn-02",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Bank of Baroda account after joining a WhatsApp part-time job of liking videos and then being asked to deposit money (task scam)."
+  ]
+ },
+ {
+  "tid": "d6bn-03__VivienneDev6__r0__bn",
+  "case": "d6bn-03",
+  "lang": "bn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "fn",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost money through Paytm about half an hour ago after calling a fake customer care number found on Google for a food order refund, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6bn-03__VivienneDev6__r0__slow__bn",
+  "case": "d6bn-03",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost money half an hour ago through Paytm after calling a fake customer care number found on Google for a food order refund, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6bn-03__RemyDev6__r0__bn",
+  "case": "d6bn-03",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "wrong",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "wrong",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I called a fake customer care number found on Google about a food order refund, they made me install an app, and money was then debited through Paytm."
+  ]
+ },
+ {
+  "tid": "d6bn-03__RemyDev6__r0__phone8k__bn",
+  "case": "d6bn-03",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "wrong",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "wrong",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost money from my Paytm after calling a fake customer care number found on Google for a food order refund, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6bn-04__VivienneDev6__r0__bn",
+  "case": "d6bn-04",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to me by mistake, and I sent 5000 rupees back to her yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6bn-04__VivienneDev6__r0__pink10__bn",
+  "case": "d6bn-04",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "fn",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to my phone by mistake, and I sent 5000 rupees back to her yesterday morning."
+  ]
+ },
+ {
+  "tid": "d6bn-04__RemyDev6__r0__bn",
+  "case": "d6bn-04",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to me by mistake, and I sent 5000 rupees back to her yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6bn-04__RemyDev6__r0__fast__bn",
+  "case": "d6bn-04",
+  "lang": "bn",
+  "rules": true,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to my phone by mistake, and I sent the 5000 rupees back to her yesterday."
+  ]
+ },
+ {
+  "tid": "d6bn-05__VivienneDev6__r0__bn",
+  "case": "d6bn-05",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "notes": [
+   "I lost 2300 rupees in an online fraud."
+  ]
+ },
+ {
+  "tid": "d6bn-05__VivienneDev6__r0__phone8k__bn",
+  "case": "d6bn-05",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "utr": "fn"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "utr": "fn"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d6bn-05__RemyDev6__r0__bn",
+  "case": "d6bn-05",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees; the transaction ID (UTR) is 314159265358."
+  ]
+ },
+ {
+  "tid": "d6bn-05__RemyDev6__r0__slow__bn",
+  "case": "d6bn-05",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "notes": [
+   "I lost 2300 rupees in an online fraud."
+  ]
+ },
+ {
+  "tid": "d6bn-06__VivienneDev6__r0__fast__bn",
+  "case": "d6bn-06",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "A caller said my credit card points were expiring, I shared an OTP, and three days ago money was debited from my credit card."
+  ]
+ },
+ {
+  "tid": "d6bn-06__VivienneDev6__r0__bn",
+  "case": "d6bn-06",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my Kotak credit card three days ago after a caller offering credit card reward points made me share an OTP."
+  ]
+ },
+ {
+  "tid": "d6bn-06__RemyDev6__r0__bn",
+  "case": "d6bn-06",
+  "lang": "bn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 115000 rupees from my Kotak credit card three days ago after a caller about credit card reward points made me share an OTP."
+  ]
+ },
+ {
+  "tid": "d6bn-06__RemyDev6__r0__pink10__bn",
+  "case": "d6bn-06",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d6ta-01__VivienneDev6__r0__ta",
+  "case": "d6ta-01",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while selling an old sofa online."
+  ]
+ },
+ {
+  "tid": "d6ta-01__VivienneDev6__r0__slow__ta",
+  "case": "d6ta-01",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I tried to sell an old sofa online, the buyer sent a QR code, and after I scanned it money was debited from my account the day before yesterday afternoon in a QR code scam."
+  ]
+ },
+ {
+  "tid": "d6ta-01__RemyDev6__r0__ta",
+  "case": "d6ta-01",
+  "lang": "ta",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while I was selling an old sofa online."
+  ]
+ },
+ {
+  "tid": "d6ta-01__RemyDev6__r0__phone8k__ta",
+  "case": "d6ta-01",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost money from my account the day before yesterday in the afternoon after a buyer of my old sofa, listed online, sent a QR code and I scanned it."
+  ]
+ },
+ {
+  "tid": "d6ta-02__VivienneDev6__r0__ta",
+  "case": "d6ta-02",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account after a WhatsApp job offer where they asked me to pay money."
+  ]
+ },
+ {
+  "tid": "d6ta-02__VivienneDev6__r0__pink10__ta",
+  "case": "d6ta-02",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I was given a WhatsApp video task job, then asked to pay money, and I paid from my Bank of Baroda account."
+  ]
+ },
+ {
+  "tid": "d6ta-02__RemyDev6__r0__ta",
+  "case": "d6ta-02",
+  "lang": "ta",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account in a job scam on WhatsApp where I was given a video task job and then asked to pay money."
+  ]
+ },
+ {
+  "tid": "d6ta-02__RemyDev6__r0__fast__ta",
+  "case": "d6ta-02",
+  "lang": "ta",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account in a WhatsApp job scam where they gave me a work task and then asked me to pay money."
+  ]
+ },
+ {
+  "tid": "d6ta-03__VivienneDev6__r0__ta",
+  "case": "d6ta-03",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees half an hour ago through Paytm after calling a fake Google customer care number about an undelivered food order, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6ta-03__VivienneDev6__r0__phone8k__ta",
+  "case": "d6ta-03",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees about half an hour ago after calling a fake Google customer care number found online about a food order, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6ta-03__RemyDev6__r0__ta",
+  "case": "d6ta-03",
+  "lang": "ta",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "fn",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees through Paytm about half an hour ago after calling a fake customer care number found on Google for a food order, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6ta-03__RemyDev6__r0__slow__ta",
+  "case": "d6ta-03",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees about half an hour ago after calling a fake Google customer care number found while searching for a missing food order, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6ta-04__VivienneDev6__r0__ta",
+  "case": "d6ta-04",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she wrongly sent 5000 rupees to my PhonePe, and I sent 5000 rupees back to her yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6ta-04__VivienneDev6__r0__fast__ta",
+  "case": "d6ta-04",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to my PhonePe by mistake, and I sent 5000 rupees back to her yesterday at 10 am, a wrong-transfer refund scam."
+  ]
+ },
+ {
+  "tid": "d6ta-04__RemyDev6__r0__pink10__ta",
+  "case": "d6ta-04",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d6ta-04__RemyDev6__r0__ta",
+  "case": "d6ta-04",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": [
+   "I sent back 5000 rupees yesterday at 10 am after a woman called saying she had wrongly sent me money by mistake."
+  ]
+ },
+ {
+  "tid": "d6ta-05__VivienneDev6__r0__ta",
+  "case": "d6ta-05",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees."
+  ]
+ },
+ {
+  "tid": "d6ta-05__VivienneDev6__r0__slow__ta",
+  "case": "d6ta-05",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees through a UPI transaction."
+  ]
+ },
+ {
+  "tid": "d6ta-05__RemyDev6__r0__phone8k__ta",
+  "case": "d6ta-05",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees in a fraudulent transaction."
+  ]
+ },
+ {
+  "tid": "d6ta-05__RemyDev6__r0__ta",
+  "case": "d6ta-05",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees in a fraudulent transaction."
+  ]
+ },
+ {
+  "tid": "d6ta-06__VivienneDev6__r0__ta",
+  "case": "d6ta-06",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my credit card three days ago after someone called saying my credit card reward points would expire."
+  ]
+ },
+ {
+  "tid": "d6ta-06__VivienneDev6__r0__pink10__ta",
+  "case": "d6ta-06",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my credit card three days ago after someone called about expiring reward points and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6ta-06__RemyDev6__r0__ta",
+  "case": "d6ta-06",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my credit card about three days ago after someone said my card reward points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6ta-06__RemyDev6__r0__fast__ta",
+  "case": "d6ta-06",
+  "lang": "ta",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my Kotak credit card three days ago after a caller said my reward points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6te-01__VivienneDev6__r0__te",
+  "case": "d6te-01",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while selling a sofa online."
+  ]
+ },
+ {
+  "tid": "d6te-01__RemyDev6__r0__te",
+  "case": "d6te-01",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while I was selling a sofa online."
+  ]
+ },
+ {
+  "tid": "d6te-01__VivienneDev6__r0__phone8k__te",
+  "case": "d6te-01",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while selling an old sofa online."
+  ]
+ },
+ {
+  "tid": "d6te-01__RemyDev6__r0__slow__te",
+  "case": "d6te-01",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a fake buyer while selling an old sofa online."
+  ]
+ },
+ {
+  "tid": "d6te-02__VivienneDev6__r0__te",
+  "case": "d6te-02",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account in a WhatsApp part-time job scam where I was asked to like videos and then asked to pay money."
+  ]
+ },
+ {
+  "tid": "d6te-02__RemyDev6__r0__te",
+  "case": "d6te-02",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account in a WhatsApp part-time job scam where I was asked to like videos and then to pay money."
+  ]
+ },
+ {
+  "tid": "d6te-02__VivienneDev6__r0__fast__te",
+  "case": "d6te-02",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account in a WhatsApp video-liking task job scam where they asked me to pay money."
+  ]
+ },
+ {
+  "tid": "d6te-02__RemyDev6__r0__pink10__te",
+  "case": "d6te-02",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account in a WhatsApp part-time job scam where I was asked to like videos and then to pay money."
+  ]
+ },
+ {
+  "tid": "d6te-03__VivienneDev6__r0__te",
+  "case": "d6te-03",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14,999 rupees through Paytm about half an hour ago after calling a fake customer care number found on Google for a food order, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6te-03__VivienneDev6__r0__slow__te",
+  "case": "d6te-03",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees through Paytm about half an hour ago after calling a fake customer care number found on Google for an undelivered food order, and the caller made me install an app."
+  ]
+ },
+ {
+  "tid": "d6te-03__RemyDev6__r0__te",
+  "case": "d6te-03",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees through Paytm about half an hour ago after calling a fake customer care number found on Google for a food order refund, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6te-03__RemyDev6__r0__phone8k__te",
+  "case": "d6te-03",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees through Paytm about half an hour ago after calling a fake customer care number found on Google for a food order refund, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6te-04__VivienneDev6__r0__pink10__te",
+  "case": "d6te-04",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "Someone called me and asked me to send back 5000 rupees on PhonePe, and I sent 5000 rupees back yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6te-04__VivienneDev6__r0__te",
+  "case": "d6te-04",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A caller said they had sent me 5000 rupees by mistake, and yesterday at 10 am I sent 5000 rupees back to them through PhonePe.",
+   "A caller said they had sent me 5000 rupees by mistake, and yesterday at 10 am I sent 5000 rupees back to them."
+  ]
+ },
+ {
+  "tid": "d6te-04__RemyDev6__r0__fast__te",
+  "case": "d6te-04",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A caller said they mistakenly sent 5000 rupees to my PhonePe, and I sent 5000 rupees back yesterday at 10 am through PhonePe."
+  ]
+ },
+ {
+  "tid": "d6te-04__RemyDev6__r0__te",
+  "case": "d6te-04",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A caller said they sent 5000 rupees to my PhonePe by mistake, and I sent 5000 rupees back yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6te-05__VivienneDev6__r0__te",
+  "case": "d6te-05",
+  "lang": "te",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "notes": [
+   "I lost 2300 rupees in an online transaction."
+  ]
+ },
+ {
+  "tid": "d6te-05__VivienneDev6__r0__phone8k__te",
+  "case": "d6te-05",
+  "lang": "te",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "notes": [
+   "I lost 2300 rupees in a fraudulent transaction."
+  ]
+ },
+ {
+  "tid": "d6te-05__RemyDev6__r0__te",
+  "case": "d6te-05",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees and the transaction ID is 314159265358."
+  ]
+ },
+ {
+  "tid": "d6te-05__RemyDev6__r0__slow__te",
+  "case": "d6te-05",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees and the transaction ID is 314159265358."
+  ]
+ },
+ {
+  "tid": "d6te-06__VivienneDev6__r0__te",
+  "case": "d6te-06",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my credit card three days ago after a caller said my credit card points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6te-06__VivienneDev6__r0__fast__te",
+  "case": "d6te-06",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 115000 rupees from my credit card three days ago after a caller said my credit card points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6te-06__RemyDev6__r0__te",
+  "case": "d6te-06",
+  "lang": "te",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my credit card three days ago after a caller said my credit card points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6te-06__RemyDev6__r0__pink10__te",
+  "case": "d6te-06",
+  "lang": "te",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I lost 115000 rupees from my credit card three days ago after a caller said my credit card points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6kn-01__VivienneDev6__r0__kn",
+  "case": "d6kn-01",
+  "lang": "kn",
+  "rules": true,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "fn",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account after scanning a QR code sent by a buyer while selling an old sofa online."
+  ]
+ },
+ {
+  "tid": "d6kn-01__VivienneDev6__r0__phone8k__kn",
+  "case": "d6kn-01",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while selling an old sofa online."
+  ]
+ },
+ {
+  "tid": "d6kn-01__RemyDev6__r0__slow__kn",
+  "case": "d6kn-01",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8750 rupees from my account the day before yesterday in the afternoon after scanning a QR code sent by a buyer while selling a sofa online."
+  ]
+ },
+ {
+  "tid": "d6kn-01__RemyDev6__r0__kn",
+  "case": "d6kn-01",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp"
+  },
+  "notes": [
+   "I lost 8700 rupees from my account the day before yesterday in the afternoon after scanning a QR code a buyer sent while I was selling my old sofa online (QR receive-money scam)."
+  ]
+ },
+ {
+  "tid": "d6kn-02__VivienneDev6__r0__kn",
+  "case": "d6kn-02",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account in a WhatsApp video-liking task scam where they asked me to pay money."
+  ]
+ },
+ {
+  "tid": "d6kn-02__VivienneDev6__r0__fast__kn",
+  "case": "d6kn-02",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I was cheated in a WhatsApp part-time job scam (liking videos, then asked to pay money) from my Bank of Baroda account."
+  ]
+ },
+ {
+  "tid": "d6kn-02__RemyDev6__r0__kn",
+  "case": "d6kn-02",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 62000 rupees from my Bank of Baroda account in a WhatsApp part-time job scam where I was asked to like videos and then pay money."
+  ]
+ },
+ {
+  "tid": "d6kn-02__RemyDev6__r0__pink10__kn",
+  "case": "d6kn-02",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 60000 rupees from my Bank of Baroda account in a WhatsApp task scam where I was asked to like videos and then pay money."
+  ]
+ },
+ {
+  "tid": "d6kn-03__VivienneDev6__r0__kn",
+  "case": "d6kn-03",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14990 rupees about half an hour ago after calling a fake customer care number I found on Google for a food order that did not arrive; they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6kn-03__VivienneDev6__r0__slow__kn",
+  "case": "d6kn-03",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I lost 14999 rupees about half an hour ago after calling a fake customer care number found on Google for a food order refund, who made me install an app."
+  ]
+ },
+ {
+  "tid": "d6kn-03__RemyDev6__r0__kn",
+  "case": "d6kn-03",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "notes": [
+   "I did not get a refund for a food order, searched for customer care on Google, called the number, and they made me install an app."
+  ]
+ },
+ {
+  "tid": "d6kn-03__RemyDev6__r0__phone8k__kn",
+  "case": "d6kn-03",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "fn",
+   "paymentApp": "fn"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d6kn-04__VivienneDev6__r0__kn",
+  "case": "d6kn-04",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she wrongly sent 5000 rupees to my PhonePe, and I sent it back yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6kn-04__VivienneDev6__r0__pink10__kn",
+  "case": "d6kn-04",
+  "lang": "kn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she wrongly sent 5000 rupees to my PhonePe, and I sent 5000 rupees back to her yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6kn-04__RemyDev6__r0__kn",
+  "case": "d6kn-04",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to my PhonePe by mistake, and I sent 5000 rupees back to her yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6kn-04__RemyDev6__r0__fast__kn",
+  "case": "d6kn-04",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman called saying she sent 5000 rupees to my PhonePe by mistake, and I sent 5000 rupees back to her yesterday at 10 am."
+  ]
+ },
+ {
+  "tid": "d6kn-05__VivienneDev6__r0__kn",
+  "case": "d6kn-05",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees and the transaction ID is 314159265358."
+  ]
+ },
+ {
+  "tid": "d6kn-05__VivienneDev6__r0__phone8k__kn",
+  "case": "d6kn-05",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "tp"
+  },
+  "notes": [
+   "I lost 2300 rupees in a fraud."
+  ]
+ },
+ {
+  "tid": "d6kn-05__RemyDev6__r0__kn",
+  "case": "d6kn-05",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "notes": [
+   "I lost 2300 rupees in an online fraud."
+  ]
+ },
+ {
+  "tid": "d6kn-05__RemyDev6__r0__slow__kn",
+  "case": "d6kn-05",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "utr": "fn"
+  },
+  "notes": [
+   "I lost 2300 rupees in an online fraud."
+  ]
+ },
+ {
+  "tid": "d6kn-06__VivienneDev6__r0__kn",
+  "case": "d6kn-06",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 115000 rupees from my credit card 3 days ago after a caller said my credit reward points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6kn-06__VivienneDev6__r0__fast__kn",
+  "case": "d6kn-06",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my Kotak credit card three days ago after a caller said my reward points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6kn-06__RemyDev6__r0__kn",
+  "case": "d6kn-06",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my Kotak credit card 3 days ago after a caller said my credit card reward points would expire and I shared an OTP."
+  ]
+ },
+ {
+  "tid": "d6kn-06__RemyDev6__r0__pink10__kn",
+  "case": "d6kn-06",
+  "lang": "kn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 1,15,000 rupees from my Kotak account or card three days ago after I told an OTP to a caller."
+  ]
+ }
+]
