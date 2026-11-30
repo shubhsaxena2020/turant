@@ -2,12 +2,12 @@
 
 Deadline: **Mon 30 Nov 2026, 11:59 pm**. The form fields and the YouTube text are in [`SUBMISSION.md`](SUBMISSION.md). This file covers what is ready, what only Shubh can do, and where every number in the deck comes from.
 
-> **KNOWN-GOOD CHECKPOINT (30 Nov, 09:19 IST); the final FREEZE note replaces this by ~21:30.** Submit against this if you submit before then.
-> - **Commit:** `7f74bce` on `main` for the app (the same code as `7972588` plus the compact report card); the brain (agent server, not in Docker) has since moved on to `6738d14` (cautious notes, markup guard, gateway retry), live now.
-> - **Strict Docker check:** fresh anonymous clone, empty cache, no `.env`, exactly `docker compose up`: ready in **190 s**. With no AI server the app opens on the guided flow, and the typed, Hindi and Telugu judge flows reach the review screen with no page errors, all three with a scam type.
-> - **Live:** https://turant-voice.vercel.app serves bundle **`index-C3xUFWam.js`**. It opens on the voice agent and passes the agent smoke test (card filled, review screen opened by the agent after "yes"). Typed, Hindi and Telugu also pass in the guided flow (`?mode=guided`).
+> **KNOWN-GOOD CHECKPOINT (30 Nov, 14:40 IST); the final FREEZE note replaces this by ~21:30.** Submit against this if you submit before then.
+> - **Commit:** `0e6c728` on `main` (round 92). The brain (agent server, not in Docker) is at the same commit and live.
+> - **Strict Docker check:** fresh anonymous clone, empty cache, no `.env`, exactly `docker compose up`: ready in **255 s**. With no AI server the app opens on the guided flow, and the typed, Hindi and Telugu judge flows reach the review screen with no page errors, all three with a scam type.
+> - **Live:** https://turant-voice.vercel.app serves bundle **`index-oxm1YrsH.js`**. It opens on the voice agent and passes the agent smoke test. Typed, Hindi and Telugu also pass in the guided flow (`?mode=guided`), and Kannada typing works.
 > - **Video to upload (Public):** **`demo/turant_agent_demo_landscape.mp4`** (2:26).
-> - **Deck:** `deck/Turant-pitch-deck.pdf` (15 pages, describes the agent and the fallback, 697 tests).
+> - **Deck:** `deck/Turant-pitch-deck.pdf` (15 pages, describes the agent and the fallback, 698 tests).
 
 ## Organisers' emails checked (29 Nov, 17:00 IST)
 
@@ -16,7 +16,7 @@ Read: "Round 2 is live" (27 Nov) and "~31 hours left in Round 2" (29 Nov), from 
 | Requirement (from the emails) | Our status | Evidence | Action |
 |---|---|---|---|
 | Public repo | Done | github.com/shubhsaxena2020/turant, visibility PUBLIC (checked with `gh`, 29 Nov) | None |
-| `docker compose up` starts the app on a fresh clone, no extra steps | Done | Strict check (fresh clone, empty cache, no .env): 382 s on 773b67c (agent mode, the last app change; the guided fallback is what Docker runs), judge flows pass in typed / Hindi / Telugu with a scam type in all three, no page errors (`harness/JOURNAL.md`) | Re-run on the final commit (done after every app change) |
+| `docker compose up` starts the app on a fresh clone, no extra steps | Done | Strict check (fresh clone, empty cache, no .env): 255 s on 0e6c728 (round 92, the last app change; the guided fallback is what Docker runs), judge flows pass in typed / Hindi / Telugu with a scam type in all three, no page errors (`harness/JOURNAL.md`) | Re-run on the final commit (done after every app change) |
 | Env vars and API keys listed in the README | Done (made explicit 29 Nov) | README "Environment variables and API keys" table: none needed for Docker; optional `TURANT_PORT`, brain and `/api/chat` variables | None |
 | Core flow works | Done | Live site and Docker: story → fields → complaint, 7 languages | None |
 | Video walkthrough: **public** YouTube link showing the prototype running and its core flow | **Shubh** | **`demo/turant_agent_demo_landscape.mp4`** (2:26) shows the voice agent, the core flow since 30 Nov (the older `demo/turant_demo_landscape.mp4`, 1:52, shows the guided flow; do not upload that one) | Upload as **Public**, paste the link (see below) |
@@ -87,7 +87,7 @@ Recomputed on 28 Nov from the round-58 reports in `harness/reports/` (current ru
 | Unseen, in-page: Hindi 83.8, English 47.5, Marathi 43.8; Telugu 70.0, Kannada 57.5, Tamil 53.8, Bengali 38.5 | | `unseen_swift65`; `te/kn/ta/bn_unseen65` |
 | Blind set 2: large-v3 68% / 73% unseen; in-page 71% / 69% | | `blind2_report.sh 56` (frozen after three aggregate scorings) |
 | "About 92% of remaining errors are the recogniser" | | Round 21 error split on turbo (`harness/JOURNAL.md`); round 58 in-page bn/te/kn/ta: 69 of 72 |
-| 697 automated tests (slide 8) | | app 249 + parsers 152 + kit 261 + assistant 12 + quiz 11 + brain 12, all pass (30 Nov, agent mode) |
+| 698 automated tests (slide 8) | | app 250 + parsers 152 + kit 261 + assistant 12 + quiz 11 + brain 12, all pass (30 Nov, round 92) |
 | Lighthouse 96 / 100 / 100 / 100 (slide 13) | | live site, 28 Nov |
 | Blind set 3 (headline) | **pending** | scored once at the 12:00 IST freeze by `harness/blind3_report.sh --final` |
 
