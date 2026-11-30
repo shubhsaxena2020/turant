@@ -55,6 +55,18 @@ const CASES = [
     want: { amount: 999, bank: 'Axis Bank', scamType: 'otp_shared' },
   },
   {
+    id: 'telugu-care',
+    lang: 'te-IN',
+    turns: ['కస్టమర్ కేర్ అని ఒకరు కాల్ చేసి యాప్ డౌన్‌లోడ్ చేయించారు, నా ఖాతా నుండి 15000 రూపాయలు పోయాయి.', 'నిన్న రాత్రి 8 గంటలకు, కెనరా బ్యాంక్.', 'అవును, అన్నీ సరిగ్గా ఉన్నాయి.'],
+    want: { amount: 15000, bank: 'Canara Bank', scamType: 'fake_customer_care' },
+  },
+  {
+    id: 'marathi-kyc',
+    lang: 'mr-IN',
+    turns: ['KYC update chya navane message aala, link var click kela aani maajhya khaatyatun 7000 rupaye gele.', 'Kaal sandhyakali, SBI khaate.', 'Ho, barobar aahe.'],
+    want: { amount: 7000, bank: 'State Bank of India (SBI)', scamType: 'fake_kyc' },
+  },
+  {
     id: 'en-general-then-dollars',
     lang: 'en-IN',
     turns: ['Hi Turant, what is the cyber fraud helpline number in India?', 'Okay. I lost $10,000 to a fake investment app, from my ICICI account, yesterday.', 'Yes, that is right.'],
