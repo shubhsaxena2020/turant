@@ -1197,3 +1197,12 @@ describe('dev set 6, in-page spellings (round 92)', () => {
     expect(extractFields('Kota la jaayche aahe', { now: NOW, lang: 'mr-IN' }).bank).toBeUndefined();
   });
 });
+
+describe('dev set 5, in-page spellings (round 93)', () => {
+  it('Bengali সাজার (হাজার) between numbers and চল্লি (40); Tamil கஷ்டம் கேனு (customer care)', () => {
+    expect(extractFields('আমি এসবিআই অ্যাকাউন্ট থেকে দুই লাখ চল্লি সাজার টাকা দিয়েছি।', { now: NOW, lang: 'bn-IN' }).amount?.value).toBe(240000);
+    expect(extractFields('তাকে সাজা দেওয়া হবে, আমি পাঁচ হাজার টাকা হারিয়েছি', { now: NOW, lang: 'bn-IN' }).amount?.value).toBe(5000);
+    expect(extractFields('நேத்து ராத்திரி எட்டு மணிக்கு கஷ்டம் கேனு சொல்லி கால் பண்ணாங்க', { now: NOW, lang: 'ta-IN' }).scamType?.value).toBe('fake_customer_care');
+    expect(extractFields('ரொம்ப கஷ்டம் ஆயிடுச்சு', { now: NOW, lang: 'ta-IN' }).scamType).toBeUndefined();
+  });
+});
