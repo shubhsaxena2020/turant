@@ -1,0 +1,3523 @@
+[
+ {
+  "tid": "d7hi-01__AvaDev7__r0__phone8k__hi",
+  "case": "d7hi-01",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid 12,500 rupees through Google Pay last night at 11 pm after a woman on a video call threatened to record me and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7hi-01__AvaDev7__r0__hi",
+  "case": "d7hi-01",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid 12,500 rupees through Google Pay last night at 11 pm after a woman on a video call threatened to record me and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7hi-01__HyunsuDev7__r0__hi",
+  "case": "d7hi-01",
+  "lang": "hi",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman made a video call last night at 11 pm and threatened to record and make it viral; I paid her 12,500 rupees through Google Pay."
+  ]
+ },
+ {
+  "tid": "d7hi-01__HyunsuDev7__r0__slow__hi",
+  "case": "d7hi-01",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid 12500 rupees through Google Pay last night at 11 pm to a woman who video called me and threatened to record and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7hi-02__AvaDev7__r0__hi",
+  "case": "d7hi-02",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after clicking a link in a fake PAN card update message."
+  ]
+ },
+ {
+  "tid": "d7hi-02__AvaDev7__r0__fast__hi",
+  "case": "d7hi-02",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after clicking a link in a fake PAN card update message."
+  ]
+ },
+ {
+  "tid": "d7hi-02__HyunsuDev7__r0__hi",
+  "case": "d7hi-02",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after clicking a link in a fake PAN card update message."
+  ]
+ },
+ {
+  "tid": "d7hi-02__HyunsuDev7__r0__pink10__hi",
+  "case": "d7hi-02",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after clicking a link in a fake PAN card update message."
+  ]
+ },
+ {
+  "tid": "d7hi-03__AvaDev7__r0__hi",
+  "case": "d7hi-03",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "A man claiming to be from the electricity office called me from phone number 9456123078, and I sent him 7200 rupees by phone."
+  ]
+ },
+ {
+  "tid": "d7hi-03__AvaDev7__r0__slow__hi",
+  "case": "d7hi-03",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "A man claiming to be from the electricity office called from phone number 9456123078, and I sent 7200 rupees through PhonePe."
+  ]
+ },
+ {
+  "tid": "d7hi-03__HyunsuDev7__r0__hi",
+  "case": "d7hi-03",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "fp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "fp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "notes": [
+   "A man posing as an electricity office official called me today from phone number 945612307, and I sent him 7200 rupees from my phone."
+  ]
+ },
+ {
+  "tid": "d7hi-04__AvaDev7__r0__hi",
+  "case": "d7hi-04",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I sent 375000 rupees from my HDFC account to a Telegram trading group that promised to double my money (investment scam)."
+  ]
+ },
+ {
+  "tid": "d7hi-03__HyunsuDev7__r0__phone8k__hi",
+  "case": "d7hi-03",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "fp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "fp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "notes": [
+   "I lost 7200 rupees today through PhonePe after a call from a man claiming to be from the electricity office; his number as I said it was 945612307."
+  ]
+ },
+ {
+  "tid": "d7hi-04__AvaDev7__r0__pink10__hi",
+  "case": "d7hi-04",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I invested 375000 rupees from my HDFC account in an online trading group that promised to double my money (investment scam)."
+  ]
+ },
+ {
+  "tid": "d7hi-04__HyunsuDev7__r0__hi",
+  "case": "d7hi-04",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 3,75,000 rupees from my HDFC account after a Telegram trading group promised to double my money."
+  ]
+ },
+ {
+  "tid": "d7hi-04__HyunsuDev7__r0__fast__hi",
+  "case": "d7hi-04",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I invested 375000 rupees from my HDFC account in a Telegram trading group that promised to double my money."
+  ]
+ },
+ {
+  "tid": "d7hi-05__AvaDev7__r0__phone8k__hi",
+  "case": "d7hi-05",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my bank account this morning at 9 am after I shared an OTP with a fake delivery person asking for a parcel OTP."
+  ]
+ },
+ {
+  "tid": "d7hi-05__AvaDev7__r0__hi",
+  "case": "d7hi-05",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from one of my bank accounts today at 9 am after a delivery person asked for an OTP for a parcel and I shared it."
+  ]
+ },
+ {
+  "tid": "d7hi-05__HyunsuDev7__r0__hi",
+  "case": "d7hi-05",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account this morning at 9 am after a fake delivery person asked for an OTP for a parcel."
+  ]
+ },
+ {
+  "tid": "d7hi-06__AvaDev7__r0__hi",
+  "case": "d7hi-06",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I paid 3600 rupees by UPI to a fraudster's UPI ID \"raahul dot com bill at YBL\" after calling a fake electricity bill helpline number."
+  ]
+ },
+ {
+  "tid": "d7hi-05__HyunsuDev7__r0__slow__hi",
+  "case": "d7hi-05",
+  "lang": "hi",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account today at 9 am after a fake delivery person asked for an OTP for a parcel and I shared it."
+  ]
+ },
+ {
+  "tid": "d7hi-06__AvaDev7__r0__fast__hi",
+  "case": "d7hi-06",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I paid 3600 rupees by UPI to a fraudster's UPI ID said as \"raahul dot com bill at ybl\" after calling a fake electricity bill helpline number."
+  ]
+ },
+ {
+  "tid": "d7hi-06__HyunsuDev7__r0__hi",
+  "case": "d7hi-06",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "wrong"
+  },
+  "notes": [
+   "I paid 3600 rupees by UPI to raahul.bill@ybl after calling a fake electricity bill helpline number."
+  ]
+ },
+ {
+  "tid": "d7en-01__AvaDev7__r0__en",
+  "case": "d7en-01",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid 12500 rupees on Google Pay last night around 11 pm after a woman video called me, recorded it and threatened to make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7hi-06__HyunsuDev7__r0__pink10__hi",
+  "case": "d7hi-06",
+  "lang": "hi",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I sent 3600 rupees by UPI after calling a helpline number to pay my electricity bill; they gave me a UPI ID to pay."
+  ]
+ },
+ {
+  "tid": "d7en-01__HyunsuDev7__r0__en",
+  "case": "d7en-01",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d7en-01__AvaDev7__r0__slow__en",
+  "case": "d7en-01",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid 12500 rupees on Google Pay last night after a woman video called me at 11 pm, recorded it and threatened to make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7en-01__HyunsuDev7__r0__phone8k__en",
+  "case": "d7en-01",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid 12500 rupees on Google Pay last night around 11 pm after a woman video called me, recorded it and threatened to make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7en-02__AvaDev7__r0__en",
+  "case": "d7en-02",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after clicking a link in a fake PAN card update message."
+  ]
+ },
+ {
+  "tid": "d7en-02__AvaDev7__r0__pink10__en",
+  "case": "d7en-02",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d7en-02__HyunsuDev7__r0__fast__en",
+  "case": "d7en-02",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account 3 hours ago after opening a link in a message saying my account would be blocked unless I updated my PAN card."
+  ]
+ },
+ {
+  "tid": "d7en-02__HyunsuDev7__r0__en",
+  "case": "d7en-02",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after opening a link in a fake message saying my account would be blocked unless I updated my PAN card."
+  ]
+ },
+ {
+  "tid": "d7en-03__AvaDev7__r0__en",
+  "case": "d7en-03",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent 7200 rupees on PhonePe to a man pretending to be from the electricity office, who called me from a number like 945612 03:07 8."
+  ]
+ },
+ {
+  "tid": "d7en-03__HyunsuDev7__r0__en",
+  "case": "d7en-03",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent 7200 rupees on PhonePe to a man who called pretending to be from the electricity office; the caller's number, as I said it, was 945612 03 07 8."
+  ]
+ },
+ {
+  "tid": "d7en-03__AvaDev7__r0__phone8k__en",
+  "case": "d7en-03",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent 7200 rupees by phone to a man who called from number 945612 03:07 8 claiming to be from the electricity office."
+  ]
+ },
+ {
+  "tid": "d7en-04__AvaDev7__r0__en",
+  "case": "d7en-04",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 375000 rupees from my HDFC account after a Telegram trading group promised to double my money."
+  ]
+ },
+ {
+  "tid": "d7en-03__HyunsuDev7__r0__slow__en",
+  "case": "d7en-03",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I lost 7200 rupees through PhonePe after a call from a man claiming to be from the electricity office; he called from a number I said as 945612 03:07 8."
+  ]
+ },
+ {
+  "tid": "d7en-04__AvaDev7__r0__fast__en",
+  "case": "d7en-04",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 3,07,500 rupees from my HDFC account after a Telegram trading group promised to double my money (investment scam)."
+  ]
+ },
+ {
+  "tid": "d7en-04__HyunsuDev7__r0__en",
+  "case": "d7en-04",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I put 375000 rupees from my HDFC account into a Telegram trading group that promised to double my money, an investment scam."
+  ]
+ },
+ {
+  "tid": "d7en-04__HyunsuDev7__r0__pink10__en",
+  "case": "d7en-04",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I put 375000 rupees from my HDFC account into a Telegram trading group that promised to double my money, an investment scam."
+  ]
+ },
+ {
+  "tid": "d7en-05__AvaDev7__r0__en",
+  "case": "d7en-05",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account this morning at 9:15 am after I gave an OTP to a fake delivery man for a parcel."
+  ]
+ },
+ {
+  "tid": "d7en-05__AvaDev7__r0__slow__en",
+  "case": "d7en-05",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account this morning at 9:15 am after a fake delivery man asked for an OTP for a parcel."
+  ]
+ },
+ {
+  "tid": "d7en-05__HyunsuDev7__r0__en",
+  "case": "d7en-05",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account this morning at 9:15 am after I gave an OTP to a fake delivery man for a parcel."
+  ]
+ },
+ {
+  "tid": "d7en-05__HyunsuDev7__r0__phone8k__en",
+  "case": "d7en-05",
+  "lang": "en",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account this morning at 9:15 am after a delivery man asked for an OTP for a parcel and I shared it."
+  ]
+ },
+ {
+  "tid": "d7en-06__AvaDev7__r0__en",
+  "case": "d7en-06",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I called an electricity bill helpline number, was given a UPI ID (something like Rafale to bill at YBL), and sent 3600 rupees to it, likely a fake helpline scam."
+  ]
+ },
+ {
+  "tid": "d7en-06__AvaDev7__r0__pink10__en",
+  "case": "d7en-06",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I sent 3600 rupees by UPI to a UPI ID with Rafale and YBL, given by a fake electricity bill helpline number I called."
+  ]
+ },
+ {
+  "tid": "d7en-06__HyunsuDev7__r0__en",
+  "case": "d7en-06",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "wrong"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "wrong"
+  },
+  "notes": [
+   "I paid 3600 rupees by UPI to the ID raahul.bill@ybl, which a helpline number I called for my electricity bill gave me, and it looks like a fake electricity bill helpline scam."
+  ]
+ },
+ {
+  "tid": "d7en-06__HyunsuDev7__r0__fast__en",
+  "case": "d7en-06",
+  "lang": "en",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "wrong"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "wrong"
+  },
+  "notes": [
+   "I paid 3600 rupees by UPI to raahul.bill@ybl after calling a helpline number to pay my electricity bill, which looks like a fake customer care scam."
+  ]
+ },
+ {
+  "tid": "d7mr-01__AvaDev7__r0__slow__mr",
+  "case": "d7mr-01",
+  "lang": "mr",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "Last night around 11 pm I got an obscene video call, the caller threatened to record and make it viral, and I paid 12,500 rupees through Google Pay (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7mr-01__AvaDev7__r0__mr",
+  "case": "d7mr-01",
+  "lang": "mr",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "Last night at 11 pm I got an unknown video call, they recorded it and threatened to make it viral, and I paid 12,500 rupees through Google Pay (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7mr-01__HyunsuDev7__r0__mr",
+  "case": "d7mr-01",
+  "lang": "mr",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "Last night around 11 pm I got a video call that was recorded, the caller threatened to make it viral, and I paid 12,500 rupees through Google Pay (sextortion threat)."
+  ]
+ },
+ {
+  "tid": "d7mr-02__AvaDev7__r0__mr",
+  "case": "d7mr-02",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost about 28,000 rupees from my Punjab National Bank account after a card update scam."
+  ]
+ },
+ {
+  "tid": "d7mr-02__AvaDev7__r0__pink10__mr",
+  "case": "d7mr-02",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "fn",
+   "bank": "fn"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d7mr-01__HyunsuDev7__r0__phone8k__mr",
+  "case": "d7mr-01",
+  "lang": "mr",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "Last night around 11 pm I got a video call, the caller threatened to record and make it viral, and I paid 12,500 rupees through Google Pay."
+  ]
+ },
+ {
+  "tid": "d7mr-02__HyunsuDev7__r0__mr",
+  "case": "d7mr-02",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 28,000 rupees from my Punjab National Bank account after a call about a card PIN update."
+  ]
+ },
+ {
+  "tid": "d7mr-03__AvaDev7__r0__mr",
+  "case": "d7mr-03",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "tp"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d7mr-02__HyunsuDev7__r0__fast__mr",
+  "case": "d7mr-02",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "notes": [
+   "I got a call about updating my card PIN and money was taken from my Punjab National Bank account; the amount is not yet confirmed."
+  ]
+ },
+ {
+  "tid": "d7mr-03__HyunsuDev7__r0__mr",
+  "case": "d7mr-03",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "paymentApp": "fn",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "paymentApp": "fn",
+   "suspectPhone": "fn"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d7mr-03__AvaDev7__r0__phone8k__mr",
+  "case": "d7mr-03",
+  "lang": "mr",
+  "rules": true,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent about 7,000 rupees by phone payment after a phone call from someone claiming to be from an office."
+  ]
+ },
+ {
+  "tid": "d7mr-03__HyunsuDev7__r0__slow__mr",
+  "case": "d7mr-03",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "paymentApp": "fn",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "paymentApp": "fn",
+   "suspectPhone": "fn"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d7mr-04__HyunsuDev7__r0__mr",
+  "case": "d7mr-04",
+  "lang": "mr",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 3,75,000 rupees from my HDFC account after paying money into a Telegram trading group that promised assured returns."
+  ]
+ },
+ {
+  "tid": "d7mr-04__AvaDev7__r0__fast__mr",
+  "case": "d7mr-04",
+  "lang": "mr",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "fp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I invested 375000 rupees from my HDFC account in a Telegram trading group after being given assurances of returns, and it looks like an investment scam."
+  ]
+ },
+ {
+  "tid": "d7mr-04__AvaDev7__r0__mr",
+  "case": "d7mr-04",
+  "lang": "mr",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "fp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I invested 3,75,000 rupees from my HDFC account in a Telegram trading group that promised to double my money, and I lost it."
+  ]
+ },
+ {
+  "tid": "d7mr-04__HyunsuDev7__r0__pink10__mr",
+  "case": "d7mr-04",
+  "lang": "mr",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "fp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I paid 375000 rupees from my HDFC account to a Telegram trading group, which I think is an investment scam."
+  ]
+ },
+ {
+  "tid": "d7mr-05__AvaDev7__r0__slow__mr",
+  "case": "d7mr-05",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "Today around 9 am a delivery person asked me for an OTP for a parcel, and after I gave it money was debited from my bank account."
+  ]
+ },
+ {
+  "tid": "d7mr-05__AvaDev7__r0__mr",
+  "case": "d7mr-05",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "Today around nine, a fake delivery person asked for my OTP for a parcel, and money was then debited from my bank account."
+  ]
+ },
+ {
+  "tid": "d7mr-05__HyunsuDev7__r0__mr",
+  "case": "d7mr-05",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "Today a delivery person asked me for an OTP for a parcel, and then money was debited from my Axis Bank account."
+  ]
+ },
+ {
+  "tid": "d7mr-05__HyunsuDev7__r0__phone8k__mr",
+  "case": "d7mr-05",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "Today around 9:15 am a delivery person asked for an OTP, and money was then taken from my Axis Bank account."
+  ]
+ },
+ {
+  "tid": "d7mr-06__AvaDev7__r0__mr",
+  "case": "d7mr-06",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I called a helpline number to pay my electricity bill, was given a UPI ID that sounded like rahul dot in bill at ybl, and sent over 3,000 rupees (exact amount unclear); fake electricity bill helpline scam."
+  ]
+ },
+ {
+  "tid": "d7mr-06__AvaDev7__r0__pink10__mr",
+  "case": "d7mr-06",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "suspectUpi": "wrong"
+  },
+  "notes": [
+   "I think I was cheated in an electricity bill payment after calling a helpline number, and the money went to a UPI ID ending @ybl."
+  ]
+ },
+ {
+  "tid": "d7mr-06__HyunsuDev7__r0__mr",
+  "case": "d7mr-06",
+  "lang": "mr",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "tp"
+  },
+  "notes": [
+   "I called a helpline number to pay my electricity bill, the person gave UPI ID rahul.bill@ybl, and I sent money to it (amount about three thousand six hundred something, to be confirmed)."
+  ]
+ },
+ {
+  "tid": "d7mr-06__HyunsuDev7__r0__fast__mr",
+  "case": "d7mr-06",
+  "lang": "mr",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "suspectUpi": "tp"
+  },
+  "notes": [
+   "I called a helpline number to pay my electricity bill and was told to send money to UPI ID rahul.bill@ybl; I sent it (amount said as \"teen hazaar sahaash\", to be confirmed). Fake customer care scam."
+  ]
+ },
+ {
+  "tid": "d7bn-01__AvaDev7__r0__bn",
+  "case": "d7bn-01",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid about 12,500 rupees through Google Pay yesterday at 11 pm after a woman on a video call threatened to record me and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7bn-01__AvaDev7__r0__phone8k__bn",
+  "case": "d7bn-01",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid about 12,500 rupees through Google Pay last night at 11 pm after a woman on a video call threatened to make a recording viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7bn-01__HyunsuDev7__r0__bn",
+  "case": "d7bn-01",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "Yesterday at 11 pm a woman on a video call recorded me and threatened to make it viral, and I paid about 12,500 rupees through Google Pay (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7bn-01__HyunsuDev7__r0__slow__bn",
+  "case": "d7bn-01",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid about twelve thousand rupees (possibly 12,500) through Google Pay last night at 11 pm after a woman on a video call recorded me and threatened to make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7bn-02__AvaDev7__r0__bn",
+  "case": "d7bn-02",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Punjab National Bank account about 3 hours ago after opening a link in a fake PAN card update message saying my account would be closed."
+  ]
+ },
+ {
+  "tid": "d7bn-02__HyunsuDev7__r0__bn",
+  "case": "d7bn-02",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Punjab National Bank account about 3 hours ago after opening a link in a message saying my PAN card must be updated or my account would be closed."
+  ]
+ },
+ {
+  "tid": "d7bn-02__AvaDev7__r0__fast__bn",
+  "case": "d7bn-02",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Punjab National Bank account about 3 hours ago after clicking a link in a fake PAN card update message (amount said as forty-something thousand, unclear)."
+  ]
+ },
+ {
+  "tid": "d7bn-02__HyunsuDev7__r0__pink10__bn",
+  "case": "d7bn-02",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "fn",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Punjab National Bank account about 3 hours ago after clicking a link in a fake message saying my card must be updated or the account will be closed."
+  ]
+ },
+ {
+  "tid": "d7bn-03__AvaDev7__r0__bn",
+  "case": "d7bn-03",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "notes": [
+   "I sent about 7,000 rupees through PhonePe after a call from someone claiming to be from the electricity office."
+  ]
+ },
+ {
+  "tid": "d7bn-03__AvaDev7__r0__slow__bn",
+  "case": "d7bn-03",
+  "lang": "bn",
+  "rules": true,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent about 7,000 rupees (exact amount unclear) through PhonePe after a call from someone claiming to be from the electricity office."
+  ]
+ },
+ {
+  "tid": "d7bn-03__HyunsuDev7__r0__bn",
+  "case": "d7bn-03",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "notes": [
+   "A caller claiming to be from the electricity office phoned from a number I heard as 9 4 5 6 1 2 3 0 7, and I sent 7200 rupees through PhonePe."
+  ]
+ },
+ {
+  "tid": "d7bn-03__HyunsuDev7__r0__phone8k__bn",
+  "case": "d7bn-03",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "notes": []
+ },
+ {
+  "tid": "d7bn-04__AvaDev7__r0__pink10__bn",
+  "case": "d7bn-04",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I paid money from my HDFC account to a Telegram trading group that promised to double my money; the exact amount is not yet confirmed."
+  ]
+ },
+ {
+  "tid": "d7bn-04__AvaDev7__r0__bn",
+  "case": "d7bn-04",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I paid money from my HDFC account to a Telegram trading group that promised to double my money (investment scam)."
+  ]
+ },
+ {
+  "tid": "d7bn-04__HyunsuDev7__r0__bn",
+  "case": "d7bn-04",
+  "lang": "bn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I paid about 3,75,000 rupees from my HDFC account to a Telegram trading group that promised to double my money."
+  ]
+ },
+ {
+  "tid": "d7bn-05__AvaDev7__r0__phone8k__bn",
+  "case": "d7bn-05",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "This morning around 9:15 am, after I told a delivery person the OTP for a parcel, 999 rupees was debited from my Axis Bank account."
+  ]
+ },
+ {
+  "tid": "d7bn-04__HyunsuDev7__r0__fast__bn",
+  "case": "d7bn-04",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I paid about 3,75,000 rupees from my MMFC account to a Telegram trading group that promised to double my money."
+  ]
+ },
+ {
+  "tid": "d7bn-05__AvaDev7__r0__bn",
+  "case": "d7bn-05",
+  "lang": "bn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "Today around 9:15 am a delivery person asked me for an OTP for a parcel, and 999 rupees was debited from my Axis Bank account."
+  ]
+ },
+ {
+  "tid": "d7bn-05__HyunsuDev7__r0__bn",
+  "case": "d7bn-05",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "This morning a delivery person asked for an OTP for a parcel, and money was then debited from my Axis Bank account."
+  ]
+ },
+ {
+  "tid": "d7bn-06__AvaDev7__r0__bn",
+  "case": "d7bn-06",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "wrong"
+  },
+  "notes": [
+   "I paid about 3,600 rupees by UPI to the UPI ID rahul dobil@ybl after calling a fake electricity bill helpline number."
+  ]
+ },
+ {
+  "tid": "d7bn-05__HyunsuDev7__r0__slow__bn",
+  "case": "d7bn-05",
+  "lang": "bn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "A delivery person asked for an OTP for a parcel this morning, and after I shared it about 999 rupees was debited from my Axis Bank account."
+  ]
+ },
+ {
+  "tid": "d7bn-06__HyunsuDev7__r0__bn",
+  "case": "d7bn-06",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "suspectUpi": "wrong"
+  },
+  "notes": [
+   "I called a helpline number to pay my electricity bill, they gave a UPI ID starting with Rahul and ending @ybl, and I sent 3000 rupees; it looks like a fake customer care scam."
+  ]
+ },
+ {
+  "tid": "d7bn-06__AvaDev7__r0__fast__bn",
+  "case": "d7bn-06",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I called a helpline number to pay my electricity bill, was given the UPI ID \"rahul dobil at ebl\", and sent about three thousand six hundred rupees (amount to be confirmed)."
+  ]
+ },
+ {
+  "tid": "d7bn-06__HyunsuDev7__r0__pink10__bn",
+  "case": "d7bn-06",
+  "lang": "bn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I paid 3000 rupees by UPI for my electricity bill to a UPI ID given by someone on a helpline number I called, which looks like a fake customer care scam."
+  ]
+ },
+ {
+  "tid": "d7ta-01__AvaDev7__r0__ta",
+  "case": "d7ta-01",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "Last night at 11 pm a woman on a video call threatened to record me and make it viral, and I sent money through Google Pay."
+  ]
+ },
+ {
+  "tid": "d7ta-01__AvaDev7__r0__slow__ta",
+  "case": "d7ta-01",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I sent 1500 rupees through Google Pay last night at 11 pm after a woman on a video call threatened to record me and make the video viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7ta-01__HyunsuDev7__r0__ta",
+  "case": "d7ta-01",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "Last night around 11 pm a woman on a video call threatened to make my video viral, and I sent 12,500 rupees through Google Pay (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7ta-01__HyunsuDev7__r0__phone8k__ta",
+  "case": "d7ta-01",
+  "lang": "ta",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I sent 12,500 rupees through Google Pay yesterday at 11 pm after a woman on a video call threatened to record me and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7ta-02__AvaDev7__r0__ta",
+  "case": "d7ta-02",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after opening a link in a fake PAN update message saying my account would be blocked."
+  ]
+ },
+ {
+  "tid": "d7ta-02__HyunsuDev7__r0__ta",
+  "case": "d7ta-02",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after opening a link in a fake PAN card update message saying my account would be blocked."
+  ]
+ },
+ {
+  "tid": "d7ta-02__AvaDev7__r0__pink10__ta",
+  "case": "d7ta-02",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "fn",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48 rupees from my Punjab National Bank account about 3 hours ago after opening a link in a fake PAN card update message saying my account would be blocked."
+  ]
+ },
+ {
+  "tid": "d7ta-02__HyunsuDev7__r0__fast__ta",
+  "case": "d7ta-02",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after I opened a link in a fake PAN card update message saying my account would be blocked."
+  ]
+ },
+ {
+  "tid": "d7ta-03__AvaDev7__r0__ta",
+  "case": "d7ta-03",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "A caller claiming to be from an office, phone number said as 456123078, made me send 7200 rupees through PhonePe."
+  ]
+ },
+ {
+  "tid": "d7ta-03__AvaDev7__r0__phone8k__ta",
+  "case": "d7ta-03",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent 7200 rupees through PhonePe after a call from someone claiming to be from the electricity (current) office, from phone number 9456123078."
+  ]
+ },
+ {
+  "tid": "d7ta-03__HyunsuDev7__r0__ta",
+  "case": "d7ta-03",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent 7200 rupees from my phone after a call from someone claiming to be from the electricity office; the caller's number was 9456123078."
+  ]
+ },
+ {
+  "tid": "d7ta-03__HyunsuDev7__r0__slow__ta",
+  "case": "d7ta-03",
+  "lang": "ta",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "A caller claiming to be from the electricity office, from phone number 9456123078, made me send 7200 rupees through PhonePe."
+  ]
+ },
+ {
+  "tid": "d7ta-04__AvaDev7__r0__ta",
+  "case": "d7ta-04",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I sent 375000 rupees from my bank account to a Telegram group that promised to double my money, an investment scam."
+  ]
+ },
+ {
+  "tid": "d7ta-04__AvaDev7__r0__fast__ta",
+  "case": "d7ta-04",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I sent 375000 rupees after a Telegram group promised to double my money, which looks like an investment scam."
+  ]
+ },
+ {
+  "tid": "d7ta-04__HyunsuDev7__r0__ta",
+  "case": "d7ta-04",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I sent 375000 rupees from my bank account to a Telegram trading group that promised to double my money."
+  ]
+ },
+ {
+  "tid": "d7ta-04__HyunsuDev7__r0__pink10__ta",
+  "case": "d7ta-04",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "notes": [
+   "I sent 375000 rupees from my account in a Telegram trading scam where they promised to double my money."
+  ]
+ },
+ {
+  "tid": "d7ta-05__AvaDev7__r0__ta",
+  "case": "d7ta-05",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account today at about 9:15 am after a delivery person asked for an OTP for a parcel."
+  ]
+ },
+ {
+  "tid": "d7ta-05__HyunsuDev7__r0__ta",
+  "case": "d7ta-05",
+  "lang": "ta",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account today at 9:15 am after a fake delivery person asked for my OTP."
+  ]
+ },
+ {
+  "tid": "d7ta-05__AvaDev7__r0__slow__ta",
+  "case": "d7ta-05",
+  "lang": "ta",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account this morning around 9:15 am after a fake delivery person asked for an OTP for a parcel and I shared it."
+  ]
+ },
+ {
+  "tid": "d7ta-05__HyunsuDev7__r0__phone8k__ta",
+  "case": "d7ta-05",
+  "lang": "ta",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account today at 9:15 am after sharing an OTP with a fake delivery person."
+  ]
+ },
+ {
+  "tid": "d7ta-06__AvaDev7__r0__ta",
+  "case": "d7ta-06",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I called a bill payment helpline number, they gave me a UPI ID, and I sent 3600 rupees to it."
+  ]
+ },
+ {
+  "tid": "d7ta-06__AvaDev7__r0__pink10__ta",
+  "case": "d7ta-06",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I called a helpline number and, as they told me, sent 3600 rupees to a UPI ID they gave, likely a fake customer care scam."
+  ]
+ },
+ {
+  "tid": "d7ta-06__HyunsuDev7__r0__ta",
+  "case": "d7ta-06",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I paid 3600 rupees by UPI after calling an electricity bill helpline number, to a UPI ID they gave me."
+  ]
+ },
+ {
+  "tid": "d7te-01__AvaDev7__r0__te",
+  "case": "d7te-01",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I sent 12500 rupees through Google Pay yesterday at 11 pm after a woman on a video call threatened to record me and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7ta-06__HyunsuDev7__r0__fast__ta",
+  "case": "d7ta-06",
+  "lang": "ta",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I lost 3600 rupees by UPI after calling a helpline number to pay my electricity bill; the receiver's UPI ID showed the name Rahul."
+  ]
+ },
+ {
+  "tid": "d7te-01__AvaDev7__r0__phone8k__te",
+  "case": "d7te-01",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I sent 12500 rupees through Google Pay last night at 11 pm after a woman on a video call threatened to record me and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7te-01__HyunsuDev7__r0__te",
+  "case": "d7te-01",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I sent 12,500 rupees through Google Pay yesterday at 11 pm after a woman on a video call threatened to record me and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7te-01__HyunsuDev7__r0__slow__te",
+  "case": "d7te-01",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I sent 12,500 rupees through Google Pay last night at 11 pm after a woman on a video call threatened to record and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7te-02__AvaDev7__r0__te",
+  "case": "d7te-02",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost money from my Punjab National Bank account about 3 hours ago after opening a link in a fake PAN card update message saying my account would be blocked."
+  ]
+ },
+ {
+  "tid": "d7te-02__AvaDev7__r0__fast__te",
+  "case": "d7te-02",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after I opened a link in a fake PAN card update message."
+  ]
+ },
+ {
+  "tid": "d7te-02__HyunsuDev7__r0__te",
+  "case": "d7te-02",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48,000 rupees from my Punjab National Bank account about 3 hours ago after opening a link in a fake PAN card update message."
+  ]
+ },
+ {
+  "tid": "d7te-03__AvaDev7__r0__te",
+  "case": "d7te-03",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent 7200 rupees through PhonePe after a call from someone claiming to be from the electricity office, calling from phone number 9456123078."
+  ]
+ },
+ {
+  "tid": "d7te-02__HyunsuDev7__r0__pink10__te",
+  "case": "d7te-02",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48,000 rupees from my Punjab National Bank account about 3 hours ago after I opened a link in a fake PAN card update message saying my account would be blocked."
+  ]
+ },
+ {
+  "tid": "d7te-03__AvaDev7__r0__slow__te",
+  "case": "d7te-03",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent 7200 rupees through PhonePe after a call from a fake electricity office person from phone number 9456123078."
+  ]
+ },
+ {
+  "tid": "d7te-03__HyunsuDev7__r0__te",
+  "case": "d7te-03",
+  "lang": "te",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent 7200 rupees through PhonePe after a call from someone claiming to be from the electricity office, from phone number 9456123078."
+  ]
+ },
+ {
+  "tid": "d7te-04__AvaDev7__r0__te",
+  "case": "d7te-04",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I invested 3,75,000 rupees from my HDFC account in a Telegram trading group that promised to multiply money, a trading investment scam."
+  ]
+ },
+ {
+  "tid": "d7te-03__HyunsuDev7__r0__phone8k__te",
+  "case": "d7te-03",
+  "lang": "te",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent 7200 rupees through PhonePe after a call from someone claiming to be from the electricity office, from phone number 9456123078."
+  ]
+ },
+ {
+  "tid": "d7te-04__AvaDev7__r0__pink10__te",
+  "case": "d7te-04",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 3,75,000 rupees from my HDFC account after investing in a Telegram trading group that promised to multiply my money (investment scam)."
+  ]
+ },
+ {
+  "tid": "d7te-04__HyunsuDev7__r0__fast__te",
+  "case": "d7te-04",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I invested 375000 rupees from my HDFC account in a Telegram trading group that promised to multiply my money, a trading investment scam."
+  ]
+ },
+ {
+  "tid": "d7te-04__HyunsuDev7__r0__te",
+  "case": "d7te-04",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I invested 375000 rupees from my HDFC account in a Telegram trading group that promised to multiply my money, an investment scam."
+  ]
+ },
+ {
+  "tid": "d7te-05__AvaDev7__r0__phone8k__te",
+  "case": "d7te-05",
+  "lang": "te",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 909 rupees from my Axis Bank account this morning at 9 am after sharing an OTP with a fake delivery person who asked for it for a parcel."
+  ]
+ },
+ {
+  "tid": "d7te-05__AvaDev7__r0__te",
+  "case": "d7te-05",
+  "lang": "te",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "wrong",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 909 rupees from my Axis Bank account today at 9 am after a fake delivery person asked for an OTP for a parcel."
+  ]
+ },
+ {
+  "tid": "d7te-05__HyunsuDev7__r0__te",
+  "case": "d7te-05",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account today at 9 am after I shared an OTP with a fake delivery person asking for a parcel."
+  ]
+ },
+ {
+  "tid": "d7te-06__AvaDev7__r0__te",
+  "case": "d7te-06",
+  "lang": "te",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "wrong"
+  },
+  "notes": [
+   "I paid 3600 rupees by UPI to rahu bill@ybl after calling a helpline number I found for paying my electricity bill, likely a fake customer care scam."
+  ]
+ },
+ {
+  "tid": "d7te-05__HyunsuDev7__r0__slow__te",
+  "case": "d7te-05",
+  "lang": "te",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account today at 9 am after a delivery person asked for an OTP for a parcel and I told him."
+  ]
+ },
+ {
+  "tid": "d7te-06__AvaDev7__r0__fast__te",
+  "case": "d7te-06",
+  "lang": "te",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I called a helpline number to pay my electricity bill, was told to pay to UPI ID \"rahu bill at ybl\", and I sent 3600 rupees."
+  ]
+ },
+ {
+  "tid": "d7te-06__HyunsuDev7__r0__te",
+  "case": "d7te-06",
+  "lang": "te",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "fn",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I called a helpline number to pay my electricity bill, was told to pay to a UPI ID said as \"Rahul Billet ybl\", and I sent 3600 rupees."
+  ]
+ },
+ {
+  "tid": "d7kn-01__AvaDev7__r0__kn",
+  "case": "d7kn-01",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "A woman video called me last night at 11 pm, threatened to record and make it viral, and I paid 12,500 rupees through Google Pay (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7te-06__HyunsuDev7__r0__pink10__te",
+  "case": "d7te-06",
+  "lang": "te",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "fn",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I sent 3600 rupees by UPI to a person's UPI ID after calling a helpline number to pay my electricity bill, a fake customer care scam."
+  ]
+ },
+ {
+  "tid": "d7kn-01__AvaDev7__r0__phone8k__kn",
+  "case": "d7kn-01",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid 12,500 rupees through Google Pay last night at 11 pm after a woman on a video call threatened to record and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7kn-01__HyunsuDev7__r0__kn",
+  "case": "d7kn-01",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid 12,500 rupees through Google Pay last night at 11 pm after a woman on a video call threatened to record and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7kn-01__HyunsuDev7__r0__slow__kn",
+  "case": "d7kn-01",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "paymentApp": "tp"
+  },
+  "notes": [
+   "I paid 12,500 rupees through Google Pay last night around 11 pm after a woman on a video call threatened to record and make it viral (sextortion)."
+  ]
+ },
+ {
+  "tid": "d7kn-02__AvaDev7__r0__fast__kn",
+  "case": "d7kn-02",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after I opened a link in a fake PAN update message saying my account would be blocked."
+  ]
+ },
+ {
+  "tid": "d7kn-02__AvaDev7__r0__kn",
+  "case": "d7kn-02",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after a message said my account would be blocked unless I updated PAN, and I clicked the link."
+  ]
+ },
+ {
+  "tid": "d7kn-02__HyunsuDev7__r0__kn",
+  "case": "d7kn-02",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after opening a link in a message saying my bank card must be updated or the account will be blocked."
+  ]
+ },
+ {
+  "tid": "d7kn-02__HyunsuDev7__r0__pink10__kn",
+  "case": "d7kn-02",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 48000 rupees from my Punjab National Bank account about 3 hours ago after I opened a link in a fake message saying my bank card must be updated or the account will be blocked."
+  ]
+ },
+ {
+  "tid": "d7kn-03__AvaDev7__r0__kn",
+  "case": "d7kn-03",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "notes": [
+   "I sent 7200 rupees through PhonePe after a phone call from an unknown caller."
+  ]
+ },
+ {
+  "tid": "d7kn-03__AvaDev7__r0__slow__kn",
+  "case": "d7kn-03",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "fn"
+  },
+  "notes": [
+   "I sent 7200 rupees through PhonePe after a phone call from someone who claimed to be from a company; the caller's phone number was not clear."
+  ]
+ },
+ {
+  "tid": "d7kn-03__HyunsuDev7__r0__kn",
+  "case": "d7kn-03",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "wrong"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "wrong"
+  },
+  "notes": [
+   "I sent 7200 rupees through PhonePe after a call from someone claiming to be from the electricity office, from phone number 9456123028."
+  ]
+ },
+ {
+  "tid": "d7kn-03__HyunsuDev7__r0__phone8k__kn",
+  "case": "d7kn-03",
+  "lang": "kn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "paymentApp": "fn",
+   "suspectPhone": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "paymentApp": "tp",
+   "suspectPhone": "tp"
+  },
+  "notes": [
+   "I sent 7200 rupees through PhonePe after a call from someone claiming to be from the electricity office, from phone number 9456123078."
+  ]
+ },
+ {
+  "tid": "d7kn-04__AvaDev7__r0__kn",
+  "case": "d7kn-04",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 3,75,000 rupees from my HDFC account after paying into a Telegram trading group that promised to double my money."
+  ]
+ },
+ {
+  "tid": "d7kn-04__AvaDev7__r0__pink10__kn",
+  "case": "d7kn-04",
+  "lang": "kn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I sent 375000 rupees from my HDFC account to a Telegram trading group that promised to double my money."
+  ]
+ },
+ {
+  "tid": "d7kn-04__HyunsuDev7__r0__fast__kn",
+  "case": "d7kn-04",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 375000 rupees from my HDFC account after a Telegram trading group promised to double my money (investment scam)."
+  ]
+ },
+ {
+  "tid": "d7kn-04__HyunsuDev7__r0__kn",
+  "case": "d7kn-04",
+  "lang": "kn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 375000 rupees from my HDFC account after a Telegram group promised to double my money, an investment scam."
+  ]
+ },
+ {
+  "tid": "d7kn-05__AvaDev7__r0__phone8k__kn",
+  "case": "d7kn-05",
+  "lang": "kn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "fn",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "A fake delivery boy asked for an OTP for a parcel today at 9:15 am, and after I told it, 999 rupees were debited from my Axis Bank account."
+  ]
+ },
+ {
+  "tid": "d7kn-05__AvaDev7__r0__kn",
+  "case": "d7kn-05",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account today at about 9:15 am after a delivery boy asked for a parcel OTP and I shared it."
+  ]
+ },
+ {
+  "tid": "d7kn-05__HyunsuDev7__r0__kn",
+  "case": "d7kn-05",
+  "lang": "kn",
+  "rules": true,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account today at 9:15 am after a fake delivery boy asked for an OTP for a parcel."
+  ]
+ },
+ {
+  "tid": "d7kn-05__HyunsuDev7__r0__slow__kn",
+  "case": "d7kn-05",
+  "lang": "kn",
+  "rules": false,
+  "agent": true,
+  "rulesOut": {
+   "amount": "tp",
+   "time": "wrong",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "time": "tp",
+   "scamType": "tp",
+   "bank": "tp"
+  },
+  "notes": [
+   "I lost 999 rupees from my Axis Bank account today at about 9:15 am after I gave an OTP to a delivery boy who asked for it for a parcel."
+  ]
+ },
+ {
+  "tid": "d7kn-06__AvaDev7__r0__fast__kn",
+  "case": "d7kn-06",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I paid 3600 rupees by UPI to a person named Rahul after calling a helpline number to pay my current (electricity) bill, a fake customer care scam."
+  ]
+ },
+ {
+  "tid": "d7kn-06__AvaDev7__r0__kn",
+  "case": "d7kn-06",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I paid 3600 rupees by UPI to a UPI ID like rahuldar bill at ybl, given by a helpline number I called to pay my current (electricity) bill, likely a fake customer care scam."
+  ]
+ },
+ {
+  "tid": "d7kn-06__HyunsuDev7__r0__pink10__kn",
+  "case": "d7kn-06",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "fn",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I sent 3600 rupees by UPI to a UPI ID given by a helpline number I called to pay my electricity bill, a fake customer care scam."
+  ]
+ },
+ {
+  "tid": "d7kn-06__HyunsuDev7__r0__kn",
+  "case": "d7kn-06",
+  "lang": "kn",
+  "rules": false,
+  "agent": false,
+  "rulesOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "agentOut": {
+   "amount": "tp",
+   "scamType": "tp",
+   "suspectUpi": "fn"
+  },
+  "notes": [
+   "I sent 3600 rupees by UPI to a person who gave me a UPI ID when I called a helpline number to pay my electricity bill."
+  ]
+ }
+]
