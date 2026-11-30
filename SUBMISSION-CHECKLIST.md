@@ -12,7 +12,7 @@ Read: "Round 2 is live" (27 Nov) and "~31 hours left in Round 2" (29 Nov), from 
 | `docker compose up` starts the app on a fresh clone, no extra steps | Done | Strict check (fresh clone, empty cache, no .env): 382 s on 773b67c (agent mode, the last app change; the guided fallback is what Docker runs), judge flows pass in typed / Hindi / Telugu with a scam type in all three, no page errors (`harness/JOURNAL.md`) | Re-run on the final commit (done after every app change) |
 | Env vars and API keys listed in the README | Done (made explicit 29 Nov) | README "Environment variables and API keys" table: none needed for Docker; optional `TURANT_PORT`, brain and `/api/chat` variables | None |
 | Core flow works | Done | Live site and Docker: story → fields → complaint, 7 languages | None |
-| Video walkthrough: **public** YouTube link showing the prototype running and its core flow | **Shubh** | `demo/turant_demo_landscape.mp4` (1:52) shows the core flow | Upload as **Public**, paste the link (see below) |
+| Video walkthrough: **public** YouTube link showing the prototype running and its core flow | **Shubh** | **`demo/turant_agent_demo_landscape.mp4`** (2:27) shows the voice agent, the core flow since 30 Nov (the older `demo/turant_demo_landscape.mp4`, 1:52, shows the guided flow; do not upload that one) | Upload as **Public**, paste the link (see below) |
 | Idea deck: problem and solution, addressable market, downstream dependencies (voice providers, models, APIs), go-to-market | Done (titles now match these words) | `deck/Turant-pitch-deck.pdf`: slides 2/4 problem and solution, 9 "Addressable market", 10 "Downstream dependencies", 11 "Go-to-market plan" | Attach / link it in the form |
 | Deck matches the code | Fixed 29 Nov | Slide 10 said "LLM or paid API: none used", stale since Talk to Turant and the neural voices; now lists Claude via our gateway, web search and Microsoft's neural voices, with fallbacks. Red-team figure updated to 27 + 7. Slide 12 notes the conversation's cost | None |
 | Deployed link (optional) | Done | https://turant-voice.vercel.app (live bundle checked after each deploy) | Paste in the form |
@@ -23,7 +23,7 @@ Read: "Round 2 is live" (27 Nov) and "~31 hours left in Round 2" (29 Nov), from 
 
 - [ ] **Eligibility (18+ question):** read the FAQ / form wording and answer it yourself. Nothing here answers it for you.
 - [ ] **State** field in the form.
-- [ ] **Upload the demo video** to YouTube as **Public** (the organisers' emails say "public YouTube link"; Unlisted risks being marked incomplete) (`demo/turant_demo_landscape.mp4`, 1:52), using the title and description in `SUBMISSION.md`, and paste the youtu.be link into the form.
+- [ ] **Upload the demo video** to YouTube as **Public** (the organisers' emails say "public YouTube link"; Unlisted risks being marked incomplete) (**`demo/turant_agent_demo_landscape.mp4`**, 2:27), using the title and description in `SUBMISSION.md`, and paste the youtu.be link into the form.
 - [ ] **Try it with your own voice** on your phone: open https://turant-voice.vercel.app, tap "Tap to speak", tell a short fraud story in Hindi or English. Expect most fields filled; the app asks for the rest.
 - [ ] **Submit the form.** It is final once the links verify.
 
@@ -34,24 +34,26 @@ Read: "Round 2 is live" (27 Nov) and "~31 hours left in Round 2" (29 Nov), from 
 | Live app | https://turant-voice.vercel.app | Live bundle matches the build; Lighthouse mobile 96 / 100 / 100 / 100; 360 / 412 / 1280 px; offline reload |
 | Code | https://github.com/shubhsaxena2020/turant (public) | `docker compose up` from a fresh clone builds and serves all three self-hosted speech models (fixed 28 Nov; before that Kannada and Tamil were silently missing) |
 | Pitch deck | `deck/Turant-pitch-deck.pdf` (15 pages, 0.4 MB), text in `deck/DECK.md` | Numbers traced below; no slide overflows |
-| Demo video | `demo/turant_demo_landscape.mp4` (1:52), `demo/turant_demo_vertical.mp4` | Under the 3-minute limit; not uploaded |
+| Demo video | **`demo/turant_agent_demo_landscape.mp4`** (2:27, the agent; upload this), `demo/turant_agent_demo_vertical.mp4`; older guided-flow cut `demo/turant_demo_landscape.mp4` (1:52) | Under the 3-minute limit; not uploaded |
 | Tests | app 180, parsers 152, voice kit 261 | All pass |
 | Judges' quick guide | `JUDGES.md`, one page as `docs/Turant-judges-guide.pdf` (attach or link it if the form allows) | Every step and sample checked on the live site, 28 Nov |
 
-## Demo video: shot list (the existing 1:52 cut)
+## Demo video: shot list (the agent cut, 2:27, `demo/turant_agent_demo_landscape.mp4`)
+
+Recorded on 30 Nov from the live site, with a real recorded Hindi caller fed in as the microphone (`round2-kit/demo-video/scenarios/turant_agent.json`).
 
 | Time | On screen | Caption / voice |
 |---|---|---|
-| 0:00-0:16 | Home screen: "Lost money to a scam? Just tell me what happened." | The first hour decides whether money can be frozen; reporting means a phone queue or a long English form with a 12-digit number. |
-| 0:16-0:24 | "Speaking Hindi" chosen once, "Tap to speak" | Turant turns reporting into a conversation. |
-| 0:24-0:40 | Listening bar with live waveform | A real recorded Hindi caller: "Yesterday at 7 pm a customer care call came, he made me download AnyDesk, and took two lakh rupees from my HDFC account." |
-| 0:40-0:48 | "Turning your voice into words" | Transcribed on the phone itself; amount, time, scam type and bank go straight into the complaint. |
-| 0:48-1:04 | "Please read the 12-digit UTR number", big keypad | It asks only for what is missing, one thing at a time. |
-| 1:04-1:20 | "Is this right?" read-back: ₹2,00,000, 26 Nov 7:00 pm, fake customer care, HDFC Bank | Anything can be changed by tapping or saying it; anything unknown is left for the 1930 operator, never guessed. |
-| 1:20-1:28 | "Your complaint is ready", 1930 call script | What to say on the 1930 call. |
-| 1:28-1:52 | The written complaint in the portal's order, "Copy the whole complaint" | Seven Indian languages, a complete complaint in minutes, nothing to install. |
+| 0:00-0:13 | Turant opens on the conversation ("Hi, I'm Turant. Tell me what happened, or ask me anything.") | The first hour decides whether money can be frozen; reporting means a phone queue or a long English form. |
+| 0:13-0:24 | Typed: "What is the cyber fraud helpline number?" and the agent's answer (1930, cybercrime.gov.in) | A voice agent you can simply talk to; ask it anything. |
+| 0:24-0:50 | She taps the microphone; the Hindi caller's words, captioned | "Yesterday at 7 pm a customer care call came, he made me download AnyDesk, and took two lakh rupees from my HDFC account." |
+| 0:50-1:06 | "Your complaint so far": ₹2,00,000 · 29 Nov 7:00 pm · Fake customer care · HDFC Bank | Transcribed on the phone; the complaint fills itself in as she talks. |
+| 1:06-1:23 | The agent's reply in Hinglish: call 1930, block UPI and card, remove AnyDesk; "Maine likha hai: HDFC se do laakh… Kuch badalna hai?" | It answers like a person on a call, with no fixed questions, and reads the details back. |
+| 1:23-1:33 | She types "हाँ, सब सही है।"; the agent opens the review screen by itself | Two lakh, HDFC, yesterday at seven, fake customer care. |
+| 1:33-1:47 | "Is this right?", then "Your complaint is ready" with the 1930 call script | One read-back screen; then what to say on the 1930 call. |
+| 1:47-2:07 | The written complaint in the portal's order | Ready to paste into cybercrime.gov.in. |
+| 2:07-2:27 | Back to the top | Never asks for an OTP or PIN, never moves money; falls back to guided questions on the phone if the AI is unreachable. |
 
-If it is re-shot: same order, a real phone screen, one Indian-language speaker other than Hindi, and keep it under 3 minutes.
 
 ## Links
 
