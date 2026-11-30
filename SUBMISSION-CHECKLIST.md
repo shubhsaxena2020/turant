@@ -2,13 +2,13 @@
 
 Deadline: **Mon 30 Nov 2026, 11:59 pm**. The form fields and the YouTube text are in [`SUBMISSION.md`](SUBMISSION.md). This file covers what is ready, what only Shubh can do, and where every number in the deck comes from.
 
-> **KNOWN-GOOD CHECKPOINT (30 Nov, 17:26 IST); the final FREEZE note replaces this by ~21:30.** Submit against this if you submit before then.
-> - **Commit:** `4a63809` on `main` (round 93 + the brain's health check).
-> - **Strict Docker check:** fresh anonymous clone, empty cache, no `.env`, exactly `docker compose up`: ready in **175 s**. With no AI server the app opens on the guided flow, and the typed, Hindi and Telugu judge flows reach the review screen with no page errors, all three with a scam type.
-> - **Live:** https://turant-voice.vercel.app serves bundle **`index-BQc1nkTy.js`**. Typed, Hindi and Telugu pass in the guided flow, and Kannada typing works.
-> - **Agent mode:** back since 17:58. It was down from about 17:15 because the hanu Claude account ran out of plan usage. Meanwhile the site opened on the guided flow, as designed. Re-checked live at 17:59: the site opens on the agent, the card fills, the homework request is refused, and the agent opens the review screen after "yes". No page errors.
-> - **Video to upload (Public):** **`demo/turant_agent_demo_landscape.mp4`** (2:26).
-> - **Deck:** `deck/Turant-pitch-deck.pdf` (15 pages, describes the agent and the fallback, 699 tests).
+> **FREEZE (30 Nov, 18:05 IST). The code is frozen; after this, only submission records change.**
+> - **Submitted code:** `4a63809` on `main` (round 93 + the brain's health check). Later commits change docs only.
+> - **Strict Docker check on 4a63809:** fresh anonymous clone, empty cache, no `.env`, exactly `docker compose up`: ready in **175 s**. With no AI server the app opens on the guided flow, and the typed, Hindi and Telugu judge flows reach the review screen with no page errors, all three with a scam type. Kannada typing gives ₹15,000.
+> - **Live:** https://turant-voice.vercel.app serves bundle **`index-BQc1nkTy.js`** (built from 4a63809). It opens on the voice agent. Re-checked at 17:59: the card fills, the homework request is refused, and the agent opens the review screen after "yes". The guided flow (`?mode=guided`) also passes typed, Hindi and Telugu.
+> - **Agent caveat:** the agent runs on the hanu Claude account through the team laptop. If that account runs out of usage (as it did from 17:15 to 17:58), the site opens on the guided flow by itself and returns to the agent when the account answers again.
+> - **Video:** **`demo/turant_agent_demo_landscape.mp4`** (2:26), to be uploaded as Public.
+> - **Deck:** `deck/Turant-pitch-deck.pdf` (15 pages, 699 tests).
 
 ## Organisers' emails checked (29 Nov, 17:00 IST)
 
