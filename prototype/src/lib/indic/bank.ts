@@ -166,7 +166,7 @@ const KEYS = BANKS.map((b) => ({
   generic: (b.needsBankWord ?? []).map(soundKey),
 }));
 
-const ACCOUNT = /^(account|अकाउंट|अकाउन्ट|অ্যাকাউন্ট|அக்கவுண்ட|అకౌంట|ಅಕೌಂಟ)/u;
+const ACCOUNT = /^(account|अकाउंट|अकाउन्ट|অ্যাকাউন্ট|அக்கவு|అకౌంట|ಅಕೌಂಟ)/u;
 const CARD = /^(card|कार्ड|কার্ড|কার|কারড|கார்டு|కార్డ|ಕಾರ್ಡ್|ಕಾರ್)/u;
 /** "ಕೋಟಕಾರನಿಂದ", "கூட்டக்கார்டிலிருந்து": a card word glued onto a bank name; split it off when the front sounds like a bank. */
 function splitCard(tok: string): string[] {

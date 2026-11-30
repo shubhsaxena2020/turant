@@ -496,7 +496,7 @@ function shortMultiplier(raw: string): Part[] | undefined {
 }
 
 /** Words that are digits only inside a digit read-out (alone they are ordinary words: ಆಯದು = ಆಯಿತು "happened"). */
-const READOUT_ONLY: Record<string, number> = Object.fromEntries(Object.entries({ 'ಆಯದು': 5, 'ಆಯಿದು': 5, 'ஒன்பத்தி': 9, 'உண்பது': 9, 'নেক': 9 }).map(([w, v]) => [w.normalize('NFC'), v]));
+const READOUT_ONLY: Record<string, number> = Object.fromEntries(Object.entries({ 'ಆಯದು': 5, 'ಆಯಿದು': 5, 'ஒன்பத்தி': 9, 'உண்பது': 9, 'নেক': 9, 'পান': 5 }).map(([w, v]) => [w.normalize('NFC'), v]));
 
 /**
  * One digit (0-9) of a number read out word by word ("ನಾಲ್ಕು ಸೊನ್ನೆ ಮೂರು…", "चार पाच सहा साथ…").
