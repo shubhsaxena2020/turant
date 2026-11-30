@@ -2,6 +2,13 @@
 
 Deadline: **Mon 30 Nov 2026, 11:59 pm**. The form fields and the YouTube text are in [`SUBMISSION.md`](SUBMISSION.md). This file covers what is ready, what only Shubh can do, and where every number in the deck comes from.
 
+> **KNOWN-GOOD CHECKPOINT (30 Nov, 09:19 IST); the final FREEZE note replaces this by ~21:30.** Submit against this if you submit before then.
+> - **Commit:** `7f74bce` on `main` (the app code is the same as `7972588` plus the compact report card).
+> - **Strict Docker check:** fresh anonymous clone, empty cache, no `.env`, exactly `docker compose up`: ready in **190 s**. With no AI server the app opens on the guided flow, and the typed, Hindi and Telugu judge flows reach the review screen with no page errors, all three with a scam type.
+> - **Live:** https://turant-voice.vercel.app serves bundle **`index-C3xUFWam.js`**. It opens on the voice agent and passes the agent smoke test (card filled, review screen opened by the agent after "yes"). Typed, Hindi and Telugu also pass in the guided flow (`?mode=guided`).
+> - **Video to upload (Public):** **`demo/turant_agent_demo_landscape.mp4`** (2:26).
+> - **Deck:** `deck/Turant-pitch-deck.pdf` (15 pages, describes the agent and the fallback, 696 tests).
+
 ## Organisers' emails checked (29 Nov, 17:00 IST)
 
 Read: "Round 2 is live" (27 Nov) and "~31 hours left in Round 2" (29 Nov), from the Scaler × Wispr Flow Hackathon. **Deadline: Mon 30 Nov, 11:59 PM** (the submit button turns off; late entries are not accepted). Required: public repo + `docker compose up`, a public YouTube walkthrough, and an investment-style idea deck. A deployed link is optional. If a required item is missing, the submission is incomplete. The deck is checked against the code.
