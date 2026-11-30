@@ -2,6 +2,12 @@
 
 ## 30 Nov: known-good checkpoint before the freeze
 
+- **Agent outage found at 17:10 (found by the live smoke test, fixed by 17:20).**
+  - **Wrong gateway address:** the model gateway (9Router) had restarted listening on 127.0.0.1 only, while the brain still called it on the laptop's Tailscale address, so every model call failed ("fetch failed"). The brain's settings now use 127.0.0.1, and the launcher was restarted to load them.
+  - **Rate limit:** the Claude account behind the gateway then answered 429 on every model, for a few minutes at a time. The account is shared.
+  - **Health check:** it said "ok" through both failures, so the site kept opening on an agent that could not answer. Now, after a failed model call, `/health` reports the model down for 2 minutes, `/api/chat` says unavailable, and the site opens on the guided flow. The next good reply clears it.
+  - The agent stays on Claude only: no other provider was approved.
+
 - **Does the agent recover what the rules miss?** (`harness/agent_asr_eval.mjs dev7 91`): each of dev set 7's 168 in-page transcripts sent once to the agent, the card built as the app builds it, scored with the harness matcher. A measurement only; dev set 7 was never used to tune the prompt.
   - **First prompt ("note what they said"):** fully correct 50.0% (rules alone) to 60.7%, but barely fewer wrong or invented values (27 against the rules' 28 on all 168 runs, with UPI IDs up from 2 to 7): the agent wrote half-heard IDs ("raahul.bill@ybl", "rahu bill@ybl") and hedged amounts ("about 7,000").
   - **Kept prompt (leave out what came through garbled, ask instead):** **50.0% to 56.0%**, with far fewer wrong or invented values than the rules alone (18 against 28): amount 16 to 10, time 9 to 5, UPI 2 to 2; paymentApp right 45 to 48, scam type 128 to 135. Marathi 16.7 to 29.2, Tamil 33.3 to 45.8, Telugu 66.7 to 75.0, Kannada 50.0 to 58.3; Hindi, English, Bengali unchanged.

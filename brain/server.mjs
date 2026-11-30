@@ -47,9 +47,12 @@ const send = (res, code, obj) => {
 };
 
 let busy = 0;
+// While the model is failing (rate-limited, gateway down), /health says so, and the site opens on the guided flow
+// instead of an agent that cannot answer. Cleared by the next good reply, or after two minutes (the next probe).
+let modelDownUntil = 0;
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
-  if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true });
+  if (req.method === 'GET' && url.pathname === '/health') return Date.now() < modelDownUntil ? send(res, 503, { ok: false, model: 'unavailable' }) : send(res, 200, { ok: true });
   if (url.pathname !== '/chat') return send(res, 404, { error: 'not found' });
   if (req.method !== 'POST') return send(res, 405, { error: 'method' });
   if (!secretOk(req.headers['x-turant-key'])) return send(res, 401, { error: 'unauthorised' });
@@ -77,10 +80,12 @@ const server = createServer((req, res) => {
     const t0 = Date.now();
     try {
       const out = await converse(input, llm);
+      modelDownUntil = 0;
       console.log(new Date().toISOString(), ip.replace(/\d+$/, 'x'), input.lang, `${Date.now() - t0}ms`, out.sources.length ? 'searched' : '', out.guarded ? 'GUARDED' : '');
       send(res, 200, out);
     } catch (e) {
       console.error(new Date().toISOString(), 'error', String(e.message ?? e).slice(0, 120));
+      if (/llm (429|5\d\d)|fetch failed|timeout|aborted/i.test(String(e.message ?? e))) modelDownUntil = Date.now() + 120_000;
       send(res, 502, { error: 'brain unavailable' });
     } finally {
       busy--;
