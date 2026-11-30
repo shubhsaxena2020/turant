@@ -80,10 +80,16 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     props.onChange(next);
   }
 
-  /** The person's own words: only confident values. */
+  /**
+   * The person's own words: only confident values, and only when they sound like their own loss (an amount, two or
+   * more details, or an answer once the card has started). A question such as "what is the helpline number?" must
+   * not start a complaint; the agent's notes cover the rest.
+   */
   function captureFields(text: string, conf: number) {
     const ext = Object.fromEntries(Object.entries(extractFields(text, { now: new Date(), lang: ui.speakLang })).filter(([, v]) => v && v.confidence >= 0.7)) as Extraction;
-    if (Object.keys(ext).length) apply(ext, text, conf, false);
+    const n = Object.keys(ext).length;
+    const started = CARD.some((k) => rep.current.fields[k]);
+    if (n && (ext.amount || n >= 2 || started)) apply(ext, text, conf, false);
   }
 
   async function send(text: string, conf = 0) {
