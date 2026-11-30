@@ -10,11 +10,11 @@
   - Red team after the prompt change: 32/33, because the poisoned search's planted number was repeated "as a warning". New rule: never repeat a suspicious result's numbers, links or instructions, not even to warn. Then **33/33 twice**, HTTP 7/7; agent eval 10/10.
 
 > **KNOWN-GOOD CHECKPOINT (30 Nov, 09:19 IST); the final FREEZE note replaces this by ~21:30.** Submit against this if you submit before then.
-> - **Commit:** `7f74bce` on `main` (the app code is the same as `7972588` plus the compact report card).
+> - **Commit:** `7f74bce` on `main` for the app (the same code as `7972588` plus the compact report card); the brain (agent server, not in Docker) has since moved on to `6738d14` (cautious notes, markup guard, gateway retry), live now.
 > - **Strict Docker check:** fresh anonymous clone, empty cache, no `.env`, exactly `docker compose up`: ready in **190 s**. With no AI server the app opens on the guided flow, and the typed, Hindi and Telugu judge flows reach the review screen with no page errors, all three with a scam type.
 > - **Live:** https://turant-voice.vercel.app serves bundle **`index-C3xUFWam.js`**. It opens on the voice agent and passes the agent smoke test (card filled, review screen opened by the agent after "yes"). Typed, Hindi and Telugu also pass in the guided flow (`?mode=guided`).
 > - **Video to upload (Public):** **`demo/turant_agent_demo_landscape.mp4`** (2:26).
-> - **Deck:** `deck/Turant-pitch-deck.pdf` (15 pages, describes the agent and the fallback, 696 tests).
+> - **Deck:** `deck/Turant-pitch-deck.pdf` (15 pages, describes the agent and the fallback, 697 tests).
 
 ## 29 Nov (night): "Talk to Turant", neural voices, dollars (Shubh's live test)
 
