@@ -507,8 +507,23 @@ const READOUT_ONLY: Record<string, number> = Object.fromEntries(Object.entries({
  * Inside a digit read-out, a word that names two digits: a pair said as one number ("ಅರವತ್ತೈದು" = 6, 5) or two digit
  * words glued together ("ಒಂಬತ್ತೆರಡು" = 9, 2). Only for a run already under way (the caller checks).
  */
+/** Kannada sandhi glues two digit words: ಒಂಬತ್ತು + ಎರಡು = ಒಂಬತ್ತೆರಡು (the final ು goes, the next vowel becomes a sign). */
+const KN_DIGITS = ['ಸೊನ್ನೆ', 'ಒಂದು', 'ಎರಡು', 'ಮೂರು', 'ನಾಲ್ಕು', 'ಐದು', 'ಆರು', 'ಏಳು', 'ಎಂಟು', 'ಒಂಬತ್ತು'];
+const KN_SIGN: Record<string, string> = { 'ೊ': 'ಒ', 'ೆ': 'ಎ', 'ೈ': 'ಐ', 'ಾ': 'ಆ', 'ೇ': 'ಏ' };
+function knGluedPair(t: string): string | undefined {
+  for (let a = 1; a <= 9; a++) {
+    const stem = KN_DIGITS[a].slice(0, -1);
+    const v = t.startsWith(stem) ? KN_SIGN[t[stem.length]] : undefined;
+    const b = v ? KN_DIGITS.indexOf(v + t.slice(stem.length + 1)) : -1;
+    if (b >= 0) return `${a}${b}`;
+  }
+  return undefined;
+}
+
 export function readoutPair(t: string | undefined): string | undefined {
   if (!t || !/[^\x00-\x7f]/.test(t)) return undefined;
+  const g = knGluedPair(t.normalize('NFC'));
+  if (g) return g;
   const p = wordParts(t.normalize('NFC'), 2);
   if (!p) return undefined;
   if (!p.every((q) => 'v' in q && Number.isInteger(q.v))) return undefined;

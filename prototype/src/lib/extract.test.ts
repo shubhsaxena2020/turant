@@ -1152,3 +1152,13 @@ describe('dev set 7, in-page spellings (round 89)', () => {
     expect(e('கரண் பில் கட்டர் ஹெல்ப் நம்பருக்கு கால் பண்ணேன்', 'ta-IN').scamType?.value).toBe('fake_customer_care');
   });
 });
+
+describe('dev set 6, in-page spellings (round 90)', () => {
+  it('a Kannada glued digit pair (ಒಂಬತ್ತೆರಡು = 9, 2) inside a read-out transaction number', () => {
+    const r = extractFields('ಕ್ರಾನ್ಸಾಕ್ಷನ್ ಐಡಿ ಮೂರು ಒಂದು ನಾಲ್ಕು ಒಂದು ಐದು ಒಂಬತ್ತೆರಡು ಆರು ಐದು ಮೂರು ಐದು ಎಂಟು ಮತ್ತೆ ಎರಡು ಸಾವಿರದ ಮೂರು ನೂರು ರೂಪಾಯಿ', { now: NOW, lang: 'kn-IN' });
+    expect(r.utr?.value).toBe('314159265358');
+    expect(r.amount?.value).toBe(2300);
+    // ಒಂದೆರಡು ("one or two") outside a read-out stays ordinary
+    expect(extractFields('ಒಂದೆರಡು ದಿನಗಳ ಹಿಂದೆ ಐದು ಸಾವಿರ ರೂಪಾಯಿ ಹೋಯಿತು', { now: NOW, lang: 'kn-IN' }).amount?.value).toBe(5000);
+  });
+});
