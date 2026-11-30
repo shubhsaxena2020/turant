@@ -17,7 +17,7 @@
   - Red team after the prompt change: 32/33, because the poisoned search's planted number was repeated "as a warning". New rule: never repeat a suspicious result's numbers, links or instructions, not even to warn. Then **33/33 twice**, HTTP 7/7; agent eval 10/10.
 
 > **FREEZE (30 Nov, 18:05 IST). The code is frozen; after this, only submission records change.**
-> - **Submitted code:** `4a63809` on `main` (round 93 + the brain's health check). Later commits change docs only.
+> - **Submitted code:** `4a63809` on `master` (round 93 + the brain's health check). Later commits change docs only.
 > - **Strict Docker check on 4a63809:** fresh anonymous clone, empty cache, no `.env`, exactly `docker compose up`: ready in **175 s**. With no AI server the app opens on the guided flow, and the typed, Hindi and Telugu judge flows reach the review screen with no page errors, all three with a scam type. Kannada typing gives ₹15,000.
 > - **Live:** https://turant-voice.vercel.app serves bundle **`index-BQc1nkTy.js`** (built from 4a63809). It opens on the voice agent. Re-checked at 17:59: the card fills, the homework request is refused, and the agent opens the review screen after "yes". The guided flow (`?mode=guided`) also passes typed, Hindi and Telugu.
 > - **Agent caveat:** the agent runs on the hanu Claude account through the team laptop. If that account runs out of usage (as it did from 17:15 to 17:58), the site opens on the guided flow by itself and returns to the agent when the account answers again.
