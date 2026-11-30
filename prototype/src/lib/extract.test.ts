@@ -1185,3 +1185,15 @@ describe('the agent notes (round 92)', () => {
     expect(notesToExtraction(['Nothing about money here.'], NOW)).toEqual({});
   });
 });
+
+describe('dev set 6, in-page spellings (round 92)', () => {
+  it('Bengali লাখ glued onto the next number, "তিনদি নাগে" (3 days ago); Marathi "baasus hazaar" (62,000), "kota kaadam" (Kotak card)', () => {
+    const bn = extractFields('তিনদি নাগে আমার কুটাগ কার থেকে এক লাগপনেরও হাজার টাকা চলে গেছে।', { now: NOW, lang: 'bn-IN' });
+    expect(bn.amount?.value).toBe(115000);
+    expect(bn.time?.value).toBeDefined();
+    expect(extractFields('আমার টাকা লাগবে পাঁচ হাজার', { now: NOW, lang: 'bn-IN' }).amount?.value).toBe(5000);
+    expect(extractFields('maajha bank aur badodak khaakyaattoo mein baasus hazaar rupe ke lie.', { now: NOW, lang: 'mr-IN' }).amount?.value).toBe(62000);
+    expect(extractFields('aani tin divsampur bhi maajha kota kaadam dhoondh ek laakh pandrah hazaar rupe ke lie.', { now: NOW, lang: 'mr-IN' }).bank?.value).toBe('Kotak Mahindra Bank');
+    expect(extractFields('Kota la jaayche aahe', { now: NOW, lang: 'mr-IN' }).bank).toBeUndefined();
+  });
+});

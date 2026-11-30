@@ -214,7 +214,9 @@ export function marathiRoman(text: string): string {
   t = t.replace(/\bdid\s+(?=laakh|lakh|hazaar)/gi, 'dedh ');
   t = t.replace(/\b(?:aisi|aishi|ainshi|tainshi)\s+(?=hazaar|laakh|lakh)/gi, 'assi '); // ऐंशी (80); "aisi" alone is Hindi "such"
   t = t.replace(/(toon|tun)(saa?ha?h?)\s+(?=hazaar|laakh|lakh)/gi, '$1 saha ');
-  t = t.replace(/\b(hazaar\s+)sahaa?y?ten\b/gi, '$1saha sau'); // "tin hazaar sahaayten rupe" = सहाशे (600); not "sahaayta" (help) // "khaadya toonsaah hazaar" = खात्यातून सहा हजार
+  t = t.replace(/\b(hazaar\s+)sahaa?y?ten\b/gi, '$1saha sau');
+  t = t.replace(/\bbaasu?s\s+(?=hazaar|laakh|lakh)/gi, 'baasashta '); // बासष्ट (62) heard as "baasus"
+  t = t.replace(/\bkota\s+(?:kaadam|kaadan|kaard|kard)\b/gi, 'kotak card'); // कोटक कार्ड; "kota" alone (quota, the city) stays // "tin hazaar sahaayten rupe" = सहाशे (600); not "sahaayta" (help) // "khaadya toonsaah hazaar" = खात्यातून सहा हजार
   t = t.replace(/\b(mee|maajhaa?|majhaa?)(?=kotak|hdfc|sbi|axis|icici|canara)/gi, '$1 '); // "Meekotak khaate" = मी कोटक खाते
   t = t.replace(/\bmikaal\b/gi, 'mee kaal'); // मी काल (I, yesterday) glued
   t = t.replace(/\bnavv?yaa?nn?a?v?\b/gi, 'ninyanve'); // नव्व्याण्णव (99); "navyaanv", "navyaan"

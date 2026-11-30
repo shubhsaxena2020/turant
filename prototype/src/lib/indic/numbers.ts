@@ -393,6 +393,13 @@ function splitBengali(w: string): Part[] | undefined {
       if (pre !== undefined) return [{ v: pre }, { mul: m }];
     }
   }
+  // "এক লাগপনেরও হাজার": lakh glued onto the number after it (লাখ / লাক / লাগ + a number word; লাগবে, "will need", is not)
+  for (const pre of ['লাখ', 'লাক', 'লাগ']) {
+    if (w.startsWith(pre) && w.length > pre.length) {
+      const v = WORDS[w.slice(pre.length)];
+      if (v !== undefined) return [{ mul: 100000 }, { v }];
+    }
+  }
   // hundreds glued as the recogniser writes them: চারশো / চার্শ / চারস্ব / চারস্য (400)
   for (const suf of ['শো', 'শ', '্শ', 'স্ব', 'স্য']) {
     if (w.endsWith(suf) && w.length > suf.length) {
