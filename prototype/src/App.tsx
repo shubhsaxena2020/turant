@@ -1,5 +1,6 @@
 // Turant v2: "a calm phone call with a helper who writes your complaint while you talk".
-// Stages in a fixed order: talk → check → done → written complaint. See research/DESIGN_SPEC.md.
+// Home is the AI agent (chat) whenever it answers; otherwise (Docker build, no keys, offline, brain down) the guided
+// flow: talk → check → done → written complaint. `?mode=guided` forces the guided home. See research/DESIGN_SPEC.md.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LangCode } from './lib/extract';
 import { newReport, pendingQuestions, type Report } from './lib/report';
@@ -34,6 +35,15 @@ function guessSpeakLang(): LangCode {
   return saved && LANGS.some((l) => l.code === saved) ? saved : 'en-IN';
 }
 
+/** `?mode=guided` keeps the step-by-step flow as home even when the agent is up (tests, demos, preference). */
+function forcedGuided(): boolean {
+  try {
+    return new URLSearchParams(location.search).get('mode') === 'guided';
+  } catch {
+    return false;
+  }
+}
+
 function loadScale(): number {
   try {
     const v = Number(localStorage.getItem('turant.scale'));
@@ -62,6 +72,7 @@ export default function App() {
   const lang = UI_LANG;
   const [speakLang, setSpeakLang] = useState<LangCode>(guessSpeakLang);
   const [stage, setStage] = useState<Stage>('talk');
+  const [home, setHome] = useState<'talk' | 'chat'>('talk');
   const [report, setReport] = useState<Report>(() => newReport(guessSpeakLang()));
   const [sample, setSample] = useState<string | null>(null);
   const [draft, setDraft] = useState<Report | null>(null);
@@ -76,6 +87,25 @@ export default function App() {
   useEffect(() => {
     if (online) void brainAvailable().then(setCanChat);
   }, [online, stage]);
+  // On opening: if the agent answers within 2.5 s it becomes home; otherwise the guided flow is home, as before.
+  const untouched = useRef(true);
+  untouched.current = untouched.current && report.turns.length === 0 && stage === 'talk';
+  const [decided, setDecided] = useState(() => forcedGuided() || (typeof navigator !== 'undefined' && !navigator.onLine));
+  useEffect(() => {
+    if (decided) return;
+    const timer = setTimeout(() => setDecided(true), 2500);
+    // a slow (cold) answer still makes the agent home, as long as the person has not started on the guided flow
+    void brainAvailable().then((ok) => {
+      clearTimeout(timer);
+      if (ok && untouched.current) {
+        setHome('chat');
+        setStage((s) => (s === 'talk' ? 'chat' : s));
+      }
+      setDecided(true);
+    });
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--scale', String(scale));
@@ -157,7 +187,7 @@ export default function App() {
     setReport(r);
     setSample(opts.sample ? SAMPLE_STORIES[UI_LANG] : null);
     refreshDraft();
-    go('talk');
+    go(home === 'chat' && canChat ? 'chat' : 'talk');
   };
 
   const open = (r: Report) => {
@@ -175,12 +205,12 @@ export default function App() {
   };
 
   const back: Partial<Record<Stage, () => void>> = {
-    talk: report.turns.length ? () => fresh() : undefined,
-    check: () => go('talk'),
+    talk: home === 'chat' && canChat ? () => go('chat') : report.turns.length ? () => fresh() : undefined,
+    check: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
     done: () => go('check'),
     doc: () => go('done'),
-    history: () => go('talk'),
-    chat: () => go('talk'),
+    history: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
+    chat: home === 'chat' ? undefined : () => go('talk'),
   };
 
   const bg = PAPER;
@@ -196,7 +226,8 @@ export default function App() {
         />
         {!online ? <p className="mx-5 mt-2 notice">{ui.t('offlineNote')}</p> : null}
 
-        {stage === 'talk' ? (
+        {!decided ? <main className="flex-1" aria-busy="true" /> : null}
+        {decided && stage === 'talk' ? (
           <TalkScreen
             key={report.id}
             ui={ui}
@@ -226,10 +257,12 @@ export default function App() {
         {stage === 'doc' ? <DocumentScreen ui={ui} report={report} onChange={persist} onNew={() => fresh()} /> : null}
         {stage === 'chat' ? (
           <ChatScreen
+            key={report.id}
             ui={ui}
             report={report}
             onChange={persist}
-            onPrepare={() => go(pendingQuestions(report.fields, report.skipped).length ? 'talk' : 'check')}
+            onPrepare={() => go('check')}
+            onGuided={() => go('talk')}
           />
         ) : null}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={open} onDeleted={refreshDraft} /> : null}

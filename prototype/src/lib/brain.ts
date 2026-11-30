@@ -13,6 +13,13 @@ export interface ChatMsg {
 
 export type BrainError = 'offline' | 'busy' | 'bad';
 
+/** One agent turn: the spoken reply, the facts it noted for the report card, and what it asked the app to do. */
+export interface BrainTurn {
+  reply: ChatMsg;
+  notes: string[];
+  action?: 'prepare';
+}
+
 let cached: { at: number; ok: boolean } | null = null;
 
 /** Is conversation mode available right now? Cached for a minute. */
@@ -29,7 +36,7 @@ export async function brainAvailable(): Promise<boolean> {
   return ok;
 }
 
-const SENT_FIELDS: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'utr', 'suspectUpi', 'suspectPhone'];
+const SENT_FIELDS: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'utr', 'suspectUpi', 'suspectPhone', 'suspectAccount'];
 
 /** What the report knows so far, as short display values (the brain uses it to ask for what is missing). */
 export function reportSummary(fields: Fields, now: Date = new Date()): Record<string, string> {
@@ -41,13 +48,13 @@ export function reportSummary(fields: Fields, now: Date = new Date()): Record<st
   return out;
 }
 
-export async function askBrain(messages: ChatMsg[], lang: LangCode, fields: Fields): Promise<ChatMsg> {
+export async function askBrain(messages: ChatMsg[], lang: LangCode, fields: Fields): Promise<BrainTurn> {
   let r: Response;
   try {
     r = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ lang, report: reportSummary(fields), messages: messages.slice(-16).map(({ role, content }) => ({ role, content })) }),
+      body: JSON.stringify({ lang, report: reportSummary(fields), messages: messages.slice(-24).map(({ role, content }) => ({ role, content })) }),
       signal: AbortSignal.timeout(60_000),
     });
   } catch {
@@ -59,8 +66,12 @@ export async function askBrain(messages: ChatMsg[], lang: LangCode, fields: Fiel
     cached = { at: Date.now(), ok: false };
     throw 'offline' as BrainError;
   }
-  const j = (await r.json()) as { reply?: string; sources?: { title: string; url: string }[] };
-  return { role: 'assistant', content: String(j.reply ?? ''), sources: Array.isArray(j.sources) ? j.sources.slice(0, 4) : [] };
+  const j = (await r.json()) as { reply?: string; sources?: { title: string; url: string }[]; notes?: unknown; action?: unknown };
+  return {
+    reply: { role: 'assistant', content: String(j.reply ?? ''), sources: Array.isArray(j.sources) ? j.sources.slice(0, 4) : [] },
+    notes: Array.isArray(j.notes) ? j.notes.filter((n): n is string => typeof n === 'string').slice(0, 3).map((n) => n.slice(0, 300)) : [],
+    ...(j.action === 'prepare' ? { action: 'prepare' as const } : {}),
+  };
 }
 
 /** "rbi.org.in" from a source URL: shown as text so a poisoned search result can never become a tap-through link. */

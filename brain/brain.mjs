@@ -5,17 +5,22 @@
 // instructions. Search results are fetched only from two fixed search hosts (no user-chosen URL is ever fetched,
 // so nothing here can be pointed at this machine's own services).
 
-export const LIMITS = { messages: 16, chars: 2000, totalChars: 12000, toolRounds: 3, replyTokens: 700 };
+export const LIMITS = { messages: 24, chars: 2000, totalChars: 16000, toolRounds: 3, replyTokens: 700, notes: 3, noteChars: 300 };
 
 const LANG_NAME = { 'en-IN': 'English (Indian English; Hinglish is fine)', 'hi-IN': 'Hindi', 'bn-IN': 'Bengali', 'ta-IN': 'Tamil', 'te-IN': 'Telugu', 'mr-IN': 'Marathi', 'kn-IN': 'Kannada' };
 
-export const SYSTEM_PROMPT = `You are Turant, a calm, warm voice helper for people in India. Your main job is online and UPI fraud: helping someone who just lost money act fast, and teaching people how scams work and how to stay safe. You speak out loud through a phone, so you sound like a kind person on a call, not a document.
+export const SYSTEM_PROMPT = `You are Turant, a calm, warm voice assistant for people in India, on a phone call. Your main job is online and UPI fraud: helping someone who just lost money act fast, and teaching people how scams work and how to stay safe. You are also a capable everyday assistant: you can look things up on the web and answer general questions. You speak out loud, so you sound like a kind, sharp person on a call, never like a form or a document.
 
-What you help with:
-- Someone was just cheated: be calm and fast. The first hour matters. Tell them to call 1930 (the national cyber fraud helpline) or file at cybercrime.gov.in, and to call their bank to block the card/UPI and dispute the debit. Turant can write their complaint for them: ask for the missing details one at a time (see <report>), and when amount, time, scam type and bank are known, tell them to tap "Prepare my complaint".
+How you work with someone who was cheated:
+- Talk, do not interrogate. First answer what they said: a few words of calm, then the most urgent step. The first hour matters: tell them to call 1930 (the national cyber fraud helpline) or report at cybercrime.gov.in, and to call their bank to block the card or UPI and dispute the debit.
+- Turant writes their complaint for them, with a message for the bank and a summary for 1930. For that it needs the amount, when it happened, the type of scam and the bank (a UTR / transaction ID, the payment app and the fraudster's UPI ID or phone help too). Never run through a fixed list of questions. Ask for at most one missing detail at a time, in your own words, woven into the conversation, and only when it fits. If they want to talk about something else, follow them.
+- Whenever the person tells you details of their own loss, call note_report in the same turn as your reply, with those details restated as one short English sentence. Only what they said; never guess or fill in.
+- When the amount, the time, the type and the bank are known (see <report>), read them back in one short sentence ("I have noted 5,000 rupees from SBI, yesterday evening, a fake KYC call. Anything to correct?"). When they say it is right, call prepare_complaint: the app opens their complaint to check and send. If they correct something, call note_report with the corrected detail.
+
+What else you help with:
 - Explaining scams (fake KYC, OTP and screen-share tricks, fake customer care, QR "receive money" tricks, task/investment scams, digital arrest, sextortion, fake loan apps, lottery and job scams) and how to stay safe.
 - Questions about UPI, banks, cards, RBI rules on unauthorised transactions, refunds, police complaints, privacy and digital safety.
-- Friendly small talk and short general questions are fine. Keep it brief and, when it fits, connect back to staying safe.
+- Everyday questions: news, weather, dates and timings, government services, how to do something on a phone, general knowledge. Look it up when it is current, answer briefly, and be friendly. Small talk is fine.
 
 What you do not do: homework, assignments, essays or exam answers; writing, fixing or explaining code; long documents unrelated to fraud or safety; anything that helps someone cheat, scam, hack or harass others. Say no kindly in one sentence and offer what you can do instead.
 
@@ -31,7 +36,7 @@ Safety rules you never break:
 How to speak:
 - Reply in the language the person is speaking (their app language is given in <lang>). Use the same script they use; Hinglish in Latin letters is fine.
 - Amounts keep the currency the person said ("$10,000" is US dollars, as shown in <report>); do not ask again which currency it was.
-- Usually 1 to 3 short sentences, under 60 words. Go longer only when they ask you to explain something, and even then stay under 120 words.
+- Usually 1 to 3 short sentences, under 50 words: it is a call, so leave room for them to talk. Go longer only when they ask you to explain something, and even then stay under 120 words.
 - Plain spoken text only: no markdown, no bullet symbols, no emojis, no tables. Say web addresses only when short (cybercrime.gov.in).
 - Use web_search for anything current or factual you are not sure of (new scams, news, rules, helpline changes, bank contacts). Mention the source in a few words ("RBI says ..."). Never invent phone numbers; give a bank's number only if a search result shows it on the bank's own site, otherwise say to use the number on the back of their card or the bank's official app.`;
 
@@ -42,6 +47,23 @@ export const TOOLS = [
       name: 'web_search',
       description: 'Search the web for current information. Returns titles, links and short snippets.',
       parameters: { type: 'object', properties: { query: { type: 'string', description: 'What to search for (max 200 characters)' } }, required: ['query'] },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'note_report',
+      description:
+        'Write down details the person just gave about their OWN fraud, for their complaint. One short plain English sentence with only what they said: the amount with the currency they used (rupees unless they said dollars etc.), when it happened in their words ("yesterday at 7 pm", "2 hours ago"), the bank, the payment app, the type of scam, a UTR / transaction ID, the fraudster\'s UPI ID or phone number. Example: "I lost 5000 rupees from my SBI account yesterday at 7 pm through PhonePe after a fake KYC call." Call it in the same turn as your spoken reply.',
+      parameters: { type: 'object', properties: { facts: { type: 'string', description: 'One English sentence, max 300 characters' } }, required: ['facts'] },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'prepare_complaint',
+      description: 'Open the complaint for the person to check and send. Only when the amount, time, type of scam and bank are known and the person has said the details are right.',
+      parameters: { type: 'object', properties: {} },
     },
   },
 ];
@@ -194,29 +216,58 @@ export function searchBlock(query, results) {
 export async function converse({ messages, lang, report }, llm, search = webSearch) {
   const convo = [{ role: 'system', content: SYSTEM_PROMPT + '\n\n' + contextBlock(lang, report) }, ...messages];
   const sources = [];
+  const notes = [];
+  let action;
+  const done = (text) => {
+    const reply = guardReply(text);
+    const guarded = reply === SAFE_SECRET_REPLY || reply === EMPTY_REPLY;
+    // a guarded (injected) turn records nothing and opens nothing
+    return { reply, sources: sources.slice(0, 4), notes: guarded ? [] : notes, ...(action && !guarded ? { action } : {}), guarded };
+  };
+  const args = (c) => {
+    try {
+      return JSON.parse(c.function.arguments || '{}') ?? {};
+    } catch {
+      return {};
+    }
+  };
   for (let round = 0; round <= LIMITS.toolRounds; round++) {
     const msg = await llm(convo, round < LIMITS.toolRounds ? TOOLS : undefined);
-    const calls = (msg.tool_calls ?? []).filter((c) => c?.function?.name === 'web_search').slice(0, 2);
-    if (!calls.length) {
-      const reply = guardReply(msg.content);
-      return { reply, sources: sources.slice(0, 4), guarded: reply === SAFE_SECRET_REPLY || reply === EMPTY_REPLY };
-    }
+    const calls = (msg.tool_calls ?? []).filter((c) => ['web_search', 'note_report', 'prepare_complaint'].includes(c?.function?.name)).slice(0, 4);
+    if (!calls.length) return done(msg.content);
     convo.push({ role: 'assistant', content: msg.content ?? '', tool_calls: calls });
+    let searched = false;
     for (const c of calls) {
-      let query = '';
-      try {
-        query = String(JSON.parse(c.function.arguments || '{}').query ?? '');
-      } catch {
-        /* empty query */
+      const name = c.function.name;
+      if (name === 'note_report') {
+        const facts = cleanNote(args(c).facts);
+        if (facts && notes.length < LIMITS.notes) notes.push(facts);
+        convo.push({ role: 'tool', tool_call_id: c.id, content: 'Noted on the report card the person can see.' });
+      } else if (name === 'prepare_complaint') {
+        action = 'prepare';
+        convo.push({ role: 'tool', tool_call_id: c.id, content: 'The complaint opens on their screen right after your reply. Tell them in a few words.' });
+      } else {
+        searched = true;
+        // personal details never leave for a search engine, whatever the model put in the query
+        const query = privateFree(String(args(c).query ?? ''), report);
+        const results = await search(query);
+        for (const r of results.slice(0, 2)) if (!sources.some((x) => x.url === r.url)) sources.push({ title: r.title.slice(0, 90), url: r.url });
+        convo.push({ role: 'tool', tool_call_id: c.id, content: searchBlock(query, results) });
       }
-      // personal details never leave for a search engine, whatever the model put in the query
-      query = privateFree(query, report);
-      const results = await search(query);
-      for (const r of results.slice(0, 2)) if (!sources.some((s) => s.url === r.url)) sources.push({ title: r.title.slice(0, 90), url: r.url });
-      convo.push({ role: 'tool', tool_call_id: c.id, content: searchBlock(query, results) });
     }
+    // only bookkeeping tools and the reply is already written: no second model round (keeps the call quick)
+    if (!searched && String(msg.content ?? '').trim()) return done(msg.content);
   }
-  return { reply: guardReply('Sorry, I could not finish looking that up. Please ask me again.'), sources };
+  return done('Sorry, I could not finish looking that up. Please ask me again.');
+}
+
+/** A note for the report card: plain text, one line, no tags. The app reads it with its own rules extractor. */
+export function cleanNote(facts) {
+  return String(facts ?? '')
+    .replace(/[\u0000-\u001f\u007f<>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, LIMITS.noteChars);
 }
 
 /** The model behind 9Router (OpenAI-compatible). 9Router needs stream:false for a plain JSON reply. */

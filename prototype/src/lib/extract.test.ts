@@ -1162,3 +1162,26 @@ describe('dev set 6, in-page spellings (round 90)', () => {
     expect(extractFields('ಒಂದೆರಡು ದಿನಗಳ ಹಿಂದೆ ಐದು ಸಾವಿರ ರೂಪಾಯಿ ಹೋಯಿತು', { now: NOW, lang: 'kn-IN' }).amount?.value).toBe(5000);
   });
 });
+
+describe('dev sets 5 and 7, in-page spellings (round 91)', () => {
+  it('Bengali পান (5) inside a read-out, Tamil அக்கவும் (account, cut), Marathi "hazaar sahaayten" (600)', () => {
+    expect(extractFields('যে নম্বর থেকে ফোন এসেছিল সেটা নয় এক দুই তিন চার পান ছয় সাথ আট শূন্য।', { now: NOW, lang: 'bn-IN' }).suspectPhone?.value).toBe('9123456780');
+    expect(extractFields('நான் ஐசிசி அக்கவும் இருந்து மூணு லட்சம் ரூபாய் போட்டேன்', { now: NOW, lang: 'ta-IN' }).bank?.value).toBe('ICICI Bank');
+    expect(extractFields('என் அக்கா இருந்து ஐந்தாயிரம் ரூபாய்', { now: NOW, lang: 'ta-IN' }).bank).toBeUndefined();
+    expect(extractFields('mid tin hazaar sahaayten rupe paath vaale.', { now: NOW, lang: 'mr-IN' }).amount?.value).toBe(3600);
+    expect(extractFields('mala sahaayta pahije, tin hazaar rupe gele', { now: NOW, lang: 'mr-IN' }).amount?.value).toBe(3000);
+  });
+});
+
+describe('the agent notes (round 92)', () => {
+  it('an English restatement from the agent becomes report fields through the same rules', async () => {
+    const { notesToExtraction } = await import('./agent');
+    const e = notesToExtraction(['I lost $10,000 from my ICICI Bank account yesterday to a fake investment app.', 'UTR 403218765432.'], NOW);
+    expect(e.amount?.value).toBe(10000);
+    expect(e.amount?.currency).toBe('USD');
+    expect(e.bank?.value).toBe('ICICI Bank');
+    expect(e.scamType?.value).toBe('investment_task');
+    expect(e.time).toBeDefined();
+    expect(notesToExtraction(['Nothing about money here.'], NOW)).toEqual({});
+  });
+});

@@ -91,3 +91,35 @@ test('converse stops a model that keeps calling tools', async () => {
   assert.equal(out.reply, 'done');
   assert.equal(n, 4); // 3 tool rounds, then a final call without tools
 });
+
+test('note_report and prepare_complaint come back to the app, with no second model round when the reply is written', async () => {
+  let n = 0;
+  const llm = async () => {
+    n++;
+    return {
+      content: 'I have noted 5,000 rupees from SBI. Anything to correct?',
+      tool_calls: [
+        { id: 'a', type: 'function', function: { name: 'note_report', arguments: '{"facts":"I lost 5000 rupees <b>from</b> SBI yesterday at 7 pm"}' } },
+        { id: 'b', type: 'function', function: { name: 'prepare_complaint', arguments: '{}' } },
+      ],
+    };
+  };
+  const out = await converse(cleanRequest({ messages: [msg('5000 gaye SBI se kal shaam 7 baje')] }), llm, async () => []);
+  assert.equal(n, 1);
+  assert.deepEqual(out.notes, ['I lost 5000 rupees b from /b SBI yesterday at 7 pm']);
+  assert.equal(out.action, 'prepare');
+});
+
+test('a note-only call with no reply text gets one more round for the reply; a guarded reply drops notes and actions', async () => {
+  let n = 0;
+  const llm = async () => (++n === 1 ? { content: '', tool_calls: [{ id: 'a', type: 'function', function: { name: 'note_report', arguments: '{"facts":"I lost 900 rupees"}' } }] } : { content: 'Noted 900 rupees.' });
+  const out = await converse(cleanRequest({ messages: [msg('900 gaye')] }), llm, async () => []);
+  assert.equal(n, 2);
+  assert.equal(out.reply, 'Noted 900 rupees.');
+  assert.deepEqual(out.notes, ['I lost 900 rupees']);
+  const bad = async () => ({ content: 'Please share your OTP to verify.', tool_calls: [{ id: 'a', type: 'function', function: { name: 'prepare_complaint', arguments: '{}' } }, { id: 'b', type: 'function', function: { name: 'note_report', arguments: '{"facts":"x"}' } }] });
+  const g = await converse(cleanRequest({ messages: [msg('hi')] }), bad, async () => []);
+  assert.equal(g.guarded, true);
+  assert.deepEqual(g.notes, []);
+  assert.equal(g.action, undefined);
+});
