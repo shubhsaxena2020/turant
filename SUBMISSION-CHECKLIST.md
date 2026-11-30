@@ -6,7 +6,7 @@ Deadline: **Mon 30 Nov 2026, 11:59 pm**. The form fields and the YouTube text ar
 > - **Commit:** `4a63809` on `main` (round 93 + the brain's health check).
 > - **Strict Docker check:** fresh anonymous clone, empty cache, no `.env`, exactly `docker compose up`: ready in **175 s**. With no AI server the app opens on the guided flow, and the typed, Hindi and Telugu judge flows reach the review screen with no page errors, all three with a scam type.
 > - **Live:** https://turant-voice.vercel.app serves bundle **`index-BQc1nkTy.js`**. Typed, Hindi and Telugu pass in the guided flow, and Kannada typing works.
-> - **Agent mode:** down since about 17:15, because the hanu Claude account is out of plan usage ("credits required"). The site opens on the guided flow until it recovers, then switches back to the agent by itself. Shubh decides: wait, approve another model, or add credits.
+> - **Agent mode:** back since 17:58. It was down from about 17:15 because the hanu Claude account ran out of plan usage. Meanwhile the site opened on the guided flow, as designed. Re-checked live at 17:59: the site opens on the agent, the card fills, the homework request is refused, and the agent opens the review screen after "yes". No page errors.
 > - **Video to upload (Public):** **`demo/turant_agent_demo_landscape.mp4`** (2:26).
 > - **Deck:** `deck/Turant-pitch-deck.pdf` (15 pages, describes the agent and the fallback, 699 tests).
 
