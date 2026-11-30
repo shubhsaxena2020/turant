@@ -9,7 +9,7 @@ Read: "Round 2 is live" (27 Nov) and "~31 hours left in Round 2" (29 Nov), from 
 | Requirement (from the emails) | Our status | Evidence | Action |
 |---|---|---|---|
 | Public repo | Done | github.com/shubhsaxena2020/turant, visibility PUBLIC (checked with `gh`, 29 Nov) | None |
-| `docker compose up` starts the app on a fresh clone, no extra steps | Done | Strict check (fresh clone, empty cache, no .env): 166 s on f5fb4bd (round 89, the last app change), judge flows pass in typed / Hindi / Telugu with a scam type in all three, no page errors (`harness/JOURNAL.md`) | Re-run on the final commit (done after every app change) |
+| `docker compose up` starts the app on a fresh clone, no extra steps | Done | Strict check (fresh clone, empty cache, no .env): 210 s on 1355322 (round 90, the last app change), judge flows pass in typed / Hindi / Telugu with a scam type in all three, no page errors (`harness/JOURNAL.md`) | Re-run on the final commit (done after every app change) |
 | Env vars and API keys listed in the README | Done (made explicit 29 Nov) | README "Environment variables and API keys" table: none needed for Docker; optional `TURANT_PORT`, brain and `/api/chat` variables | None |
 | Core flow works | Done | Live site and Docker: story → fields → complaint, 7 languages | None |
 | Video walkthrough: **public** YouTube link showing the prototype running and its core flow | **Shubh** | `demo/turant_demo_landscape.mp4` (1:52) shows the core flow | Upload as **Public**, paste the link (see below) |
