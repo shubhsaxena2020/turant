@@ -1137,3 +1137,18 @@ describe('dev set 7, in-page spellings (round 88)', () => {
     expect(extractFields('আমি তিন হাজার শোষো টাকা পাঠিয়ে দিলাম।', { now: NOW, lang: 'bn-IN' }).amount?.value).toBe(3600);
   });
 });
+
+describe('dev set 7, in-page spellings (round 89)', () => {
+  const e = (t: string, lang: 'ta-IN' | 'bn-IN') => extractFields(t, { now: NOW, lang });
+  it('a misheard first 9 (உண்பது, নেক) before nine more digits is a mobile number', () => {
+    expect(e('உண்பது நான்கு ஐந்து ஆறு ஒன்று இரண்டு மூன்று பூஷ்யம் ஏழு எட்டு நம்பர் இருந்து கால் பண்ணார்', 'ta-IN').suspectPhone?.value).toBe('9456123078');
+    expect(e('একজন নেক চার পাচ ছয় এক দুই-তিন সূন্য সাত আট থেকে ফোন করে', 'bn-IN').suspectPhone?.value).toBe('9456123078');
+    expect(e('நான் உண்பது சாப்பாடு', 'ta-IN').suspectPhone).toBeUndefined();
+  });
+  it('দূষ্য (200) glued to টাকা, ஓடிப் கேட் (OTP asked), ஹெல்ப் நம்பர் (help number)', () => {
+    expect(e('আমি ফোন পেদিয়ে সাত হাজার দূষ্যটাকা পাঠিয়ে দিলাম।', 'bn-IN').amount?.value).toBe(7200);
+    expect(e('ஒரு டெலிவரி ஆள் பார்சலுக்கு ஓடிப் கேட்டார்', 'ta-IN').scamType?.value).toBe('otp_shared');
+    expect(e('அவன் ஓடிப்போயிட்டான்', 'ta-IN').scamType).toBeUndefined();
+    expect(e('கரண் பில் கட்டர் ஹெல்ப் நம்பருக்கு கால் பண்ணேன்', 'ta-IN').scamType?.value).toBe('fake_customer_care');
+  });
+});

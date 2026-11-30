@@ -14,7 +14,7 @@ add(0, 'शून्य', 'shunya', 'shoony', 'shoonya', 'shuny', 'zero', 'ज�
 add(2, 'टू'); // not वन ("forest") or सेवन ("intake"): ordinary Hindi words add(3, 'थ्री'); add(4, 'फोर'); add(5, 'फाइव', 'फ़ाइव'); add(6, 'सिक्स'); add(8, 'एट', 'ऐट'); add(9, 'नाइन'); add(10, 'टेन');
 add(20, 'ट्वेंटी', 'ट्वेन्टी'); add(30, 'थर्टी'); add(40, 'फोर्टी'); add(50, 'फिफ्टी'); add(60, 'सिक्सटी'); add(70, 'सेवेंटी'); add(80, 'एटी', 'ऐटी'); add(90, 'नाइंटी');
 // zero in ta / te / kn (was missing), and "zero" said in English in every script (phone and UTR read-outs)
-add(0, 'பூஜ்ஜியம்', 'பூச்சியம்', 'பூச்சிய', 'பூஜ்யம்', 'பூஜியம்', 'சைபர்', 'ஜீரோ', 'సున్నా', 'సున్న', 'జీరో', 'ಸೊನ್ನೆ', 'ಶೂನ್ಯ', 'ಜೀರೋ', 'জিরো');
+add(0, 'பூஜ்ஜியம்', 'பூச்சியம்', 'பூச்சிய', 'பூஜ்யம்', 'பூஷ்யம்', 'பூஜியம்', 'சைபர்', 'ஜீரோ', 'సున్నా', 'సున్న', 'జీరో', 'ಸೊನ್ನೆ', 'ಶೂನ್ಯ', 'ಜೀರೋ', 'জিরো');
 add(1, 'एक', 'ek', 'one');
 add(2, 'दो', 'दोन', 'do', 'don', 'two');
 add(3, 'तीन', 'teen', 'tin', 'three');
@@ -81,7 +81,7 @@ add(2, 'দুই', 'দু');
 add(3, 'তিন');
 add(4, 'চার');
 add(5, 'পাঁচ', 'পাচ'); // পাচ: common spelling without chandrabindu
-add(0, 'শূন্য', 'শুন্য', 'শুন্ন', 'সুন্ন'); // Bengali zero (was missing)
+add(0, 'শূন্য', 'শুন্য', 'শুন্ন', 'সুন্ন', 'সূন্য', 'সূর্ণ'); // Bengali zero (was missing)
 add(6, 'ছয়', 'ছয়', 'ছ');
 add(7, 'সাত');
 add(8, 'আট');
@@ -124,7 +124,7 @@ add(99, 'নিরানব্বই', 'নিরানবই', 'নিরান
 add(1.5, 'দেড়', 'দেড়', 'দেড');
 add(2.5, 'আড়াই', 'আড়াই', 'আরাই'); // আরাই: ASR
 add(900, 'নশো', 'ন’শো', 'নসো', 'নৈশ্য', 'নৈশো', 'নয়শো', 'নৌস্ব', 'নৌশো', 'নোস্য', 'নোষণ');
-add(200, 'দূষো', 'দুষো', 'দুশ্য', 'দুশো', 'দূশ', 'দুশ');
+add(200, 'দূষো', 'দুষো', 'দূষ্য', 'দুশ্য', 'দুশো', 'দূশ', 'দুশ');
 
 // Telugu
 add(1, 'ఒకటి', 'ఒక', 'ఒంటి'); // ఒంటి: 'one' as in ఒంటి గంట
@@ -496,7 +496,7 @@ function shortMultiplier(raw: string): Part[] | undefined {
 }
 
 /** Words that are digits only inside a digit read-out (alone they are ordinary words: ಆಯದು = ಆಯಿತು "happened"). */
-const READOUT_ONLY: Record<string, number> = Object.fromEntries(Object.entries({ 'ಆಯದು': 5, 'ಆಯಿದು': 5, 'ஒன்பத்தி': 9 }).map(([w, v]) => [w.normalize('NFC'), v]));
+const READOUT_ONLY: Record<string, number> = Object.fromEntries(Object.entries({ 'ಆಯದು': 5, 'ಆಯಿದು': 5, 'ஒன்பத்தி': 9, 'உண்பது': 9, 'নেক': 9 }).map(([w, v]) => [w.normalize('NFC'), v]));
 
 /**
  * One digit (0-9) of a number read out word by word ("ನಾಲ್ಕು ಸೊನ್ನೆ ಮೂರು…", "चार पाच सहा साथ…").

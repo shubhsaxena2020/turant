@@ -626,10 +626,10 @@ const SCAM_RULES: [ScamType, string[]][] = [
   ['sextortion', ['sextortion', 'nude', 'naked', 'video call record', 'video call aala record', 'video call par record', 'record karke dhamki', 'वीडियो कॉल पर रिकॉर्ड', 'वीडियो कॉल रिकॉर्ड', 'रिकॉर्ड करके धमकी', 'வீடியோ கால் ரெக்கார்ட்', 'மிரட்டுறாங்க', 'மிரட்டுகிறார்கள்', 'blackmail', 'blackmailing', 'blackmailed', 'బ్లాక్ మెయిల్', 'ಬ್ಲ್ಯಾಕ್ ಮೇಲ್', 'ಬ್ಲ್ಯಾಕ್ಮಿಲ್', 'ব্ল্যাকমিল', 'ব্ল্যাকমেইন', 'ब्लाकमेल', 'ಬ್ಲಾಕ್ ಮೇಲ್', 'ಬ್ಲಾಕ್‌ಮೇಲ್', 'viral kar', 'obscene', 'अश्लील', 'ब्लैकमेल', 'न्यूड', 'ব্ল্যাকমেইল', 'மிரட்டல்', 'బ్లాక్‌మెయిల్', 'బ్లాక్ మేల్', 'ब्लॅकमेल', 'ಬ್ಲ್ಯಾಕ್‌ಮೇಲ್']],
   ['investment_task', ['investment', 'invest', 'trading', 'stock tip', 'crypto', 'bitcoin', 'task', 'tasks', 'part time job', 'part-time job', 'पार्ट टाइम', 'ಪಾರ್ಟೈಮ್', 'পার্ট টাইম', 'பார்ட் டைம்', 'పార్ట్ టైమ్', 'ಪಾರ್ಟ್ ಟೈಮ್', 'work from home', 'youtube like', 'video like', 'videos like', 'liking video', 'liking videos', 'like videos', 'वीडियो लाइक', 'ভিডিও লাইক', 'వీడియోలు లైక్', 'వీడియో లైక్', 'ವಿಡಿಯೋ ಲೈಕ್', 'வீடியோ லைக்', 'like karne', 'rating task', 'telegram', 'paisa double', 'double ho', 'high return', 'निवेश', 'टास्क', 'ट्रेडिंग', 'टेलीग्राम', 'इन्वेस्ट', 'डबल हो', 'दुप्पट', 'दुपट', 'गुंतवणु', 'বিনিয়োগ', 'ইনভেস্ট', 'ডাবল', 'টেলিগ্রাম', 'টাস্ক', 'முதலீடு', 'இன்வெஸ்ட்', 'டெலிகிராம்', 'டாஸ்க்', 'పెట్టుబడి', 'పిటుబడి', 'ఇన్వెస్ట్', 'టెలిగ్రామ్', 'టాస్క్', 'गुंतवणूक', 'ಹೂಡಿಕೆ', 'ಇನ್ವೆಸ್ಟ್', 'ಟೆಲಿಗ್ರಾಮ್', 'ಟೆಲಿಗ್ರಾಂ', 'ಟಾಸ್ಕ್']],
   ['qr_scan', ['qr', 'qr code', 'scan', 'scanner', 'scanned', 'क्यूआर', 'स्कैन', 'স্ক্যান', 'কিউআর', 'ஸ்கேன்', 'స్కాన్', 'క్యువార', 'క్యూఆర్', 'स्कॅन', 'ಸ್ಕ್ಯಾನ್']],
-  ['fake_customer_care', ['customer care', 'customer ke number', 'customer service', 'customer support', 'ক্ষস্টমার', 'కస్టమర్ కి కాల్', 'ಕಸ್ತಮ', 'ಕಸ್ತಾನಕ್ಕೆ', 'கஷ்டமா கேக்', 'கஷ்மா கேக்', 'கஸ்டமர் கே', 'customer kela phone', 'helpline number', 'हेल्पलाइन नंबर', 'হেল্পলাইন নম্বর', 'হেলপ লাইন নম্বর', 'হেল্প লাইন নম্বর', 'ஹெல்ப்லைன் நம்பர', 'హెల్ప్‌లైన్ నంబర్', 'హెల్ప్లైన్ నంబర్', 'హెల్ప్‌లైన్ నెంబర్', 'హెల్ప్లైన్ నెంబర్', 'ಹೆಲ್ಪ್‌ಲೈನ್ ನಂಬರ', 'ಹೆಲ್ಪ್ಲೈನ್ ನಂಬರ', 'care number', 'anydesk', 'any desk', 'anydisk', 'any disk', 'एनीडेस्क', 'एनी डेस्क', 'एनीडिस्क', 'teamviewer', 'screen share', 'quick support', 'कस्टमर केयर', 'कस्टमर केअर', 'कस्टमर केर', 'কাস্টমার কেয়ার', 'কাস্টমার্কে', 'கஸ்டமர் கேர்', 'కస్టమర్ కేర్', 'ಕಸ್ಟಮರ್ ಕೇರ್']],
+  ['fake_customer_care', ['customer care', 'customer ke number', 'customer service', 'customer support', 'ক্ষস্টমার', 'కస్టమర్ కి కాల్', 'ಕಸ್ತಮ', 'ಕಸ್ತಾನಕ್ಕೆ', 'கஷ்டமா கேக்', 'கஷ்மா கேக்', 'கஸ்டமர் கே', 'customer kela phone', 'helpline number', 'हेल्पलाइन नंबर', 'হেল্পলাইন নম্বর', 'হেলপ লাইন নম্বর', 'হেল্প লাইন নম্বর', 'ஹெல்ப்லைன் நம்பர', 'ஹெல்ப் நம்பர', 'హెల్ప్‌లైన్ నంబర్', 'హెల్ప్లైన్ నంబర్', 'హెల్ప్‌లైన్ నెంబర్', 'హెల్ప్లైన్ నెంబర్', 'ಹೆಲ್ಪ್‌ಲೈನ್ ನಂಬರ', 'ಹೆಲ್ಪ್ಲೈನ್ ನಂಬರ', 'care number', 'anydesk', 'any desk', 'anydisk', 'any disk', 'एनीडेस्क', 'एनी डेस्क', 'एनीडिस्क', 'teamviewer', 'screen share', 'quick support', 'कस्टमर केयर', 'कस्टमर केअर', 'कस्टमर केर', 'কাস্টমার কেয়ার', 'কাস্টমার্কে', 'கஸ்டமர் கேர்', 'కస్టమర్ కేర్', 'ಕಸ್ಟಮರ್ ಕೇರ್']],
   ['fake_kyc', ['kyc', 'केवाईसी', 'केवायसी', 'কেওয়াইসি', 'কেওয়াইসি', 'கேஒய்சி', 'கேவாயசி', 'கேவைசி', 'కేవైసీ', 'ಕೆವೈಸಿ', 'ಕೈಕ ಅಪ್', 'ಕೈಕ್ಕ', 'pan card update', 'pan update', 'প্যান কার্ড', 'প্যানকার্ড', 'பான் கார்டு', 'பான் கார்', 'பான்கார்ட', 'పాన్ కార్డు', 'ಪ್ಯಾನ್ ಕಾರ್ಡ್', 'ಪ್ಯಾನ್ ಕಾರ್', 'ಖಾತೆ ಬ್ಲಾಕ್', 'பிளாக் ஆயிடும்', 'அக்கவுண்ட் பிளாக்', 'అకౌంట్ బ్లాక్', 'ಅಕೌಂಟ್ ಬ್ಲಾಕ್', 'aadhaar update', 'aadhar update', 'account block', 'account band', 'account will be blocked', 'khata band', 'bank se call', 'bank se phone', 'bank wala', 'bank manager', 'bank official', 'bank se bol', 'बैंक से कॉल', 'बैंक से फोन', 'खाता बंद', 'केवाई सी', 'केवाय सी', 'केवा ऐसी', 'केवाऐसी', 'के वाईसी', 'के वाइसी', 'ಕೇವ ಆಯಸಿ', 'ಕೆವಾಯಸಿ', 'ಕೆವಾಯಿಸಿ', 'के वायसी', 'ke vaayisi', 'kevaah aisi', 'kewa aisi', 'keva aisi', 'kvc', 'kvic', 'vc update', 'vaisi update', 'vaah si update', 'vah si update', 'wah si update', 'అప్ డేట్ చేయమని', 'అప్‌డేట్ చేయమని', 'అప్ డేట్ అని', 'అప్‌డేట్ అని', 'kik update', 'kick update', 'కెవాయసి', 'కేవాయసి', 'కేవ ఆయసి', 'के yc', 'yc अपडेट', 'yc update', 'पैन कार्ड', 'पॅन कार्ड', 'pan card', 'अकाउंट ब्लॉक', 'बैंक वाले', 'প্যান কার্ড', 'பான் கார்டு', 'పాన్ కార్డ్', 'ಪ್ಯಾನ್ ಕಾರ್ಡ್']],
   ['wrong_transfer', ['galti se', 'chukun', 'chukoon', 'चुकून', 'தவறுதலா', 'தவறுதலாக', 'galati se', 'by mistake', 'mistakenly', 'wrong transfer', 'wrongly sent', 'refund', 'paise wapas', 'paisa wapas', 'wapas bhej', 'vaapas bhej', 'తిరిగి పంప', 'ವಾಪಸ್ ಕಳಿಸ', 'ফেরত পাঠ', 'திருப்பி அனுப்ப', 'return the money', 'गलती से', 'वापस भेज', 'रिफंड', 'ভুল করে', 'রিফান্ড', 'தவறுதலாக', 'தவர்தலா', 'పొరపాటున', 'चुकून', 'ತಪ್ಪಾಗಿ']],
-  ['otp_shared', ['otp', 'ஓடிப்பு', 'ஓடிவு', 'ओटीपी', 'ওটিপি', 'অটিপি', 'ஓடிபி', 'ஓட்டிப்', 'ஓட்டிபி', 'ఓటీపీ', 'ఓటి పీ', 'ಒಟಿಪಿ', 'ಒಟ್ಟಿಪಿ', 'code bataya', 'code bata diya', 'pin bataya', 'pin bata diya']],
+  ['otp_shared', ['otp', 'ஓடிப்பு', 'ஓடிவு', 'ओटीपी', 'ওটিপি', 'অটিপি', 'ஓடிபி', 'ஓட்டிப்', 'ஓடிப் கேட்', 'ஓட்டிபி', 'ఓటీపీ', 'ఓటి పీ', 'ಒಟಿಪಿ', 'ಒಟ್ಟಿಪಿ', 'code bataya', 'code bata diya', 'pin bataya', 'pin bata diya']],
 ];
 
 const VIDEO_CALL = ['video call', 'video called', 'video calls', 'video kol', 'वीडियो कॉल', 'व्हिडिओ कॉल', 'ভিডিও কল', 'வீடியோ கால்', 'వీడియో కాల్', 'ವಿಡಿಯೋ ಕಾಲ್'];
@@ -850,8 +850,13 @@ function spokenDigitRuns(tokens: string[]): { start: number; digits: string }[] 
   // Single digits may sit inside a spoken read-out ("9, 8, 7, 6, 5, 4, 3, 2, 1 பூஜ்யம்"); such a run counts only
   // if it has a number word (all-digit runs are findNumberRuns' job). Not digit groups: "98765 ನಾಲ್ಕು 3710" mixes
   // are mostly misheard, and a wrong phone number is worse than asking.
-  const digit = (t: string | undefined, inside = true) => {
+  const digit = (t: string | undefined, inside = true): string | undefined => {
     if (t && /^\d$/.test(t)) return t;
+    // "দুই-তিন": two digit words joined by a hyphen
+    if (inside && t && /^[^\x00-\x7f]+-[^\x00-\x7f]+$/.test(t)) {
+      const ds = t.split('-').map((q) => digit(q));
+      return ds.every((q) => q !== undefined) ? ds.join('') : undefined;
+    }
     const v = readoutDigit(t, !inside);
     return v === undefined ? undefined : String(v);
   };
@@ -867,7 +872,10 @@ function spokenDigitRuns(tokens: string[]): { start: number; digits: string }[] 
       if (tokens[j] === 'ఒంటి' && /^గంటా?$/.test(tokens[j + 1] ?? '')) j++;
       else if (tokens[j] === 'ఒంటి' && /^గంటసున్నా?$/.test(tokens[j + 1] ?? '')) (d += '0'), j++;
     }
-    if (d.length >= 7 && tokens.slice(i, j).some((t) => !/^\d+$/.test(t))) out.push({ start: i, digits: d });
+    // nine digits after a loose first digit (உண்பது, নেক = 9 misheard) make a mobile number: take it as its first digit
+    const lead = d.length === 9 && i > 0 ? digit(tokens[i - 1]) : undefined;
+    if (lead !== undefined && /^[6-9]$/.test(lead)) out.push({ start: i - 1, digits: lead + d });
+    else if (d.length >= 7 && tokens.slice(i, j).some((t) => !/^\d+$/.test(t))) out.push({ start: i, digits: d });
     i = Math.max(j, i + 1);
   }
   return out;
