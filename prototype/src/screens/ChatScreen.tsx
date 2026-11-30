@@ -169,20 +169,26 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
 
       <div className="action-zone">
         {known.length ? (
-          <section className="panel mb-3 px-4 py-3" aria-label={t('chatCard')} data-testid="chat-card">
-            <p className="text-label text-muted">{t('chatCard')}</p>
-            <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-base">
-              {known.map((k) => (
-                <div key={k} className="contents" data-testid={`card-${k}`}>
-                  <dt className="text-ink/60">{t(`f_${k}` as StrKey)}</dt>
-                  <dd className="min-w-0 break-words font-medium">{displayValue(k, props.report.fields, ui.lang)}</dd>
-                </div>
-              ))}
-            </dl>
-            {missing.length ? <p className="mt-1 text-sm text-ink/60">{t('chatCardMissing', { list: missing.map((k) => t(`f_${k}` as StrKey)).join(', ') })}</p> : null}
-            <button className={`${missing.length ? 'btn-line' : 'btn-main'} mt-3`} onClick={props.onPrepare} data-testid="chat-prepare">
-              {missing.length ? t('chatCardCheck') : t('chatPrepare')}
-            </button>
+          <section className="panel mb-3 px-3 py-2" aria-label={t('chatCard')} data-testid="chat-card">
+            {/* compact: the card sits in the sticky controls, so the conversation keeps most of a phone screen */}
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-muted">{t('chatCard')}</p>
+                <p className="break-words text-base font-medium leading-snug">
+                  {known.map((k, i) => (
+                    <span key={k} data-testid={`card-${k}`}>
+                      {i ? ' · ' : ''}
+                      <span className="sr-only">{t(`f_${k}` as StrKey)}: </span>
+                      {displayValue(k, props.report.fields, ui.lang)}
+                    </span>
+                  ))}
+                </p>
+                {missing.length ? <p className="mt-0.5 text-sm text-ink/60">{t('chatCardMissing', { list: missing.map((k) => t(`f_${k}` as StrKey)).join(', ') })}</p> : null}
+              </div>
+              <button className={`${missing.length ? 'btn-line' : 'btn-main'} !w-auto shrink-0 !px-3 !py-2 text-sm`} onClick={props.onPrepare} data-testid="chat-prepare">
+                {missing.length ? t('chatCardCheck') : t('chatPrepareShort')}
+              </button>
+            </div>
           </section>
         ) : null}
         {typing ? (
