@@ -7,7 +7,7 @@ Theme: *Public infrastructure and civic services* (Build for Bharat, Scaler × W
 
 **Judges:** a short guide (talk to the agent, then sample sentences in four languages) is in [`JUDGES.md`](JUDGES.md) (PDF: [`docs/Turant-judges-guide.pdf`](docs/Turant-judges-guide.pdf)).
 
-Demo video (2:27, a real Hindi voice talking to the agent on the live app): [`demo/turant_agent_demo_landscape.mp4`](demo/turant_agent_demo_landscape.mp4). The guided flow: [`demo/turant_demo_landscape.mp4`](demo/turant_demo_landscape.mp4) (1:52).
+Demo video (2:26, a real Hindi voice talking to the agent on the live app): [`demo/turant_agent_demo_landscape.mp4`](demo/turant_agent_demo_landscape.mp4). The guided flow: [`demo/turant_demo_landscape.mp4`](demo/turant_demo_landscape.mp4) (1:52).
 
 Someone has just lost money to a UPI scam. The money can still be frozen if it is reported within the first hour or two, but reporting means a 1930 call queue or the cybercrime.gov.in form: an OTP login, a captcha, and a 200-character description with the bank, UTR, date and amount typed in English.
 

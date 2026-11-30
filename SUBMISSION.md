@@ -9,13 +9,13 @@ Deadline **Mon 30 Nov 2026, 11:59 pm**. One submission per team, final once veri
 | Theme | Public infrastructure and civic services |
 | State | (your state) |
 | 1 · Code on GitHub | https://github.com/shubhsaxena2020/turant |
-| 2 · YouTube demo | (upload **`demo/turant_agent_demo_landscape.mp4`** (2:27, the voice agent) as **Public** (the organisers' emails ask for a public YouTube link), paste the youtu.be link) |
+| 2 · YouTube demo | (upload **`demo/turant_agent_demo_landscape.mp4`** (2:26, the voice agent) as **Public** (the organisers' emails ask for a public YouTube link), paste the youtu.be link) |
 | 3 · Pitch deck (PDF) | `deck/Turant-pitch-deck.pdf` (0.4 MB, 15 pages) |
 | 4 · Live link | https://turant-voice.vercel.app |
 
 Tick all four boxes only after checking them:
 - [ ] The GitHub repo is public and starts with `docker compose up` (checked strictly on 28 Nov: fresh anonymous GitHub clone, empty build cache, exactly `docker compose up`, ready in 164 s with all three self-hosted speech models; the build also finishes with the model host down or on a throttled, flaky connection. Details in the brief at the top of `harness/JOURNAL.md`).
-- [ ] The YouTube video is **Public** (the 27 and 29 Nov emails say "public YouTube link"), and at most 3 minutes (ours is 2:27).
+- [ ] The YouTube video is **Public** (the 27 and 29 Nov emails say "public YouTube link"), and at most 3 minutes (ours is 2:26).
 - [ ] The deck is a PDF.
 - [ ] The build instructions were read and followed.
 
