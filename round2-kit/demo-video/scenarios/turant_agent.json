@@ -1,0 +1,73 @@
+{
+  "title": "Turant: a voice agent for UPI fraud",
+  "url": "https://turant-voice.vercel.app/?speech=whisper&voice=device",
+  "locale": "en-IN",
+  "voice": "en-IN-NeerjaNeural",
+  "rate": "+4%",
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "mic": "C:/Users/shubh/Projects/build-for-bharat/harness/audio/clean/hi-03__Swara__r0.wav",
+  "profile": "C:/Users/shubh/AppData/Local/Temp/claude/ee2e1b5288c671d2/5d9ea911-a717-4d1d-aa93-82b7916fc108/scratchpad/demo-profile",
+  "background": "0xFFFFEB",
+  "titleColor": "0x1A1A1A",
+  "frameColor": "0x1A1A1A",
+  "init": ["localStorage.setItem('turant.lang','hi-IN'); for (const k of Object.keys(localStorage)) if (k.startsWith('turant.report')) localStorage.removeItem(k);"],
+  "steps": [
+    {
+      "say": "When a UPI scam takes someone's money, the first hour decides whether it can still be frozen. But reporting means a phone queue, or a long English form with a twelve-digit transaction number.",
+      "do": [{ "waitFor": "testid:chat", "timeout": 30000 }]
+    },
+    {
+      "say": "Turant is a voice agent you can simply talk to, like a helper on a call. Ask it anything. Here, the fraud helpline.",
+      "do": [
+        { "click": "text:Type instead" },
+        { "fill": ["testid:chat-typed", "What is the cyber fraud helpline number?"] },
+        { "click": "testid:chat-send" },
+        { "waitFor": "[data-testid=\"chat-you\"] ~ [data-testid=\"chat-turant\"]", "timeout": 60000 }
+      ]
+    },
+    {
+      "say": "It answers in a sentence or two, and looks things up on the web when it needs to. This caller speaks Hindi. She taps, and tells it what happened.",
+      "do": [{ "wait": 300 }]
+    },
+    {
+      "say": "",
+      "do": [{ "click": "testid:chat-mic" }],
+      "clip": {
+        "file": "C:/Users/shubh/Projects/build-for-bharat/harness/audio/clean/hi-03__Swara__r0.wav",
+        "delayMs": 600,
+        "caption": "Caller, in Hindi: \"Yesterday at 7 pm a customer care call came, he made me download AnyDesk, and took two lakh rupees from my HDFC account.\"",
+        "captionMs": 12000
+      },
+      "minMs": 13500,
+      "padMs": 200
+    },
+    {
+      "say": "Her voice becomes words on the phone itself. The agent replies in Hindi, like a person would: call 1930 now, and block the bank account. And as she talks, her complaint fills itself in.",
+      "do": [{ "waitFor": "testid:chat-card", "timeout": 150000 }, { "wait": 1500 }]
+    },
+    {
+      "say": "No fixed list of questions. It asks only for what is missing, in its own words, and reads the details back. Two lakh rupees, HDFC, yesterday at seven, fake customer care. She says yes, that's right.",
+      "do": [
+        { "fill": ["testid:chat-typed", "हाँ, सब सही है।"] },
+        { "click": "testid:chat-send" },
+        { "waitFor": "testid:all-right", "timeout": 90000 }
+      ]
+    },
+    {
+      "say": "The agent opens her complaint by itself. One read-back screen, where anything can still be changed.",
+      "do": [{ "wait": 600 }]
+    },
+    {
+      "say": "Then what to do next: call 1930, with exactly what to say on the call.",
+      "do": [{ "click": "testid:all-right" }, { "wait": 1500 }]
+    },
+    {
+      "say": "And the complete written complaint, in the order the cyber crime portal asks for it, ready to paste.",
+      "do": [{ "click": "testid:see-written" }, { "wait": 1500 }, { "scroll": 500 }]
+    },
+    {
+      "say": "It never asks for an OTP or PIN, never moves money, and keeps your details out of web searches. If the AI cannot be reached, the same app falls back to guided questions that run fully on the phone. Turant: try it at turant voice dot vercel dot app.",
+      "do": [{ "scroll": -2000 }, { "wait": 600 }]
+    }
+  ]
+}

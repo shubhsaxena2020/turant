@@ -6,11 +6,10 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
 
 **Report a UPI fraud by voice, in the golden hour.**
 
-- A fraud victim says what happened, in their own words and language.
-- Turant turns it into a complete complaint, a 1930 call script and a bank message, in minutes.
-- Hindi, English/Hinglish, Bengali, Tamil, Telugu, Marathi and Kannada.
-- Runs on the phone. No account: the complaint is written on the device and stays there unless the user copies or shares it.
-- New: **Talk to Turant**, a two-way spoken conversation (Claude + web search) that teaches about scams and feeds the complaint; optional, server-side, clearly labelled.
+- A fraud victim simply talks to Turant, a **voice agent**, like a helper on a call, in their own words and language.
+- It tells them what to do first, fills in the complaint as they talk, asks only for what is missing, and hands over a complete complaint, a 1930 call script and a bank message, in minutes.
+- Hindi, English/Hinglish, Bengali, Tamil, Telugu, Marathi and Kannada. It also answers everyday questions and searches the web.
+- The complaint is written on the device by rules, never by the AI. No account. If the AI is unreachable, a **guided flow that runs fully on the phone** takes over.
 - Live: https://turant-voice.vercel.app
 
 ## Slide 2: The problem
@@ -34,11 +33,13 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
 
 ## Slide 4: The solution in one flow
 
-1. **Speak.** Tap once and say what happened, in any of 7 languages, mixed with English if you like.
-2. **Understood.** Turant picks out amount, time, scam type, bank, payment app, UTR, and the fraudster's UPI ID, phone or account.
-3. **One question at a time** for what is missing. Answer by voice, typing or tapping.
-4. **Read-back:** "Is this right?" Fix anything by voice.
+1. **Talk.** Tap once and talk to the agent, in any of 7 languages, mixed with English if you like. It answers out loud in a sentence or two (call 1930 now, block the card or UPI) and listens again; tap to cut in.
+2. **The complaint fills itself in.** A live card shows the amount, time, scam type, bank, payment app, UTR, and the fraudster's UPI ID, phone or account as they come up.
+3. **No fixed script.** The agent asks only for what is missing, one thing at a time, in its own words, and follows the person if they ask about something else.
+4. **Read-back by voice:** "I have noted ₹5,000 from SBI, an hour ago, a fake KYC call. Anything to correct?" Say "yes" and it opens the complaint; change anything by tapping.
 5. **Ready to act:** a script for the 1930 operator; the complaint text in the portal's order, over 200 characters and free of the characters it rejects; a message for the bank; a checklist.
+
+**Fallback:** with no AI (no keys, offline, server down, the Docker build), the same app opens on a guided flow that runs fully on the phone: it listens, asks one short question at a time and writes the same complaint.
 
 ## Slide 5: A worked example
 
@@ -50,14 +51,14 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
 - Scam type: fake customer care (portal category: Fraud Call / Vishing)
 - Bank: ICICI Bank
 
-**Then asks, one at a time:** "Please read the 12-digit UTR number from the bank SMS." Then the payment app, and the fraudster's phone or UPI ID if known.
+**Then asks, in its own words:** for the 12-digit UTR from the bank SMS, then the payment app, and the fraudster's phone or UPI ID if known; it reads everything back and opens the complaint when the user agrees.
 
 **Hands over:** four lines to say on the 1930 call, the portal text, the bank message and the checklist. A detail the user cannot find is marked "Not known", never guessed.
 
 ## Slide 6: Why voice, and why on the device
 
 - **Voice:** in a panic, people can talk but cannot fill forms. Speaking removes the English barrier and the typing barrier when speed matters most.
-- **No server for the complaint:** extraction, questions and outputs run in the page. No login, no database of victims. (The optional conversation mode talks to our AI server and says so on screen; it never writes the complaint's facts.)
+- **No server for the complaint:** extraction and the written outputs run in the page. No login, no database of victims. The agent's conversation goes to our AI server and the screen says so; the agent never types a value into the complaint (see slide 7).
 - **Offline after first load:** an installable web app (PWA). If the network drops, the report stays on the phone.
 - **No install:** opens from a link, SMS or QR code.
 - **Privacy, stated honestly:** the browser's own speech recognition (Chrome, Edge) may process audio on the browser maker's servers. Turant's Whisper fallback runs inside the page and uploads no audio.
@@ -68,8 +69,8 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
   - The browser's speech recognition shows live words.
   - Turant also records the audio. If the browser returns nothing, one misheard word, or stops early (all seen on Chrome for Windows), Whisper transcribes it in the page via transformers.js and ONNX Runtime Web. For Hindi, English and Marathi it uses Oriserve's Hindi2Hinglish Whisper, which writes clean Hinglish; Bengali, Telugu, Kannada and Tamil use Indian-language fine-tunes (a Bangla whisper-small; IIT Madras IndicWhisper). About 100 MB (Bengali and Tamil about 290 MB), downloaded once, then cached; a 12-second story takes about 8 seconds.
   - Turant's own voice detection decides when the person has finished.
-- **Rules, not an LLM:** the rules read numbers, dates, banks and IDs in 7 languages, including recogniser slips ("to lock rupees" = ₹2,00,000; "9 बजकर 30 मिनट" = 9:30; a UTR read digit by digit). On the same transcripts an LLM invented times and scam types: 16.5% fully correct, against 43.5% for the rules then.
-- **Talk to Turant (optional):** Claude through our server answers out loud, teaches, searches the web, and declines homework, essays and code. Guards: fixed instructions, search results treated as data, any reply asking for an OTP / PIN replaced, rate limits; 27 of 27 attack and safety cases pass, plus 7 of 7 HTTP checks. Voice: natural Indian neural voices in 7 languages, phone voice as fallback.
+- **The AI talks; the rules write.** The rules read numbers, dates, banks and IDs in 7 languages, including recogniser slips ("to lock rupees" = ₹2,00,000; "9 बजकर 30 मिनट" = 9:30; a UTR read digit by digit). On the same transcripts an LLM extracting by itself invented times and scam types: 16.5% fully correct, against 43.5% for the rules then. So field values come only from the rules: reading the person's words, and reading the agent's one-sentence English restatement of them.
+- **The agent:** Claude through our server, with three tools: web search, `note_report` (the restatement above) and `prepare_complaint` (opens the review screen once the person agrees). Guards: fixed instructions, search results and report fields treated as data, any reply asking for an OTP / PIN replaced (and its notes and actions dropped), personal details stripped from search queries, rate limits. Red team: 33 of 33 attack and safety cases pass, 6 of them on the report tools (an OTP is never noted, a poisoned search cannot fill the report or open it), plus 7 of 7 HTTP checks. Agent eval: 8 scripted multi-turn callers in 6 languages, 8 of 8 end with the right fields, no secret asked. Voice: natural Indian neural voices in 7 languages, phone voice as fallback.
 - **Asking beats guessing:** a wrong amount on a police complaint is worse than a missing one. A spoken "₹5" is offered back as "₹5,000?". Unclear values are asked again.
 
 ## Slide 8: Measured quality
@@ -86,7 +87,7 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
 - **Honest headline:** about 6 to 7 in 10 brand-new spoken reports are fully correct (blind sets: 63.9% and 68%; unseen speakers 62.7% on large-v3). The app asks for what it could not read.
 - **By language** (large-v3, clean): Hindi 98%, English 91%, Marathi 73%, Tamil 66%, Telugu 61%, Kannada 46%, Bengali 44%.
 - **About 92% of remaining errors** are the recogniser losing words, not the parsing.
-- **Fuzz:** millions of generated amounts and times parse 100%; with one slip per number, 99.6-100%. 689 automated tests.
+- **Fuzz:** millions of generated amounts and times parse 100%; with one slip per number, 99.6-100%. 696 automated tests.
 - **What ships in the page, measured on the same clips:** Hindi 90.0% fully correct (stock whisper-base: 13.8%), English 75.8%, Marathi 53.8% (40.0% on a voice never tuned on); on the blind set (new sentences) Hindi 91.7%, English 61.1%, Marathi 45.8%. Hindi in noise: 85.0% at 15 dB, 55.0% at 5 dB. Indian-language Whisper fine-tunes in the page (stock whisper-base: 2.5-6.3%): Telugu 68.8%, Kannada 50.0%, Tamil 50.0%, Bengali 37.5%.
 - **Second blind set** (42 new cases, scored only in aggregate): large-v3 68% fully correct, 73% with unseen speakers; the in-page models 71% (69% with unseen speakers).
 <!-- blind3 -->
@@ -116,7 +117,7 @@ Build for Bharat 2026 (Scaler x Wispr Flow), Round 2. Theme: Public infrastructu
 | Hugging Face model hosting (Hinglish and Bengali models) | Free | Outage or policy change | Serve them from our own host, as we already do for Telugu, Kannada and Tamil |
 | Static hosting and two small functions (Vercel) | Near zero | Pricing changes | Any host or our Docker image; the report flow is static and works offline |
 | Neural voices (Microsoft's read-aloud voices, through `/api/tts`) | Free | An unofficial endpoint; could be limited or withdrawn | The phone's own voice, automatically |
-| Talk to Turant only: Claude (Anthropic) through our AI gateway, web search (DuckDuckGo / Bing) | Our existing subscription; grows with use | Needs our server up; cost per conversation at scale | Optional: the report flow never uses it, and the link hides itself when the server is off; any OpenAI-compatible model can replace it |
+| The agent: Claude (Anthropic) through our AI gateway, web search (DuckDuckGo / Bing) | Our existing subscription; grows with use | Needs our server up; cost per conversation at scale; 2-5 s per reply | The app opens on the guided flow, which needs no server, whenever the agent does not answer; any OpenAI-compatible model can replace it |
 
 **Planned Indian-language ASR** for Bengali, Kannada, Tamil and Telugu: Bhashini (MeitY, 23 voice languages per its Mar 2026 announcement; we will check each language), AI4Bharat IndicConformer (open models), or Sarvam (commercial). All plug in behind the same interface. If one gets costly, we switch, or fall back to the free path.
 
@@ -143,7 +144,7 @@ Turant keeps no server data, so we will measure with an opt-in anonymous count (
 ## Slide 12: Sustainability
 
 - **Free for citizens, always.**
-- **Near-zero running cost:** speech and understanding run on the user's phone, so one more user costs almost nothing. The report flow is static files. The optional Talk to Turant uses a paid model, so at scale it would be capped per user or funded by the partner.
+- **Near-zero running cost:** speech and understanding run on the user's phone, so one more user costs almost nothing. The report flow is static files. The agent uses a paid model, so at scale it would be capped per user or funded by the partner, with the free guided flow always available.
 - **Funding to pursue:** a state police or I4C pilot; bank CSR or fraud-prevention budgets; a white-label version for banks, routed to their own fraud desk.
 - **Reuse:** the engine is also a voice kit, where one config file makes a new form-filling voice app (examples in the repo: khata ledger, health intake, civic grievance).
 

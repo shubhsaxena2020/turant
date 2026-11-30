@@ -5,27 +5,32 @@ Theme: *Public infrastructure and civic services* (Build for Bharat, Scaler × W
 
 ![Turant, left to right: tell what happened → it listens and writes → one read-back screen → call 1930 with a script → the complaint for cybercrime.gov.in](docs/img/flow.png)
 
-**Judges:** a one-page guide with sample sentences in four languages is in [`JUDGES.md`](JUDGES.md) (PDF: [`docs/Turant-judges-guide.pdf`](docs/Turant-judges-guide.pdf)).
+**Judges:** a short guide (talk to the agent, then sample sentences in four languages) is in [`JUDGES.md`](JUDGES.md) (PDF: [`docs/Turant-judges-guide.pdf`](docs/Turant-judges-guide.pdf)).
 
 Demo video (1:52, a real Hindi voice going through the live app): [`demo/turant_demo_landscape.mp4`](demo/turant_demo_landscape.mp4)
 
 Someone has just lost money to a UPI scam. The money can still be frozen if it is reported within the first hour or two, but reporting means a 1930 call queue or the cybercrime.gov.in form: an OTP login, a captcha, and a 200-character description with the bank, UTR, date and amount typed in English.
 
-Turant turns that into a conversation. You tap once and say what happened in your own words, for example: *"Someone called from customer care, made me install AnyDesk, and two lakh rupees went from my ICICI account yesterday at 7 pm."* Turant then:
+Turant turns that into a conversation with a voice agent, like a helper on a call. You tap once and talk in your own words, for example: *"Someone called from customer care, made me install AnyDesk, and two lakh rupees went from my ICICI account yesterday at 7 pm."* Turant then:
 
-1. **Writes the complaint while you talk.** It picks out the amount, time, type of scam, bank, payment app, UTR and the fraudster's UPI ID, phone or account number.
-2. **Asks only for what is missing,** one short question at a time ("Please read the 12-digit UTR number from the bank SMS"). Each answer is spoken, or typed or tapped if you prefer.
-3. **Reads it back** ("Is this right?") so you can change anything by voice.
-4. **Hands you what to do next:** a script to read to the 1930 operator, the complaint text in the order the cybercrime.gov.in portal asks for it, a message for your bank, and a checklist.
+1. **Answers like a person would,** out loud and in your language: what to do first (call 1930, block the card or UPI), in a sentence or two, then listens again. Tap while it speaks to cut in.
+2. **Writes the complaint while you talk.** A live card fills in the amount, time, type of scam, bank, payment app, UTR and the fraudster's UPI ID, phone or account number.
+3. **Asks only for what is missing,** in its own words, one thing at a time, never from a fixed list; it follows you if you ask about something else.
+4. **Reads it back** ("I have noted ₹2,00,000 from ICICI, yesterday at 7 pm, fake customer care. Anything to correct?"). When you say yes, it opens the complaint; anything can still be changed by tapping.
+5. **Hands you what to do next:** a script to read to the 1930 operator, the complaint text in the order the cybercrime.gov.in portal asks for it, a message for your bank, and a checklist.
+
+It is also an everyday assistant: ask it about a scam, a bank rule or anything current, and it searches the web and answers briefly. It declines homework, essays and code, never asks for an OTP or PIN, and cannot move money.
+
+**When the agent is not reachable** (no keys, offline, the server down, and always in the Docker build), Turant opens on the **guided flow** instead, which runs fully on the phone: it listens, picks out the same details with the same rules, asks one short question at a time for what is missing ("Please read the 12-digit UTR number from the bank SMS"), reads it back and writes the same complaint. The guided flow is also one tap away from the agent ("Step-by-step questions instead"), and `?mode=guided` opens it directly.
 
 No account, and the complaint never leaves the device unless you copy or share it. The complaint itself is written on the device by rules, not by an AI model. One caveat on audio: when the browser's built-in speech recognition is used (Chrome / Edge), the browser maker may process the audio on its servers. The in-page Whisper fallback keeps audio on the device.
 
-**Talk to Turant (new, optional).** A second mode for a two-way spoken conversation: ask anything about scams and staying safe ("how does the QR code scam work?", "is this call real?"), and Turant answers out loud and listens again, like a phone call. It runs on an AI model (Claude) on our server, can search the web for current scams and rules, and declines homework, essays and code. Anything you say about your own fraud is also written into the complaint, so **Prepare my complaint** starts from it. In this mode your words go to that server; the screen says so. The mode is offered only while the server answers. Otherwise, and in the Docker build, the report flow works exactly as before. Turant's spoken voice is now a natural Indian neural voice in all 7 languages, with the phone's own voice as the fallback.
+**The agent** runs on an AI model (Claude) on our server, with three tools: web search, `note_report` (it restates what you said about your own loss as one English sentence, which the app's own rules then read into the card) and `prepare_complaint` (opens the review screen once you agree). While you talk to the agent, your words go to that server; the screen says so. Turant's spoken voice is a natural Indian neural voice in all 7 languages, with the phone's own voice as the fallback.
 
 ## Try it in one minute
 
-- **No microphone?** Tap **"No mic? See a sample"** to watch a recorded story go through the same pipeline as real speech.
-- **With a microphone:** tap **"Tap to speak"**, tell a short fraud story, then stop talking (or tap the black bar).
+- **Talk to the agent:** open the live link, tap the microphone and just talk: *"What is the cyber fraud helpline?"*, then *"Someone took 5000 rupees from my SBI account an hour ago with a fake KYC call"*, then *"yes, that's right"*. Or tap **Type instead**.
+- **The guided flow:** open https://turant-voice.vercel.app/?mode=guided (or run the Docker build), tap **"Tap to speak"**, tell a short fraud story, then stop talking (or tap the black bar). No microphone? Tap **"No mic? See a sample"** to watch a recorded story go through the same pipeline as real speech.
 - **Browsers:** Chrome or Edge on a laptop or Android phone. The microphone needs HTTPS or `localhost`.
 
 ## Why voice, and why now
@@ -50,14 +55,16 @@ microphone ──► browser speech recognition (Chrome / Edge, live words)
      └──► our own recorder + voice detection ──► Whisper in the page (transformers.js, on-device)
                                    │
                                    ▼
-             rule-based extractor (7 languages) ──► one question at a time ──► read-back ──► complaint
-                                   ▲
-"Talk to Turant" (optional):       │ what you say about your own fraud
-   your words ──► /api/chat ──► brain/server.mjs ──► Claude (+ web search) ──► reply text ──► /api/tts ──► spoken answer
-                  (site)        (team server, guards, rate limits)                          (neural voice; phone voice if it fails)
+             rule-based extractor (7 languages) ──► live report card ──► read-back ──► complaint (written by rules)
+                    ▲            ▲
+   your own words ──┘            │ the agent's note, as one English sentence ("I lost 5000 rupees from SBI…")
+Agent (home when reachable):     │
+   your words ──► /api/chat ──► brain/server.mjs ──► Claude + tools: web_search, note_report, prepare_complaint
+                  (site)        (team server, guards, rate limits)  └──► reply text ──► /api/tts ──► spoken answer
+Guided flow (fallback, fully on the phone): rules ──► one question at a time ──► read-back ──► complaint
 ```
 
-- **Two kinds of understanding, kept apart.** The complaint is always written by the rules on the device, so an AI model can never invent the amount, time or UTR that goes to the police. The conversation (Claude) only talks, teaches and searches, and is told what the complaint still needs so it can ask for it.
+- **The AI talks; the rules write.** Field values come from the app's rules extractor only: reading your own words, and reading the agent's English restatement of them. The agent cannot type a value into the complaint, and the complaint text is written by rules on the device, never by the model. What the agent noted shows on the live card and on the read-back screen for you to confirm or change, and your own edits always win over its notes. A reply that the guard blocks (for example one that asks for an OTP) records nothing and opens nothing.
 
 - **Two speech recognisers:**
   - The browser's own speech recognition gives live words when it works.
@@ -162,7 +169,7 @@ npm test                         # unit tests
 | Variable | Where | Needed for | Default |
 |---|---|---|---|
 | `TURANT_PORT` | `docker compose` (`.env` or the shell) | A different host port | `3000` |
-| `TURANT_BRAIN_URL` | Vercel project settings (`/api/chat`) | Talk to Turant: the HTTPS address of `brain/server.mjs` | unset: the conversation link stays hidden |
+| `TURANT_BRAIN_URL` | Vercel project settings (`/api/chat`) | The agent: the HTTPS address of `brain/server.mjs` | unset: the guided flow is home and the agent is not offered |
 | `TURANT_BRAIN_SECRET` | Vercel (`/api/chat`) and `brain/server.mjs` | The shared secret between them | unset: same as above |
 | `NINEROUTER_API_KEY` | `brain/server.mjs` | The API key for the OpenAI-compatible model gateway | none (required to run the brain) |
 | `NINEROUTER_URL` | `brain/server.mjs` | The gateway's base URL (any OpenAI-compatible API) | `http://127.0.0.1:20128/v1` |
@@ -171,9 +178,9 @@ npm test                         # unit tests
 
 No keys are in the repo. The neural voices (`/api/tts`) need no key.
 
-- **Talk to Turant in Docker:** not included (it needs the AI server and its key), so the Docker build shows only the report flow and uses the phone's own voice.
+- **The agent in Docker:** not included (it needs the AI server and its key), so the Docker build opens on the guided flow, which needs no server, and uses the phone's own voice.
 
-Conversation server (optional, for "Talk to Turant"): `brain/server.mjs` (Node 20+, no dependencies) talks to any OpenAI-compatible model. Start it with `TURANT_BRAIN_SECRET=… NINEROUTER_API_KEY=… node brain/server.mjs` (or `brain/start-brain.ps1`), expose it over HTTPS, and set `TURANT_BRAIN_URL` and `TURANT_BRAIN_SECRET` for the site's `/api/chat`. Tests: `node --test brain/brain.test.mjs`; live attack run: `node brain/redteam.mjs`.
+Agent server (optional): `brain/server.mjs` (Node 20+, no dependencies) talks to any OpenAI-compatible model. Start it with `TURANT_BRAIN_SECRET=… NINEROUTER_API_KEY=… node brain/server.mjs` (or `brain/start-brain.ps1`), expose it over HTTPS, and set `TURANT_BRAIN_URL` and `TURANT_BRAIN_SECRET` for the site's `/api/chat`. Tests: `node --test brain/brain.test.mjs`; live attack run: `node brain/redteam.mjs`; multi-turn agent eval: `node harness/agent_eval.mjs`.
 
 Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `harness/README.md`): `cd harness && node run_eval.mjs --name x`.
 
@@ -182,7 +189,7 @@ Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `
 | Folder | What |
 |---|---|
 | `prototype/` | **The app** (React + TypeScript + Vite PWA, works offline): extraction rules, the question flow, outputs, and the in-page Whisper fallback. |
-| `brain/` | "Talk to Turant": the conversation server (system prompt, web search tool, input and reply guards, rate limits) and its red-team script. `prototype/api/` holds the site's `/api/chat` and `/api/tts`. |
+| `brain/` | The agent: the conversation server (system prompt, tools: web search, note_report, prepare_complaint; input and reply guards, rate limits) and its red-team script. `prototype/api/` holds the site's `/api/chat` and `/api/tts`. |
 | `harness/` | Speech-to-report evaluation: corpus (280 cases), three blind sets (84 + 42 cases scored only in aggregate; a third, 42 cases, committed unscored and scored once at the end), a 40-case robustness set, 4 unseen speakers, TTS, noise, ASR, scoring (`eval_all.sh`, `unseen_report.mjs`) and the tuning journal. |
 | `round2-kit/indic-numbers/` | Shared parsers for numbers, times and banks in 7 languages, with fuzz tests. |
 | `round2-kit/voice-kit/` | The same voice engine as a reusable kit, where one config file makes a new slot-filling voice app (examples: khata ledger, health, civic grievance). |
@@ -196,7 +203,7 @@ Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `
 | Browser speech recognition (Chrome / Edge) | Live words while speaking | Free. It already fails on some machines, and the in-page Whisper takes over. |
 | Whisper via transformers.js + ONNX Runtime Web (open source); models: Oriserve Hindi2Hinglish-Swift and a Bangla whisper-small (from Hugging Face), IIT Madras IndicWhisper Telugu / Kannada / Tamil (converted, served by Turant), whisper-base; all Apache-2.0 | On-device speech recognition fallback | Free and open source; self-hosted where the app serves them. |
 | Hosting (Vercel now; any static host or the Docker image) | Serving the app, plus two small functions on Vercel (`/api/chat`, `/api/tts`) | The report flow is static files, so near-zero cost; the Docker image serves the static app only. |
-| Claude (Anthropic) through the team's AI gateway, behind `/api/chat` and `brain/` | "Talk to Turant": two-way conversation and web search (DuckDuckGo / Bing results) | Optional: the report flow never depends on it. Any OpenAI-compatible model can replace it (`BRAIN_MODEL`, `NINEROUTER_URL`). |
+| Claude (Anthropic) through the team's AI gateway, behind `/api/chat` and `brain/` | The agent: conversation, its notes for the report card, and web search (DuckDuckGo / Bing results) | If it is down or unaffordable, the app opens on the guided flow, which needs no server. Any OpenAI-compatible model can replace it (`BRAIN_MODEL`, `NINEROUTER_URL`). |
 | Microsoft neural voices (the free voices behind Edge's Read Aloud), via `/api/tts` | Turant's spoken voice in 7 Indian languages | Unofficial endpoint, so it may stop; the app then uses the phone's built-in voice. Same text is cached by the CDN. |
 | Server-grade Indian-language ASR (option: Bhashini / AI4Bharat IndicConformer / Sarvam) | Accuracy beyond the on-device models, mainly Bengali | Behind one small interface (`src/lib/speech.ts`), so the provider can be swapped without touching the screens. |
 
@@ -205,7 +212,7 @@ Re-run the speech evaluation (needs Python, edge-tts and a Whisper server; see `
 - **Speech accuracy:** about 6 in 10 brand-new spoken reports come out fully correct (blind set and unseen speakers); the app asks for the rest. Bengali is the weakest (in the page about 37%); Marathi and English drop on accented, unseen speakers. Most remaining errors are the recogniser losing words, not the parsing.
 - **Whisper fallback:** the first use downloads about 100 MB (290 MB for Bengali and Tamil). Live words appear only when the browser's own recogniser works. Every language now has an Indian-language model for the in-page fallback.
 - **Filing:** Turant prepares the complaint and the call script. Filing still happens on the official 1930 line or cybercrime.gov.in, which have no public API.
-- **Talk to Turant:** runs on the team's own machine for now (a Tailscale Funnel to `brain/server.mjs`), so it is available only while that machine is on. It is rate-limited per person and guarded against prompt injection (`node brain/redteam.mjs`: 27 attack and behaviour cases plus 7 HTTP checks, all passing on 29 Nov), but it is an AI model: it can be wrong, and the official 1930 line decides what happens next.
+- **The agent:** runs on the team's own machine for now (a Tailscale Funnel to `brain/server.mjs`), so it is available only while that machine is on; otherwise the app opens on the guided flow. It is rate-limited per person and guarded against prompt injection (`node brain/redteam.mjs`: 33 attack and behaviour cases, including 6 on its report tools, plus 7 HTTP checks, all passing on 30 Nov; `node harness/agent_eval.mjs`: 8 scripted multi-turn callers in 6 languages, 8/8 with the right report fields). But it is an AI model: it can be wrong, a reply takes 2 to 5 seconds, and the official 1930 line decides what happens next.
 - **Test speech:** our harness voices are synthetic (edge-tts). Real phone tests in each language are the next step.
 
 ## Team
