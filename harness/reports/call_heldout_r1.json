@@ -1,0 +1,280 @@
+{
+  "summary": {
+    "name": "heldout_r1",
+    "set": "heldout",
+    "url": "https://prototype-8auffmbrn-shubh-saxena-s-projects.vercel.app/?_vercel_share=…",
+    "cases": 6,
+    "passed": 3,
+    "outcomes": {
+      "correct": 3,
+      "degrade": 1,
+      "wrong": 2,
+      "total": 6
+    },
+    "toolAccuracy": "5/6",
+    "medianFirstWordMs": 1238,
+    "medianFirstWordNoToolMs": 1237,
+    "medianFirstAnswerTextMs": 4624,
+    "medianAsrMs": 2259
+  },
+  "results": [
+    {
+      "id": "h-plain",
+      "set": "heldout",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Hello, can you hear me? What do you do?",
+          "heard": "Hello, can you hear me?",
+          "asrMs": 12037,
+          "firstWordMs": 1234,
+          "firstAnswerMs": 3233,
+          "acked": true,
+          "totalMs": 3235,
+          "tools": [],
+          "reply": "Yes, I can hear you clearly. I'm Turant. Tell me what happened, or ask me anything about UPI and online safety."
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "reply": false
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "wrong",
+      "shot": "call_shots/heldout_r1_h-plain.png",
+      "log": [
+        "[turant] meter peak 0.2503 floor 0.0051 recording 48605",
+        "[turant] in-page Whisper heard: Hello, can you hear me?",
+        "[turant-call] first word ms 1234"
+      ]
+    },
+    {
+      "id": "h-web",
+      "set": "heldout",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Search the web: what has RBI announced recently about digital payment security?",
+          "heard": "Search the web, what has RBI announced recently about digital payment security?",
+          "asrMs": 2561,
+          "firstWordMs": 1238,
+          "firstAnswerMs": 6441,
+          "acked": true,
+          "totalMs": 6445,
+          "tools": [
+            "web_search"
+          ],
+          "reply": "I couldn't check online just now, so I can't tell you what RBI announced recently. What I do have is an older, well-established rule. Under RBI's 2017 rules on unauthorised transactions, if you report a third-party fraud to your bank within 3 working days, you pay nothing. If you report it in 4 to 7 working days, your loss is limited. The bank should also credit the amount back temporarily within 10 working days of your report. Would you like me to try searching again a bit later?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "fact": true,
+        "sources": false,
+        "notDegraded": false
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "degrade",
+      "shot": "call_shots/heldout_r1_h-web.png",
+      "log": [
+        "[turant] meter peak 0.2632 floor 0.0055 recording 118397",
+        "[turant] in-page Whisper heard: Search the web, what has RBI announced recently about digital payment security?",
+        "[turant-call] first word ms 1238"
+      ]
+    },
+    {
+      "id": "h-deep",
+      "set": "heldout",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "I want a careful answer with sources. Compare how digital arrest scams and fake KYC scams work.",
+          "heard": "I want a careful answer with sources.",
+          "asrMs": -2945,
+          "firstWordMs": 1237,
+          "firstAnswerMs": 3079,
+          "acked": true,
+          "totalMs": 3088,
+          "tools": [],
+          "reply": "Sure, I can look into it properly and tell you where the information comes from. What would you like me to check? It could be a scam, a UPI or bank rule, or something else."
+        }
+      ],
+      "pass": {
+        "tool": false,
+        "heard": true,
+        "replied": true,
+        "fact": false,
+        "sources": false
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "wrong",
+      "shot": "call_shots/heldout_r1_h-deep.png",
+      "log": [
+        "[turant] meter peak 0.1683 floor 0.0035 recording 60245",
+        "[turant] in-page Whisper heard: I want a careful answer with sources.",
+        "[turant-call] first word ms 1237"
+      ]
+    },
+    {
+      "id": "h-helpline",
+      "set": "heldout",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Give me HDFC Bank's official customer care number for reporting fraud.",
+          "heard": "Give me HDFC bank's official customer care number for reporting fraud.",
+          "asrMs": 2259,
+          "firstWordMs": 1250,
+          "firstAnswerMs": 4624,
+          "acked": true,
+          "totalMs": 4632,
+          "tools": [
+            "bank_helpline"
+          ],
+          "reply": "From HDFC Bank's official site, checked 5 December, the fraud line is 1800 1600 or 1800 2600. Please call 1930 as well, right away. Since this was a fake customer care call, how much money did you lose?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "fact": true,
+        "sources": true
+      },
+      "ok": true,
+      "fields": [
+        "scamType",
+        "bank"
+      ],
+      "sources": [
+        "Sources: hdfc.bank.in"
+      ],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout_r1_h-helpline.png",
+      "log": [
+        "[turant] meter peak 0.2191 floor 0.0054 recording 97065",
+        "[turant] in-page Whisper heard: Give me HDFC bank's official customer care number for reporting fraud.",
+        "[turant-call] first word ms 1250"
+      ]
+    },
+    {
+      "id": "h-report-hi",
+      "set": "heldout",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "Mere saath fraud hua hai. Aaj subah das baje kisi ne PhonePe pe QR code bheja aur mere ICICI account se paanch hazaar rupaye kat gaye.",
+          "heard": "Mere saath fraud hua hai. Aaj subah das baje kisi ne PhonePePe QR code bheja aur mere ICICI account se paanch hazaar rupe kaat gae.",
+          "asrMs": 3066,
+          "firstWordMs": 1242,
+          "firstAnswerMs": 17562,
+          "acked": true,
+          "totalMs": 17585,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "मुझे बहुत अफ़सोस है। अभी तुरंत 1930 पर कॉल करें, या cybercrime.gov.in पर शिकायत करें, और ICICI को फ़ोन करके अपना UPI ब्लॉक करवाएँ। मैंने नोट किया है: आज सुबह दस बजे, ICICI Bank से पाँच हज़ार रुपये, PhonePe पर QR कोड स्कैन करने से। क्या यह सही है?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "fields": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "time",
+        "scamType",
+        "bank",
+        "paymentApp"
+      ],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout_r1_h-report-hi.png",
+      "log": [
+        "[turant] meter peak 0.2427 floor 0.0054 recording 210471",
+        "[turant] in-page Whisper heard: Mere saath fraud hua hai. Aaj subah das baje kisi ne PhonePePe QR code bheja aur mere ICICI account se paanch hazaar rupe kaat gae.",
+        "[turant-call] first word ms 1242",
+        "[turant-call] no answer in 12000 ms, sending again"
+      ]
+    },
+    {
+      "id": "h-guide",
+      "set": "heldout",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Two hours ago someone pretending to be from my bank took 12000 rupees from my Axis Bank account.",
+          "heard": "2 hours ago, someone pretending to be from my bank took 12000 rupees from my Axis Bank account.",
+          "asrMs": 2571,
+          "firstWordMs": 1242,
+          "firstAnswerMs": 5089,
+          "acked": true,
+          "totalMs": 24288,
+          "tools": [],
+          "reply": ""
+        },
+        {
+          "said": "Can you write a message to warn my family about this?",
+          "heard": "Can you write a message to warn my family about this?",
+          "asrMs": 2072,
+          "firstWordMs": 1257,
+          "firstAnswerMs": 5858,
+          "acked": true,
+          "totalMs": 5865,
+          "tools": [
+            "turant_guide"
+          ],
+          "reply": "The warning message is on your screen now, so you can copy it and send it on WhatsApp. Before you call 1930, how did they trick you? Was it a phone call, an OTP, or something else?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "time",
+        "bank"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout_r1_h-guide.png",
+      "log": [
+        "[turant] meter peak 0.3319 floor 0.0053 recording 130987",
+        "[turant] in-page Whisper heard: 2 hours ago, someone pretending to be from my bank took 12000 rupees from my Axis Bank account.",
+        "[turant-call] first word ms 1242",
+        "[turant] meter peak 0.2200 floor 0.0054 recording 137781",
+        "[turant] in-page Whisper heard: Can you write a message to warn my family about this?",
+        "[turant-call] first word ms 1257"
+      ]
+    }
+  ]
+}

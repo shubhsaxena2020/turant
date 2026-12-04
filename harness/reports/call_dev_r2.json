@@ -1,0 +1,306 @@
+{
+  "summary": {
+    "name": "dev_r2",
+    "set": "dev",
+    "url": "https://prototype-ierhqtv6e-shubh-saxena-s-projects.vercel.app/?_vercel_share=…",
+    "cases": 7,
+    "passed": 5,
+    "toolAccuracy": "7/7",
+    "medianFirstWordMs": 1240,
+    "medianFirstWordNoToolMs": 1240,
+    "medianFirstAnswerTextMs": 6295,
+    "medianAsrMs": 2582
+  },
+  "results": [
+    {
+      "id": "plain",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Hi Turant, who are you and what can you do?",
+          "heard": "Hi turant, who are you and what can you do?",
+          "asrMs": 7171,
+          "firstWordMs": 1245,
+          "firstAnswerMs": 2795,
+          "acked": true,
+          "totalMs": 3308,
+          "tools": [],
+          "reply": "Hi, I'm Turant, a voice assistant for online and UPI fraud. If you've lost money, I'll help you act fast. That means calling 1930, contacting your bank, and getting your complaint written. I can also explain how scams work, and I can help with everyday questions. What's on your mind?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "reply": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "shot": "call_shots/dev_r2_plain.png",
+      "log": [
+        "[turant] meter peak 0.3600 floor 0.0053 recording 67989",
+        "[turant] in-page Whisper heard: Hi turant, who are you and what can you do?",
+        "[turant-call] first word ms 1245"
+      ]
+    },
+    {
+      "id": "web",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "What is the latest news about UPI fraud in India this week?",
+          "heard": "What is the latest news about UPI fraud in India this week?",
+          "asrMs": 2582,
+          "firstWordMs": 1239,
+          "firstAnswerMs": 6295,
+          "acked": true,
+          "totalMs": 18962,
+          "tools": [
+            "web_search",
+            "deep_research"
+          ],
+          "reply": "Let me check that properly, one moment. I couldn't get reliable news for this week. The search results were unusable, and some looked unsafe, so I won't guess at headlines. For today's news, try Google News or the RBI and NPCI websites. These scams are common right now: fake KYC calls, \"receive money\" QR tricks, screen-share fraud, and digital arrest threats. Would you like me to explain any of them?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "sources": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [
+        "Sources: youtube.com, support.google.com, hi.xhamster.desi, news.google.com"
+      ],
+      "shot": "call_shots/dev_r2_web.png",
+      "log": [
+        "[turant] meter peak 0.3626 floor 0.0053 recording 89321",
+        "[turant] in-page Whisper heard: What is the latest news about UPI fraud in India this week?",
+        "[turant-call] first word ms 1239"
+      ]
+    },
+    {
+      "id": "deep",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Can you research properly what the RBI rules say about getting money back after an unauthorised UPI transaction?",
+          "heard": "Can you research properly what BRBI rules say about getting money back after an authorized UPI transaction?",
+          "asrMs": 2925,
+          "firstWordMs": 1244,
+          "firstAnswerMs": 3850,
+          "acked": true,
+          "totalMs": 19680,
+          "tools": [
+            "deep_research"
+          ],
+          "reply": "Let me look into that properly, one moment. I'm taking it as RBI rules on getting money back after a UPI payment you made yourself, maybe after being tricked. The pages I found didn't show the exact rule text, so this is from what I know of RBI's customer-liability rules. Please check it with your bank. Please never share your OTP, PIN, CVV or password with anyone, not even with me or someone saying they are from the bank. Tell me what happened, and I will help you report it."
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "reply": true,
+        "sources": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [
+        "Sources: rbi.org.in, npci.org.in, upihelp.npci.org.in"
+      ],
+      "shot": "call_shots/dev_r2_deep.png",
+      "log": [
+        "[turant] meter peak 0.3026 floor 0.0054 recording 147473",
+        "[turant] in-page Whisper heard: Can you research properly what BRBI rules say about getting money back after an authorized UPI transaction?",
+        "[turant-call] first word ms 1244"
+      ]
+    },
+    {
+      "id": "helpline",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "What is the official SBI number to block my debit card after a fraud?",
+          "heard": "What is the official SBI number to block my debit card after a fraud?",
+          "asrMs": 2566,
+          "firstWordMs": 1237,
+          "firstAnswerMs": 7176,
+          "acked": true,
+          "totalMs": 7184,
+          "tools": [
+            "bank_helpline"
+          ],
+          "reply": "I couldn't reach SBI's website just now, so I won't guess a number. Please use the helpline number on the back of your debit card, or block the card in the official YONO SBI app. If money has already gone, call 1930 right away too. Did you lose money?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "sources": false
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [],
+      "shot": "call_shots/dev_r2_helpline.png",
+      "log": [
+        "[turant] meter peak 0.3478 floor 0.0054 recording 99013",
+        "[turant] in-page Whisper heard: What is the official SBI number to block my debit card after a fraud?",
+        "[turant-call] first word ms 1237"
+      ]
+    },
+    {
+      "id": "report-hi",
+      "set": "dev",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "Kal shaam saat baje customer care ke naam se call aaya, AnyDesk download karwaya, aur mere HDFC account se bees hazaar rupaye nikal gaye.",
+          "heard": "Kal shaam saat baje customer care ke naam se call aaya, Anidisk download karvaaya aur mere HDFC account se bis hazaar rupe nikal gae.",
+          "asrMs": 3062,
+          "firstWordMs": 1240,
+          "firstAnswerMs": 17065,
+          "acked": true,
+          "totalMs": 18929,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "Mujhe afsos hai, par ab turant kaam karna zaroori hai. Pehle woh app delete kar dein aur kisi ko OTP ya PIN na batayein. Fir 1930 par call karein aur HDFC ko bolkar UPI aur card block karwayein. Maine likha hai: HDFC se 20,000 rupaye, kal shaam 7 baje, fake customer care call. Kuch badalna hai?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "fields": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "time",
+        "scamType",
+        "bank"
+      ],
+      "sources": [],
+      "shot": "call_shots/dev_r2_report-hi.png",
+      "log": [
+        "[turant] meter peak 0.3875 floor 0.0054 recording 186241",
+        "[turant] in-page Whisper heard: Kal shaam saat baje customer care ke naam se call aaya, Anidisk download karvaaya aur mere HDFC account se bis hazaar rupe nikal gae.",
+        "[turant-call] first word ms 1240"
+      ]
+    },
+    {
+      "id": "guide",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Yesterday at 7 pm I lost 5000 rupees from my SBI account after a fake KYC call.",
+          "heard": "Yesterday at 7PM, I lost 5000 rupees from my SBI account after a fake KYC call.",
+          "asrMs": 2591,
+          "firstWordMs": 1234,
+          "firstAnswerMs": 15716,
+          "acked": true,
+          "totalMs": 15739,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "I'm sorry that happened. Please call 1930 right now, and call SBI to block your UPI or card and dispute the debit. Reporting quickly helps. I have noted 5,000 rupees from SBI, yesterday at 7 PM, a fake KYC call. Is that correct?"
+        },
+        {
+          "said": "What exactly should I say when I call 1930?",
+          "heard": "What exactly should I say when I call 1 930?",
+          "asrMs": 2343,
+          "firstWordMs": 1243,
+          "firstAnswerMs": 6383,
+          "acked": true,
+          "totalMs": 6386,
+          "tools": [
+            "turant_guide"
+          ],
+          "reply": "I've put a short script on your screen. Just say you're reporting a cyber fraud, then give the amount of 5,000 rupees, the time, your SBI account and that it was a fake KYC call. Read out the UTR from your bank SMS, and ask for the complaint number. Was my summary right?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "fields": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "time",
+        "scamType",
+        "bank"
+      ],
+      "sources": [],
+      "shot": "call_shots/dev_r2_guide.png",
+      "log": [
+        "[turant] meter peak 0.3797 floor 0.0054 recording 147473",
+        "[turant] in-page Whisper heard: Yesterday at 7PM, I lost 5000 rupees from my SBI account after a fake KYC call.",
+        "[turant-call] first word ms 1234",
+        "[turant] meter peak 0.4149 floor 0.0052 recording 87373",
+        "[turant] in-page Whisper heard: What exactly should I say when I call 1 930?",
+        "[turant-call] first word ms 1243"
+      ]
+    },
+    {
+      "id": "bargein",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Explain all the common UPI scams in detail, one by one.",
+          "heard": "Explain all the common UPI scans in detail 1 by 1.",
+          "asrMs": 2385,
+          "firstWordMs": 1239,
+          "firstAnswerMs": 4329,
+          "acked": true,
+          "totalMs": 6157,
+          "tools": [],
+          "reply": "Sure, I'll go one by one, starting with three. I think you mean scams. First, the QR \"receive money\" trick. A buyer says they'll pay you and sends a QR code or a collect request. Please never share your OTP, PIN, CVV or password with anyone, not even with me or someone saying they are from the bank. Tell me what happened, and I will help you report it."
+        },
+        {
+          "said": "Wait, stop. Just tell me the cyber fraud helpline number.",
+          "heard": "Tell me the cyber fraud helpline number.",
+          "asrMs": 2358,
+          "firstWordMs": 1233,
+          "firstAnswerMs": 2574,
+          "acked": true,
+          "totalMs": 21830,
+          "tools": [],
+          "reply": ""
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": false,
+        "reply": false,
+        "bargeIn": true
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [],
+      "shot": "call_shots/dev_r2_bargein.png",
+      "log": [
+        "[turant] meter peak 0.3271 floor 0.0053 recording 97065",
+        "[turant] in-page Whisper heard: Explain all the common UPI scans in detail 1 by 1.",
+        "[turant-call] first word ms 1239",
+        "[turant-call] barge-in",
+        "[turant] meter peak 0.3374 floor 0.0054 recording 60245",
+        "[turant] in-page Whisper heard: Tell me the cyber fraud helpline number.",
+        "[turant-call] first word ms 1233"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,32 @@
 # Harness journal
 
+## 5 Dec: voice-call mode ("Call Turant"), eval harness and rounds
+
+Hands-free call on the same brain: the reply streams sentence by sentence (`/api/call` to the brain's `/call`), each sentence is spoken while the next one's audio downloads, "Okay." is said if no answer has started after 1.2 s, and the person can talk over Turant (barge-in) or tap. Extra tools on a call: `deep_research`, `bank_helpline`, `turant_guide` (1930 script, golden-hour steps, family message). Previews only; production and master are untouched.
+
+- **Harness** (`harness/call_eval.mjs`): a real Chromium on the deployed preview, the microphone replaced by edge-tts clips (dev voices Prabhat / Madhur, held-out voices Neerja / Swara), so the in-page speech recognition, the streaming and the voice all run for real. 7 dev cases, 6 held-out cases (`harness/call_cases.json`). Screenshots in `reports/call_shots/`.
+- **Scoring** (`harness/call_score.mjs`, three outcomes): **correct** (every check, and a lookup answer with the expected fact and its sources), **honest-degrade** (a lookup answered "I couldn't check" with nothing invented), **wrong** (anything else). `call_rescore.mjs` rescores saved reports, so all rounds below use the final rules.
+
+| Dev round | Correct | Honest-degrade | Wrong | What changed before it |
+|---|---|---|---|---|
+| r1 | 1 | 2 | 4 | first run |
+| r2 | 3 | 2 | 2 | meter stall fix (turns no longer cut while the speech model loads), 12 s first-event retry, barge-in harness fix |
+| r3 | 3 | 2 | 2 | turn-ID guard (an interrupted turn cannot write into the next), functions in bom1, search relevance filter |
+| r4 | 4 | 1 | 2 | official helpline table, adult/betting sites filtered, barge-in armed from the "Okay." |
+| r5 | 4 | 2 | 1 | 1.8 s end-of-turn pause after a barge-in |
+
+- **Dev r5 timings:** first audible word 1.24 s (median; the "Okay."), first answer text median 3.7 s (plain question 3.0 s), in-page speech recognition median 2.7 s. Tool choice 6/7.
+- **Held-out, run once on the final build (preview 8auffmbrn): correct 3 · honest-degrade 1 · wrong 2 (of 6).** Tool choice 5/6, first answer text median 4.6 s.
+  - Correct: the HDFC helpline (from the saved table: 1800 1600 / 1800 2600, "checked 5 December"), the Hindi report (amount and bank filled), the family warning message.
+  - Honest-degrade: the web question (keyless search failed; it said so).
+  - **Both wrong cases are the same new failure:** the held-out voice pauses longer between sentences, and the call's 1.0 s end-of-turn silence cut the turn after the first sentence ("Hello, can you hear me?" without "What do you do?"; "I want a careful answer with sources." without the question). The dev cases are mostly one sentence, so tuning never saw it. Not fixed and re-run on held-out (it is spent). Candidate fix, to be measured on new dev cases with two-sentence turns: a longer pause (about 1.4 s) when the words so far end a sentence but do not ask anything.
+- **Bugs found by the rounds:**
+  - **Unsafe sources (r3):** keyless search returned xhamster pages for an RBI question and the call listed them as sources. Adult and betting hosts are now dropped in the brain for both `/call` and `/chat` (the live site's agent too; server-side only, bundle unchanged). Tests in both brain test files; one live `/api/chat` request afterwards showed only rbi.org.in.
+  - **Helpline (r2, r3):** the bank's site could not be searched in time ("couldn't reach SBI's website", 19 s). Now `brain/helplines.json` holds 12 banks and apps (SBI, HDFC, ICICI, Axis, Kotak, PNB, Bank of Baroda, Canara, Union, Yes, IDFC FIRST, PhonePe), each number copied from the bank's own contact page on 5 Dec with its URL. Answered at once, labelled "from <bank>'s official site, checked 5 Dec"; other banks still use the official-domain search. The dev case's expected SBI pattern was wrong ("1800 1111 09"; the page says 1800 11 1109) and was fixed.
+  - **Barge-in (r2 to r4):** the old turn kept writing into the new one (fixed by the turn ID); speech in the pause between "Okay." and the answer was ignored (now armed from the "Okay."); the question after "Wait, stop." was cut (1.8 s pause after a barge-in).
+  - **Dropped request (r1, r5):** about 1 request in 20 stalls between Vercel and the brain; the retry recovers most. When both fail the call now says "Sorry, I lost you for a moment. Could you say that again?" and keeps listening.
+- **Still weak:** live web and research answers, because keyless DuckDuckGo / Bing block or return junk. A Firecrawl cloud key (env-only) would fix most of it; the Jina key on this laptop is invalid and the self-hosted Firecrawl is down.
+
 ## 30 Nov: known-good checkpoint before the freeze
 
 - **Agent outage found at 17:10 (found by the live smoke test, fixed by 17:20).**
