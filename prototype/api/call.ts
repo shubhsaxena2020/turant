@@ -80,7 +80,7 @@ function withTrace(body: ReadableStream<Uint8Array>, trace: Record<string, unkno
       flush() {
         console.log('call', trace.rid || '-', 'end', since(), 'bytes', bytes);
       },
-      cancel(reason) {
+      cancel(reason: unknown) {
         console.log('call', trace.rid || '-', 'cancel', since(), 'bytes', bytes, String(reason).slice(0, 60));
       },
     } as Transformer<Uint8Array, Uint8Array>),
