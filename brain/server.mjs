@@ -8,6 +8,10 @@ import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { cleanRequest, converse, routerLLM } from './brain.mjs';
 import { converseCall, routerStream } from './call.mjs';
+import { turnRunner } from './turns.mjs';
+
+// a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
+const runTurn = turnRunner();
 
 const SECRET = process.env.TURANT_BRAIN_SECRET ?? '';
 const PORT = Number(process.env.BRAIN_PORT ?? 8791);
@@ -81,8 +85,11 @@ const server = createServer((req, res) => {
   req.on('end', async () => {
     if (res.writableEnded) return;
     let input;
+    let turn = '';
     try {
-      input = cleanRequest(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+      const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      turn = typeof body?.turn === 'string' ? body.turn.replace(/[^a-z0-9-]/gi, '').slice(0, 40) : '';
+      input = cleanRequest(body);
     } catch (e) {
       return send(res, 400, { error: String(e.message ?? 'bad request').slice(0, 60) });
     }
@@ -100,15 +107,19 @@ const server = createServer((req, res) => {
         if (ev.t === 'tool') tools.push(ev.name);
         if (!res.writableEnded) res.write(JSON.stringify(ev) + '\n');
       };
+      // a line every 3 s while the turn runs (a slow tool can be silent for 30 s), so the app can tell a quiet turn from a
+      // stream whose end was lost
+      const beat = setInterval(() => !res.writableEnded && res.write('{"t":"ping"}\n'), 3000);
       try {
-        await converseCall(input, llmStream, emit);
+        await runTurn(turn, (out) => converseCall(input, llmStream, out), emit);
         modelDownUntil = 0;
-        console.log(new Date().toISOString(), 'call', ip.replace(/\d+$/, 'x'), input.lang, `first ${first}ms`, `total ${Date.now() - t0}ms`, tools.join(','), rid ? `rid ${rid} body ${t0 - tIn}ms` : '');
+        console.log(new Date().toISOString(), 'call', ip.replace(/\d+$/, 'x'), input.lang, `first ${first}ms`, `total ${Date.now() - t0}ms`, tools.join(','), rid ? `rid ${rid} body ${t0 - tIn}ms` : '', turn ? `turn ${turn}` : '');
       } catch (e) {
         console.error(new Date().toISOString(), 'call error', String(e.message ?? e).slice(0, 120));
         if (/llm (429|5\d\d)|fetch failed|timeout|aborted/i.test(String(e.message ?? e))) modelDownUntil = Date.now() + 120_000;
         emit({ t: 'error', error: 'brain unavailable' });
       } finally {
+        clearInterval(beat);
         busy--;
         res.end();
       }

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { CallEvent } from './call';
 
 vi.mock('./speech', () => {
   const spoken: string[] = [];
@@ -115,6 +116,67 @@ describe('streamCall', () => {
     await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e.t), undefined, 10_000, 50);
     expect(n).toBe(1);
     expect(ev).toEqual(['say', 'done']);
+    vi.unstubAllGlobals();
+  });
+  it('a retry carries the same turn id as the first attempt; a new turn gets a new one', async () => {
+    const turns: string[] = [];
+    let n = 0;
+    vi.stubGlobal('fetch', (_u: string, init: RequestInit) => {
+      turns.push(JSON.parse(String(init.body)).turn);
+      if (++n === 1) return new Promise((_ok, no) => init.signal?.addEventListener('abort', () => no(new DOMException('aborted', 'AbortError'))));
+      return Promise.resolve(new Response('{"t":"say","text":"Hi."}\n{"t":"done","reply":"Hi."}\n', { status: 200 }));
+    });
+    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, () => undefined, undefined, 10_000, 50);
+    await streamCall([{ role: 'user', content: 'again' }], 'en-IN', {}, () => undefined, undefined, 10_000, 50);
+    expect(turns).toHaveLength(3);
+    expect(turns[0]).toMatch(/^[a-z0-9]{6,}$/);
+    expect(turns[1]).toBe(turns[0]);
+    expect(turns[2]).not.toBe(turns[0]);
+    vi.unstubAllGlobals();
+  });
+  it('a stream that goes silent after Turant started answering ends the turn with what was said', async () => {
+    vi.stubGlobal('fetch', async () => {
+      const body = new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(new TextEncoder().encode('{"t":"say","text":"Call 1930 now."}\n{"t":"say","text":"Then block your card."}\n'));
+          // ...and nothing more: the end of the stream never arrives
+        },
+      });
+      return new Response(body, { status: 200 });
+    });
+    const ev: CallEvent[] = [];
+    const t0 = Date.now();
+    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e), undefined, 10_000, 5_000, 60);
+    expect(Date.now() - t0).toBeLessThan(2000);
+    expect(ev.map((e) => e.t)).toEqual(['say', 'say', 'done']);
+    expect(ev[2]).toMatchObject({ t: 'done', reply: 'Call 1930 now. Then block your card.', notes: [] });
+    vi.unstubAllGlobals();
+  });
+  it('heartbeats keep a slow turn alive past the silence limit', async () => {
+    vi.stubGlobal('fetch', async () => {
+      const enc = new TextEncoder();
+      const body = new ReadableStream<Uint8Array>({
+        async start(c) {
+          c.enqueue(enc.encode('{"t":"say","text":"Let me look that up."}\n{"t":"tool","name":"deep_research","said":true}\n'));
+          for (let i = 0; i < 4; i++) {
+            await new Promise((ok) => setTimeout(ok, 40));
+            c.enqueue(enc.encode('{"t":"ping"}\n'));
+          }
+          c.enqueue(enc.encode('{"t":"say","text":"Here is what I found."}\n{"t":"done","reply":"Let me look that up. Here is what I found.","notes":["x"]}\n'));
+          c.close();
+        },
+      });
+      return new Response(body, { status: 200 });
+    });
+    const ev: CallEvent[] = [];
+    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e), undefined, 10_000, 5_000, 70);
+    expect(ev.map((e) => e.t)).toEqual(['say', 'tool', 'say', 'done']);
+    expect(ev[3]).toMatchObject({ notes: ['x'] });
+    vi.unstubAllGlobals();
+  });
+  it('a stream that closes before any answer is still an error', async () => {
+    vi.stubGlobal('fetch', async () => new Response('{"t":"ping"}\n', { status: 200 }));
+    await expect(streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, () => undefined, undefined, 10_000, 5_000, 60)).rejects.toBe('offline');
     vi.unstubAllGlobals();
   });
   it('a busy brain is not retried', async () => {

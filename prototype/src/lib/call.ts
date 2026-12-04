@@ -54,13 +54,18 @@ export const FIRST_EVENT_MS = 12_000;
 /** No response headers this long after sending: the request is stuck on a dead connection. Healthy requests had
  *  headers within 2.4 s (40-request probe, 5 Dec); stuck ones never reached Vercel and failed only after ~19 s. */
 export const HEADERS_MS = 5_000;
+/** Turant has started answering, then nothing at all (the brain sends a line every 3 s while it works) for this long:
+ *  the end of the stream was lost. The turn ends with what was said, and the call goes on listening. */
+export const TAIL_MS = 8_000;
 
 /**
  * One call turn, streamed. Calls onEvent for each event as it arrives; rejects with a CallError.
  * If there are no response headers within HEADERS_MS, or no event within FIRST_EVENT_MS, the request is sent once more
  * (seen on 5 Dec: about 1 request in 8 sent ~3 s after a finished turn reused a dead connection and never left the browser).
+ * Both attempts carry the same turn id, so the brain runs the turn (and its actions) once even if both reach it.
  */
-export async function streamCall(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, onEvent: (e: CallEvent) => void, signal?: AbortSignal, firstEventMs = FIRST_EVENT_MS, headersMs = HEADERS_MS): Promise<void> {
+export async function streamCall(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, onEvent: (e: CallEvent) => void, signal?: AbortSignal, firstEventMs = FIRST_EVENT_MS, headersMs = HEADERS_MS, tailMs = TAIL_MS): Promise<void> {
+  const turn = Math.random().toString(36).slice(2, 12);
   for (let attempt = 0; ; attempt++) {
     let got = false;
     let headers = false;
@@ -68,7 +73,7 @@ export async function streamCall(messages: { role: 'user' | 'assistant'; content
     const timer = setTimeout(() => !got && stall.abort(), firstEventMs);
     const headersTimer = setTimeout(() => !headers && stall.abort(), headersMs);
     try {
-      return await streamOnce(messages, lang, fields, (e) => ((got = true), onEvent(e)), signal ? AbortSignal.any([signal, stall.signal]) : stall.signal, () => (headers = true));
+      return await streamOnce(messages, lang, fields, turn, (e) => ((got = true), onEvent(e)), signal ? AbortSignal.any([signal, stall.signal]) : stall.signal, () => (headers = true), tailMs);
     } catch (e) {
       if (signal?.aborted || got || !stall.signal.aborted || attempt >= 1) throw e === 'busy' || e === 'bad' ? e : ('offline' as CallError);
       console.info('[turant-call]', headers ? `no answer in ${firstEventMs} ms` : `no headers in ${headersMs} ms`, '- sending again');
@@ -79,7 +84,7 @@ export async function streamCall(messages: { role: 'user' | 'assistant'; content
   }
 }
 
-async function streamOnce(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, onEvent: (e: CallEvent) => void, signal: AbortSignal, onHeaders: () => void): Promise<void> {
+async function streamOnce(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, turn: string, onEvent: (e: CallEvent) => void, signal: AbortSignal, onHeaders: () => void, tailMs: number): Promise<void> {
   let r: Response;
   // one id per attempt, logged here and by /api/call and the brain, to find where a stalled request stopped
   const rid = Math.random().toString(36).slice(2, 10);
@@ -88,7 +93,7 @@ async function streamOnce(messages: { role: 'user' | 'assistant'; content: strin
     r = await fetch('/api/call', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-turant-rid': rid },
-      body: JSON.stringify({ lang, report: reportSummary(fields), messages: messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }),
+      body: JSON.stringify({ turn, lang, report: reportSummary(fields), messages:messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(80_000)]),
     });
   } catch {
@@ -102,6 +107,8 @@ async function streamOnce(messages: { role: 'user' | 'assistant'; content: strin
   const dec = new TextDecoder();
   let buf = '';
   let ended = false;
+  let said = '';
+  let tail: ReturnType<typeof setTimeout> | undefined;
   try {
     for (;;) {
       const { value, done } = await reader.read();
@@ -113,14 +120,28 @@ async function streamOnce(messages: { role: 'user' | 'assistant'; content: strin
         buf = buf.slice(i + 1);
         if (ev) {
           if (ev.t === 'done' || ev.t === 'error') ended = true;
+          if (ev.t === 'say') said = (said + ' ' + ev.text).trim();
           onEvent(ev);
         }
       }
+      // any line (heartbeats too) shows the stream is alive; once Turant has said something, silence means a lost end
+      clearTimeout(tail);
+      if (said && !ended) tail = setTimeout(() => void reader.cancel().catch(() => undefined), tailMs);
     }
   } catch {
-    if (!ended) throw 'offline' as CallError;
+    /* handled below */
+  } finally {
+    clearTimeout(tail);
   }
-  if (!ended) throw 'offline' as CallError;
+  if (ended) return;
+  // the stream broke or went silent after Turant started answering: end the turn with what was said, so the call
+  // speaks the rest of it and goes back to listening instead of hanging or asking them to repeat
+  if (said && !signal.aborted) {
+    console.info('[turant-call] stream end lost, finishing the turn from what arrived');
+    onEvent({ t: 'done', reply: said, tools: [], sources: [], notes: [], guarded: false });
+    return;
+  }
+  throw 'offline' as CallError;
 }
 
 /** A short acknowledgement, said when the answer has not started within a second (the person knows they were heard). */

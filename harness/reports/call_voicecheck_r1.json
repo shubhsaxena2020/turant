@@ -1,0 +1,130 @@
+{
+  "summary": {
+    "name": "voicecheck_r1",
+    "set": "voicecheck",
+    "url": "https://prototype-iccv6srbv-shubh-saxena-s-projects.vercel.app/?_vercel_share=…",
+    "cases": 3,
+    "passed": 3,
+    "outcomes": {
+      "correct": 3,
+      "degrade": 0,
+      "wrong": 0,
+      "total": 3
+    },
+    "toolAccuracy": "3/3",
+    "medianFirstWordMs": 1232,
+    "medianFirstWordNoToolMs": 1232,
+    "medianFirstAnswerTextMs": 3153,
+    "medianAsrMs": 4157
+  },
+  "results": [
+    {
+      "id": "vc-en-gagan",
+      "set": "voicecheck",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Good morning, I would like to know what you do.",
+          "heard": "Good morning, I would like to know what you do.",
+          "asrMs": 7628,
+          "firstWordMs": 1229,
+          "firstAnswerMs": 4398,
+          "acked": true,
+          "totalMs": 4404,
+          "tools": [],
+          "reply": "Good morning! I'm Turant. If you've lost money to a UPI or online scam, I help you act fast. I tell you to call 1930, and I write your complaint and the message for your bank. I also explain how scams work and how to stay safe. I can answer everyday questions too. How can I help?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/voicecheck_r1_vc-en-gagan.png",
+      "log": [
+        "[turant] meter peak 0.3768 floor 0.0054 recording 179447",
+        "[turant] in-page Whisper heard: Good morning, I would like to know what you do.",
+        "[turant-call] request z5dtt1jm",
+        "[turant-call] first word ms 1229"
+      ]
+    },
+    {
+      "id": "vc-en-shruti",
+      "set": "voicecheck",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Good evening, please tell me how this app works.",
+          "heard": "Good evening, please tell me how this app works.",
+          "asrMs": 4157,
+          "firstWordMs": 1232,
+          "firstAnswerMs": 2413,
+          "acked": true,
+          "totalMs": 3205,
+          "tools": [],
+          "reply": "Good evening! I'm Turant, a voice assistant for online and UPI fraud. If you've lost money, I'll tell you what to do in the first hour. That means calling 1930, blocking your card or UPI, and getting your complaint written for you. I can also explain scams and answer everyday questions. How can I help?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/voicecheck_r1_vc-en-shruti.png",
+      "log": [
+        "[turant] meter peak 0.2216 floor 0.0044 recording 123243",
+        "[turant] in-page Whisper heard: Good evening, please tell me how this app works.",
+        "[turant-call] request agqq4j1a",
+        "[turant-call] first word ms 1232"
+      ]
+    },
+    {
+      "id": "vc-hi-aarohi",
+      "set": "voicecheck",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "नमस्ते, आप किस तरह मदद करते हैं?",
+          "heard": "Namaste, aapki tarah madhy karte hain.",
+          "asrMs": 3170,
+          "firstWordMs": 1242,
+          "firstAnswerMs": 3153,
+          "acked": true,
+          "totalMs": 3767,
+          "tools": [],
+          "reply": "नमस्ते! मैं तुरंत हूँ। आपकी बात ठीक से सुनाई नहीं दी। क्या आपके साथ कोई ऑनलाइन या UPI फ्रॉड हुआ है, या कुछ और पूछना है?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/voicecheck_r1_vc-hi-aarohi.png",
+      "log": [
+        "[turant] meter peak 0.2054 floor 0.0035 recording 126141",
+        "[turant] in-page Whisper heard: Namaste, aapki tarah madhy karte hain.",
+        "[turant-call] request balm96v5",
+        "[turant-call] first word ms 1242"
+      ]
+    }
+  ]
+}
