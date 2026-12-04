@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Sentences, cleanSentence, converseCall } from './call.mjs';
-import { runCallTool, deepResearch, bankHelpline, turantGuide, excerpt, helplineLines, privateAddress, publicUrl, withTimeout } from './tools.mjs';
+import { runCallTool, deepResearch, bankHelpline, savedHelpline, HELPLINES, BANK_SITES, turantGuide, excerpt, helplineLines, privateAddress, publicUrl, withTimeout } from './tools.mjs';
 import { searchChain, savedNotes } from './search.mjs';
 import { SAFE_SECRET_REPLY } from './brain.mjs';
 
@@ -156,6 +156,7 @@ test('deep_research: a slow page is skipped, not waited for', async () => {
 
 test('bank_helpline: only the bank\'s own site counts', async () => {
   const out = await bankHelpline('SBI', {
+    table: { entries: [] },
     search: async () => [
       { title: 'SBI customer care 1800 1234 (fake)', url: 'https://sbi-help-desk.example.com/x', snippet: 'Call 9999999999 now' },
       { title: 'Contact Us | SBI', url: 'https://sbi.co.in/web/customer-care/contact-us', snippet: 'Toll-free 1800 1234' },
@@ -169,7 +170,50 @@ test('bank_helpline: only the bank\'s own site counts', async () => {
 
 test('bank_helpline: unknown bank or no official result gives no number', async () => {
   assert.match((await bankHelpline('Random Coop Bank', {})).content, /Do NOT give any number/);
-  assert.match((await bankHelpline('HDFC', { search: async () => results(2, 'hdfc-care.example'), read: async () => '' })).content, /Do NOT give any number/);
+  assert.match((await bankHelpline('HDFC', { table: { entries: [] }, search: async () => results(2, 'hdfc-care.example'), read: async () => '' })).content, /Do NOT give any number/);
+});
+
+test('bank_helpline: a bank in the saved table answers at once, labelled, without searching', async () => {
+  let searched = false;
+  const out = await bankHelpline('state bank of india', { search: async () => ((searched = true), []) });
+  assert.equal(searched, false);
+  assert.match(out.content, /From State Bank of India's official site \(sbi\.bank\.in\), checked 5 Dec/);
+  assert.match(out.content, /Fraud line \(for reporting unauthorised electronic transactions\): 1800 11 1109/);
+  assert.equal(out.sources[0].url, 'https://sbi.bank.in/web/customer-care/contact-us');
+  const pnb = await bankHelpline('PNB', { search: async () => ((searched = true), []) });
+  assert.match(pnb.content, /no separate fraud line[\s\S]*1800 1800/);
+  assert.equal(searched, false);
+});
+
+test('bank_helpline: a bank not in the table still goes to its official site', async () => {
+  let searched = false;
+  await bankHelpline('Federal Bank', { search: async () => ((searched = true), []), read: async () => '' });
+  assert.equal(searched, true);
+});
+
+test('helplines.json: every entry is an official https page of a known bank, with numbers and a date', () => {
+  assert.match(HELPLINES.checked, /^\d{4}-\d{2}-\d{2}$/);
+  for (const e of HELPLINES.entries) {
+    const known = BANK_SITES.find(([, name]) => name === e.name);
+    assert.ok(known, e.name);
+    const h = new URL(e.url).hostname.replace(/^www\./, '');
+    assert.equal(new URL(e.url).protocol, 'https:');
+    assert.ok(known[2].some((d) => h === d || h.endsWith('.' + d)), `${e.name}: ${h} not in its official domains`);
+    assert.ok(e.fraud.length + e.care.length > 0, e.name);
+    for (const n of [...e.fraud, ...e.care]) assert.match(n, /^(1800|0\d{2})[\d ]+$/, n);
+    if (e.fraud.length) assert.ok(e.fraudLabel, e.name);
+  }
+  assert.equal(savedHelpline('Not A Bank'), null);
+});
+
+test('adult and betting sites never come back from a search', async () => {
+  const rows = [
+    { title: 'RBI UPI refund rules', url: 'https://jp.xhamster.com/videos/rbi-upi', snippet: 'RBI UPI refund' },
+    { title: 'RBI UPI refund rules', url: 'https://www.rbi.org.in/x', snippet: 'RBI UPI refund' },
+    { title: 'RBI UPI refund bet', url: 'https://1xbet.example/x', snippet: 'RBI UPI refund' },
+  ];
+  const out = await searchChain('RBI UPI refund rules', [['t', async () => rows]], () => {});
+  assert.deepEqual(out.results.map((r) => r.url), ['https://www.rbi.org.in/x']);
 });
 
 test('helplineLines keeps phone lines about fraud or care only', () => {
@@ -204,4 +248,14 @@ test('runCallTool never throws', async () => {
 
 test('withTimeout rejects slow work', async () => {
   await assert.rejects(withTimeout(new Promise(() => {}), 50), /timeout/);
+});
+
+test('unrelated results count as a failed search (no junk answers)', async () => {
+  const junk = [{ title: '现在定义一个新的函数', url: 'https://www.zhihu.com/question/1', snippet: 'det AB' }, { title: 'XXXTentacion', url: 'https://billboard.com/x', snippet: 'rapper' }];
+  const good = [{ title: 'Contact Us | SBI', url: 'https://sbi.co.in/contact', snippet: 'Report fraud: toll free helpline' }];
+  const r = await searchChain('State Bank of India report fraud helpline', [['junk', async () => junk], ['good', async () => good]], () => {});
+  assert.equal(r.provider, 'good');
+  const none = await searchChain('cyber fraud helpline number', [['junk', async () => junk]], () => {});
+  assert.deepEqual(none.results, []);
+  assert.match(none.canned, /NOT A LIVE SEARCH/);
 });

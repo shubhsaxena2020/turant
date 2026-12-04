@@ -5,6 +5,7 @@
 // Trust model (same as brain.mjs): queries are stripped of personal details before they leave; pages are read through
 // the r.jina.ai reader (a fixed host), so no URL from a search result is ever fetched by this machine itself; page text
 // goes to the model as untrusted data.
+import { readFileSync } from 'node:fs';
 import { privateFree, webSearch } from './brain.mjs';
 
 export const CALL_LIMITS = { researchQueries: 3, researchPages: 4, pageChars: 1400, pageMs: 9000, researchMs: 22000, helplineMs: 15000 };
@@ -208,9 +209,32 @@ export function helplineLines(text, max = 6) {
   return out;
 }
 
-export async function bankHelpline(bank, { search = webSearch, read = readPage } = {}) {
+/** Official numbers read from each bank's own contact page (helplines.json, with URL and date). Answered first, no network. */
+export const HELPLINES = JSON.parse(readFileSync(new URL('./helplines.json', import.meta.url), 'utf8'));
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayLabel = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
+
+/** The saved answer for one bank (by official name), or null if it is not in the table. */
+export function savedHelpline(official, table = HELPLINES) {
+  const e = table.entries?.find((x) => x.name === official);
+  if (!e || !(e.fraud.length || e.care.length)) return null;
+  const when = dayLabel(table.checked);
+  const site = host(e.url);
+  const lines = [
+    e.fraud.length ? `Fraud line (${e.fraudLabel}): ${e.fraud.join(' or ')}.` : 'The page gives no separate fraud line.',
+    e.care.length && e.care.join() !== e.fraud.join() ? `Customer care: ${e.care.join(' or ')}.` : '',
+  ].filter(Boolean);
+  return {
+    content: `<helpline bank="${e.name}" source="Turant's saved list of official numbers">\nFrom ${e.name}'s official site (${site}), checked ${when}.\n${lines.join('\n')}\nSay where it is from: "from ${e.name}'s official site, checked ${when}". Give only these numbers, slowly, in digit groups. Also say to call 1930 for the fraud itself.\n</helpline>`,
+    sources: [{ title: `${e.name}: official contact page (checked ${when})`, url: e.url }],
+  };
+}
+
+export async function bankHelpline(bank, { search = webSearch, read = readPage, table = HELPLINES } = {}) {
   const name = String(bank ?? '').slice(0, 60);
   const entry = BANK_SITES.find(([re]) => re.test(name));
+  const saved = entry && savedHelpline(entry[1], table);
+  if (saved) return saved;
   if (!entry) {
     return {
       content: `<helpline bank="${name.replace(/[<>"]/g, '')}">Not a bank Turant knows the official website of. Do NOT give any number. Tell them to use the number on the back of their card, in their bank's official app or on the bank's own website, and to call 1930 for the fraud itself.</helpline>`,

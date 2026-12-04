@@ -55,14 +55,44 @@ export function savedNotes(query) {
   return `<saved_notes query="${String(query).replace(/[<>"]/g, '')}">\nNOT A LIVE SEARCH: the web could not be reached just now. These are Turant's saved notes from official sources. Say first that you could not check online right now, then use them.\n${hits.join('\n')}\n</saved_notes>`;
 }
 
-/** { results, provider, canned }: results from the first provider that answers; canned only when all failed. */
+const STOP = new Set('the a an of to in on for and or is are was what how why when which who with from about does do can my your this that these those me you it its be by at as latest today news india indian please tell'.split(' '));
+
+/**
+ * Results that have something to do with the question: at least half of its key words (at least one) appear in the
+ * title, snippet or address. Keyless engines sometimes answer a bot with unrelated pages (Bing returned Chinese forum
+ * posts for "SBI fraud helpline"); those must count as a failed search, not reach the model as an answer.
+ */
+export function relevant(results, query) {
+  const words = [...new Set(String(query).toLowerCase().match(/[a-z0-9]{3,}|[ऀ-෿]{2,}/g) ?? [])].filter((w) => !STOP.has(w));
+  if (!words.length) return results;
+  const need = Math.max(1, Math.ceil(words.length / 2));
+  return results.filter((r) => {
+    const hay = `${r.title} ${r.snippet} ${r.url}`.toLowerCase();
+    return words.filter((w) => hay.includes(w)).length >= need;
+  });
+}
+
+/** Adult, gambling and betting sites: never shown or read, whatever their text says (5 Dec: keyless search returned xhamster pages for an RBI question, and they were listed as sources). */
+export const UNSAFE_HOST = /porn|xhamster|xvideos|xnxx|redtube|youporn|spankbang|onlyfans|(?<![a-z])sex|xxx|escort|casino|1xbet|betway|bet365|satta|matka|rummy|teenpatti/i;
+
+export function safe(results) {
+  return results.filter((r) => {
+    try {
+      return !UNSAFE_HOST.test(new URL(r.url).hostname);
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** { results, provider, canned }: relevant results from the first provider that has some; canned only when all failed. */
 export async function searchChain(query, providers = PROVIDERS, log = console.log) {
   const q = clip(query, 200);
   if (!q) return { results: [], provider: null, canned: null };
   for (const [name, fn] of providers) {
     try {
-      const res = await fn(q, AbortSignal.timeout(8000));
-      if (res && res.length) return { results: res.slice(0, 5), provider: name, canned: null };
+      const res = relevant(safe((await fn(q, AbortSignal.timeout(8000))) ?? []), q);
+      if (res.length) return { results: res.slice(0, 5), provider: name, canned: null };
     } catch {
       /* next provider */
     }

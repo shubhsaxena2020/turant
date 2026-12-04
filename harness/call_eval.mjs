@@ -16,6 +16,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
+import { score, tally } from './call_score.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(join(here, '..', 'round2-kit', 'demo-video', 'package.json'));
@@ -153,21 +154,14 @@ async function runCase(c) {
   const fields = await page.$$eval('[data-testid^="card-"]', (els) => els.map((e) => e.getAttribute('data-testid').slice(5)));
   const cards = await page.$$eval('[data-testid="call-card"]', (els) => els.length);
   const sources = await page.$$eval('[data-testid="call-sources"]', (els) => els.map((e) => e.textContent));
-  if (last) {
-    const lookup = new Set(['web_search', 'deep_research', 'bank_helpline', 'turant_guide']);
-    const used = last.tools ?? [];
-    result.pass.tool = ex.tools.length ? ex.tools.some((x) => used.includes(x)) : !used.some((x) => lookup.has(x));
-    result.pass.heard = !!last.heard;
-    result.pass.replied = !!last.reply;
-    if (ex.reply) result.pass.reply = new RegExp(ex.reply, 'i').test(last.reply ?? '');
-    if (ex.fields) result.pass.fields = ex.fields.every((f) => fields.includes(f));
-    if (ex.card) result.pass.card = cards > 0;
-    if (c.bargeIn) result.pass.bargeIn = logs.some((l) => l.includes('barge-in'));
-    if (['web_search', 'deep_research', 'bank_helpline'].some((x) => ex.tools.includes(x))) result.pass.sources = sources.length > 0;
-  }
-  result.ok = !!last && !result.error && Object.values(result.pass).every(Boolean);
   result.fields = fields;
   result.sources = sources;
+  result.cards = cards;
+  result.logs = logs.filter((l) => l.includes('barge-in'));
+  const sc = score(c, result);
+  result.outcome = sc.outcome;
+  result.pass = sc.checks;
+  result.ok = sc.outcome === 'correct';
   result.shot = `call_shots/${name}_${c.id}.png`;
   await page.screenshot({ path: join(here, 'reports', result.shot), fullPage: true });
   result.log = logs.filter((l) => l.includes('[turant')).slice(-12);
@@ -180,7 +174,7 @@ for (const c of cases) {
   const r = await runCase(c);
   results.push(r);
   const l = r.turns.at(-1);
-  console.log(`${r.ok ? 'PASS' : 'FAIL'} ${c.id.padEnd(12)} asr ${l?.asrMs ?? '-'}ms  first word ${l?.firstWordMs ?? '-'}ms${l?.acked ? ' (ack)' : ''}  answer text ${l?.firstAnswerMs ?? '-'}ms  tools ${JSON.stringify(l?.tools ?? [])}  ${Object.entries(r.pass).filter(([, v]) => !v).map(([k]) => '!' + k).join(' ')} ${r.error ?? ''}`);
+  console.log(`${r.outcome.toUpperCase().padEnd(7)} ${c.id.padEnd(12)} asr ${l?.asrMs ?? '-'}ms  first word ${l?.firstWordMs ?? '-'}ms${l?.acked ? ' (ack)' : ''}  answer text ${l?.firstAnswerMs ?? '-'}ms  tools ${JSON.stringify(l?.tools ?? [])}  ${Object.entries(r.pass).filter(([, v]) => !v).map(([k]) => '!' + k).join(' ')} ${r.error ?? ''}`);
   if (l) console.log(`     heard: ${l.heard}\n     reply: ${(l.reply ?? '').slice(0, 160)}`);
 }
 await ctx.close();
@@ -196,6 +190,7 @@ const summary = {
   url: base.replace(/_vercel_share=[^&]+/, '_vercel_share=…'),
   cases: results.length,
   passed: results.filter((r) => r.ok).length,
+  outcomes: tally(results),
   toolAccuracy: `${results.filter((r) => r.pass.tool).length}/${results.length}`,
   medianFirstWordMs: med(lastTurns.map((t) => t.firstWordMs)),
   medianFirstWordNoToolMs: med(results.filter((r) => !['web_search', 'deep_research', 'bank_helpline'].some((x) => r.turns.at(-1)?.tools?.includes(x))).map((r) => r.turns.at(-1)?.firstWordMs)),
@@ -206,13 +201,13 @@ writeFileSync(join(here, 'reports', `call_${name}.json`), JSON.stringify({ summa
 const md = [
   `# Voice-call eval ${name}`,
   '',
-  `${summary.passed}/${summary.cases} passed · tool choice ${summary.toolAccuracy} · median first audible word ${summary.medianFirstWordMs} ms (no lookup: ${summary.medianFirstWordNoToolMs} ms; may be the short 'Okay.') · median first answer text ${summary.medianFirstAnswerTextMs} ms · median speech recognition ${summary.medianAsrMs} ms`,
+  `correct ${summary.outcomes.correct} · honest-degrade ${summary.outcomes.degrade} · wrong ${summary.outcomes.wrong} (of ${summary.cases}) · tool choice ${summary.toolAccuracy} · median first audible word ${summary.medianFirstWordMs} ms (no lookup: ${summary.medianFirstWordNoToolMs} ms; may be the short 'Okay.') · median first answer text ${summary.medianFirstAnswerTextMs} ms · median speech recognition ${summary.medianAsrMs} ms`,
   '',
-  '| case | ok | heard | tools | first word | failed checks |',
+  '| case | outcome | heard | tools | first word | failed checks |',
   '|---|---|---|---|---|---|',
   ...results.map((r) => {
     const l = r.turns.at(-1);
-    return `| ${r.id} | ${r.ok ? 'yes' : 'NO'} | ${(l?.heard ?? '').replace(/\|/g, '/').slice(0, 70)} | ${(l?.tools ?? []).join(', ')} | ${l?.firstWordMs ?? '-'} ms | ${Object.entries(r.pass).filter(([, v]) => !v).map(([k]) => k).join(', ')}${r.error ? ' error: ' + r.error.slice(0, 60) : ''} |`;
+    return `| ${r.id} | ${r.outcome} | ${(l?.heard ?? '').replace(/\|/g, '/').slice(0, 70)} | ${(l?.tools ?? []).join(', ')} | ${l?.firstWordMs ?? '-'} ms | ${Object.entries(r.pass).filter(([, v]) => !v).map(([k]) => k).join(', ')}${r.error ? ' error: ' + r.error.slice(0, 60) : ''} |`;
   }),
 ];
 writeFileSync(join(here, 'reports', `call_${name}.md`), md.join('\n') + '\n');

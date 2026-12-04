@@ -56,6 +56,10 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
   const turnAbort = useRef<AbortController | null>(null);
   const interrupted = useRef(false);
   const quietTurns = useRef(0);
+  /** The current turn; an older turn still streaming (after a barge-in) may only add its report notes. */
+  const turnId = useRef(0);
+  /** What the turn in flight has said so far (goes into the history if the person cuts in). */
+  const inflight = useRef<{ spoken: string } | null>(null);
 
   useEffect(() => {
     live.current = true;
@@ -114,8 +118,14 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
   async function turn(text: string, conf = 0) {
     const said = text.trim();
     if (!said || !call.current) return;
+    const me = ++turnId.current;
+    const mine = () => me === turnId.current;
     setProblem(null);
     captureFields(said, conf);
+    // cut in on the previous answer: what Turant had said so far is part of the conversation
+    if (inflight.current?.spoken) history.current = [...history.current, { role: 'assistant', content: inflight.current.spoken }];
+    const flight = { spoken: '' };
+    inflight.current = flight;
     history.current = [...history.current, { role: 'user', content: said }];
     setLines((l) => [...l, { who: 'you', text: said }, { who: 'turant', text: '' }]);
     setStatus('thinking');
@@ -138,6 +148,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       if (!saidAnything && !interrupted.current && call.current) {
         metric.acked = true; // a tool filler may still follow ("Okay. One moment, let me check.")
         v.add(ackFor(ui.speakLang));
+        barge.current?.arm(); // from here on, talking (even in the pause before the answer) interrupts
       }
     }, 1200);
     let spoken = '';
@@ -154,9 +165,15 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       });
     const onEvent = (e: CallEvent) => {
       if (!call.current) return;
+      if (!mine()) {
+        // an answer the person talked over: never spoken or shown, but its report notes still count
+        if (e.t === 'done' && e.notes.length && !e.guarded) apply(notesToExtraction(e.notes), null, 0, true);
+        return;
+      }
       if (e.t === 'say') {
         if (metric.firstAnswerMs === null) metric.firstAnswerMs = Math.round(performance.now() - t0); // text arrived (before its audio)
         spoken = (spoken + ' ' + e.text).trim();
+        flight.spoken = spoken;
         setTurantLine({ text: spoken });
         if (!interrupted.current) {
           saidAnything = true;
@@ -189,7 +206,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     try {
       await streamCall(history.current.slice(0, -1).concat({ role: 'user', content: said }), ui.speakLang, rep.current.fields, onEvent, ctl.signal);
     } catch (err) {
-      if (!call.current || !live.current) return;
+      if (!call.current || !live.current || !mine()) return;
       const code = err as CallError;
       const msg = code === 'busy' ? 'Turant is busy. Please wait a few seconds and talk again.' : "Sorry, I can't reach Turant's assistant right now. You can still use the step-by-step questions.";
       setProblem(msg);
@@ -197,7 +214,10 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       v.add(msg);
     }
     clearTimeout(ack);
+    window.removeEventListener('turant-voice-start', onVoiceStart);
     metric.totalMs = Math.round(performance.now() - t0);
+    if (!mine()) return; // the person already moved on
+    inflight.current = null;
     const reply = (done as Extract<CallEvent, { t: 'done' }> | null)?.reply || spoken;
     if (reply) history.current = [...history.current, { role: 'assistant', content: reply }];
     if (interrupted.current) return; // barge-in already handed the turn back to the person
@@ -252,6 +272,8 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
 
   function endCall(update = true) {
     call.current = false;
+    turnId.current++;
+    inflight.current = null;
     turnAbort.current?.abort();
     voice.current?.stop();
     barge.current?.close();

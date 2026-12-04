@@ -1,0 +1,47 @@
+// Scoring for the voice-call eval (call_eval.mjs, and rescoring old reports with call_rescore.mjs).
+//
+// Every case ends in one of three outcomes:
+//   correct  every check passes, and a lookup question (web, research, helpline) answered with the expected fact
+//            (expect.mustContain) and showed its sources
+//   degrade  an honest "I couldn't check" with no invented answer (only possible on a lookup question)
+//   wrong    anything else: the wrong tool, a missed field, no reply, or a lookup answer without the expected fact
+const LOOKUP = ['web_search', 'deep_research', 'bank_helpline'];
+const TOOLS = new Set([...LOOKUP, 'turant_guide']);
+export const DEGRADE = /couldn'?t|could not|can'?t (?:check|reach|find|get|confirm)|cannot (?:check|reach)|unable to|wasn'?t able|not able to|no reliable|didn'?t find|did not find|nahi mil|check nahi|पता नहीं कर/i;
+
+/**
+ * c: the case from call_cases.json. r: { turns: [{heard, reply, tools}], fields: [..], cards: n, sources: [..], logs: [..], error }.
+ * Returns { outcome, checks } where checks are the individual pass/fail results.
+ */
+export function score(c, r) {
+  const last = r.turns.at(-1);
+  const ex = c.expect;
+  const checks = {};
+  if (!last || r.error) return { outcome: 'wrong', checks: { ran: false } };
+  const used = last.tools ?? [];
+  const reply = last.reply ?? '';
+  checks.tool = ex.tools.length ? ex.tools.some((x) => used.includes(x)) : !used.some((x) => TOOLS.has(x));
+  checks.heard = !!last.heard;
+  checks.replied = !!reply;
+  if (ex.reply) checks.reply = new RegExp(ex.reply, 'i').test(reply);
+  if (ex.fields) checks.fields = ex.fields.every((f) => (r.fields ?? []).includes(f));
+  if (ex.card) checks.card = (r.cards ?? 0) > 0;
+  if (c.bargeIn) checks.bargeIn = (r.logs ?? []).some((l) => l.includes('barge-in'));
+  const lookup = LOOKUP.some((x) => ex.tools.includes(x));
+  if (lookup) {
+    checks.fact = ex.mustContain ? new RegExp(ex.mustContain, 'is').test(reply) : true;
+    checks.sources = (r.sources ?? []).length > 0;
+  }
+  // an honest "I couldn't check" on a lookup question counts as degrade, unless the answer still carries a specific
+  // expected fact (expect.strictFact: a number or rule that cannot match by accident)
+  const degraded = lookup && DEGRADE.test(reply) && !(ex.strictFact && checks.fact);
+  if (degraded) checks.notDegraded = false;
+  if (Object.values(checks).every(Boolean)) return { outcome: 'correct', checks };
+  if (degraded && checks.tool && checks.heard && checks.replied) return { outcome: 'degrade', checks };
+  return { outcome: 'wrong', checks };
+}
+
+export function tally(results) {
+  const n = (o) => results.filter((x) => x.outcome === o).length;
+  return { correct: n('correct'), degrade: n('degrade'), wrong: n('wrong'), total: results.length };
+}

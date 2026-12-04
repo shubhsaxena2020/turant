@@ -50,7 +50,7 @@ export function parseEvent(line: string): CallEvent | null {
 }
 
 /** No event from the brain this long after sending: the connection (Vercel -> Funnel) stalled. Try once more. */
-export const FIRST_EVENT_MS = 20_000;
+export const FIRST_EVENT_MS = 12_000;
 
 /**
  * One call turn, streamed. Calls onEvent for each event as it arrives; rejects with a CallError.

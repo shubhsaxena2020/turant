@@ -24,5 +24,8 @@
     "api/call.ts": {
       "maxDuration": 90
     }
-  }
+  },
+  "regions": [
+    "bom1"
+  ]
 }
