@@ -64,6 +64,8 @@ export async function POST(req: Request): Promise<Response> {
 function withTrace(body: ReadableStream<Uint8Array>, trace: Record<string, unknown>): ReadableStream<Uint8Array> {
   const enc = new TextEncoder();
   let first = true;
+  let bytes = 0;
+  const since = () => Date.now() - Number(trace.in);
   return body.pipeThrough(
     new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, ctl) {
@@ -71,8 +73,16 @@ function withTrace(body: ReadableStream<Uint8Array>, trace: Record<string, unkno
           first = false;
           ctl.enqueue(enc.encode(JSON.stringify({ ...trace, first: Date.now() }) + '\n'));
         }
+        bytes += chunk.length;
         ctl.enqueue(chunk);
       },
-    }),
+      // how the stream ended, for the logs: the brain closed it (end), or the browser went away (cancel)
+      flush() {
+        console.log('call', trace.rid || '-', 'end', since(), 'bytes', bytes);
+      },
+      cancel(reason) {
+        console.log('call', trace.rid || '-', 'cancel', since(), 'bytes', bytes, String(reason).slice(0, 60));
+      },
+    } as Transformer<Uint8Array, Uint8Array>),
   );
 }

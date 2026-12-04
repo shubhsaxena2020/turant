@@ -1,7 +1,7 @@
 // Where do slow voice-call requests stall? Sends N real /api/call requests to a deployed preview, each with a request id,
 // and splits the time with the trace lines that /api/call (Vercel) and the brain put at the start of the stream.
 //   node harness/stall_probe.mjs <share url> [--n 40] [--name tag]
-// Requests go in pairs (the second 3 s after the first finishes) with ~55 s idle between pairs: back-to-back and cold
+// Requests go in pairs (the second 3 s after the first finishes) with ~75 s idle between pairs: back-to-back and cold
 // connections both get measured, and the brain's limit of 20 requests per 10 minutes per address is respected.
 // Clocks: the client and the brain are this laptop; Vercel's clock is NTP-synced, so cross-clock hops are good to ~50 ms.
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -95,7 +95,7 @@ for (let i = 0; i < N; i++) {
   console.log(
     `${slow ? 'SLOW' : 'ok  '} #${i} ${r.rid} status ${r.status ?? '-'} firstByte ${h.firstByte ?? '-'} ms | toFn ${h.toFn} fnBody ${h.fnBody} toBrain ${h.toBrain} brainBody ${h.brainBody} brain->fnHeaders ${h.brainToFnHeaders} fnFirstByte ${h.fnFirstByte} toClient ${h.toClient} | first sentence +${h.model} total ${h.total}${r.error ? ' ' + r.error : ''}`,
   );
-  await sleep(i % 2 === 0 ? 3000 : 55_000);
+  await sleep(i % 2 === 0 ? 3000 : 75_000);
 }
 
 const pct = (xs, p) => {

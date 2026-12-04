@@ -1,0 +1,1519 @@
+{
+  "when": "2026-12-04T22:40:00.845Z",
+  "share": "https://prototype-8fx02fqs1-shubh-saxena-s-projects.vercel.app",
+  "n": 40,
+  "summary": {
+    "toFn": {
+      "p50": 387,
+      "p95": 654,
+      "max": 882
+    },
+    "fnBody": {
+      "p50": 1,
+      "p95": 2,
+      "max": 2
+    },
+    "toBrain": {
+      "p50": 1122,
+      "p95": 1568,
+      "max": 1576
+    },
+    "brainBody": {
+      "p50": 0,
+      "p95": 1,
+      "max": 1
+    },
+    "brainToFnHeaders": {
+      "p50": 131,
+      "p95": 137,
+      "max": 137
+    },
+    "fnFirstByte": {
+      "p50": 5,
+      "p95": 6,
+      "max": 7
+    },
+    "toClient": {
+      "p50": 36,
+      "p95": 124,
+      "max": 125
+    },
+    "model": {
+      "p50": 1146,
+      "p95": 1431,
+      "max": 1439
+    },
+    "total": {
+      "p50": 3021,
+      "p95": 19238,
+      "max": 19242
+    },
+    "firstByte": {
+      "p50": 1689,
+      "p95": 2420,
+      "max": 2422
+    }
+  },
+  "rows": [
+    {
+      "i": 0,
+      "rid": "p0-7dvcj0",
+      "send": 1796422256530,
+      "headers": 1796422258949,
+      "status": 200,
+      "firstByte": 1796422258952,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p0-7dvcj0",
+        "in": 1796422257412,
+        "fetch": 1796422257413,
+        "headers": 1796422258912,
+        "first": 1796422258917
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p0-7dvcj0",
+        "in": 1796422258782,
+        "start": 1796422258782
+      },
+      "say": 1796422260079,
+      "done": 1796422260090,
+      "end": 1796422260099,
+      "hops": {
+        "toFn": 882,
+        "fnBody": 1,
+        "toBrain": 1369,
+        "brainBody": 0,
+        "brainToFnHeaders": 130,
+        "fnFirstByte": 5,
+        "toClient": 35,
+        "model": 1127,
+        "total": 3569,
+        "firstByte": 2422
+      }
+    },
+    {
+      "i": 1,
+      "rid": "p1-4mtouo",
+      "send": 1796422263104,
+      "headers": 1796422263832,
+      "status": 200,
+      "firstByte": 1796422263834,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p1-4mtouo",
+        "in": 1796422263481,
+        "fetch": 1796422263481,
+        "headers": 1796422263801,
+        "first": 1796422263803
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p1-4mtouo",
+        "in": 1796422263673,
+        "start": 1796422263674
+      },
+      "say": 1796422264894,
+      "done": 1796422264894,
+      "end": 1796422264895,
+      "hops": {
+        "toFn": 377,
+        "fnBody": 0,
+        "toBrain": 192,
+        "brainBody": 1,
+        "brainToFnHeaders": 127,
+        "fnFirstByte": 2,
+        "toClient": 31,
+        "model": 1060,
+        "total": 1791,
+        "firstByte": 730
+      }
+    },
+    {
+      "i": 2,
+      "rid": "p2-lco1aa",
+      "send": 1796422339911,
+      "headers": 1796422342330,
+      "status": 200,
+      "firstByte": 1796422342331,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p2-lco1aa",
+        "in": 1796422340549,
+        "fetch": 1796422340551,
+        "headers": 1796422342258,
+        "first": 1796422342264
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p2-lco1aa",
+        "in": 1796422342127,
+        "start": 1796422342128
+      },
+      "say": 1796422343364,
+      "done": 1796422343376,
+      "end": 1796422343382,
+      "hops": {
+        "toFn": 638,
+        "fnBody": 2,
+        "toBrain": 1576,
+        "brainBody": 1,
+        "brainToFnHeaders": 130,
+        "fnFirstByte": 6,
+        "toClient": 67,
+        "model": 1033,
+        "total": 3471,
+        "firstByte": 2420
+      }
+    },
+    {
+      "i": 3,
+      "rid": "p3-k9t77s",
+      "send": 1796422346384,
+      "error": "fetch failed",
+      "end": 1796422365610,
+      "hops": {
+        "toFn": null,
+        "fnBody": null,
+        "toBrain": null,
+        "brainBody": null,
+        "brainToFnHeaders": null,
+        "fnFirstByte": null,
+        "toClient": null,
+        "model": null,
+        "total": 19226,
+        "firstByte": null
+      }
+    },
+    {
+      "i": 4,
+      "rid": "p4-yu20h6",
+      "send": 1796422440614,
+      "headers": 1796422442966,
+      "status": 200,
+      "firstByte": 1796422442967,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p4-yu20h6",
+        "in": 1796422441268,
+        "fetch": 1796422441269,
+        "headers": 1796422442893,
+        "first": 1796422442898
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p4-yu20h6",
+        "in": 1796422442755,
+        "start": 1796422442756
+      },
+      "say": 1796422444320,
+      "done": 1796422444320,
+      "end": 1796422444321,
+      "hops": {
+        "toFn": 654,
+        "fnBody": 1,
+        "toBrain": 1486,
+        "brainBody": 1,
+        "brainToFnHeaders": 137,
+        "fnFirstByte": 5,
+        "toClient": 69,
+        "model": 1353,
+        "total": 3707,
+        "firstByte": 2353
+      }
+    },
+    {
+      "i": 5,
+      "rid": "p5-hr9f1o",
+      "send": 1796422447328,
+      "headers": 1796422447738,
+      "status": 200,
+      "firstByte": 1796422447739,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p5-hr9f1o",
+        "in": 1796422447381,
+        "fetch": 1796422447381,
+        "headers": 1796422447707,
+        "first": 1796422447709
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p5-hr9f1o",
+        "in": 1796422447573,
+        "start": 1796422447574
+      },
+      "say": 1796422448820,
+      "done": 1796422448830,
+      "end": 1796422448832,
+      "hops": {
+        "toFn": 53,
+        "fnBody": 0,
+        "toBrain": 192,
+        "brainBody": 1,
+        "brainToFnHeaders": 133,
+        "fnFirstByte": 2,
+        "toClient": 30,
+        "model": 1081,
+        "total": 1504,
+        "firstByte": 411
+      }
+    },
+    {
+      "i": 6,
+      "rid": "p6-vsc3e4",
+      "send": 1796422523838,
+      "headers": 1796422525978,
+      "status": 200,
+      "firstByte": 1796422525979,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p6-vsc3e4",
+        "in": 1796422524341,
+        "fetch": 1796422524342,
+        "headers": 1796422525936,
+        "first": 1796422525942
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p6-vsc3e4",
+        "in": 1796422525803,
+        "start": 1796422525804
+      },
+      "say": 1796422527418,
+      "done": 1796422527428,
+      "end": 1796422527432,
+      "hops": {
+        "toFn": 503,
+        "fnBody": 1,
+        "toBrain": 1461,
+        "brainBody": 1,
+        "brainToFnHeaders": 132,
+        "fnFirstByte": 6,
+        "toClient": 37,
+        "model": 1439,
+        "total": 3594,
+        "firstByte": 2141
+      }
+    },
+    {
+      "i": 7,
+      "rid": "p7-v5356c",
+      "send": 1796422530440,
+      "error": "fetch failed",
+      "end": 1796422549656,
+      "hops": {
+        "toFn": null,
+        "fnBody": null,
+        "toBrain": null,
+        "brainBody": null,
+        "brainToFnHeaders": null,
+        "fnFirstByte": null,
+        "toClient": null,
+        "model": null,
+        "total": 19216,
+        "firstByte": null
+      }
+    },
+    {
+      "i": 8,
+      "rid": "p8-bw0jbq",
+      "send": 1796422624659,
+      "headers": 1796422626761,
+      "status": 200,
+      "firstByte": 1796422626763,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p8-bw0jbq",
+        "in": 1796422625127,
+        "fetch": 1796422625129,
+        "headers": 1796422626729,
+        "first": 1796422626734
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p8-bw0jbq",
+        "in": 1796422626593,
+        "start": 1796422626593
+      },
+      "say": 1796422627960,
+      "done": 1796422627965,
+      "end": 1796422627971,
+      "hops": {
+        "toFn": 468,
+        "fnBody": 2,
+        "toBrain": 1464,
+        "brainBody": 0,
+        "brainToFnHeaders": 136,
+        "fnFirstByte": 5,
+        "toClient": 29,
+        "model": 1197,
+        "total": 3312,
+        "firstByte": 2104
+      }
+    },
+    {
+      "i": 9,
+      "rid": "p9-zit8d8",
+      "send": 1796422630980,
+      "headers": 1796422631508,
+      "status": 200,
+      "firstByte": 1796422631509,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p9-zit8d8",
+        "in": 1796422631059,
+        "fetch": 1796422631060,
+        "headers": 1796422631460,
+        "first": 1796422631461
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p9-zit8d8",
+        "in": 1796422631325,
+        "start": 1796422631326
+      },
+      "say": 1796422632532,
+      "done": 1796422632534,
+      "end": 1796422632535,
+      "hops": {
+        "toFn": 79,
+        "fnBody": 1,
+        "toBrain": 265,
+        "brainBody": 1,
+        "brainToFnHeaders": 134,
+        "fnFirstByte": 1,
+        "toClient": 48,
+        "model": 1023,
+        "total": 1555,
+        "firstByte": 529
+      }
+    },
+    {
+      "i": 10,
+      "rid": "p10-85icqu",
+      "send": 1796422707548,
+      "headers": 1796422709948,
+      "status": 200,
+      "firstByte": 1796422709949,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p10-85icqu",
+        "in": 1796422708175,
+        "fetch": 1796422708177,
+        "headers": 1796422709880,
+        "first": 1796422709885
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p10-85icqu",
+        "in": 1796422709745,
+        "start": 1796422709745
+      },
+      "say": 1796422710766,
+      "done": 1796422710988,
+      "end": 1796422710992,
+      "hops": {
+        "toFn": 627,
+        "fnBody": 2,
+        "toBrain": 1568,
+        "brainBody": 0,
+        "brainToFnHeaders": 135,
+        "fnFirstByte": 5,
+        "toClient": 64,
+        "model": 817,
+        "total": 3444,
+        "firstByte": 2401
+      }
+    },
+    {
+      "i": 11,
+      "rid": "p11-yseqbk",
+      "send": 1796422714000,
+      "headers": 1796422714421,
+      "status": 200,
+      "firstByte": 1796422714422,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p11-yseqbk",
+        "in": 1796422714059,
+        "fetch": 1796422714059,
+        "headers": 1796422714380,
+        "first": 1796422714382
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p11-yseqbk",
+        "in": 1796422714247,
+        "start": 1796422714247
+      },
+      "say": 1796422715446,
+      "done": 1796422715454,
+      "end": 1796422715454,
+      "hops": {
+        "toFn": 59,
+        "fnBody": 0,
+        "toBrain": 188,
+        "brainBody": 0,
+        "brainToFnHeaders": 133,
+        "fnFirstByte": 2,
+        "toClient": 40,
+        "model": 1024,
+        "total": 1454,
+        "firstByte": 422
+      }
+    },
+    {
+      "i": 12,
+      "rid": "p12-bb1xbq",
+      "send": 1796422790463,
+      "headers": 1796422792151,
+      "status": 200,
+      "firstByte": 1796422792152,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p12-bb1xbq",
+        "in": 1796422790863,
+        "fetch": 1796422790865,
+        "headers": 1796422792119,
+        "first": 1796422792124
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p12-bb1xbq",
+        "in": 1796422791994,
+        "start": 1796422791994
+      },
+      "say": 1796422793343,
+      "done": 1796422793343,
+      "end": 1796422793343,
+      "hops": {
+        "toFn": 400,
+        "fnBody": 2,
+        "toBrain": 1129,
+        "brainBody": 0,
+        "brainToFnHeaders": 125,
+        "fnFirstByte": 5,
+        "toClient": 28,
+        "model": 1191,
+        "total": 2880,
+        "firstByte": 1689
+      }
+    },
+    {
+      "i": 13,
+      "rid": "p13-91cejn",
+      "send": 1796422796351,
+      "headers": 1796422796751,
+      "status": 200,
+      "firstByte": 1796422796752,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p13-91cejn",
+        "in": 1796422796409,
+        "fetch": 1796422796410,
+        "headers": 1796422796721,
+        "first": 1796422796722
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p13-91cejn",
+        "in": 1796422796597,
+        "start": 1796422796597
+      },
+      "say": 1796422797925,
+      "done": 1796422797936,
+      "end": 1796422797937,
+      "hops": {
+        "toFn": 58,
+        "fnBody": 1,
+        "toBrain": 187,
+        "brainBody": 0,
+        "brainToFnHeaders": 124,
+        "fnFirstByte": 1,
+        "toClient": 30,
+        "model": 1173,
+        "total": 1586,
+        "firstByte": 401
+      }
+    },
+    {
+      "i": 14,
+      "rid": "p14-md097o",
+      "send": 1796422872949,
+      "headers": 1796422874917,
+      "status": 200,
+      "firstByte": 1796422874918,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p14-md097o",
+        "in": 1796422873471,
+        "fetch": 1796422873473,
+        "headers": 1796422874850,
+        "first": 1796422874856
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p14-md097o",
+        "in": 1796422874713,
+        "start": 1796422874714
+      },
+      "say": 1796422876349,
+      "done": 1796422876350,
+      "end": 1796422876351,
+      "hops": {
+        "toFn": 522,
+        "fnBody": 2,
+        "toBrain": 1240,
+        "brainBody": 1,
+        "brainToFnHeaders": 136,
+        "fnFirstByte": 6,
+        "toClient": 62,
+        "model": 1431,
+        "total": 3402,
+        "firstByte": 1969
+      }
+    },
+    {
+      "i": 15,
+      "rid": "p15-p8j03s",
+      "send": 1796422879354,
+      "headers": 1796422879699,
+      "status": 200,
+      "firstByte": 1796422879699,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p15-p8j03s",
+        "in": 1796422879395,
+        "fetch": 1796422879395,
+        "headers": 1796422879659,
+        "first": 1796422879661
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p15-p8j03s",
+        "in": 1796422879530,
+        "start": 1796422879531
+      },
+      "say": 1796422880754,
+      "done": 1796422880760,
+      "end": 1796422880761,
+      "hops": {
+        "toFn": 41,
+        "fnBody": 0,
+        "toBrain": 135,
+        "brainBody": 1,
+        "brainToFnHeaders": 128,
+        "fnFirstByte": 2,
+        "toClient": 38,
+        "model": 1055,
+        "total": 1407,
+        "firstByte": 345
+      }
+    },
+    {
+      "i": 16,
+      "rid": "p16-h8wr9p",
+      "send": 1796422955773,
+      "headers": 1796422957890,
+      "status": 200,
+      "firstByte": 1796422957891,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p16-h8wr9p",
+        "in": 1796422956267,
+        "fetch": 1796422956269,
+        "headers": 1796422957848,
+        "first": 1796422957853
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p16-h8wr9p",
+        "in": 1796422957711,
+        "start": 1796422957712
+      },
+      "say": 1796422958968,
+      "done": 1796422959090,
+      "end": 1796422959090,
+      "hops": {
+        "toFn": 494,
+        "fnBody": 2,
+        "toBrain": 1442,
+        "brainBody": 1,
+        "brainToFnHeaders": 136,
+        "fnFirstByte": 5,
+        "toClient": 38,
+        "model": 1077,
+        "total": 3317,
+        "firstByte": 2118
+      }
+    },
+    {
+      "i": 17,
+      "rid": "p17-c0ummr",
+      "send": 1796422962094,
+      "error": "fetch failed",
+      "end": 1796422981336,
+      "hops": {
+        "toFn": null,
+        "fnBody": null,
+        "toBrain": null,
+        "brainBody": null,
+        "brainToFnHeaders": null,
+        "fnFirstByte": null,
+        "toClient": null,
+        "model": null,
+        "total": 19242,
+        "firstByte": null
+      }
+    },
+    {
+      "i": 18,
+      "rid": "p18-mh4tgz",
+      "send": 1796423056341,
+      "headers": 1796423058159,
+      "status": 200,
+      "firstByte": 1796423058160,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p18-mh4tgz",
+        "in": 1796423056707,
+        "fetch": 1796423056708,
+        "headers": 1796423058110,
+        "first": 1796423058115
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p18-mh4tgz",
+        "in": 1796423057983,
+        "start": 1796423057984
+      },
+      "say": 1796423059237,
+      "done": 1796423059443,
+      "end": 1796423059446,
+      "hops": {
+        "toFn": 366,
+        "fnBody": 1,
+        "toBrain": 1275,
+        "brainBody": 1,
+        "brainToFnHeaders": 126,
+        "fnFirstByte": 5,
+        "toClient": 45,
+        "model": 1077,
+        "total": 3105,
+        "firstByte": 1819
+      }
+    },
+    {
+      "i": 19,
+      "rid": "p19-n4508w",
+      "send": 1796423062452,
+      "headers": 1796423062861,
+      "status": 200,
+      "firstByte": 1796423062862,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p19-n4508w",
+        "in": 1796423062515,
+        "fetch": 1796423062516,
+        "headers": 1796423062829,
+        "first": 1796423062831
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p19-n4508w",
+        "in": 1796423062704,
+        "start": 1796423062704
+      },
+      "say": 1796423064020,
+      "done": 1796423064035,
+      "end": 1796423064035,
+      "hops": {
+        "toFn": 63,
+        "fnBody": 1,
+        "toBrain": 188,
+        "brainBody": 0,
+        "brainToFnHeaders": 125,
+        "fnFirstByte": 2,
+        "toClient": 31,
+        "model": 1158,
+        "total": 1583,
+        "firstByte": 410
+      }
+    },
+    {
+      "i": 20,
+      "rid": "p20-5bigd2",
+      "send": 1796423139044,
+      "headers": 1796423140932,
+      "status": 200,
+      "firstByte": 1796423140933,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p20-5bigd2",
+        "in": 1796423139425,
+        "fetch": 1796423139427,
+        "headers": 1796423140896,
+        "first": 1796423140901
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p20-5bigd2",
+        "in": 1796423140763,
+        "start": 1796423140764
+      },
+      "say": 1796423142206,
+      "done": 1796423142207,
+      "end": 1796423142213,
+      "hops": {
+        "toFn": 381,
+        "fnBody": 2,
+        "toBrain": 1336,
+        "brainBody": 1,
+        "brainToFnHeaders": 132,
+        "fnFirstByte": 5,
+        "toClient": 32,
+        "model": 1273,
+        "total": 3169,
+        "firstByte": 1889
+      }
+    },
+    {
+      "i": 21,
+      "rid": "p21-niqh4l",
+      "send": 1796423145229,
+      "headers": 1796423145665,
+      "status": 200,
+      "firstByte": 1796423145665,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p21-niqh4l",
+        "in": 1796423145309,
+        "fetch": 1796423145309,
+        "headers": 1796423145627,
+        "first": 1796423145629
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p21-niqh4l",
+        "in": 1796423145499,
+        "start": 1796423145499
+      },
+      "say": 1796423146719,
+      "done": 1796423146719,
+      "end": 1796423146721,
+      "hops": {
+        "toFn": 80,
+        "fnBody": 0,
+        "toBrain": 190,
+        "brainBody": 0,
+        "brainToFnHeaders": 128,
+        "fnFirstByte": 2,
+        "toClient": 36,
+        "model": 1054,
+        "total": 1492,
+        "firstByte": 436
+      }
+    },
+    {
+      "i": 22,
+      "rid": "p22-fijn86",
+      "send": 1796423221736,
+      "headers": 1796423223516,
+      "status": 200,
+      "firstByte": 1796423223517,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p22-fijn86",
+        "in": 1796423222123,
+        "fetch": 1796423222125,
+        "headers": 1796423223480,
+        "first": 1796423223486
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p22-fijn86",
+        "in": 1796423223345,
+        "start": 1796423223345
+      },
+      "say": 1796423224594,
+      "done": 1796423224606,
+      "end": 1796423224611,
+      "hops": {
+        "toFn": 387,
+        "fnBody": 2,
+        "toBrain": 1220,
+        "brainBody": 0,
+        "brainToFnHeaders": 135,
+        "fnFirstByte": 6,
+        "toClient": 31,
+        "model": 1077,
+        "total": 2875,
+        "firstByte": 1781
+      }
+    },
+    {
+      "i": 23,
+      "rid": "p23-189nuy",
+      "send": 1796423227615,
+      "headers": 1796423228200,
+      "status": 200,
+      "firstByte": 1796423228201,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p23-189nuy",
+        "in": 1796423227744,
+        "fetch": 1796423227744,
+        "headers": 1796423228127,
+        "first": 1796423228129
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p23-189nuy",
+        "in": 1796423227995,
+        "start": 1796423227995
+      },
+      "say": 1796423229244,
+      "done": 1796423229253,
+      "end": 1796423229254,
+      "hops": {
+        "toFn": 129,
+        "fnBody": 0,
+        "toBrain": 251,
+        "brainBody": 0,
+        "brainToFnHeaders": 132,
+        "fnFirstByte": 2,
+        "toClient": 72,
+        "model": 1043,
+        "total": 1639,
+        "firstByte": 586
+      }
+    },
+    {
+      "i": 24,
+      "rid": "p24-m7uhjz",
+      "send": 1796423304259,
+      "headers": 1796423305934,
+      "status": 200,
+      "firstByte": 1796423305935,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p24-m7uhjz",
+        "in": 1796423304719,
+        "fetch": 1796423304721,
+        "headers": 1796423305897,
+        "first": 1796423305902
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p24-m7uhjz",
+        "in": 1796423305770,
+        "start": 1796423305771
+      },
+      "say": 1796423307119,
+      "done": 1796423307126,
+      "end": 1796423307130,
+      "hops": {
+        "toFn": 460,
+        "fnBody": 2,
+        "toBrain": 1049,
+        "brainBody": 1,
+        "brainToFnHeaders": 126,
+        "fnFirstByte": 5,
+        "toClient": 33,
+        "model": 1184,
+        "total": 2871,
+        "firstByte": 1676
+      }
+    },
+    {
+      "i": 25,
+      "rid": "p25-pytv3p",
+      "send": 1796423310140,
+      "headers": 1796423310614,
+      "status": 200,
+      "firstByte": 1796423310615,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p25-pytv3p",
+        "in": 1796423310215,
+        "fetch": 1796423310215,
+        "headers": 1796423310489,
+        "first": 1796423310491
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p25-pytv3p",
+        "in": 1796423310357,
+        "start": 1796423310358
+      },
+      "say": 1796423311761,
+      "done": 1796423311762,
+      "end": 1796423311763,
+      "hops": {
+        "toFn": 75,
+        "fnBody": 0,
+        "toBrain": 142,
+        "brainBody": 1,
+        "brainToFnHeaders": 131,
+        "fnFirstByte": 2,
+        "toClient": 124,
+        "model": 1146,
+        "total": 1623,
+        "firstByte": 475
+      }
+    },
+    {
+      "i": 26,
+      "rid": "p26-h6q0og",
+      "send": 1796423386764,
+      "headers": 1796423388640,
+      "status": 200,
+      "firstByte": 1796423388641,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p26-h6q0og",
+        "in": 1796423387169,
+        "fetch": 1796423387170,
+        "headers": 1796423388604,
+        "first": 1796423388609
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p26-h6q0og",
+        "in": 1796423388477,
+        "start": 1796423388477
+      },
+      "say": 1796423389815,
+      "done": 1796423389830,
+      "end": 1796423389831,
+      "hops": {
+        "toFn": 405,
+        "fnBody": 1,
+        "toBrain": 1307,
+        "brainBody": 0,
+        "brainToFnHeaders": 127,
+        "fnFirstByte": 5,
+        "toClient": 32,
+        "model": 1174,
+        "total": 3067,
+        "firstByte": 1877
+      }
+    },
+    {
+      "i": 27,
+      "rid": "p27-55hjpm",
+      "send": 1796423392833,
+      "error": "fetch failed",
+      "end": 1796423412032,
+      "hops": {
+        "toFn": null,
+        "fnBody": null,
+        "toBrain": null,
+        "brainBody": null,
+        "brainToFnHeaders": null,
+        "fnFirstByte": null,
+        "toClient": null,
+        "model": null,
+        "total": 19199,
+        "firstByte": null
+      }
+    },
+    {
+      "i": 28,
+      "rid": "p28-va6ev7",
+      "send": 1796423487035,
+      "headers": 1796423488899,
+      "status": 200,
+      "firstByte": 1796423488899,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p28-va6ev7",
+        "in": 1796423487462,
+        "fetch": 1796423487463,
+        "headers": 1796423488860,
+        "first": 1796423488867
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p28-va6ev7",
+        "in": 1796423488733,
+        "start": 1796423488733
+      },
+      "say": 1796423490027,
+      "done": 1796423490033,
+      "end": 1796423490038,
+      "hops": {
+        "toFn": 427,
+        "fnBody": 1,
+        "toBrain": 1270,
+        "brainBody": 0,
+        "brainToFnHeaders": 127,
+        "fnFirstByte": 7,
+        "toClient": 32,
+        "model": 1128,
+        "total": 3003,
+        "firstByte": 1864
+      }
+    },
+    {
+      "i": 29,
+      "rid": "p29-ujyegp",
+      "send": 1796423493048,
+      "headers": 1796423493502,
+      "status": 200,
+      "firstByte": 1796423493504,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p29-ujyegp",
+        "in": 1796423493109,
+        "fetch": 1796423493109,
+        "headers": 1796423493377,
+        "first": 1796423493379
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p29-ujyegp",
+        "in": 1796423493254,
+        "start": 1796423493254
+      },
+      "say": 1796423494443,
+      "done": 1796423494453,
+      "end": 1796423494454,
+      "hops": {
+        "toFn": 61,
+        "fnBody": 0,
+        "toBrain": 145,
+        "brainBody": 0,
+        "brainToFnHeaders": 123,
+        "fnFirstByte": 2,
+        "toClient": 125,
+        "model": 939,
+        "total": 1406,
+        "firstByte": 456
+      }
+    },
+    {
+      "i": 30,
+      "rid": "p30-2nuiiq",
+      "send": 1796423569462,
+      "headers": 1796423571653,
+      "status": 200,
+      "firstByte": 1796423571654,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p30-2nuiiq",
+        "in": 1796423569900,
+        "fetch": 1796423569902,
+        "headers": 1796423571589,
+        "first": 1796423571595
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p30-2nuiiq",
+        "in": 1796423571451,
+        "start": 1796423571452
+      },
+      "say": 1796423572882,
+      "done": 1796423572882,
+      "end": 1796423572883,
+      "hops": {
+        "toFn": 438,
+        "fnBody": 2,
+        "toBrain": 1549,
+        "brainBody": 1,
+        "brainToFnHeaders": 137,
+        "fnFirstByte": 6,
+        "toClient": 59,
+        "model": 1228,
+        "total": 3421,
+        "firstByte": 2192
+      }
+    },
+    {
+      "i": 31,
+      "rid": "p31-2yngvb",
+      "send": 1796423575886,
+      "headers": 1796423576314,
+      "status": 200,
+      "firstByte": 1796423576315,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p31-2yngvb",
+        "in": 1796423575934,
+        "fetch": 1796423575934,
+        "headers": 1796423576266,
+        "first": 1796423576268
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p31-2yngvb",
+        "in": 1796423576131,
+        "start": 1796423576132
+      },
+      "say": 1796423577326,
+      "done": 1796423577334,
+      "end": 1796423577335,
+      "hops": {
+        "toFn": 48,
+        "fnBody": 0,
+        "toBrain": 197,
+        "brainBody": 1,
+        "brainToFnHeaders": 134,
+        "fnFirstByte": 2,
+        "toClient": 47,
+        "model": 1011,
+        "total": 1449,
+        "firstByte": 429
+      }
+    },
+    {
+      "i": 32,
+      "rid": "p32-9tzfha",
+      "send": 1796423652336,
+      "headers": 1796423654261,
+      "status": 200,
+      "firstByte": 1796423654262,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p32-9tzfha",
+        "in": 1796423652738,
+        "fetch": 1796423652739,
+        "headers": 1796423654223,
+        "first": 1796423654228
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p32-9tzfha",
+        "in": 1796423654092,
+        "start": 1796423654092
+      },
+      "say": 1796423655504,
+      "done": 1796423655521,
+      "end": 1796423655527,
+      "hops": {
+        "toFn": 402,
+        "fnBody": 1,
+        "toBrain": 1353,
+        "brainBody": 0,
+        "brainToFnHeaders": 131,
+        "fnFirstByte": 5,
+        "toClient": 34,
+        "model": 1242,
+        "total": 3191,
+        "firstByte": 1926
+      }
+    },
+    {
+      "i": 33,
+      "rid": "p33-kg6sux",
+      "send": 1796423658528,
+      "headers": 1796423658945,
+      "status": 200,
+      "firstByte": 1796423658945,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p33-kg6sux",
+        "in": 1796423658588,
+        "fetch": 1796423658589,
+        "headers": 1796423658911,
+        "first": 1796423658912
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p33-kg6sux",
+        "in": 1796423658783,
+        "start": 1796423658783
+      },
+      "say": 1796423660128,
+      "done": 1796423660134,
+      "end": 1796423660136,
+      "hops": {
+        "toFn": 60,
+        "fnBody": 1,
+        "toBrain": 194,
+        "brainBody": 0,
+        "brainToFnHeaders": 128,
+        "fnFirstByte": 1,
+        "toClient": 33,
+        "model": 1183,
+        "total": 1608,
+        "firstByte": 417
+      }
+    },
+    {
+      "i": 34,
+      "rid": "p34-2ysj1w",
+      "send": 1796423735138,
+      "headers": 1796423736837,
+      "status": 200,
+      "firstByte": 1796423736838,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p34-2ysj1w",
+        "in": 1796423735543,
+        "fetch": 1796423735545,
+        "headers": 1796423736801,
+        "first": 1796423736806
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p34-2ysj1w",
+        "in": 1796423736667,
+        "start": 1796423736668
+      },
+      "say": 1796423738159,
+      "done": 1796423738159,
+      "end": 1796423738159,
+      "hops": {
+        "toFn": 405,
+        "fnBody": 2,
+        "toBrain": 1122,
+        "brainBody": 1,
+        "brainToFnHeaders": 133,
+        "fnFirstByte": 5,
+        "toClient": 32,
+        "model": 1321,
+        "total": 3021,
+        "firstByte": 1700
+      }
+    },
+    {
+      "i": 35,
+      "rid": "p35-amhlno",
+      "send": 1796423741174,
+      "headers": 1796423741770,
+      "status": 200,
+      "firstByte": 1796423741770,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p35-amhlno",
+        "in": 1796423741463,
+        "fetch": 1796423741463,
+        "headers": 1796423741734,
+        "first": 1796423741736
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p35-amhlno",
+        "in": 1796423741601,
+        "start": 1796423741602
+      },
+      "say": 1796423742591,
+      "done": 1796423742903,
+      "end": 1796423742903,
+      "hops": {
+        "toFn": 289,
+        "fnBody": 0,
+        "toBrain": 138,
+        "brainBody": 1,
+        "brainToFnHeaders": 132,
+        "fnFirstByte": 2,
+        "toClient": 34,
+        "model": 821,
+        "total": 1729,
+        "firstByte": 596
+      }
+    },
+    {
+      "i": 36,
+      "rid": "p36-d4aw6i",
+      "send": 1796423817908,
+      "headers": 1796423819524,
+      "status": 200,
+      "firstByte": 1796423819526,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p36-d4aw6i",
+        "in": 1796423818312,
+        "fetch": 1796423818314,
+        "headers": 1796423819488,
+        "first": 1796423819493
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p36-d4aw6i",
+        "in": 1796423819353,
+        "start": 1796423819353
+      },
+      "say": 1796423820767,
+      "done": 1796423820784,
+      "end": 1796423820791,
+      "hops": {
+        "toFn": 404,
+        "fnBody": 2,
+        "toBrain": 1039,
+        "brainBody": 0,
+        "brainToFnHeaders": 135,
+        "fnFirstByte": 5,
+        "toClient": 33,
+        "model": 1241,
+        "total": 2883,
+        "firstByte": 1618
+      }
+    },
+    {
+      "i": 37,
+      "rid": "p37-8n73px",
+      "send": 1796423823792,
+      "error": "fetch failed",
+      "end": 1796423843030,
+      "hops": {
+        "toFn": null,
+        "fnBody": null,
+        "toBrain": null,
+        "brainBody": null,
+        "brainToFnHeaders": null,
+        "fnFirstByte": null,
+        "toClient": null,
+        "model": null,
+        "total": 19238,
+        "firstByte": null
+      }
+    },
+    {
+      "i": 38,
+      "rid": "p38-yoi6oy",
+      "send": 1796423918035,
+      "headers": 1796423919819,
+      "status": 200,
+      "firstByte": 1796423919819,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p38-yoi6oy",
+        "in": 1796423918445,
+        "fetch": 1796423918447,
+        "headers": 1796423919772,
+        "first": 1796423919777
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p38-yoi6oy",
+        "in": 1796423919644,
+        "start": 1796423919644
+      },
+      "say": 1796423921078,
+      "done": 1796423921078,
+      "end": 1796423921083,
+      "hops": {
+        "toFn": 410,
+        "fnBody": 2,
+        "toBrain": 1197,
+        "brainBody": 0,
+        "brainToFnHeaders": 128,
+        "fnFirstByte": 5,
+        "toClient": 42,
+        "model": 1259,
+        "total": 3048,
+        "firstByte": 1784
+      }
+    },
+    {
+      "i": 39,
+      "rid": "p39-fr4nqh",
+      "send": 1796423924099,
+      "headers": 1796423924563,
+      "status": 200,
+      "firstByte": 1796423924563,
+      "fn": {
+        "t": "trace",
+        "at": "fn",
+        "rid": "p39-fr4nqh",
+        "in": 1796423924166,
+        "fetch": 1796423924166,
+        "headers": 1796423924519,
+        "first": 1796423924521
+      },
+      "brain": {
+        "t": "trace",
+        "at": "brain",
+        "rid": "p39-fr4nqh",
+        "in": 1796423924394,
+        "start": 1796423924394
+      },
+      "say": 1796423925825,
+      "done": 1796423925828,
+      "end": 1796423925830,
+      "hops": {
+        "toFn": 67,
+        "fnBody": 0,
+        "toBrain": 228,
+        "brainBody": 0,
+        "brainToFnHeaders": 125,
+        "fnFirstByte": 2,
+        "toClient": 42,
+        "model": 1262,
+        "total": 1731,
+        "firstByte": 464
+      }
+    }
+  ]
+}

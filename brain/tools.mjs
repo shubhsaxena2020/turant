@@ -335,4 +335,5 @@ export const CALL_PROMPT = `This is a live voice call ("Call Turant"): the perso
 - Keep replies short and natural, like a phone call. They can interrupt you at any time.
 - You have more tools on a call: deep_research (careful multi-source answers, 10 to 20 seconds), bank_helpline (a bank's official fraud number, only from its own website; use it instead of web_search for bank numbers) and turant_guide (the 1930 call script, the golden-hour next steps, a message to warn family; it shows the text on their screen).
 - Before deep_research or bank_helpline, write one short sentence in the same turn ("Let me check that properly, one moment."): the person hears it while you look.
-- When someone has just been cheated, offer the 1930 call script or the next steps with turant_guide once the main details are known.`;
+- When someone has just been cheated, offer the 1930 call script or the next steps with turant_guide once the main details are known.
+- When they ask what to do now (the next steps, the first hour, "what should I do"), call turant_guide with golden_hour in that same turn, even if some details are still missing: the steps go on their screen, and you can ask for the missing detail after.`;

@@ -51,29 +51,35 @@ export function parseEvent(line: string): CallEvent | null {
 
 /** No event from the brain this long after sending: the connection (Vercel -> Funnel) stalled. Try once more. */
 export const FIRST_EVENT_MS = 12_000;
+/** No response headers this long after sending: the request is stuck on a dead connection. Healthy requests had
+ *  headers within 2.4 s (40-request probe, 5 Dec); stuck ones never reached Vercel and failed only after ~19 s. */
+export const HEADERS_MS = 5_000;
 
 /**
  * One call turn, streamed. Calls onEvent for each event as it arrives; rejects with a CallError.
- * If nothing at all arrives within FIRST_EVENT_MS the request is sent once more (seen on 5 Dec: one request out of
- * ~20 never reached the brain and hung until the 80 s timeout).
+ * If there are no response headers within HEADERS_MS, or no event within FIRST_EVENT_MS, the request is sent once more
+ * (seen on 5 Dec: about 1 request in 8 sent ~3 s after a finished turn reused a dead connection and never left the browser).
  */
-export async function streamCall(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, onEvent: (e: CallEvent) => void, signal?: AbortSignal, firstEventMs = FIRST_EVENT_MS): Promise<void> {
+export async function streamCall(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, onEvent: (e: CallEvent) => void, signal?: AbortSignal, firstEventMs = FIRST_EVENT_MS, headersMs = HEADERS_MS): Promise<void> {
   for (let attempt = 0; ; attempt++) {
     let got = false;
+    let headers = false;
     const stall = new AbortController();
     const timer = setTimeout(() => !got && stall.abort(), firstEventMs);
+    const headersTimer = setTimeout(() => !headers && stall.abort(), headersMs);
     try {
-      return await streamOnce(messages, lang, fields, (e) => ((got = true), onEvent(e)), signal ? AbortSignal.any([signal, stall.signal]) : stall.signal);
+      return await streamOnce(messages, lang, fields, (e) => ((got = true), onEvent(e)), signal ? AbortSignal.any([signal, stall.signal]) : stall.signal, () => (headers = true));
     } catch (e) {
       if (signal?.aborted || got || !stall.signal.aborted || attempt >= 1) throw e === 'busy' || e === 'bad' ? e : ('offline' as CallError);
-      console.info('[turant-call] no answer in', firstEventMs, 'ms, sending again');
+      console.info('[turant-call]', headers ? `no answer in ${firstEventMs} ms` : `no headers in ${headersMs} ms`, '- sending again');
     } finally {
       clearTimeout(timer);
+      clearTimeout(headersTimer);
     }
   }
 }
 
-async function streamOnce(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, onEvent: (e: CallEvent) => void, signal: AbortSignal): Promise<void> {
+async function streamOnce(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, onEvent: (e: CallEvent) => void, signal: AbortSignal, onHeaders: () => void): Promise<void> {
   let r: Response;
   // one id per attempt, logged here and by /api/call and the brain, to find where a stalled request stopped
   const rid = Math.random().toString(36).slice(2, 10);
@@ -88,6 +94,7 @@ async function streamOnce(messages: { role: 'user' | 'assistant'; content: strin
   } catch {
     throw 'offline' as CallError;
   }
+  onHeaders();
   if (r.status === 429) throw 'busy' as CallError;
   if (r.status === 400 || r.status === 413) throw 'bad' as CallError;
   if (!r.ok || !r.body) throw 'offline' as CallError;

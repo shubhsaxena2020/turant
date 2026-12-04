@@ -83,6 +83,40 @@ describe('streamCall', () => {
     expect(ev).toEqual(['say', 'done']);
     vi.unstubAllGlobals();
   });
+  it('sends again quickly when there are no response headers, long before the first-event deadline', async () => {
+    let n = 0;
+    vi.stubGlobal('fetch', (_u: string, init: RequestInit) => {
+      n++;
+      if (n === 1) return new Promise((_ok, no) => init.signal?.addEventListener('abort', () => no(new DOMException('aborted', 'AbortError'))));
+      return Promise.resolve(new Response('{"t":"say","text":"Hi."}\n{"t":"done","reply":"Hi."}\n', { status: 200 }));
+    });
+    const t0 = Date.now();
+    const ev: string[] = [];
+    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e.t), undefined, 10_000, 50);
+    expect(n).toBe(2);
+    expect(ev).toEqual(['say', 'done']);
+    expect(Date.now() - t0).toBeLessThan(2000);
+    vi.unstubAllGlobals();
+  });
+  it('a slow model after quick headers is not cut by the headers deadline', async () => {
+    let n = 0;
+    vi.stubGlobal('fetch', async () => {
+      n++;
+      const body = new ReadableStream<Uint8Array>({
+        async start(c) {
+          await new Promise((ok) => setTimeout(ok, 150));
+          c.enqueue(new TextEncoder().encode('{"t":"say","text":"Hi."}\n{"t":"done","reply":"Hi."}\n'));
+          c.close();
+        },
+      });
+      return new Response(body, { status: 200 });
+    });
+    const ev: string[] = [];
+    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e.t), undefined, 10_000, 50);
+    expect(n).toBe(1);
+    expect(ev).toEqual(['say', 'done']);
+    vi.unstubAllGlobals();
+  });
   it('a busy brain is not retried', async () => {
     let n = 0;
     vi.stubGlobal('fetch', async () => (n++, new Response('{}', { status: 429 })));

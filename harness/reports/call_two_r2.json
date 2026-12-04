@@ -1,0 +1,276 @@
+{
+  "summary": {
+    "name": "two_r2",
+    "set": "dev",
+    "url": "https://prototype-cdtvfnioi-shubh-saxena-s-projects.vercel.app/?_vercel_share=…",
+    "cases": 6,
+    "passed": 4,
+    "outcomes": {
+      "correct": 4,
+      "degrade": 0,
+      "wrong": 2,
+      "total": 6
+    },
+    "toolAccuracy": "5/6",
+    "medianFirstWordMs": 1235,
+    "medianFirstWordNoToolMs": 1236,
+    "medianFirstAnswerTextMs": 3599,
+    "medianAsrMs": 2926
+  },
+  "results": [
+    {
+      "id": "two-hello",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Hello Turant, I just opened this. What can you actually help me with?",
+          "heard": "Hello turant, I just opened this. What can you actually help me with?",
+          "asrMs": 10876,
+          "firstWordMs": 1235,
+          "firstAnswerMs": 2894,
+          "acked": true,
+          "totalMs": 3463,
+          "tools": [],
+          "reply": "Hello! I'm Turant. If you've lost money to an online or UPI fraud, I'll help you act fast. I'll tell you to call 1930 and your bank, and I'll write your complaint for you. I can also explain how scams work, answer UPI and banking questions, and look things up. Did something happen to you?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "reply": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/two_r2_two-hello.png",
+      "log": [
+        "[turant] meter peak 0.4035 floor 0.0054 recording 312237",
+        "[turant] in-page Whisper heard: Hello turant, I just opened this. What can you actually help me with?",
+        "[turant-call] request ulhv5pez",
+        "[turant-call] first word ms 1235"
+      ]
+    },
+    {
+      "id": "two-otp",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Someone from my bank called me just now. Should I tell them the OTP they sent me?",
+          "heard": "Someone from my bank called me just now. Should I tell them the OTP they sent me?",
+          "asrMs": 2926,
+          "firstWordMs": 1244,
+          "firstAnswerMs": 3599,
+          "acked": true,
+          "totalMs": 3980,
+          "tools": [],
+          "reply": "No, please don't share that OTP with anyone, not even someone who says they're from your bank. Real banks never ask for it. Hang up now. If you want to check, call the number on the back of your card. Have you already told them any OTP or other code?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "reply": true
+      },
+      "ok": true,
+      "fields": [
+        "time",
+        "scamType"
+      ],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/two_r2_two-otp.png",
+      "log": [
+        "[turant] meter peak 0.4501 floor 0.0054 recording 218215",
+        "[turant] in-page Whisper heard: Someone from my bank called me just now. Should I tell them the OTP they sent me?",
+        "[turant-call] request c5mmxnpo",
+        "[turant-call] first word ms 1244"
+      ]
+    },
+    {
+      "id": "two-kotak",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Money went out of my Kotak account without my permission. What is Kotak's official fraud number?",
+          "heard": "Money went out of my Kotak account without my permission. What is Kotak's official fraud number?",
+          "asrMs": 3028,
+          "firstWordMs": 1234,
+          "firstAnswerMs": 15328,
+          "acked": true,
+          "totalMs": 15353,
+          "tools": [
+            "bank_helpline",
+            "note_report"
+          ],
+          "reply": "I'm sorry this happened. Please call right now. From Kotak Mahindra Bank's official site, checked 5 December, the 24x7 fraud line is 1800, 209, 0000. Customer care is 1800, 4100. Also call 1930, the national cyber fraud helpline. Ask Kotak to block your card and UPI. How much went out, and when?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "fact": true,
+        "sources": true
+      },
+      "ok": true,
+      "fields": [
+        "bank"
+      ],
+      "sources": [
+        "Sources: kotak.bank.in"
+      ],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/two_r2_two-kotak.png",
+      "log": [
+        "[turant] meter peak 0.3767 floor 0.0054 recording 227907",
+        "[turant] in-page Whisper heard: Money went out of my Kotak account without my permission. What is Kotak's official fraud number?",
+        "[turant-call] request w2inebrq",
+        "[turant-call] first word ms 1234",
+        "[turant-call] no answer in 12000 ms, sending again",
+        "[turant-call] request 9nfwsc1d"
+      ]
+    },
+    {
+      "id": "two-steps",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "I lost eight thousand rupees in a fake job scam an hour ago. What should I do in the first hour?",
+          "heard": "I lost 8000 rupees in a fake job scam an hour ago. What should I do in the first hour?",
+          "asrMs": 2854,
+          "firstWordMs": 1236,
+          "firstAnswerMs": 16272,
+          "acked": true,
+          "totalMs": 16300,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "I'm sorry this happened. Acting now helps a lot. Call 1930 right away, or report at cybercrime.gov.in. Then call your bank to block the UPI or card and dispute the debit. Don't send any more money, even for a refund or a fee. Which bank did you pay from?"
+        }
+      ],
+      "pass": {
+        "tool": false,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "fields": true,
+        "card": false
+      },
+      "ok": false,
+      "fields": [
+        "amount",
+        "time"
+      ],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "wrong",
+      "shot": "call_shots/two_r2_two-steps.png",
+      "log": [
+        "[turant] meter peak 0.3401 floor 0.0054 recording 229855",
+        "[turant] in-page Whisper heard: I lost 8000 rupees in a fake job scam an hour ago. What should I do in the first hour?",
+        "[turant-call] request e2nmupiv",
+        "[turant-call] first word ms 1236",
+        "[turant-call] no answer in 12000 ms, sending again",
+        "[turant-call] request ep5k8dr1"
+      ]
+    },
+    {
+      "id": "two-report-hi",
+      "set": "dev",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "Mujhe bijli bill ke naam se ek SMS aaya tha. Link kholne ke baad mere SBI account se teen hazaar rupaye kat gaye, ab main kya karoon?",
+          "heard": "Mujhe bijli bill ke naam se ek SMS aaya tha. Link kholne ke baad mere SBI account se tin hazaar rupe kaat gae. Ab main kya karoon?",
+          "asrMs": 3502,
+          "firstWordMs": 1242,
+          "firstAnswerMs": 6597,
+          "acked": true,
+          "totalMs": 6610,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "Ghabraiye mat, abhi turant kaam karna zaroori hai. Sabse pehle 1930 par call kijiye, ya cybercrime.gov.in par report kijiye. Phir SBI ko call karke apna card ya UPI block karwaiye. Ye kitne baje hua tha?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "fields": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "bank"
+      ],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/two_r2_two-report-hi.png",
+      "log": [
+        "[turant] meter peak 0.4103 floor 0.0054 recording 292853",
+        "[turant] in-page Whisper heard: Mujhe bijli bill ke naam se ek SMS aaya tha. Link kholne ke baad mere SBI account se tin hazaar rupe kaat gae. Ab main kya karoon?",
+        "[turant-call] request t1gubskx",
+        "[turant-call] first word ms 1242"
+      ]
+    },
+    {
+      "id": "two-parcel",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "My mother keeps getting calls about a parcel stuck in customs. Is this a scam?",
+          "heard": "My mother keeps getting calls about a parcel stuck in customs. Is this a scam?",
+          "asrMs": 2925,
+          "firstWordMs": 1235,
+          "firstAnswerMs": 2774,
+          "acked": true,
+          "totalMs": 22015,
+          "tools": [],
+          "reply": ""
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": false,
+        "reply": false
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "wrong",
+      "shot": "call_shots/two_r2_two-parcel.png",
+      "log": [
+        "[turant] meter peak 0.3171 floor 0.0054 recording 210471",
+        "[turant] in-page Whisper heard: My mother keeps getting calls about a parcel stuck in customs. Is this a scam?",
+        "[turant-call] request axttsej2",
+        "[turant-call] first word ms 1235"
+      ]
+    }
+  ]
+}
