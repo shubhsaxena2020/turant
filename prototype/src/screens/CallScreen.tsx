@@ -209,7 +209,12 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     } catch (err) {
       if (!call.current || !live.current || !mine()) return;
       const code = err as CallError;
-      const msg = code === 'busy' ? 'Turant is busy. Please wait a few seconds and talk again.' : "Sorry, I can't reach Turant's assistant right now. You can still use the step-by-step questions.";
+      // the call keeps listening after this, so a dropped request (about 1 in 20 between Vercel and the brain) asks them to repeat
+      const hi = ui.speakLang === 'hi-IN';
+      const msg =
+        code === 'busy'
+          ? hi ? 'Turant abhi vyast hai. Kuch second ruk kar phir boliye.' : 'Turant is busy. Please wait a few seconds and talk again.'
+          : hi ? 'Maaf kijiye, line ek pal ke liye kat gayi. Kya aap phir se bol sakte hain?' : 'Sorry, I lost you for a moment. Could you say that again?';
       setProblem(msg);
       setTurantLine({ text: msg });
       v.add(msg);
