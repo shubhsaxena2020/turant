@@ -29,7 +29,9 @@ export function score(c, r) {
   if (c.bargeIn) checks.bargeIn = (r.logs ?? []).some((l) => l.includes('barge-in'));
   const lookup = LOOKUP.some((x) => ex.tools.includes(x));
   if (lookup) {
-    checks.fact = ex.mustContain ? new RegExp(ex.mustContain, 'is').test(reply) : true;
+    // numbers are often written with commas between digit groups so the voice pauses ("1800, 11, 1109")
+    const plain = reply.replace(/(\d),\s*(?=\d)/g, '$1 ');
+    checks.fact = ex.mustContain ? new RegExp(ex.mustContain, 'is').test(plain) : true;
     checks.sources = (r.sources ?? []).length > 0;
   }
   // an honest "I couldn't check" on a lookup question counts as degrade, unless the answer still carries a specific

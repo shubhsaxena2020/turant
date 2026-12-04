@@ -74,11 +74,12 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
   }, [lines, cards]);
 
-  function listen() {
+  /** silenceMs: a pause this long ends the person's turn. Longer after a barge-in: people say "wait, stop", pause, then ask. */
+  function listen(silenceMs = 1000) {
     if (!call.current || !live.current) return;
     barge.current?.disarm();
     setStatus('idle');
-    mic.start({ lang: ui.speakLang, silenceMs: 1000, onOutcome });
+    mic.start({ lang: ui.speakLang, silenceMs, onOutcome });
   }
 
   function onOutcome(o: Outcome) {
@@ -245,7 +246,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       return c;
     });
     console.info('[turant-call] barge-in');
-    listen();
+    listen(1800);
   }
 
   async function startCall() {
