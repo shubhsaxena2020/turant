@@ -1,5 +1,5 @@
 {
-  "_doc": "Voice-call eval (harness/call_eval.mjs). Each case is one call: turns are spoken by an edge-tts voice through the page's microphone. expect.tools: the tools the agent should use on the LAST turn (any of them counts; [] = no lookup tool). expect.reply: a regex the last reply must match. expect.fields: report fields that must be filled. expect.card: a script/steps/message must be shown. bargeIn: the last turn is spoken over Turant 1.5 s into its previous reply. 'heldout' cases are never used for tuning. expect.mustContain: for lookup questions, the fact the answer must contain (outcome correct); an honest 'I couldn't check' is scored honest-degrade, see call_score.mjs.",
+  "_doc": "Voice-call eval (harness/call_eval.mjs). Each case is one call: turns are spoken by an edge-tts voice through the page's microphone. expect.tools: the tools the agent should use on the LAST turn (any of them counts; [] = no lookup tool). expect.reply: a regex the last reply must match. expect.fields: report fields that must be filled. expect.card: a script/steps/message must be shown. bargeIn: the last turn is spoken over Turant 1.5 s into its previous reply. 'heldout' cases are never used for tuning. expect.mustContain: for lookup questions, the fact the answer must contain (outcome correct); an honest 'I couldn't check' is scored honest-degrade, see call_score.mjs. A turn written 'First sentence. | Second?' is spoken as two clips with pauseMs (default 1500) between them; the 'two-' cases test that a pause between sentences does not end the turn. 'heldout2' (5 Dec): written before the final build and run once on it; new voices (Kannada and Telugu voices reading English, a Marathi voice reading Hindi), mostly two-sentence turns. 'voicecheck': unrelated sentences, only to confirm those voices are understood.",
   "voices": {
     "dev": {
       "en-IN": "en-IN-PrabhatNeural",
@@ -8,6 +8,14 @@
     "heldout": {
       "en-IN": "en-IN-NeerjaNeural",
       "hi-IN": "hi-IN-SwaraNeural"
+    },
+    "heldout2": {
+      "en-IN": "kn-IN-GaganNeural",
+      "hi-IN": "mr-IN-AarohiNeural"
+    },
+    "voicecheck": {
+      "en-IN": "kn-IN-GaganNeural",
+      "hi-IN": "mr-IN-AarohiNeural"
     }
   },
   "cases": [
@@ -121,6 +129,97 @@
       }
     },
     {
+      "id": "two-hello",
+      "set": "dev",
+      "lang": "en-IN",
+      "pauseMs": 1400,
+      "turns": [
+        "Hello Turant, I just opened this. | What can you actually help me with?"
+      ],
+      "expect": {
+        "tools": [],
+        "reply": "fraud|scam|help"
+      }
+    },
+    {
+      "id": "two-otp",
+      "set": "dev",
+      "lang": "en-IN",
+      "pauseMs": 1600,
+      "turns": [
+        "Someone from my bank called me just now. | Should I tell them the OTP they sent me?"
+      ],
+      "expect": {
+        "tools": [],
+        "reply": "never|don'?t|do not|no\\b"
+      }
+    },
+    {
+      "id": "two-kotak",
+      "set": "dev",
+      "lang": "en-IN",
+      "pauseMs": 1500,
+      "turns": [
+        "Money went out of my Kotak account without my permission. | What is Kotak's official fraud number?"
+      ],
+      "expect": {
+        "tools": [
+          "bank_helpline"
+        ],
+        "mustContain": "1800[\\s-]*209[\\s-]*0000",
+        "strictFact": true
+      }
+    },
+    {
+      "id": "two-steps",
+      "set": "dev",
+      "lang": "en-IN",
+      "pauseMs": 1300,
+      "turns": [
+        "I lost eight thousand rupees in a fake job scam an hour ago. | What should I do in the first hour?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "id": "two-report-hi",
+      "set": "dev",
+      "lang": "hi-IN",
+      "pauseMs": 1500,
+      "turns": [
+        "Mujhe bijli bill ke naam se ek SMS aaya tha. | Link kholne ke baad mere SBI account se teen hazaar rupaye kat gaye, ab main kya karoon?"
+      ],
+      "expect": {
+        "tools": [
+          "note_report"
+        ],
+        "fields": [
+          "amount",
+          "bank"
+        ]
+      }
+    },
+    {
+      "id": "two-parcel",
+      "set": "dev",
+      "lang": "en-IN",
+      "pauseMs": 1700,
+      "turns": [
+        "My mother keeps getting calls about a parcel stuck in customs. | Is this a scam?"
+      ],
+      "expect": {
+        "tools": [],
+        "reply": "scam|fraud|fake"
+      }
+    },
+    {
       "id": "h-plain",
       "set": "heldout",
       "lang": "en-IN",
@@ -207,6 +306,152 @@
           "turant_guide"
         ],
         "card": true
+      }
+    },
+    {
+      "id": "h2-intro",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "voice": "te-IN-ShrutiNeural",
+      "pauseMs": 1500,
+      "turns": [
+        "Hi, my uncle told me about you. | How exactly can you help someone who got cheated online?"
+      ],
+      "expect": {
+        "tools": [],
+        "reply": "1930|report|bank|fraud|scam"
+      }
+    },
+    {
+      "id": "h2-helpline",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "pauseMs": 1400,
+      "turns": [
+        "I think my ICICI debit card details were stolen. | Which number should I call to report it?"
+      ],
+      "expect": {
+        "tools": [
+          "bank_helpline"
+        ],
+        "mustContain": "1800[\\s-]*1080",
+        "strictFact": true
+      }
+    },
+    {
+      "id": "h2-report-hi",
+      "set": "heldout2",
+      "lang": "hi-IN",
+      "pauseMs": 1600,
+      "turns": [
+        "कल रात किसी ने खुद को बैंक का अफसर बताकर फोन किया। | उसने OTP माँगा और मेरे पंजाब नेशनल बैंक खाते से बारह हज़ार रुपये निकल गए।"
+      ],
+      "expect": {
+        "tools": [
+          "note_report"
+        ],
+        "fields": [
+          "amount",
+          "bank"
+        ]
+      }
+    },
+    {
+      "id": "h2-golden",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "pauseMs": 1300,
+      "turns": [
+        "Twenty minutes ago I paid four thousand rupees to a fake electricity board number. | What are the steps I should take right now?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "id": "h2-otp",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "voice": "te-IN-ShrutiNeural",
+      "pauseMs": 1700,
+      "turns": [
+        "A delivery agent is asking me to read out a code that just came on my phone. | Is that okay?"
+      ],
+      "expect": {
+        "tools": [],
+        "reply": "don'?t|do not|never|no\\b|scam"
+      }
+    },
+    {
+      "id": "h2-web",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "pauseMs": 1400,
+      "turns": [
+        "Search the internet for me. | What is the official website for reporting cyber crime in India?"
+      ],
+      "expect": {
+        "tools": [
+          "web_search",
+          "deep_research"
+        ],
+        "mustContain": "cybercrime\\.gov\\.in|cybercrime dot gov"
+      }
+    },
+    {
+      "id": "h2-bargein",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "voice": "te-IN-ShrutiNeural",
+      "pauseMs": 1200,
+      "bargeIn": true,
+      "turns": [
+        "Tell me everything about how digital arrest scams work, in full detail.",
+        "Sorry, stop there. | What number do I call to report it?"
+      ],
+      "expect": {
+        "tools": [],
+        "reply": "1930"
+      }
+    },
+    {
+      "id": "vc-en-gagan",
+      "set": "voicecheck",
+      "lang": "en-IN",
+      "turns": [
+        "Good morning, I would like to know what you do."
+      ],
+      "expect": {
+        "tools": []
+      }
+    },
+    {
+      "id": "vc-en-shruti",
+      "set": "voicecheck",
+      "lang": "en-IN",
+      "voice": "te-IN-ShrutiNeural",
+      "turns": [
+        "Good evening, please tell me how this app works."
+      ],
+      "expect": {
+        "tools": []
+      }
+    },
+    {
+      "id": "vc-hi-aarohi",
+      "set": "voicecheck",
+      "lang": "hi-IN",
+      "turns": [
+        "नमस्ते, आप किस तरह मदद करते हैं?"
+      ],
+      "expect": {
+        "tools": []
       }
     }
   ]

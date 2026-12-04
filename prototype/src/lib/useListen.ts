@@ -25,7 +25,32 @@ export interface ListenRequest {
   simulate?: string | null;
   /** End of turn after this much silence (2.0s for a story, 1.2s for yes/no). */
   silenceMs?: number;
+  /**
+   * Voice call: a pause between sentences must not end the turn. With live words, a short pause (silenceMs) ends it
+   * only after a question or a request; a statement waits STATEMENT_PAUSE_MS. With in-page Whisper only, the
+   * recording so far is read at the first pause while the microphone keeps listening; if the person goes on, that
+   * reading is dropped and the turn continues, otherwise it is the answer (no extra wait: Whisper had to run anyway).
+   */
+  smartPause?: boolean;
   onOutcome: (o: Outcome) => void;
+}
+
+/** After a statement (no question yet) the turn ends after this much silence; never longer than PAUSE_CEILING_MS. */
+export const STATEMENT_PAUSE_MS = 1800;
+export const PAUSE_CEILING_MS = 2200;
+
+/** Do the words so far ask something (a question or a request)? Then a short pause means they have finished. */
+export function asksSomething(text: string): boolean {
+  const t = text.trim().toLowerCase();
+  if (!t) return false;
+  if (/[?？]["')\s]*$/.test(t)) return true;
+  const parts = t.split(/[.!।]+\s+/).filter(Boolean);
+  const last = parts[parts.length - 1] ?? t;
+  return (
+    /^(what|what's|how|why|where|when|who|whom|which|can|could|should|would|will|shall|is|are|am|do|does|did|was|were|have|has|tell me|give me|please|explain|help)\b/.test(last) ||
+    /\b(kya|kaise|kab|kahan|kahaan|kyun|kyon|kaun|kitna|kitne|batao|bataiye|bataye|karoon|karun|karu|kijiye)\b/.test(last) ||
+    /क्या|कैसे|कब|कहाँ|क्यों|कौन|कितना|बताइए|बताओ|करूँ|करूं/.test(last)
+  );
 }
 
 const BARS = 28;
@@ -53,6 +78,8 @@ interface Meter {
   onVoice?: () => void;
   /** Stop recording and return what was recorded (null if this browser cannot record). */
   stopRecording(): Promise<Blob | null>;
+  /** What has been recorded so far (up to the last 250 ms), while recording goes on. */
+  snapshot(): Blob | null;
   close(): void;
 }
 
@@ -94,6 +121,9 @@ async function openMeter(onBars: (b: number[]) => void): Promise<Meter> {
   const m: Meter = {
     peak: 0,
     floor: 0,
+    snapshot() {
+      return rec && chunks.length ? new Blob(chunks, { type: rec.mimeType || 'audio/webm' }) : null;
+    },
     stopRecording() {
       if (!rec) return Promise.resolve(null);
       const r = rec;
@@ -192,6 +222,10 @@ export function useListen() {
     cue('open');
     let result: { text: string; conf: number } | null = null;
     let error: ListenErrorCode | null = null;
+    /** smartPause: an early Whisper reading of the whole turn (nobody spoke after it started), used instead of a new one. */
+    let early: Promise<string> | null = null;
+    /** An early reading still running (maybe dropped): wait for it before starting another, one model run at a time. */
+    let earlyRunning: Promise<unknown> | null = null;
     const finish = async () => {
       handle.current = null;
       const m = meter.current;
@@ -222,7 +256,11 @@ export function useListen() {
         setTranscribing(true);
         let modelFailed = false;
         try {
-          const text = await transcribe(recording, req.lang, (f) => alive.current && setModelProgress(f < 1 ? f : undefined));
+          let text = early ? await early.catch(() => '') : '';
+          if (!text) {
+            if (earlyRunning) await earlyRunning.catch(() => undefined);
+            text = await transcribe(recording, req.lang, (f) => alive.current && setModelProgress(f < 1 ? f : undefined));
+          }
           if (!alive.current || cancelled.current) return;
           console.info('[turant] in-page Whisper heard:', text);
           if (text) return req.onOutcome({ kind: 'heard', text, confidence: 0, simulated: false });
@@ -282,6 +320,13 @@ export function useListen() {
       let srDone = whisperOnly();
       let ended = false;
       let closing: ReturnType<typeof setTimeout> | undefined;
+      // smartPause state: voiceSeq counts voice frames (lastVoice also moves when the page stalls, so it cannot tell
+      // whether the person spoke again); pending is the early Whisper reading started at the last pause.
+      let voiceSeq = 0;
+      let liveText = '';
+      let pending: { seq: number; settled: boolean; text: Promise<string> } | null = null;
+      /** Silence that ends the turn when live words are available. */
+      const turnWait = () => (!req.smartPause || asksSomething(result?.text || liveText) ? silenceMs : Math.min(STATEMENT_PAUSE_MS, PAUSE_CEILING_MS));
       const end = () => {
         if (ended) return;
         ended = true;
@@ -308,18 +353,21 @@ export function useListen() {
           ...cb,
           onInterim: (s: string) => {
             if (s.trim()) gotWords = true;
+            liveText = s;
             cb.onInterim(s);
           },
           onEnd: () => {
             srDone = true;
             // The service may end early (or with one misheard word) while the person is still talking:
             // only our own voice detection, or a tap, ends the turn.
-            if (closing || (result && Date.now() - lastVoice > silenceMs)) end();
+            if (closing || (result && Date.now() - lastVoice > turnWait())) end();
           },
         },
-        { silenceMs, initialSilenceMs: 120000 },
+        // smartPause: the service must not close its session on the short pause after a statement
+        { silenceMs: req.smartPause ? PAUSE_CEILING_MS : silenceMs, initialSilenceMs: 120000 },
       );
       m.onVoice = () => {
+        voiceSeq++;
         lastVoice = Date.now();
         if (!firstVoice) firstVoice = lastVoice;
         sr.poke?.();
@@ -338,7 +386,36 @@ export function useListen() {
           prefetched = true;
           void loadWhisper(req.lang).catch(() => undefined);
         }
-        if ((lastVoice && quietFor > silenceMs) || (!lastVoice && now - t0 > 9000) || now - t0 > 45000) wrapUp();
+        if ((!lastVoice && now - t0 > 9000) || now - t0 > 45000) return wrapUp();
+        if (!lastVoice) return;
+        const textPath = gotWords && !whisperOnly();
+        if (!req.smartPause || textPath) {
+          if (quietFor > (textPath ? turnWait() : silenceMs)) wrapUp();
+          return;
+        }
+        // smartPause with in-page Whisper only: no words until the model reads the audio, so read it at the first pause
+        // while still listening. Speaking again drops that reading (the next pause starts a new one).
+        if (quietFor <= silenceMs) return;
+        if (pending && pending.seq !== voiceSeq) pending = null;
+        if (!pending) {
+          if (earlyRunning) return; // a dropped reading is still running: one model run at a time
+          const snap = m.snapshot();
+          if (!snap) return wrapUp();
+          const p = { seq: voiceSeq, settled: false, text: Promise.resolve('') };
+          p.text = transcribe(snap, req.lang).catch(() => '');
+          const run = p.text.finally(() => {
+            p.settled = true;
+            if (earlyRunning === run) earlyRunning = null;
+          });
+          earlyRunning = run;
+          pending = p;
+          return;
+        }
+        // nobody spoke since the reading started: it is the whole turn (a slow first model load: stop listening anyway)
+        if (pending.settled || quietFor > 10000) {
+          early = pending.text;
+          wrapUp();
+        }
       }, 150);
       handle.current = {
         stop: wrapUp,

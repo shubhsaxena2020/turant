@@ -22,6 +22,13 @@ export function score(c, r) {
   const reply = last.reply ?? '';
   checks.tool = ex.tools.length ? ex.tools.some((x) => used.includes(x)) : !used.some((x) => TOOLS.has(x));
   checks.heard = !!last.heard;
+  // a turn spoken in parts ("First. | Second?"): the second part must have been heard too, not cut off by the pause
+  const parts = String(c.turns.at(-1) ?? '').split('|');
+  if (parts.length > 1) {
+    const words = (parts.at(-1).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g) ?? []).filter((w, i, a) => a.indexOf(w) === i);
+    const heard = String(last.heard ?? '').toLowerCase();
+    checks.heardAll = words.filter((w) => heard.includes(w)).length >= Math.ceil(words.length / 2);
+  }
   checks.replied = !!reply;
   if (ex.reply) checks.reply = new RegExp(ex.reply, 'i').test(reply);
   if (ex.fields) checks.fields = ex.fields.every((f) => (r.fields ?? []).includes(f));

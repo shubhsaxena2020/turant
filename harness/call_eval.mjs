@@ -40,16 +40,23 @@ const audioDir = join(here, 'call_audio');
 mkdirSync(audioDir, { recursive: true });
 mkdirSync(join(here, 'reports', 'call_shots'), { recursive: true });
 
-/** edge-tts clip for one turn (cached). */
+/**
+ * edge-tts audio for one turn (cached): a list of clips, one per part. A turn written "First sentence. | Second?"
+ * is spoken as two clips with a pause of c.pauseMs (default 1500 ms) between them, like a person stopping to think.
+ */
 function clip(c, i) {
-  const voice = spec.voices[c.set][c.lang];
-  const file = join(audioDir, `${c.id}_${i}.mp3`);
-  if (!existsSync(file)) {
-    const py = 'import asyncio,sys,edge_tts\nasyncio.run(edge_tts.Communicate(sys.argv[1], sys.argv[2], rate="-5%").save(sys.argv[3]))';
-    const r = spawnSync('python', ['-c', py, c.turns[i], voice, file], { encoding: 'utf8' });
-    if (r.status !== 0) throw new Error('edge-tts failed: ' + r.stderr);
-  }
-  return readFileSync(file).toString('base64');
+  const voice = c.voice ?? spec.voices[c.set][c.lang];
+  const parts = c.turns[i].split('|').map((s) => s.trim()).filter(Boolean);
+  const clips = parts.map((text, j) => {
+    const file = join(audioDir, `${c.id}_${i}${parts.length > 1 ? '_' + j : ''}.mp3`);
+    if (!existsSync(file)) {
+      const py = 'import asyncio,sys,edge_tts\nasyncio.run(edge_tts.Communicate(sys.argv[1], sys.argv[2], rate="-5%").save(sys.argv[3]))';
+      const r = spawnSync('python', ['-c', py, text, voice, file], { encoding: 'utf8' });
+      if (r.status !== 0) throw new Error('edge-tts failed: ' + r.stderr);
+    }
+    return readFileSync(file).toString('base64');
+  });
+  return { clips, gapMs: c.pauseMs ?? 1500 };
 }
 
 function findChrome() {
@@ -72,15 +79,21 @@ const FAKE_MIC = () => {
   noise.connect(dest);
   noise.start();
   window.__fakeMic = {
-    async play(b64) {
+    /** Plays the clips one after another with gapMs of room noise between; resolves when the last one ends. */
+    async play({ clips, gapMs }) {
       await ctx.resume();
-      const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
-      const buf = await ctx.decodeAudioData(bytes.buffer);
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(dest);
-      src.start();
-      return new Promise((ok) => (src.onended = () => ok(performance.now())));
+      let end = 0;
+      for (let k = 0; k < clips.length; k++) {
+        if (k) await new Promise((ok) => setTimeout(ok, gapMs));
+        const bytes = Uint8Array.from(atob(clips[k]), (ch) => ch.charCodeAt(0));
+        const buf = await ctx.decodeAudioData(bytes.buffer);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(dest);
+        src.start();
+        end = await new Promise((ok) => (src.onended = () => ok(performance.now())));
+      }
+      return end;
     },
   };
   navigator.mediaDevices.getUserMedia = async (c) => {
@@ -121,7 +134,7 @@ async function runCase(c) {
   await page.click('[data-testid="call-mic"]');
   const result = { id: c.id, set: c.set, lang: c.lang, turns: [], pass: {}, ok: false };
   try {
-    const record = (t, i, clipEnd) => ({ said: c.turns[i], heard: t.said, asrMs: Math.round(t.at - clipEnd), firstWordMs: t.firstWordMs, firstAnswerMs: t.firstAnswerMs, acked: t.acked, totalMs: t.totalMs, tools: t.usedTools, reply: t.reply });
+    const record = (t, i, clipEnd) => ({ said: c.turns[i].replace(/\s*\|\s*/g, ' '), heard: t.said, asrMs: Math.round(t.at - clipEnd), firstWordMs: t.firstWordMs, firstAnswerMs: t.firstAnswerMs, acked: t.acked, totalMs: t.totalMs, tools: t.usedTools, reply: t.reply });
     for (let i = 0; i < c.turns.length; i++) {
       const b64 = clip(c, i);
       const bargeNext = c.bargeIn && i === c.turns.length - 2;

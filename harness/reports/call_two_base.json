@@ -1,0 +1,245 @@
+{
+  "summary": {
+    "name": "two_base",
+    "set": "dev",
+    "url": "https://prototype-8auffmbrn-shubh-saxena-s-projects.vercel.app/?_vercel_share=…",
+    "cases": 6,
+    "passed": 3,
+    "outcomes": {
+      "correct": 3,
+      "degrade": 0,
+      "wrong": 3,
+      "total": 6
+    },
+    "toolAccuracy": "3/6",
+    "medianFirstWordMs": 1236,
+    "medianFirstWordNoToolMs": 1236,
+    "medianFirstAnswerTextMs": 3855,
+    "medianAsrMs": -3542
+  },
+  "results": [
+    {
+      "id": "two-hello",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Hello Turant, I just opened this. What can you actually help me with?",
+          "heard": "Hello turant, I just opened this.",
+          "asrMs": -3260,
+          "firstWordMs": 1235,
+          "firstAnswerMs": 2930,
+          "acked": true,
+          "totalMs": 2932,
+          "tools": [],
+          "reply": "Hello, I'm Turant. I'm here to help. Did something happen with your money or a payment, or do you just want to ask something about staying safe?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "reply": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/two_base_two-hello.png",
+      "log": [
+        "[turant] meter peak 0.2730 floor 0.0037 recording 77681",
+        "[turant] in-page Whisper heard: Hello turant, I just opened this.",
+        "[turant-call] first word ms 1235"
+      ]
+    },
+    {
+      "id": "two-otp",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Someone from my bank called me just now. Should I tell them the OTP they sent me?",
+          "heard": "Someone from my bank called me just now.",
+          "asrMs": -3681,
+          "firstWordMs": 1235,
+          "firstAnswerMs": 3497,
+          "acked": true,
+          "totalMs": 3555,
+          "tools": [],
+          "reply": "Okay, stay calm. Please don't share any OTP, PIN, or card details with that caller, and don't install any app they ask for. Did you share anything, or has any money been debited?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "reply": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/two_base_two-otp.png",
+      "log": [
+        "[turant] meter peak 0.2597 floor 0.0054 recording 94167",
+        "[turant] in-page Whisper heard: Someone from my bank called me just now.",
+        "[turant-call] first word ms 1235"
+      ]
+    },
+    {
+      "id": "two-kotak",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Money went out of my Kotak account without my permission. What is Kotak's official fraud number?",
+          "heard": "Money went out of my court account without my permission.",
+          "asrMs": -3542,
+          "firstWordMs": 1243,
+          "firstAnswerMs": 4107,
+          "acked": true,
+          "totalMs": 4493,
+          "tools": [],
+          "reply": "I'm sorry, that's stressful. Let's act fast. Please call your bank to block your card and UPI, and then call 1930, the cyber fraud helpline. I didn't catch your bank's name properly. Which bank is the account with?"
+        }
+      ],
+      "pass": {
+        "tool": false,
+        "heard": true,
+        "replied": true,
+        "fact": false,
+        "sources": false
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "wrong",
+      "shot": "call_shots/two_base_two-kotak.png",
+      "log": [
+        "[turant] meter peak 0.3498 floor 0.0054 recording 101911",
+        "[turant] in-page Whisper heard: Money went out of my court account without my permission.",
+        "[turant-call] first word ms 1243"
+      ]
+    },
+    {
+      "id": "two-steps",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "I lost eight thousand rupees in a fake job scam an hour ago. What should I do in the first hour?",
+          "heard": "I lost 8000 rupees in a fake job scam an hour ago.",
+          "asrMs": -3126,
+          "firstWordMs": 1239,
+          "firstAnswerMs": 5915,
+          "acked": true,
+          "totalMs": 5926,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "I'm sorry this happened. You're still within the first hour, so please act now. Call 1930 right away, or report at cybercrime.gov.in. Which bank did the 8,000 rupees leave from? I'll help you block it and get the details ready."
+        }
+      ],
+      "pass": {
+        "tool": false,
+        "heard": true,
+        "replied": true,
+        "fields": true,
+        "card": false
+      },
+      "ok": false,
+      "fields": [
+        "amount",
+        "time"
+      ],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "wrong",
+      "shot": "call_shots/two_base_two-steps.png",
+      "log": [
+        "[turant] meter peak 0.3691 floor 0.0054 recording 126141",
+        "[turant] in-page Whisper heard: I lost 8000 rupees in a fake job scam an hour ago.",
+        "[turant-call] first word ms 1239"
+      ]
+    },
+    {
+      "id": "two-report-hi",
+      "set": "dev",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "Mujhe bijli bill ke naam se ek SMS aaya tha. Link kholne ke baad mere SBI account se teen hazaar rupaye kat gaye, ab main kya karoon?",
+          "heard": "Mujhe bijli bill ke naam se ek SMS aaya tha.",
+          "asrMs": -7386,
+          "firstWordMs": 1240,
+          "firstAnswerMs": 3979,
+          "acked": true,
+          "totalMs": 4632,
+          "tools": [],
+          "reply": "Achha, ye aksar ek jaali bijli bill SMS hota hai, jisme bola jata hai \"aaj raat bijli kat jayegi\". Aapne usme di gayi link kholi, ya koi number par call kiya? Kya aapke paise kate hain?"
+        }
+      ],
+      "pass": {
+        "tool": false,
+        "heard": true,
+        "replied": true,
+        "fields": false
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "wrong",
+      "shot": "call_shots/two_base_two-report-hi.png",
+      "log": [
+        "[turant] meter peak 0.4170 floor 0.0054 recording 82527",
+        "[turant] in-page Whisper heard: Mujhe bijli bill ke naam se ek SMS aaya tha.",
+        "[turant-call] first word ms 1240"
+      ]
+    },
+    {
+      "id": "two-parcel",
+      "set": "dev",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "My mother keeps getting calls about a parcel stuck in customs. Is this a scam?",
+          "heard": "My mother keeps getting calls about a parcel stuck in customs.",
+          "asrMs": -2139,
+          "firstWordMs": 1236,
+          "firstAnswerMs": 3855,
+          "acked": true,
+          "totalMs": 4281,
+          "tools": [],
+          "reply": "That's a known scam, often the first step of a \"digital arrest\" trick. Tell her to hang up and not press any buttons, pay anything, or share OTPs or details. Real customs doesn't call like this. Has she paid or shared anything yet?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true,
+        "reply": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/two_base_two-parcel.png",
+      "log": [
+        "[turant] meter peak 0.3229 floor 0.0054 recording 97065",
+        "[turant] in-page Whisper heard: My mother keeps getting calls about a parcel stuck in customs.",
+        "[turant-call] first word ms 1236"
+      ]
+    }
+  ]
+}
