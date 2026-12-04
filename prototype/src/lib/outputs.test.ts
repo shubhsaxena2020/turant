@@ -9,6 +9,7 @@ import {
   PORTAL_BANNED,
   buildFamilyMessage,
   buildSpokenSummary,
+  buildCallSummary,
   displayValue,
   whatsappLink,
 } from './outputs';
@@ -221,5 +222,32 @@ describe('money in another currency', () => {
   it('a keypad correction is rupees again', () => {
     const typed = { ...r.fields, amount: { value: 5000, confidence: 1, source: 'tap' as const } };
     expect(displayValue('amount', typed, 'en-IN')).toBe('₹5,000');
+  });
+});
+
+describe('call summary (voice call card)', () => {
+  it('lists what was noted, what is missing, the 1930 script and next steps with the bank', () => {
+    const r = newReport('en-IN', { now: NOW });
+    r.fields = mergeExtraction({}, extractFields('Yesterday at 7 pm I lost 5000 rupees from my SBI account after a fake KYC call.', { now: NOW }), { source: 'voice', mode: 'story' }).fields;
+    const s = buildCallSummary(r, 'en-IN', NOW);
+    expect(s).toMatch(/^Turant call summary · /);
+    expect(s).toContain('5,000');
+    expect(s).toContain('Say this on the 1930 call:');
+    expect(s).toContain('Call State Bank of India (SBI) to block your card');
+    expect(s).toContain('cybercrime.gov.in');
+    expect(s).not.toMatch(/Still needed/);
+    expect(s).not.toMatch(/police station/);
+  });
+
+  it('an empty report says what is still needed; Hindi call, Hindi card; big amounts add the police step', () => {
+    const empty = buildCallSummary(newReport('en-IN', { now: NOW }), 'en-IN', NOW);
+    expect(empty).toContain('Nothing yet');
+    expect(empty).toMatch(/Still needed: .*,/);
+    expect(empty).toContain('Call your bank');
+    const r = newReport('hi-IN', { now: NOW });
+    r.fields = { amount: { value: 250000, confidence: 0.9, source: 'voice' } };
+    const hi = buildCallSummary(r, 'hi-IN', NOW);
+    expect(hi).toMatch(/^Turant कॉल का सार/);
+    expect(hi).toContain('पुलिस स्टेशन');
   });
 });

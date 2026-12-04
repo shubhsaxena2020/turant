@@ -1,6 +1,6 @@
 // Everything the Action screen hands the victim. Built fully offline from the fields.
-import type { FieldKey, LangCode, ScamType } from './extract';
-import type { Fields, Report } from './report';
+import { FIELD_ORDER, type FieldKey, type LangCode, type ScamType } from './extract';
+import { needsPoliceVisit, type Fields, type Report } from './report';
 import { scamLabel, t } from '../i18n/strings';
 import {
   amountInWords,
@@ -262,4 +262,48 @@ export function buildSpokenSummary(report: Report, lang: LangCode, now: Date = n
   }
   parts.push(t(lang, 'isThisRight'));
   return parts.join(' ');
+}
+
+/**
+ * The voice call's shareable summary: what was noted, what is still missing, what to say on the 1930 call and the next
+ * steps. Hindi for a Hindi call, otherwise English (the call speaks one of the two).
+ */
+export function buildCallSummary(report: Report, lang: LangCode, now: Date = new Date()): string {
+  const L: LangCode = lang === 'hi-IN' ? 'hi-IN' : 'en-IN';
+  const hi = L === 'hi-IN';
+  const f = report.fields;
+  const when = now.toLocaleString(hi ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+  const noted = FIELD_ORDER.flatMap((k) => {
+    const v = displayValue(k, f, L, now);
+    return v ? [`${t(L, `f_${k}` as never)}: ${v}`] : [];
+  });
+  const missing = (['amount', 'time', 'scamType', 'bank'] as FieldKey[]).filter((k) => !f[k]).map((k) => t(L, `f_${k}` as never));
+  const bank = str(f, 'bank');
+  const steps = hi
+    ? [
+        '1930 पर अभी कॉल करें: पहला घंटा सबसे ज़रूरी है।',
+        `${bank ?? 'अपने बैंक'} को कॉल करके कार्ड, UPI और नेट बैंकिंग ब्लॉक करवाएँ, और इस लेन-देन को फ्रॉड बताएँ।`,
+        'cybercrime.gov.in पर शिकायत दर्ज करें और acknowledgement नंबर लिख लें।',
+        'मैसेज, कॉल लॉग और पेमेंट के स्क्रीनशॉट सँभाल कर रखें।',
+      ]
+    : [
+        'Call 1930 now: the first hour matters most.',
+        `Call ${bank ?? 'your bank'} to block your card, UPI and net banking, and report this transaction as fraud.`,
+        'File the complaint at cybercrime.gov.in and note the acknowledgement number.',
+        'Keep screenshots of the messages, the call log and the payment.',
+      ];
+  if (needsPoliceVisit(f, now)) steps.push(hi ? 'रकम बड़ी है या 3 दिन से ज़्यादा हो गए हैं: नज़दीकी पुलिस स्टेशन या साइबर सेल भी जाएँ।' : 'A large amount, or more than 3 days ago: also visit your nearest police station or cyber cell.');
+  return [
+    `${hi ? 'Turant कॉल का सार' : 'Turant call summary'} · ${when}`,
+    '',
+    hi ? 'नोट किया गया:' : 'Noted:',
+    ...(noted.length ? noted : [hi ? 'अभी कुछ नहीं' : 'Nothing yet']),
+    ...(missing.length ? [`${hi ? 'अभी बाकी' : 'Still needed'}: ${missing.join(', ')}`] : []),
+    '',
+    hi ? '1930 पर यह बोलें:' : 'Say this on the 1930 call:',
+    build1930Script(report, L, { now }).join(' '),
+    '',
+    hi ? 'आगे क्या करें:' : 'Next steps:',
+    ...steps.map((s, i) => `${i + 1}. ${s}`),
+  ].join('\n');
 }

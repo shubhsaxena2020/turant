@@ -7,7 +7,7 @@ import { extractFields, type Extraction, type FieldKey } from '../lib/extract';
 import { mergeExtraction, REQUIRED, type Report } from '../lib/report';
 import { siteName } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
-import { displayValue } from '../lib/outputs';
+import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, type CallError, type CallEvent } from '../lib/call';
 import { neuralVoice } from '../lib/voice';
@@ -79,7 +79,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (!call.current || !live.current) return;
     barge.current?.disarm();
     setStatus('idle');
-    mic.start({ lang: ui.speakLang, silenceMs, onOutcome });
+    mic.start({ lang: ui.speakLang, silenceMs, smartPause: true, onOutcome });
   }
 
   function onOutcome(o: Outcome) {
@@ -291,6 +291,13 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     }
   }
 
+  /** The shareable summary card (what was noted, the 1930 script, next steps), built on the phone from the report. */
+  function showSummary() {
+    const title = ui.speakLang === 'hi-IN' ? 'कॉल का सार' : 'Call summary';
+    const text = buildCallSummary(props.report, ui.speakLang, new Date());
+    setCards((c) => [...c.filter((x) => x.title !== title), { title, text }]);
+  }
+
   const onPresence = () => {
     if (!inCall) return void startCall();
     if (mic.listening) return mic.stop();
@@ -379,6 +386,9 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
               data-testid="call-prepare"
             >
               Check complaint
+            </button>{' '}
+            <button className="link-quiet" onClick={showSummary} data-testid="call-summary">
+              Summary
             </button>
           </p>
         ) : null}
@@ -386,7 +396,14 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
           <Presence state={state} bars={mic.bars} label={label} onPress={onPresence} testId="call-mic" />
           <div className="flex flex-wrap items-center justify-center gap-x-5 text-sm">
             {inCall ? (
-              <button className="link-quiet" onClick={() => endCall()} data-testid="call-end">
+              <button
+                className="link-quiet"
+                onClick={() => {
+                  endCall();
+                  if (known.length) showSummary();
+                }}
+                data-testid="call-end"
+              >
                 End call
               </button>
             ) : null}
