@@ -37,19 +37,42 @@ export async function POST(req: Request): Promise<Response> {
   if (Number(req.headers.get('content-length') ?? 0) > 64_000) return json(413, { error: 'too large' });
   const ip = clientIp(req);
   if (tooMany(ip)) return json(429, { error: 'slow down' });
+  const tIn = Date.now();
+  const rid = (req.headers.get('x-turant-rid') ?? '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
   const body = await req.text();
   if (body.length > 64_000) return json(413, { error: 'too large' });
   try {
+    const tFetch = Date.now();
     const r = await fetch(BRAIN + '/call', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-turant-key': SECRET, 'x-client-ip': ip },
+      headers: { 'content-type': 'application/json', 'x-turant-key': SECRET, 'x-client-ip': ip, ...(rid ? { 'x-turant-rid': rid } : {}) },
       body,
       signal: AbortSignal.timeout(75_000),
     });
+    const tHeaders = Date.now();
     if (r.status >= 500 || !r.body) return json(503, { offline: true });
     if (!r.ok) return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-    return new Response(r.body, { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' } });
+    console.log('call', rid || '-', 'fetch', tFetch - tIn, 'headers', tHeaders - tFetch);
+    return new Response(withTrace(r.body, { t: 'trace', at: 'fn', rid, in: tIn, fetch: tFetch, headers: tHeaders }), { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' } });
   } catch {
     return json(503, { offline: true });
   }
+}
+
+/** The brain's stream, unchanged, after one trace line saying when the function got the request, the upstream headers and
+ *  the first upstream bytes (epoch ms). The app ignores trace lines; harness/stall_probe.mjs reads them. */
+function withTrace(body: ReadableStream<Uint8Array>, trace: Record<string, unknown>): ReadableStream<Uint8Array> {
+  const enc = new TextEncoder();
+  let first = true;
+  return body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, ctl) {
+        if (first) {
+          first = false;
+          ctl.enqueue(enc.encode(JSON.stringify({ ...trace, first: Date.now() }) + '\n'));
+        }
+        ctl.enqueue(chunk);
+      },
+    }),
+  );
 }

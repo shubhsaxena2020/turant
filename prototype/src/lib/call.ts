@@ -75,10 +75,13 @@ export async function streamCall(messages: { role: 'user' | 'assistant'; content
 
 async function streamOnce(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, onEvent: (e: CallEvent) => void, signal: AbortSignal): Promise<void> {
   let r: Response;
+  // one id per attempt, logged here and by /api/call and the brain, to find where a stalled request stopped
+  const rid = Math.random().toString(36).slice(2, 10);
+  console.info('[turant-call] request', rid);
   try {
     r = await fetch('/api/call', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-turant-rid': rid },
       body: JSON.stringify({ lang, report: reportSummary(fields), messages: messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(80_000)]),
     });

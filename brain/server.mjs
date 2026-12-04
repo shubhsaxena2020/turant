@@ -60,6 +60,9 @@ const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
   if (req.method === 'GET' && url.pathname === '/health') return Date.now() < modelDownUntil ? send(res, 503, { ok: false, model: 'unavailable' }) : send(res, 200, { ok: true });
   if (url.pathname !== '/chat' && url.pathname !== '/call') return send(res, 404, { error: 'not found' });
+  const tIn = Date.now();
+  // a request id from the site (x-turant-rid), so a slow call can be traced through Vercel, the Funnel and the brain
+  const rid = String(req.headers['x-turant-rid'] ?? '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
   const streamed = url.pathname === '/call';
   if (req.method !== 'POST') return send(res, 405, { error: 'method' });
   if (!secretOk(req.headers['x-turant-key'])) return send(res, 401, { error: 'unauthorised' });
@@ -88,6 +91,8 @@ const server = createServer((req, res) => {
     if (streamed) {
       // the voice call: one JSON event per line, flushed as it happens
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' });
+      // trace first: where the time went (and the headers go out now, not with the first sentence)
+      res.write(JSON.stringify({ t: 'trace', at: 'brain', rid, in: tIn, start: Date.now() }) + '\n');
       let first = 0;
       const tools = [];
       const emit = (ev) => {
@@ -98,7 +103,7 @@ const server = createServer((req, res) => {
       try {
         await converseCall(input, llmStream, emit);
         modelDownUntil = 0;
-        console.log(new Date().toISOString(), 'call', ip.replace(/\d+$/, 'x'), input.lang, `first ${first}ms`, `total ${Date.now() - t0}ms`, tools.join(','));
+        console.log(new Date().toISOString(), 'call', ip.replace(/\d+$/, 'x'), input.lang, `first ${first}ms`, `total ${Date.now() - t0}ms`, tools.join(','), rid ? `rid ${rid} body ${t0 - tIn}ms` : '');
       } catch (e) {
         console.error(new Date().toISOString(), 'call error', String(e.message ?? e).slice(0, 120));
         if (/llm (429|5\d\d)|fetch failed|timeout|aborted/i.test(String(e.message ?? e))) modelDownUntil = Date.now() + 120_000;

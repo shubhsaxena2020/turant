@@ -46,7 +46,21 @@ describe('/api/call', () => {
     const r = await api.POST(post('https://turant.example'));
     expect(r.status).toBe(200);
     expect(r.headers.get('content-type')).toContain('ndjson');
-    expect((await r.text()).split('\n').filter(Boolean).map((l) => JSON.parse(l).t)).toEqual(['say', 'done']);
+    const events = (await r.text()).split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    // a trace line first (when the function got the request and the brain's first bytes), then the brain's events unchanged
+    expect(events.map((e) => e.t)).toEqual(['trace', 'say', 'done']);
+    expect(events[0]).toMatchObject({ at: 'fn' });
+    expect(events[0].first).toBeGreaterThanOrEqual(events[0].in);
     expect((sent?.headers as Record<string, string>)['x-turant-key']).toBe('s'.repeat(32));
+  });
+
+  it('passes the request id on to the brain', async () => {
+    let sent: RequestInit | undefined;
+    vi.stubGlobal('fetch', async (_u: string, init: RequestInit) => ((sent = init), new Response('{"t":"done","reply":""}\n', { status: 200 })));
+    const api = await load({ TURANT_BRAIN_URL: 'https://brain.example', TURANT_BRAIN_SECRET: 's'.repeat(32) });
+    const req = post('https://turant.example');
+    req.headers.set('x-turant-rid', 'ab12cd34<script>');
+    await (await api.POST(req)).text();
+    expect((sent?.headers as Record<string, string>)['x-turant-rid']).toBe('ab12cd34script');
   });
 });
