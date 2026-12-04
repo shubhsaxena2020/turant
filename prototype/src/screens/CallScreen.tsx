@@ -1,0 +1,379 @@
+// "Call Turant": a hands-free voice call with the agent. One tap starts it; Turant greets you, listens, answers out
+// loud while its reply is still being written, looks things up (web search, deep research, a bank's official
+// helpline), fills your fraud report as you talk, and listens again. Talk over it (or tap the bar) to interrupt.
+// Text on screen is plain: what you said, what Turant said, its sources, and any script it prepared for you.
+import { useEffect, useRef, useState } from 'react';
+import { extractFields, type Extraction, type FieldKey } from '../lib/extract';
+import { mergeExtraction, REQUIRED, type Report } from '../lib/report';
+import { siteName } from '../lib/brain';
+import { notesToExtraction } from '../lib/agent';
+import { displayValue } from '../lib/outputs';
+import { useListen, type Outcome } from '../lib/useListen';
+import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, type CallError, type CallEvent } from '../lib/call';
+import { neuralVoice } from '../lib/voice';
+import { Presence, type PresenceState } from '../components/Presence';
+import { CopyButton } from '../components/CopyButton';
+import type { UI } from '../ui';
+
+const CARD: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'utr', 'suspectUpi', 'suspectPhone'];
+const MISSING_NAME: Record<string, string> = { amount: 'amount', time: 'when', scamType: 'type of scam', bank: 'bank' };
+const TOOL_STATUS: Record<string, string> = { web_search: 'Searching the web', deep_research: 'Researching', bank_helpline: "Checking the bank's website" };
+const GREETING: Record<string, string> = {
+  'hi-IN': 'Namaste, main Turant hoon. Bataiye, kya hua? Ya kuch bhi poochiye.',
+  'en-IN': "Hi, this is Turant. Tell me what happened, or ask me anything.",
+};
+
+interface Line {
+  who: 'you' | 'turant';
+  text: string;
+  sources?: { title: string; url: string }[];
+  interrupted?: boolean;
+}
+
+/** Timings the end-to-end test reads: ms from the end of your turn to Turant's first spoken word. */
+declare global {
+  interface Window {
+    __turantCall?: { turns: { said: string; at: number; firstWordMs: number | null; firstAnswerMs: number | null; acked: boolean; tools: string[]; usedTools: string[]; totalMs: number | null; reply: string }[] };
+  }
+}
+
+export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report) => void; onPrepare: () => void; onEnd: () => void }) {
+  const { ui } = props;
+  const mic = useListen();
+  const [inCall, setInCall] = useState(false);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [cards, setCards] = useState<{ title: string; text: string }[]>([]);
+  const [status, setStatus] = useState<'idle' | 'thinking' | 'tool' | 'speaking'>('idle');
+  const [toolName, setToolName] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const rep = useRef(props.report);
+  rep.current = props.report;
+  const live = useRef(true);
+  const call = useRef(false);
+  const history = useRef<{ role: 'user' | 'assistant'; content: string }[]>([]);
+  const voice = useRef<SentenceVoice | null>(null);
+  const barge = useRef<BargeIn | null>(null);
+  const turnAbort = useRef<AbortController | null>(null);
+  const interrupted = useRef(false);
+  const quietTurns = useRef(0);
+
+  useEffect(() => {
+    live.current = true;
+    window.__turantCall = { turns: [] };
+    return () => {
+      live.current = false;
+      endCall(false);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+  }, [lines, cards]);
+
+  function listen() {
+    if (!call.current || !live.current) return;
+    barge.current?.disarm();
+    setStatus('idle');
+    mic.start({ lang: ui.speakLang, silenceMs: 1000, onOutcome });
+  }
+
+  function onOutcome(o: Outcome) {
+    if (!call.current) return;
+    if (o.kind === 'heard') {
+      quietTurns.current = 0;
+      return void turn(o.text, o.confidence);
+    }
+    if (o.kind === 'error' && (o.code === 'not-allowed' || o.code === 'audio-capture')) {
+      setProblem('Turant needs the microphone for a call. Allow it in the browser and start the call again.');
+      return endCall(false);
+    }
+    // silence: listen again a couple of times, then wait for a tap
+    if (++quietTurns.current <= 2) return listen();
+    setProblem('Still there? Tap the bar and talk when you are ready.');
+    setStatus('idle');
+  }
+
+  /** Values from your own words (only when they sound like your own loss); agent notes overwrite all but your edits. */
+  function apply(ext: Extraction, text: string | null, conf: number, fromAgent: boolean) {
+    if (!Object.keys(ext).length) return;
+    const r = rep.current;
+    const keys = Object.keys(ext) as FieldKey[];
+    const m = mergeExtraction(r.fields, ext, { source: 'voice', asrConfidence: conf || undefined, mode: 'story', overwrite: fromAgent ? keys.filter((k) => r.fields[k]?.source !== 'edited') : undefined });
+    if (!m.changed.length && !m.conflicts.length) return;
+    const next = { ...r, turns: text ? [...r.turns, text] : r.turns, fields: m.fields, conflicts: [...r.conflicts, ...m.conflicts], updatedAt: new Date().toISOString() };
+    rep.current = next;
+    props.onChange(next);
+  }
+  function captureFields(text: string, conf: number) {
+    const ext = Object.fromEntries(Object.entries(extractFields(text, { now: new Date(), lang: ui.speakLang })).filter(([, v]) => v && v.confidence >= 0.7)) as Extraction;
+    const n = Object.keys(ext).length;
+    const started = CARD.some((k) => rep.current.fields[k]);
+    if (n && (ext.amount || n >= 2 || started)) apply(ext, text, conf, false);
+  }
+
+  async function turn(text: string, conf = 0) {
+    const said = text.trim();
+    if (!said || !call.current) return;
+    setProblem(null);
+    captureFields(said, conf);
+    history.current = [...history.current, { role: 'user', content: said }];
+    setLines((l) => [...l, { who: 'you', text: said }, { who: 'turant', text: '' }]);
+    setStatus('thinking');
+    interrupted.current = false;
+    const t0 = performance.now();
+    const metric = { said, at: t0, firstWordMs: null as number | null, firstAnswerMs: null as number | null, acked: false, tools: [] as string[], usedTools: [] as string[], totalMs: null as number | null, reply: '' };
+    window.__turantCall?.turns.push(metric);
+    const v = voice.current!;
+    // time to the first audible word: the audio element (or device voice) actually starting, not the text arriving
+    const onVoiceStart = () => {
+      window.removeEventListener('turant-voice-start', onVoiceStart);
+      if (metric.firstWordMs === null) {
+        metric.firstWordMs = Math.round(performance.now() - t0);
+        console.info('[turant-call] first word ms', metric.firstWordMs);
+      }
+    };
+    window.addEventListener('turant-voice-start', onVoiceStart);
+    // nothing to say yet after 1.2 s: a short "Okay." so the person knows they were heard (audio fetched at call start)
+    const ack = setTimeout(() => {
+      if (!saidAnything && !interrupted.current && call.current) {
+        metric.acked = true; // a tool filler may still follow ("Okay. One moment, let me check.")
+        v.add(ackFor(ui.speakLang));
+      }
+    }, 1200);
+    let spoken = '';
+    let saidAnything = false;
+    let done: Extract<CallEvent, { t: 'done' }> | null = null;
+    const ctl = new AbortController();
+    turnAbort.current = ctl;
+    const setTurantLine = (patch: Partial<Line>) =>
+      setLines((l) => {
+        const c = [...l];
+        const i = c.length - 1;
+        if (c[i]?.who === 'turant') c[i] = { ...c[i], ...patch };
+        return c;
+      });
+    const onEvent = (e: CallEvent) => {
+      if (!call.current) return;
+      if (e.t === 'say') {
+        if (metric.firstAnswerMs === null) metric.firstAnswerMs = Math.round(performance.now() - t0); // text arrived (before its audio)
+        spoken = (spoken + ' ' + e.text).trim();
+        setTurantLine({ text: spoken });
+        if (!interrupted.current) {
+          saidAnything = true;
+          v.add(e.text);
+          barge.current?.arm();
+          setStatus('speaking');
+        }
+      } else if (e.t === 'tool') {
+        metric.tools.push(e.name);
+        setToolName(e.name);
+        setStatus('tool');
+        // the model said nothing before the tool: Turant fills the pause itself
+        if (!e.said && !saidAnything && !interrupted.current) {
+          saidAnything = true;
+          v.add(fillerFor(e.name, ui.speakLang));
+          barge.current?.arm();
+        }
+      } else if (e.t === 'card') {
+        setCards((c) => [...c.filter((x) => x.title !== e.title), { title: e.title, text: e.text }]);
+      } else if (e.t === 'done') {
+        done = e;
+        metric.usedTools = e.tools;
+        metric.reply = e.reply;
+        setTurantLine({ text: e.reply || spoken, sources: e.sources });
+        if (e.notes.length) apply(notesToExtraction(e.notes), null, 0, true);
+      } else if (e.t === 'error') {
+        setProblem('Turant lost its connection. Try again, or use the step-by-step questions.');
+      }
+    };
+    try {
+      await streamCall(history.current.slice(0, -1).concat({ role: 'user', content: said }), ui.speakLang, rep.current.fields, onEvent, ctl.signal);
+    } catch (err) {
+      if (!call.current || !live.current) return;
+      const code = err as CallError;
+      const msg = code === 'busy' ? 'Turant is busy. Please wait a few seconds and talk again.' : "Sorry, I can't reach Turant's assistant right now. You can still use the step-by-step questions.";
+      setProblem(msg);
+      setTurantLine({ text: msg });
+      v.add(msg);
+    }
+    clearTimeout(ack);
+    metric.totalMs = Math.round(performance.now() - t0);
+    const reply = (done as Extract<CallEvent, { t: 'done' }> | null)?.reply || spoken;
+    if (reply) history.current = [...history.current, { role: 'assistant', content: reply }];
+    if (interrupted.current) return; // barge-in already handed the turn back to the person
+    await v.idle();
+    if (!call.current || !live.current || interrupted.current) return;
+    barge.current?.disarm();
+    const ready = REQUIRED.every((k) => rep.current.fields[k]);
+    if ((done as Extract<CallEvent, { t: 'done' }> | null)?.action === 'prepare' && ready) {
+      endCall(false);
+      return props.onPrepare();
+    }
+    listen();
+  }
+
+  /** The person talked over Turant (or tapped): stop speaking now and listen. The reply keeps streaming silently. */
+  function interrupt() {
+    if (!call.current || interrupted.current) return;
+    interrupted.current = true;
+    voice.current?.stop();
+    barge.current?.disarm();
+    setLines((l) => {
+      const c = [...l];
+      const i = c.length - 1;
+      if (c[i]?.who === 'turant') c[i] = { ...c[i], interrupted: true };
+      return c;
+    });
+    console.info('[turant-call] barge-in');
+    listen();
+  }
+
+  async function startCall() {
+    setProblem(null);
+    call.current = true;
+    setInCall(true);
+    quietTurns.current = 0;
+    history.current = [];
+    voice.current?.stop();
+    const v = new SentenceVoice(ui.speakLang);
+    v.onSpeaking = (s) => live.current && call.current && setStatus((st) => (s ? 'speaking' : st === 'speaking' ? 'thinking' : st));
+    voice.current = v;
+    barge.current = new BargeIn(() => interrupt());
+    await barge.current.open();
+    neuralVoice.prefetch(ackFor(ui.speakLang), ui.speakLang);
+    const hello = GREETING[ui.speakLang] ?? GREETING['en-IN'];
+    setLines([{ who: 'turant', text: hello }]);
+    history.current = [];
+    v.add(hello);
+    setStatus('speaking');
+    await v.idle();
+    listen();
+  }
+
+  function endCall(update = true) {
+    call.current = false;
+    turnAbort.current?.abort();
+    voice.current?.stop();
+    barge.current?.close();
+    barge.current = null;
+    mic.abort();
+    if (update && live.current) {
+      setInCall(false);
+      setStatus('idle');
+    }
+  }
+
+  const onPresence = () => {
+    if (!inCall) return void startCall();
+    if (mic.listening) return mic.stop();
+    if (status === 'speaking' || voice.current?.speaking) return interrupt();
+    if (status === 'idle' && !mic.transcribing) return listen();
+  };
+
+  const state: PresenceState = !inCall ? 'idle' : mic.listening ? 'listening' : status === 'speaking' ? 'speaking' : status === 'idle' && !mic.transcribing ? 'idle' : 'thinking';
+  const label = !inCall
+    ? 'Call Turant'
+    : mic.listening
+      ? 'Listening'
+      : mic.transcribing
+        ? 'Writing down what you said'
+        : status === 'tool'
+          ? `${TOOL_STATUS[toolName] ?? 'Checking'}…`
+          : status === 'thinking'
+            ? 'Thinking'
+            : status === 'speaking'
+              ? 'Speaking · talk or tap to interrupt'
+              : 'Tap to talk';
+  const known = CARD.filter((k) => props.report.fields[k]);
+  const missing = REQUIRED.filter((k) => !props.report.fields[k]);
+
+  return (
+    <div className="flex flex-1 flex-col" data-testid="call" data-status={inCall ? status : 'ready'}>
+      <main className="flex-1 px-5 pb-2 pt-6">
+        <p className="eyebrow">Call Turant</p>
+        {!inCall && !lines.length ? (
+          <p className="mt-3 text-lg leading-snug">A hands-free voice call. Tell Turant what happened, ask about a scam, or ask anything: it can search the web, find your bank's official fraud number and write your complaint while you talk.</p>
+        ) : null}
+        <p className="mt-2 text-sm text-ink/60">The call goes to Turant's AI assistant on our server. Never say an OTP, PIN or password.</p>
+        <div className="mt-5 flex flex-col gap-4" aria-live="polite" data-testid="call-transcript">
+          {lines.map((l, i) =>
+            l.text ? (
+              <div key={i} data-testid={l.who === 'you' ? 'call-you' : 'call-turant'}>
+                <p className="text-sm text-ink/55">{l.who === 'you' ? 'You' : 'Turant'}</p>
+                <p className={`whitespace-pre-line break-words ${l.who === 'you' ? 'text-ink/80' : 'text-lg leading-snug'}`}>
+                  {l.text}
+                  {l.interrupted ? <span className="text-ink/45"> (interrupted)</span> : null}
+                </p>
+                {l.sources?.length ? (
+                  <p className="mt-1 text-sm text-ink/55" data-testid="call-sources">
+                    Sources: {[...new Set(l.sources.map((s) => siteName(s.url)).filter(Boolean))].join(', ')}
+                  </p>
+                ) : null}
+              </div>
+            ) : null,
+          )}
+          {mic.listening && mic.live ? <p className="text-ink/55">{mic.live}</p> : null}
+          {cards.map((c) => (
+            <section key={c.title} data-testid="call-card" aria-label={c.title}>
+              <p className="text-sm font-medium text-ink/70">{c.title}</p>
+              <p className="mt-1 whitespace-pre-line break-words">{c.text}</p>
+              <div className="mt-1 flex gap-5">
+                <CopyButton text={c.text} label="Copy" doneLabel="Copied" variant="link" />
+                {typeof navigator !== 'undefined' && 'share' in navigator ? (
+                  <button className="link-quiet" onClick={() => void navigator.share({ text: c.text }).catch(() => undefined)} data-testid="call-share">
+                    Share
+                  </button>
+                ) : null}
+              </div>
+            </section>
+          ))}
+        </div>
+        {problem ? <p className="notice mt-4">{problem}</p> : null}
+      </main>
+
+      <div className="action-zone">
+        {known.length ? (
+          <p className="mb-3 text-base" data-testid="call-report">
+            <span className="text-ink/60">Your report: </span>
+            {known.map((k, i) => (
+              <span key={k} data-testid={`card-${k}`}>
+                {i ? ' · ' : ''}
+                {displayValue(k, props.report.fields, ui.lang)}
+              </span>
+            ))}
+            {missing.length ? <span className="text-ink/55"> (missing: {missing.map((k) => MISSING_NAME[k]).join(', ')})</span> : null}{' '}
+            <button
+              className="link-quiet"
+              onClick={() => {
+                endCall();
+                props.onPrepare();
+              }}
+              data-testid="call-prepare"
+            >
+              Check complaint
+            </button>
+          </p>
+        ) : null}
+        <div className="flex flex-col items-center gap-2">
+          <Presence state={state} bars={mic.bars} label={label} onPress={onPresence} testId="call-mic" />
+          <div className="flex flex-wrap items-center justify-center gap-x-5 text-sm">
+            {inCall ? (
+              <button className="link-quiet" onClick={() => endCall()} data-testid="call-end">
+                End call
+              </button>
+            ) : null}
+            <button
+              className="link-quiet"
+              onClick={() => {
+                endCall();
+                props.onEnd();
+              }}
+            >
+              Back to chat
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

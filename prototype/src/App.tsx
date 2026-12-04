@@ -16,11 +16,12 @@ import { DoneScreen } from './screens/DoneScreen';
 import { DocumentScreen } from './screens/DocumentScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { ChatScreen } from './screens/ChatScreen';
+import { CallScreen } from './screens/CallScreen';
 import { brainAvailable } from './lib/brain';
 import { LanguageSheet } from './screens/LanguageSheet';
 import type { UI } from './ui';
 
-type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat';
+type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call';
 
 const SCALES = [1, 1.125, 1.25];
 // Wispr Flow cream on every screen.
@@ -39,6 +40,15 @@ function guessSpeakLang(): LangCode {
 function forcedGuided(): boolean {
   try {
     return new URLSearchParams(location.search).get('mode') === 'guided';
+  } catch {
+    return false;
+  }
+}
+
+/** `?mode=call` opens the voice call when the agent is up (demos, the end-to-end test). */
+function wantsCall(): boolean {
+  try {
+    return new URLSearchParams(location.search).get('mode') === 'call';
   } catch {
     return false;
   }
@@ -99,7 +109,7 @@ export default function App() {
       clearTimeout(timer);
       if (ok && untouched.current) {
         setHome('chat');
-        setStage((s) => (s === 'talk' ? 'chat' : s));
+        setStage((s) => (s === 'talk' ? (wantsCall() ? 'call' : 'chat') : s));
       }
       setDecided(true);
     });
@@ -211,6 +221,7 @@ export default function App() {
     doc: () => go('done'),
     history: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
     chat: home === 'chat' ? undefined : () => go('talk'),
+    call: () => go('chat'),
   };
 
   const bg = PAPER;
@@ -263,8 +274,10 @@ export default function App() {
             onChange={persist}
             onPrepare={() => go('check')}
             onGuided={() => go('talk')}
+            onCall={() => go('call')}
           />
         ) : null}
+        {stage === 'call' ? <CallScreen key={report.id} ui={ui} report={report} onChange={persist} onPrepare={() => go('check')} onEnd={() => go('chat')} /> : null}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={open} onDeleted={refreshDraft} /> : null}
       </div>
       {langSheet ? <LanguageSheet ui={ui} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}

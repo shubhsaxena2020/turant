@@ -17,7 +17,7 @@ import type { UI } from '../ui';
 
 const CARD: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'utr', 'suspectUpi', 'suspectPhone'];
 
-export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report) => void; onPrepare: () => void; onGuided?: () => void }) {
+export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report) => void; onPrepare: () => void; onGuided?: () => void; onCall?: () => void }) {
   const { ui } = props;
   const { t } = ui;
   const mic = useListen();
@@ -141,7 +141,14 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
   return (
     <div className="flex flex-1 flex-col" data-testid="chat">
       <main className="flex-1 px-5 pb-2 pt-6">
-        <p className="eyebrow">{t('chatEyebrow')}</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="eyebrow">{t('chatEyebrow')}</p>
+          {props.onCall && ui.voice ? (
+            <button className="btn-main !w-auto shrink-0 !px-4 !py-2 text-sm" onClick={props.onCall} data-testid="open-call">
+              Call Turant
+            </button>
+          ) : null}
+        </div>
         <p className="mt-2 text-sm text-ink/70">{t('chatPrivacy')}</p>
         <div className="mt-5 flex flex-col gap-3" aria-live="polite">
           {msgs.map((m, i) =>

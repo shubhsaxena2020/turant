@@ -20,6 +20,9 @@
     },
     "api/tts.ts": {
       "maxDuration": 20
+    },
+    "api/call.ts": {
+      "maxDuration": 90
     }
   }
 }

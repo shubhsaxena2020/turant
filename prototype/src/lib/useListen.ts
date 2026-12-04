@@ -324,8 +324,13 @@ export function useListen() {
         if (!firstVoice) firstVoice = lastVoice;
         sr.poke?.();
       };
+      let lastTick = Date.now();
       const watch = setInterval(() => {
         const now = Date.now();
+        // The page was busy (loading the speech model, a slow phone): the meter could not run, so that time is not
+        // silence. Without this a turn ended mid-sentence right after the model finished loading.
+        if (lastVoice && now - lastTick > 400) lastVoice += now - lastTick - 150;
+        lastTick = now;
         const quietFor = lastVoice ? now - lastVoice : 0;
         // ~2 s of voice and still no words from the browser: it is probably failing. Start fetching the in-page
         // model now, while the person is still talking, instead of after they finish (first use: ~100 MB).

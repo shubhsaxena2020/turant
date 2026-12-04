@@ -78,6 +78,8 @@ class NeuralVoice {
         el.pause();
         finish(true);
       };
+      // the voice call measures time to Turant's first audible word from this
+      el.onplaying = () => window.dispatchEvent(new Event('turant-voice-start'));
       el.onended = () => finish(true);
       el.onerror = () => finish(false);
       el.src = src;
@@ -108,6 +110,11 @@ class NeuralVoice {
 
   stop(): void {
     this.stopCurrent?.();
+  }
+
+  /** Start fetching the audio for `text` now (the voice call queues sentences before they are spoken). */
+  prefetch(text: string, lang: string): void {
+    if (this.usable()) for (const p of voiceChunks(text)) void this.url(p, lang);
   }
 }
 

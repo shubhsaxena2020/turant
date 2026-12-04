@@ -273,6 +273,7 @@ export class WebSpeechService implements SpeechService {
       };
       // Some devices never fire onend (or have no voice): never block the flow.
       const guard = setTimeout(finish, Math.min(30000, 2500 + text.length * 90));
+      u.onstart = () => window.dispatchEvent(new Event('turant-voice-start'));
       u.onend = finish;
       u.onerror = finish;
       try {

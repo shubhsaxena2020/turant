@@ -9,3 +9,4 @@ harness/models/
 # deck preview renders
 deck/preview/
 .perf/
+harness/.call_profile/

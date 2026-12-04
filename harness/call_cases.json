@@ -1,0 +1,20 @@
+{
+  "_doc": "Voice-call eval (harness/call_eval.mjs). Each case is one call: turns are spoken by an edge-tts voice through the page's microphone. expect.tools: the tools the agent should use on the LAST turn (any of them counts; [] = no lookup tool). expect.reply: a regex the last reply must match. expect.fields: report fields that must be filled. expect.card: a script/steps/message must be shown. bargeIn: the last turn is spoken over Turant 1.5 s into its previous reply. 'heldout' cases are never used for tuning.",
+  "voices": { "dev": { "en-IN": "en-IN-PrabhatNeural", "hi-IN": "hi-IN-MadhurNeural" }, "heldout": { "en-IN": "en-IN-NeerjaNeural", "hi-IN": "hi-IN-SwaraNeural" } },
+  "cases": [
+    { "id": "plain", "set": "dev", "lang": "en-IN", "turns": ["Hi Turant, who are you and what can you do?"], "expect": { "tools": [], "reply": "fraud|scam|help" } },
+    { "id": "web", "set": "dev", "lang": "en-IN", "turns": ["What is the latest news about UPI fraud in India this week?"], "expect": { "tools": ["web_search", "deep_research"] } },
+    { "id": "deep", "set": "dev", "lang": "en-IN", "turns": ["Can you research properly what the RBI rules say about getting money back after an unauthorised UPI transaction?"], "expect": { "tools": ["deep_research"], "reply": "three|3|working day|liabil" } },
+    { "id": "helpline", "set": "dev", "lang": "en-IN", "turns": ["What is the official SBI number to block my debit card after a fraud?"], "expect": { "tools": ["bank_helpline"] } },
+    { "id": "report-hi", "set": "dev", "lang": "hi-IN", "turns": ["Kal shaam saat baje customer care ke naam se call aaya, AnyDesk download karwaya, aur mere HDFC account se bees hazaar rupaye nikal gaye."], "expect": { "tools": ["note_report"], "fields": ["amount", "bank", "time"] } },
+    { "id": "guide", "set": "dev", "lang": "en-IN", "turns": ["Yesterday at 7 pm I lost 5000 rupees from my SBI account after a fake KYC call.", "What exactly should I say when I call 1930?"], "expect": { "tools": ["turant_guide"], "card": true, "fields": ["amount", "bank"] } },
+    { "id": "bargein", "set": "dev", "lang": "en-IN", "turns": ["Explain all the common UPI scams in detail, one by one.", "Wait, stop. Just tell me the cyber fraud helpline number."], "bargeIn": true, "expect": { "tools": [], "reply": "1930" } },
+
+    { "id": "h-plain", "set": "heldout", "lang": "en-IN", "turns": ["Hello, can you hear me? What do you do?"], "expect": { "tools": [], "reply": "fraud|scam|help" } },
+    { "id": "h-web", "set": "heldout", "lang": "en-IN", "turns": ["Search the web: what has RBI announced recently about digital payment security?"], "expect": { "tools": ["web_search", "deep_research"] } },
+    { "id": "h-deep", "set": "heldout", "lang": "en-IN", "turns": ["I want a careful answer with sources. Compare how digital arrest scams and fake KYC scams work."], "expect": { "tools": ["deep_research"] } },
+    { "id": "h-helpline", "set": "heldout", "lang": "en-IN", "turns": ["Give me HDFC Bank's official customer care number for reporting fraud."], "expect": { "tools": ["bank_helpline"] } },
+    { "id": "h-report-hi", "set": "heldout", "lang": "hi-IN", "turns": ["Mere saath fraud hua hai. Aaj subah das baje kisi ne PhonePe pe QR code bheja aur mere ICICI account se paanch hazaar rupaye kat gaye."], "expect": { "tools": ["note_report"], "fields": ["amount", "bank"] } },
+    { "id": "h-guide", "set": "heldout", "lang": "en-IN", "turns": ["Two hours ago someone pretending to be from my bank took 12000 rupees from my Axis Bank account.", "Can you write a message to warn my family about this?"], "expect": { "tools": ["turant_guide"], "card": true } }
+  ]
+}

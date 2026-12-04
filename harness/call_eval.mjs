@@ -1,0 +1,219 @@
+// Voice-call eval: real calls against a deployed Turant, spoken by edge-tts voices through the page's microphone.
+//   node harness/call_eval.mjs <url> [--set dev|heldout|all] [--only id,id] [--name tag] [--headed]
+// <url>: the site (a share link for a protected preview works: its cookie is set on the first visit).
+//
+// How the microphone works: getUserMedia returns a stream from a page AudioContext; the harness plays each turn's clip
+// into it when the app is listening (or, for barge-in, 1.5 s into Turant's reply). Everything after the microphone is
+// the real app: its voice meter, the in-page Whisper (?speech=whisper; Chrome's own recogniser needs Google's servers),
+// /api/call, the brain, the model, /api/tts and the audio element. Chromium plays Turant's voice to a null output.
+//
+// Per case it records: what the app heard, the tools used, the reply, time to Turant's first audible word (from the
+// end of the person's turn, i.e. after speech recognition) and the recognition time, pass/fail per expectation, and a
+// screenshot. Writes harness/reports/call_<name>.json and .md.
+import { createRequire } from 'node:module';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { homedir } from 'node:os';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(join(here, '..', 'round2-kit', 'demo-video', 'package.json'));
+const { chromium } = require('playwright-core');
+
+const argv = process.argv.slice(2);
+const flag = (k, d) => {
+  const i = argv.indexOf(k);
+  return i >= 0 ? argv[i + 1] : d;
+};
+const base = argv[0];
+if (!base || base.startsWith('--')) throw new Error('usage: node harness/call_eval.mjs <url> [--set dev|heldout|all] [--only ids] [--name tag]');
+const set = flag('--set', 'dev');
+const only = flag('--only', '')?.split(',').filter(Boolean) ?? [];
+const name = flag('--name', `${set}_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')}`);
+const headed = argv.includes('--headed');
+
+const spec = JSON.parse(readFileSync(join(here, 'call_cases.json'), 'utf8'));
+const cases = spec.cases.filter((c) => (set === 'all' || c.set === set) && (!only.length || only.includes(c.id)));
+const audioDir = join(here, 'call_audio');
+mkdirSync(audioDir, { recursive: true });
+mkdirSync(join(here, 'reports', 'call_shots'), { recursive: true });
+
+/** edge-tts clip for one turn (cached). */
+function clip(c, i) {
+  const voice = spec.voices[c.set][c.lang];
+  const file = join(audioDir, `${c.id}_${i}.mp3`);
+  if (!existsSync(file)) {
+    const py = 'import asyncio,sys,edge_tts\nasyncio.run(edge_tts.Communicate(sys.argv[1], sys.argv[2], rate="-5%").save(sys.argv[3]))';
+    const r = spawnSync('python', ['-c', py, c.turns[i], voice, file], { encoding: 'utf8' });
+    if (r.status !== 0) throw new Error('edge-tts failed: ' + r.stderr);
+  }
+  return readFileSync(file).toString('base64');
+}
+
+function findChrome() {
+  const b = join(homedir(), 'AppData', 'Local', 'ms-playwright');
+  for (const d of readdirSync(b).filter((x) => /^chromium-\d+$/.test(x)).sort().reverse())
+    for (const sub of ['chrome-win64', 'chrome-win']) if (existsSync(join(b, d, sub, 'chrome.exe'))) return join(b, d, sub, 'chrome.exe');
+  throw new Error('no Chromium');
+}
+
+const FAKE_MIC = () => {
+  const ctx = new AudioContext();
+  const dest = ctx.createMediaStreamDestination();
+  // a whisper of noise, like a real room: the app's meters learn a floor from it
+  const noise = ctx.createBufferSource();
+  const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const d = nb.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.002;
+  noise.buffer = nb;
+  noise.loop = true;
+  noise.connect(dest);
+  noise.start();
+  window.__fakeMic = {
+    async play(b64) {
+      await ctx.resume();
+      const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+      const buf = await ctx.decodeAudioData(bytes.buffer);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(dest);
+      src.start();
+      return new Promise((ok) => (src.onended = () => ok(performance.now())));
+    },
+  };
+  navigator.mediaDevices.getUserMedia = async (c) => {
+    if (c && c.audio) {
+      await ctx.resume();
+      return new MediaStream(dest.stream.getAudioTracks().map((t) => t.clone()));
+    }
+    throw new DOMException('no camera', 'NotFoundError');
+  };
+};
+
+const profile = join(here, '..', 'harness', '.call_profile'); // keeps the in-page Whisper model between runs
+const ctx = await chromium.launchPersistentContext(profile, {
+  executablePath: findChrome(),
+  headless: !headed,
+  args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream'],
+  viewport: { width: 420, height: 900 },
+  permissions: ['microphone'],
+});
+await ctx.addInitScript(FAKE_MIC);
+
+const listening = (page) => page.waitForSelector('[data-testid="call-mic"][data-state="listening"]', { timeout: 60000 });
+const turnsOf = (page) => page.evaluate(() => window.__turantCall?.turns ?? []);
+
+async function runCase(c) {
+  const page = await ctx.newPage();
+  const logs = [];
+  page.on('console', (m) => logs.push(m.text().slice(0, 200)));
+  await page.goto(base, { waitUntil: 'domcontentloaded' }); // a share link sets its cookie here
+  await page.evaluate((lang) => {
+    localStorage.clear();
+    localStorage.setItem('turant.lang', lang);
+  }, c.lang);
+  const u = new URL(base);
+  u.search = '?mode=call&speech=whisper';
+  await page.goto(u.href, { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-testid="call"]', { timeout: 30000 });
+  await page.click('[data-testid="call-mic"]');
+  const result = { id: c.id, set: c.set, lang: c.lang, turns: [], pass: {}, ok: false };
+  try {
+    const record = (t, i, clipEnd) => ({ said: c.turns[i], heard: t.said, asrMs: Math.round(t.at - clipEnd), firstWordMs: t.firstWordMs, firstAnswerMs: t.firstAnswerMs, acked: t.acked, totalMs: t.totalMs, tools: t.usedTools, reply: t.reply });
+    for (let i = 0; i < c.turns.length; i++) {
+      const b64 = clip(c, i);
+      const bargeNext = c.bargeIn && i === c.turns.length - 2;
+      await listening(page);
+      const before = (await turnsOf(page)).length;
+      const clipEnd = await page.evaluate((b) => window.__fakeMic.play(b), b64);
+      if (bargeNext) {
+        // talk over Turant 1.5 s into its answer to this turn
+        await page.waitForSelector('[data-testid="call-mic"][data-state="speaking"]', { timeout: 60000 });
+        await page.waitForFunction((n) => (window.__turantCall?.turns[n]?.firstWordMs ?? null) !== null, before, { timeout: 60000 });
+        await page.waitForTimeout(1500);
+        const b2 = clip(c, i + 1);
+        const end2 = await page.evaluate((b) => window.__fakeMic.play(b), b2);
+        await page.waitForFunction((n) => (window.__turantCall?.turns.length ?? 0) > n + 1 && window.__turantCall.turns[n + 1].totalMs != null, before, { timeout: 120000 });
+        await listening(page).catch(() => undefined);
+        const ts = await turnsOf(page);
+        result.turns.push(record(ts[before], i, clipEnd), record(ts[before + 1], i + 1, end2));
+        break;
+      }
+      // the turn is done when its reply has finished streaming and Turant has finished speaking (listening again)
+      await page.waitForFunction((n) => (window.__turantCall?.turns.length ?? 0) > n && window.__turantCall.turns[n].totalMs != null, before, { timeout: 120000 });
+      await listening(page).catch(() => undefined);
+      result.turns.push(record((await turnsOf(page))[before], i, clipEnd));
+    }
+  } catch (e) {
+    result.error = String(e.message ?? e).slice(0, 200);
+  }
+  const last = result.turns.at(-1);
+  const ex = c.expect;
+  const fields = await page.$$eval('[data-testid^="card-"]', (els) => els.map((e) => e.getAttribute('data-testid').slice(5)));
+  const cards = await page.$$eval('[data-testid="call-card"]', (els) => els.length);
+  const sources = await page.$$eval('[data-testid="call-sources"]', (els) => els.map((e) => e.textContent));
+  if (last) {
+    const lookup = new Set(['web_search', 'deep_research', 'bank_helpline', 'turant_guide']);
+    const used = last.tools ?? [];
+    result.pass.tool = ex.tools.length ? ex.tools.some((x) => used.includes(x)) : !used.some((x) => lookup.has(x));
+    result.pass.heard = !!last.heard;
+    result.pass.replied = !!last.reply;
+    if (ex.reply) result.pass.reply = new RegExp(ex.reply, 'i').test(last.reply ?? '');
+    if (ex.fields) result.pass.fields = ex.fields.every((f) => fields.includes(f));
+    if (ex.card) result.pass.card = cards > 0;
+    if (c.bargeIn) result.pass.bargeIn = logs.some((l) => l.includes('barge-in'));
+    if (['web_search', 'deep_research', 'bank_helpline'].some((x) => ex.tools.includes(x))) result.pass.sources = sources.length > 0;
+  }
+  result.ok = !!last && !result.error && Object.values(result.pass).every(Boolean);
+  result.fields = fields;
+  result.sources = sources;
+  result.shot = `call_shots/${name}_${c.id}.png`;
+  await page.screenshot({ path: join(here, 'reports', result.shot), fullPage: true });
+  result.log = logs.filter((l) => l.includes('[turant')).slice(-12);
+  await page.close();
+  return result;
+}
+
+const results = [];
+for (const c of cases) {
+  const r = await runCase(c);
+  results.push(r);
+  const l = r.turns.at(-1);
+  console.log(`${r.ok ? 'PASS' : 'FAIL'} ${c.id.padEnd(12)} asr ${l?.asrMs ?? '-'}ms  first word ${l?.firstWordMs ?? '-'}ms${l?.acked ? ' (ack)' : ''}  answer text ${l?.firstAnswerMs ?? '-'}ms  tools ${JSON.stringify(l?.tools ?? [])}  ${Object.entries(r.pass).filter(([, v]) => !v).map(([k]) => '!' + k).join(' ')} ${r.error ?? ''}`);
+  if (l) console.log(`     heard: ${l.heard}\n     reply: ${(l.reply ?? '').slice(0, 160)}`);
+}
+await ctx.close();
+
+const med = (xs) => {
+  const s = xs.filter((x) => typeof x === 'number').sort((a, b) => a - b);
+  return s.length ? s[Math.floor((s.length - 1) / 2)] : null;
+};
+const lastTurns = results.map((r) => r.turns.at(-1)).filter(Boolean);
+const summary = {
+  name,
+  set,
+  url: base.replace(/_vercel_share=[^&]+/, '_vercel_share=…'),
+  cases: results.length,
+  passed: results.filter((r) => r.ok).length,
+  toolAccuracy: `${results.filter((r) => r.pass.tool).length}/${results.length}`,
+  medianFirstWordMs: med(lastTurns.map((t) => t.firstWordMs)),
+  medianFirstWordNoToolMs: med(results.filter((r) => !['web_search', 'deep_research', 'bank_helpline'].some((x) => r.turns.at(-1)?.tools?.includes(x))).map((r) => r.turns.at(-1)?.firstWordMs)),
+  medianFirstAnswerTextMs: med(lastTurns.map((t) => t.firstAnswerMs)),
+  medianAsrMs: med(lastTurns.map((t) => t.asrMs)),
+};
+writeFileSync(join(here, 'reports', `call_${name}.json`), JSON.stringify({ summary, results }, null, 2));
+const md = [
+  `# Voice-call eval ${name}`,
+  '',
+  `${summary.passed}/${summary.cases} passed · tool choice ${summary.toolAccuracy} · median first audible word ${summary.medianFirstWordMs} ms (no lookup: ${summary.medianFirstWordNoToolMs} ms; may be the short 'Okay.') · median first answer text ${summary.medianFirstAnswerTextMs} ms · median speech recognition ${summary.medianAsrMs} ms`,
+  '',
+  '| case | ok | heard | tools | first word | failed checks |',
+  '|---|---|---|---|---|---|',
+  ...results.map((r) => {
+    const l = r.turns.at(-1);
+    return `| ${r.id} | ${r.ok ? 'yes' : 'NO'} | ${(l?.heard ?? '').replace(/\|/g, '/').slice(0, 70)} | ${(l?.tools ?? []).join(', ')} | ${l?.firstWordMs ?? '-'} ms | ${Object.entries(r.pass).filter(([, v]) => !v).map(([k]) => k).join(', ')}${r.error ? ' error: ' + r.error.slice(0, 60) : ''} |`;
+  }),
+];
+writeFileSync(join(here, 'reports', `call_${name}.md`), md.join('\n') + '\n');
+console.log('\n' + md.slice(2, 3).join(''));

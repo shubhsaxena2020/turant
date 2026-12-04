@@ -90,6 +90,7 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
   let action;
   let guarded = false;
   let leakRetried = false;
+  const used = [];
 
   const say = (s) => {
     if (guarded) return;
@@ -106,7 +107,7 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
   };
   const finish = () => {
     if (!spoken.length) say(EMPTY_REPLY);
-    emit({ t: 'done', reply: spoken.join(' ').slice(0, 1500), sources: sources.slice(0, 4), notes: guarded ? [] : notes, ...(action && !guarded ? { action } : {}), guarded });
+    emit({ t: 'done', reply: spoken.join(' ').slice(0, 1500), tools: used, sources: sources.slice(0, 4), notes: guarded ? [] : notes, ...(action && !guarded ? { action } : {}), guarded });
   };
   const args = (c) => {
     try {
@@ -145,6 +146,7 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
     for (const c of calls) {
       const name = c.function.name;
       const a = args(c);
+      used.push(name);
       if (ACTIONS.has(name)) {
         if (name === 'note_report') {
           const facts = cleanNote(a.facts);
