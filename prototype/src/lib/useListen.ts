@@ -76,6 +76,11 @@ interface Meter {
   floor: number;
   /** Called on every frame where the microphone hears a voice-level sound. */
   onVoice?: () => void;
+  /**
+   * Voice heard by the audio thread (an AudioWorklet), delivered even if the page was busy: in-page Whisper runs on
+   * the page's thread and freezes onVoice while it reads, but these messages wait in the queue and arrive afterwards.
+   */
+  onAudioVoice?: () => void;
   /** Stop recording and return what was recorded (null if this browser cannot record). */
   stopRecording(): Promise<Blob | null>;
   /** What has been recorded so far (up to the last 250 ms), while recording goes on. */
@@ -106,6 +111,26 @@ async function openMeter(onBars: (b: number[]) => void): Promise<Meter> {
   const buf = new Uint8Array(an.fftSize);
   let bars = quietBars();
   let floor = -1;
+  // the loudest level of every ~43 ms (16 render quanta), measured on the audio thread
+  let level: AudioWorkletNode | null = null;
+  try {
+    const code = `registerProcessor('turant-level', class extends AudioWorkletProcessor {
+      constructor() { super(); this.m = 0; this.n = 0; }
+      process(inputs) {
+        const c = inputs[0] && inputs[0][0];
+        if (c) { let s = 0; for (let k = 0; k < c.length; k++) s += c[k] * c[k]; this.m = Math.max(this.m, Math.sqrt(s / c.length)); }
+        if (++this.n >= 16) { this.port.postMessage(this.m); this.m = 0; this.n = 0; }
+        return true;
+      }
+    });`;
+    const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+    await ctx.audioWorklet.addModule(url);
+    URL.revokeObjectURL(url);
+    level = new AudioWorkletNode(ctx, 'turant-level', { numberOfInputs: 1, numberOfOutputs: 0 });
+    lp.connect(level);
+  } catch {
+    level = null; // no AudioWorklet: the page-thread meter alone
+  }
   let raf = 0;
   let last = 0;
   // Keep a recording too: if the browser's speech service returns nothing, Whisper reads this instead.
@@ -146,6 +171,7 @@ async function openMeter(onBars: (b: number[]) => void): Promise<Meter> {
         /* already stopped */
       }
       cancelAnimationFrame(raf);
+      if (level) level.port.onmessage = null;
       stream.getTracks().forEach((t) => t.stop());
       void ctx.close().catch(() => undefined);
     },
@@ -172,6 +198,7 @@ async function openMeter(onBars: (b: number[]) => void): Promise<Meter> {
     onBars(bars);
   };
   raf = requestAnimationFrame(tick);
+  if (level) level.port.onmessage = (e: MessageEvent<number>) => e.data > Math.max(0.008, floor * 2.5) && m.onAudioVoice?.();
   return m;
 }
 
@@ -324,7 +351,7 @@ export function useListen() {
       // whether the person spoke again); pending is the early Whisper reading started at the last pause.
       let voiceSeq = 0;
       let liveText = '';
-      let pending: { seq: number; settled: boolean; text: Promise<string> } | null = null;
+      let pending: { seq: number; settledAt: number; text: Promise<string> } | null = null;
       /** Silence that ends the turn when live words are available. */
       const turnWait = () => (!req.smartPause || asksSomething(result?.text || liveText) ? silenceMs : Math.min(STATEMENT_PAUSE_MS, PAUSE_CEILING_MS));
       const end = () => {
@@ -366,6 +393,11 @@ export function useListen() {
         // smartPause: the service must not close its session on the short pause after a statement
         { silenceMs: req.smartPause ? PAUSE_CEILING_MS : silenceMs, initialSilenceMs: 120000 },
       );
+      // heard on the audio thread, possibly while Whisper held the page: it counts as speaking again
+      m.onAudioVoice = () => {
+        voiceSeq++;
+        lastVoice = Math.max(lastVoice, Date.now() - 50);
+      };
       m.onVoice = () => {
         voiceSeq++;
         lastVoice = Date.now();
@@ -401,18 +433,19 @@ export function useListen() {
           if (earlyRunning) return; // a dropped reading is still running: one model run at a time
           const snap = m.snapshot();
           if (!snap) return wrapUp();
-          const p = { seq: voiceSeq, settled: false, text: Promise.resolve('') };
+          const p = { seq: voiceSeq, settledAt: 0, text: Promise.resolve('') };
           p.text = transcribe(snap, req.lang).catch(() => '');
           const run = p.text.finally(() => {
-            p.settled = true;
+            p.settledAt = Date.now();
             if (earlyRunning === run) earlyRunning = null;
           });
           earlyRunning = run;
           pending = p;
           return;
         }
-        // nobody spoke since the reading started: it is the whole turn (a slow first model load: stop listening anyway)
-        if (pending.settled || quietFor > 10000) {
+        // nobody spoke since the reading started: it is the whole turn. The 250 ms let voice heard on the audio thread
+        // while Whisper held the page arrive first. (A slow first model load: stop listening anyway.)
+        if ((pending.settledAt && Date.now() - pending.settledAt > 250) || quietFor > 10000) {
           early = pending.text;
           wrapUp();
         }
