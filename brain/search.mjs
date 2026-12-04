@@ -4,7 +4,9 @@
 //
 // If every live provider fails, the caller gets Turant's SAVED NOTES for the topic (a few fixed, official facts),
 // clearly labelled as not live: the model is told to say it could not reach the web, and the brain log says CANNED.
-import { webSearch } from './brain.mjs';
+import { safe, webSearch } from './brain.mjs';
+
+export { safe, UNSAFE_HOST } from './brain.mjs';
 
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -69,19 +71,6 @@ export function relevant(results, query) {
   return results.filter((r) => {
     const hay = `${r.title} ${r.snippet} ${r.url}`.toLowerCase();
     return words.filter((w) => hay.includes(w)).length >= need;
-  });
-}
-
-/** Adult, gambling and betting sites: never shown or read, whatever their text says (5 Dec: keyless search returned xhamster pages for an RBI question, and they were listed as sources). */
-export const UNSAFE_HOST = /porn|xhamster|xvideos|xnxx|redtube|youporn|spankbang|onlyfans|(?<![a-z])sex|xxx|escort|casino|1xbet|betway|bet365|satta|matka|rummy|teenpatti/i;
-
-export function safe(results) {
-  return results.filter((r) => {
-    try {
-      return !UNSAFE_HOST.test(new URL(r.url).hostname);
-    } catch {
-      return false;
-    }
   });
 }
 

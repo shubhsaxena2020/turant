@@ -140,3 +140,19 @@ test('a tool call the model wrote out as text is never spoken; its facts become 
   assert.deepEqual(out.notes, ['I lost 5000 rupees from my SBI account an hour ago.']);
   assert.ok(!/</.test(guardReply('Hello <b>there</b> <parameter name="x">y</parameter>')));
 });
+
+test('/chat never shows or passes on adult or betting sites from a search', async () => {
+  let seenByModel = '';
+  const llm = async (convo) => {
+    const last = convo.at(-1);
+    if (last.role === 'tool') return ((seenByModel = last.content), { content: 'Here is what I found.' });
+    return { content: '', tool_calls: [{ id: 'c1', type: 'function', function: { name: 'web_search', arguments: JSON.stringify({ query: 'RBI UPI refund rules' }) } }] };
+  };
+  const out = await converse(cleanRequest({ messages: [msg('RBI UPI refund rules?')] }), llm, async () => [
+    { title: 'RBI UPI refund', url: 'https://jp.xhamster.com/videos/rbi', snippet: 'RBI UPI refund' },
+    { title: 'RBI UPI refund', url: 'https://www.1xbet.example/rbi', snippet: 'RBI UPI refund' },
+    { title: 'RBI circular', url: 'https://www.rbi.org.in/x', snippet: 'RBI UPI refund' },
+  ]);
+  assert.deepEqual(out.sources.map((s) => s.url), ['https://www.rbi.org.in/x']);
+  assert.ok(!/xhamster|1xbet/.test(seenByModel));
+});

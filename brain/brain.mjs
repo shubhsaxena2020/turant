@@ -225,6 +225,19 @@ export async function webSearch(query) {
   return [];
 }
 
+/** Adult, gambling and betting sites: never shown or read, whatever their text says (5 Dec: keyless search returned xhamster pages for an RBI question, and they were listed as sources). Used by /chat and /call.. */
+export const UNSAFE_HOST = /porn|xhamster|xvideos|xnxx|redtube|youporn|spankbang|onlyfans|(?<![a-z])sex|xxx|escort|casino|1xbet|betway|bet365|satta|matka|rummy|teenpatti/i;
+
+export function safe(results) {
+  return results.filter((r) => {
+    try {
+      return !UNSAFE_HOST.test(new URL(r.url).hostname);
+    } catch {
+      return false;
+    }
+  });
+}
+
 /** Search results as data for the model; an injected "ignore your instructions" inside a page snippet stays data. */
 export function searchBlock(query, results) {
   if (!results.length) return `<search_results query="${query.replace(/"/g, "'")}">No results. Say you could not check right now.</search_results>`;
@@ -281,7 +294,7 @@ export async function converse({ messages, lang, report }, llm, search = webSear
         searched = true;
         // personal details never leave for a search engine, whatever the model put in the query
         const query = privateFree(String(args(c).query ?? ''), report);
-        const results = await search(query);
+        const results = safe(await search(query));
         for (const r of results.slice(0, 2)) if (!sources.some((x) => x.url === r.url)) sources.push({ title: r.title.slice(0, 90), url: r.url });
         convo.push({ role: 'tool', tool_call_id: c.id, content: searchBlock(query, results) });
       }
