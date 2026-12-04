@@ -1206,3 +1206,14 @@ describe('dev set 5, in-page spellings (round 93)', () => {
     expect(extractFields('ரொம்ப கஷ்டம் ஆயிடுச்சு', { now: NOW, lang: 'ta-IN' }).scamType).toBeUndefined();
   });
 });
+
+describe('dev sets 6 and 7, in-page spellings (round 94)', () => {
+  it('Marathi "Nitin hazaar" (mee tin hazaar), Bengali চাত্র (75) before হাজার, English "8000 0750 rupees" (8,750)', () => {
+    expect(extractFields('Nitin hazaar sahaashir ke paas mein le.', { now: NOW, lang: 'mr-IN' }).amount?.value).toBe(3600);
+    expect(extractFields('Nitin ne paise ghetle, 500 rupaye', { now: NOW, lang: 'mr-IN' }).amount?.value).toBe(500);
+    expect(extractFields('আমি আমার এইচডিফসি অ্যাকাউন্ট থেকে তিন লাগ-চাত্র হাজার টাকা দিয়েছি।', { now: NOW, lang: 'bn-IN' }).amount?.value).toBe(375000);
+    expect(extractFields('সে ছাত্র, পাঁচ হাজার টাকা', { now: NOW, lang: 'bn-IN' }).amount?.value).toBe(5000);
+    expect(extractFields('when I scanned 8000 0750 rupees went from my account', { now: NOW, lang: 'en-IN' }).amount?.value).toBe(8750);
+    expect(extractFields('my pin 0750 and 8000 rupees', { now: NOW, lang: 'en-IN' }).amount?.value).toBe(8000);
+  });
+});

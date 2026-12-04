@@ -1031,6 +1031,7 @@ export function extractFields(text: string, opts: ExtractOptions = {}): Extracti
   text = text.replace(/\b(through|via|using)\s+phone\s*(?:par|pe|pay)\b/gi, '$1 PhonePe'); // "gaye through phone par"
   text = text.replace(/\bek\s*se\s+bank\b/gi, 'Axis bank'); // "mere ek se bank khaate se": एक्सिस heard as "ek se" ("from one bank" is "ek bank se")
   text = text.replace(/(^|\s)(এক|দুই|তিন|চার|পাঁচ|সাত|আট)দি\s+নাগে/gu, '$1$2 দিন আগে'); // "তিনদি নাগে" = তিন দিন আগে, split in the wrong place
+  text = text.replace(/\b(\d{1,3})000\s+0(\d{3})(?=\s*(?:rupees|rupee|rupaye|rs\b|₹))/gi, '$1$2'); // "8000 0750 rupees" = 8,750, split by the recogniser
   // "…do, paanch, hazaar rupe": a comma before a thousand / lakh word never separates two numbers in speech
   text = text.replace(/,\s*(?=(?:hazaa?r|hajaa?r|thousand|lakhs?|laakh|crores?|हज़ार|हजार|लाख|করোড়|হাজার|লাখ|ஆயிரம்|லட்சம்|వేల|వేలు|లక్ష|ಸಾವಿರ|ಲಕ್ಷ)(?![\p{L}\p{M}]))/giu, ' ');
   text = hourMinutePhrase(splitGluedUtr(spokenAmountDigits(spokenDigits(joinSpelled(unifyScript(text))))));

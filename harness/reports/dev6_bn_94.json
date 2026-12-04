@@ -1,0 +1,4084 @@
+{
+ "summary": {
+  "name": "dev6_bn_94",
+  "generatedAt": "2026-11-30T15:14:14.040Z",
+  "extractor": "..\\prototype\\src\\lib\\extract.ts",
+  "cases": 42,
+  "runs": 24,
+  "missingTranscripts": 0,
+  "headline": {
+   "reference": {
+    "n": 42,
+    "correct": 100,
+    "correctUnamb": 100,
+    "f1": 1,
+    "precision": 1,
+    "recall": 1,
+    "wer": null,
+    "cer": null
+   },
+   "asr_clean": {
+    "n": 0,
+    "correct": null,
+    "correctUnamb": null,
+    "f1": null,
+    "precision": null,
+    "recall": null,
+    "wer": null,
+    "cer": null
+   },
+   "asr_noise15": {
+    "n": 0,
+    "correct": null,
+    "correctUnamb": null,
+    "f1": null,
+    "precision": null,
+    "recall": null,
+    "wer": null,
+    "cer": null
+   },
+   "asr_noise5": {
+    "n": 0,
+    "correct": null,
+    "correctUnamb": null,
+    "f1": null,
+    "precision": null,
+    "recall": null,
+    "wer": null,
+    "cer": null
+   },
+   "asr_rate": {
+    "n": 0,
+    "correct": null,
+    "correctUnamb": null,
+    "f1": null,
+    "precision": null,
+    "recall": null,
+    "wer": null,
+    "cer": null
+   },
+   "asr_all_forced": {
+    "n": 24,
+    "correct": 37.5,
+    "correctUnamb": 37.5,
+    "f1": 0.7808219178082192,
+    "precision": 0.8636363636363636,
+    "recall": 0.7125,
+    "wer": 35.166666666666664,
+    "cer": 13.333333333333334
+   }
+  },
+  "ceiling": {
+   "asr_clean": null,
+   "asr_all_forced": 37.5,
+   "byLang": {
+    "hi": null,
+    "en": null,
+    "bn": null,
+    "ta": null,
+    "te": null,
+    "mr": null,
+    "kn": null
+   }
+  },
+  "fields": {
+   "reference": {
+    "amount": {
+     "tp": 42,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 42,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1
+    },
+    "time": {
+     "tp": 28,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 28,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1
+    },
+    "scamType": {
+     "tp": 35,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 35,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1
+    },
+    "bank": {
+     "tp": 14,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 14,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1
+    },
+    "paymentApp": {
+     "tp": 14,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 14,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1
+    },
+    "utr": {
+     "tp": 7,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 7,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1
+    },
+    "suspectUpi": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "suspectPhone": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "suspectAccount": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "intent": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "_micro": {
+     "tp": 140,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 140,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1
+    }
+   },
+   "asr_clean": {
+    "amount": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "time": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "scamType": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "bank": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "paymentApp": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "utr": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "suspectUpi": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "suspectPhone": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "suspectAccount": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "intent": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "_micro": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   },
+   "asr_all_forced": {
+    "amount": {
+     "tp": 13,
+     "wrong": 4,
+     "fn": 7,
+     "fp": 0,
+     "support": 24,
+     "precision": 0.7647058823529411,
+     "recall": 0.5416666666666666,
+     "f1": 0.6341463414634146
+    },
+    "time": {
+     "tp": 11,
+     "wrong": 5,
+     "fn": 0,
+     "fp": 0,
+     "support": 16,
+     "precision": 0.6875,
+     "recall": 0.6875,
+     "f1": 0.6875
+    },
+    "scamType": {
+     "tp": 17,
+     "wrong": 0,
+     "fn": 3,
+     "fp": 0,
+     "support": 20,
+     "precision": 1,
+     "recall": 0.85,
+     "f1": 0.9189189189189189
+    },
+    "bank": {
+     "tp": 8,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 8,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1
+    },
+    "paymentApp": {
+     "tp": 7,
+     "wrong": 0,
+     "fn": 1,
+     "fp": 0,
+     "support": 8,
+     "precision": 1,
+     "recall": 0.875,
+     "f1": 0.9333333333333333
+    },
+    "utr": {
+     "tp": 1,
+     "wrong": 0,
+     "fn": 3,
+     "fp": 0,
+     "support": 4,
+     "precision": 1,
+     "recall": 0.25,
+     "f1": 0.4
+    },
+    "suspectUpi": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "suspectPhone": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "suspectAccount": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "intent": {
+     "tp": 0,
+     "wrong": 0,
+     "fn": 0,
+     "fp": 0,
+     "support": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "_micro": {
+     "tp": 57,
+     "wrong": 9,
+     "fn": 14,
+     "fp": 0,
+     "support": 80,
+     "precision": 0.8636363636363636,
+     "recall": 0.7125,
+     "f1": 0.7808219178082192
+    }
+   }
+  },
+  "byLang": {
+   "hi": {
+    "reference": {
+     "n": 6,
+     "correct": 100,
+     "correctUnamb": 100,
+     "f1": 1,
+     "precision": 1,
+     "recall": 1,
+     "wer": null,
+     "cer": null
+    },
+    "asr_clean": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "asr_noise5": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "idDigitsKept": null,
+    "idRuns": 0,
+    "fieldsRef": {
+     "amount": {
+      "tp": 6,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 6,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "time": {
+      "tp": 4,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "scamType": {
+      "tp": 5,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "bank": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "paymentApp": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "utr": {
+      "tp": 1,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 20,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 20,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     }
+    },
+    "fieldsAsr": {
+     "amount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "time": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "scamType": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "bank": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "paymentApp": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "utr": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     }
+    }
+   },
+   "en": {
+    "reference": {
+     "n": 6,
+     "correct": 100,
+     "correctUnamb": 100,
+     "f1": 1,
+     "precision": 1,
+     "recall": 1,
+     "wer": null,
+     "cer": null
+    },
+    "asr_clean": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "asr_noise5": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "idDigitsKept": null,
+    "idRuns": 0,
+    "fieldsRef": {
+     "amount": {
+      "tp": 6,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 6,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "time": {
+      "tp": 4,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "scamType": {
+      "tp": 5,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "bank": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "paymentApp": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "utr": {
+      "tp": 1,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 20,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 20,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     }
+    },
+    "fieldsAsr": {
+     "amount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "time": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "scamType": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "bank": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "paymentApp": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "utr": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     }
+    }
+   },
+   "bn": {
+    "reference": {
+     "n": 6,
+     "correct": 100,
+     "correctUnamb": 100,
+     "f1": 1,
+     "precision": 1,
+     "recall": 1,
+     "wer": null,
+     "cer": null
+    },
+    "asr_clean": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "asr_noise5": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "idDigitsKept": null,
+    "idRuns": 0,
+    "fieldsRef": {
+     "amount": {
+      "tp": 6,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 6,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "time": {
+      "tp": 4,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "scamType": {
+      "tp": 5,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "bank": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "paymentApp": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "utr": {
+      "tp": 1,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 20,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 20,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     }
+    },
+    "fieldsAsr": {
+     "amount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "time": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "scamType": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "bank": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "paymentApp": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "utr": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     }
+    }
+   },
+   "ta": {
+    "reference": {
+     "n": 6,
+     "correct": 100,
+     "correctUnamb": 100,
+     "f1": 1,
+     "precision": 1,
+     "recall": 1,
+     "wer": null,
+     "cer": null
+    },
+    "asr_clean": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "asr_noise5": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "idDigitsKept": null,
+    "idRuns": 0,
+    "fieldsRef": {
+     "amount": {
+      "tp": 6,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 6,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "time": {
+      "tp": 4,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "scamType": {
+      "tp": 5,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "bank": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "paymentApp": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "utr": {
+      "tp": 1,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 20,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 20,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     }
+    },
+    "fieldsAsr": {
+     "amount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "time": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "scamType": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "bank": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "paymentApp": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "utr": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     }
+    }
+   },
+   "te": {
+    "reference": {
+     "n": 6,
+     "correct": 100,
+     "correctUnamb": 100,
+     "f1": 1,
+     "precision": 1,
+     "recall": 1,
+     "wer": null,
+     "cer": null
+    },
+    "asr_clean": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "asr_noise5": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "idDigitsKept": null,
+    "idRuns": 0,
+    "fieldsRef": {
+     "amount": {
+      "tp": 6,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 6,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "time": {
+      "tp": 4,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "scamType": {
+      "tp": 5,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "bank": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "paymentApp": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "utr": {
+      "tp": 1,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 20,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 20,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     }
+    },
+    "fieldsAsr": {
+     "amount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "time": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "scamType": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "bank": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "paymentApp": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "utr": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     }
+    }
+   },
+   "mr": {
+    "reference": {
+     "n": 6,
+     "correct": 100,
+     "correctUnamb": 100,
+     "f1": 1,
+     "precision": 1,
+     "recall": 1,
+     "wer": null,
+     "cer": null
+    },
+    "asr_clean": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "asr_noise5": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "idDigitsKept": null,
+    "idRuns": 0,
+    "fieldsRef": {
+     "amount": {
+      "tp": 6,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 6,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "time": {
+      "tp": 4,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "scamType": {
+      "tp": 5,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "bank": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "paymentApp": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "utr": {
+      "tp": 1,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 20,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 20,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     }
+    },
+    "fieldsAsr": {
+     "amount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "time": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "scamType": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "bank": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "paymentApp": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "utr": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     }
+    }
+   },
+   "kn": {
+    "reference": {
+     "n": 6,
+     "correct": 100,
+     "correctUnamb": 100,
+     "f1": 1,
+     "precision": 1,
+     "recall": 1,
+     "wer": null,
+     "cer": null
+    },
+    "asr_clean": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "asr_noise5": {
+     "n": 0,
+     "correct": null,
+     "correctUnamb": null,
+     "f1": null,
+     "precision": null,
+     "recall": null,
+     "wer": null,
+     "cer": null
+    },
+    "idDigitsKept": null,
+    "idRuns": 0,
+    "fieldsRef": {
+     "amount": {
+      "tp": 6,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 6,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "time": {
+      "tp": 4,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "scamType": {
+      "tp": 5,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "bank": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "paymentApp": {
+      "tp": 2,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "utr": {
+      "tp": 1,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 20,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 20,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     }
+    },
+    "fieldsAsr": {
+     "amount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "time": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "scamType": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "bank": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "paymentApp": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "utr": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectUpi": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectPhone": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "suspectAccount": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "intent": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     },
+     "_micro": {
+      "tp": 0,
+      "wrong": 0,
+      "fn": 0,
+      "fp": 0,
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+     }
+    }
+   }
+  },
+  "byCondition": {
+   "clean": {
+    "n": 12,
+    "correct": 41.666666666666664,
+    "correctUnamb": 41.666666666666664,
+    "f1": 0.8378378378378379,
+    "precision": 0.9117647058823529,
+    "recall": 0.775,
+    "wer": 33.333333333333336,
+    "cer": 12.148148148148149
+   },
+   "phone8k null dB": {
+    "n": 3,
+    "correct": 0,
+    "correctUnamb": 0,
+    "f1": 0.35294117647058826,
+    "precision": 0.375,
+    "recall": 0.3333333333333333,
+    "wer": 34.61538461538461,
+    "cer": 15.833333333333334
+   },
+   "slow null dB": {
+    "n": 3,
+    "correct": 33.333333333333336,
+    "correctUnamb": 33.333333333333336,
+    "f1": 0.6666666666666667,
+    "precision": 0.8333333333333334,
+    "recall": 0.5555555555555556,
+    "wer": 41.02564102564103,
+    "cer": 15.555555555555555
+   },
+   "fast null dB": {
+    "n": 3,
+    "correct": 100,
+    "correctUnamb": 100,
+    "f1": 1,
+    "precision": 1,
+    "recall": 1,
+    "wer": 30.555555555555557,
+    "cer": 10.158730158730158
+   },
+   "pink10 10 dB": {
+    "n": 3,
+    "correct": 0,
+    "correctUnamb": 0,
+    "f1": 0.7777777777777778,
+    "precision": 1,
+    "recall": 0.6363636363636364,
+    "wer": 41.666666666666664,
+    "cer": 16.19047619047619
+   }
+  },
+  "bySnr": {
+   "clean": {
+    "n": 21,
+    "correct": 42.857142857142854,
+    "correctUnamb": 42.857142857142854,
+    "f1": 0.7812499999999999,
+    "precision": 0.847457627118644,
+    "recall": 0.7246376811594203,
+    "wer": 34.28030303030303,
+    "cer": 12.955974842767295
+   },
+   "10 dB": {
+    "n": 3,
+    "correct": 0,
+    "correctUnamb": 0,
+    "f1": 0.7777777777777778,
+    "precision": 1,
+    "recall": 0.6363636363636364,
+    "wer": 41.666666666666664,
+    "cer": 16.19047619047619
+   }
+  },
+  "byVoice": {},
+  "byRate": {
+   "r0": {
+    "n": 12,
+    "correct": 41.666666666666664,
+    "correctUnamb": 41.666666666666664,
+    "f1": 0.8378378378378379,
+    "precision": 0.9117647058823529,
+    "recall": 0.775,
+    "wer": 33.333333333333336,
+    "cer": 12.148148148148149
+   }
+  },
+  "byKind": {},
+  "autoDetect": {
+   "n": 0,
+   "auto": {
+    "n": 0,
+    "correct": null,
+    "correctUnamb": null,
+    "f1": null,
+    "precision": null,
+    "recall": null,
+    "wer": null,
+    "cer": null
+   },
+   "forced": {
+    "n": 0,
+    "correct": null,
+    "correctUnamb": null,
+    "f1": null,
+    "precision": null,
+    "recall": null,
+    "wer": null,
+    "cer": null
+   },
+   "wrongScript": null,
+   "byLang": {}
+  },
+  "attribution": {
+   "all": {
+    "asr": 23,
+    "extractor_form": 0,
+    "extractor": 0,
+    "extractor_asrToo": 0,
+    "total": 23
+   },
+   "clean": {
+    "asr": 0,
+    "extractor_form": 0,
+    "extractor": 0,
+    "extractor_asrToo": 0,
+    "total": 0
+   },
+   "byField": {
+    "amount": {
+     "asr": 11,
+     "extractor_form": 0,
+     "extractor": 0,
+     "extractor_asrToo": 0,
+     "total": 11
+    },
+    "time": {
+     "asr": 5,
+     "extractor_form": 0,
+     "extractor": 0,
+     "extractor_asrToo": 0,
+     "total": 5
+    },
+    "scamType": {
+     "asr": 3,
+     "extractor_form": 0,
+     "extractor": 0,
+     "extractor_asrToo": 0,
+     "total": 3
+    },
+    "paymentApp": {
+     "asr": 1,
+     "extractor_form": 0,
+     "extractor": 0,
+     "extractor_asrToo": 0,
+     "total": 1
+    },
+    "utr": {
+     "asr": 3,
+     "extractor_form": 0,
+     "extractor": 0,
+     "extractor_asrToo": 0,
+     "total": 3
+    }
+   },
+   "byLang": {
+    "bn": {
+     "asr": 23,
+     "extractor_form": 0,
+     "extractor": 0,
+     "extractor_asrToo": 0,
+     "total": 23
+    }
+   },
+   "bySnr": {
+    "clean": {
+     "asr": 19,
+     "extractor_form": 0,
+     "extractor": 0,
+     "extractor_asrToo": 0,
+     "total": 19
+    },
+    "10 dB": {
+     "asr": 4,
+     "extractor_form": 0,
+     "extractor": 0,
+     "extractor_asrToo": 0,
+     "total": 4
+    }
+   }
+  },
+  "clusters": [
+   {
+    "field": "amount",
+    "lang": "bn",
+    "cat": "asr",
+    "outcome": "fn",
+    "runs": 7,
+    "cases": [
+     "d6bn-01",
+     "d6bn-02",
+     "d6bn-03",
+     "d6bn-06"
+    ]
+   },
+   {
+    "field": "time",
+    "lang": "bn",
+    "cat": "asr",
+    "outcome": "wrong",
+    "runs": 5,
+    "cases": [
+     "d6bn-01",
+     "d6bn-03"
+    ]
+   },
+   {
+    "field": "amount",
+    "lang": "bn",
+    "cat": "asr",
+    "outcome": "wrong",
+    "runs": 4,
+    "cases": [
+     "d6bn-01",
+     "d6bn-03",
+     "d6bn-05"
+    ]
+   },
+   {
+    "field": "scamType",
+    "lang": "bn",
+    "cat": "asr",
+    "outcome": "fn",
+    "runs": 3,
+    "cases": [
+     "d6bn-01",
+     "d6bn-03",
+     "d6bn-04"
+    ]
+   },
+   {
+    "field": "utr",
+    "lang": "bn",
+    "cat": "asr",
+    "outcome": "fn",
+    "runs": 3,
+    "cases": [
+     "d6bn-05"
+    ]
+   },
+   {
+    "field": "paymentApp",
+    "lang": "bn",
+    "cat": "asr",
+    "outcome": "fn",
+    "runs": 1,
+    "cases": [
+     "d6bn-04"
+    ]
+   }
+  ],
+  "worst": [
+   {
+    "id": "d6bn-01",
+    "lang": "bn",
+    "kind": "story",
+    "failRate": 1,
+    "runs": 4,
+    "refCorrect": true,
+    "text": "আমি পুরনো সোফা অনলাইনে বিক্রি করছিলাম, ক্রেতা টাকা পাঠানোর জন্য কিউআর কোড পাঠাল, স্ক্যান করতেই পরশু দুপুরে আমার অ্যাকাউন্ট থেকে আট হাজার সাতশো পঞ্চাশ টাকা চলে গেল",
+    "transcript": "আমি পুরনো শোফা অনলাইনে বিক্রি করছিলাম, ক্রেতা টাকা পাঠানোর জন্য কিওয়ার কোট পাঠাল, স্ক্যান করতেই পর্শু দুপুরে আমার অ্যাকাউন থেকে আট হাজার সাচ্য পঞ্চ টাকা চলে গেল।",
+    "tid": "d6bn-01__VivienneDev6__r0__bn",
+    "fields": [
+     {
+      "field": "amount",
+      "outcome": "fn",
+      "expected": "8750",
+      "got": "-",
+      "refGot": "8750",
+      "cat": "asr",
+      "why": "value not in the transcript"
+     }
+    ]
+   },
+   {
+    "id": "d6bn-03",
+    "lang": "bn",
+    "kind": "story",
+    "failRate": 0.75,
+    "runs": 4,
+    "refCorrect": true,
+    "text": "খাবারের অর্ডারের রিফান্ড আসেনি, গুগলে কাস্টমার কেয়ার নম্বর খুঁজে ফোন করলাম, ওরা একটা অ্যাপ ইনস্টল করাল আর আধ ঘণ্টা আগে পেটিএম থেকে চোদ্দ হাজার নশো নিরানব্বই টাকা কেটে গেল",
+    "transcript": "খাবারের অর্ডারের রিফান ডাসেনি, গুবলে কাস্টমার ক্যান্ডম্বর খুজে ফোজে ফোন করলাম ওরা একটা অ্যাপ ইন্সটল করাল আর আদ ঘণটা আগে পেটিয়াম থেকে চৌদ্য হাজার নৌস্ব নিরানবই তাকা কেটে গেল।",
+    "tid": "d6bn-03__VivienneDev6__r0__bn",
+    "fields": [
+     {
+      "field": "scamType",
+      "outcome": "fn",
+      "expected": "fake_customer_care",
+      "got": "-",
+      "refGot": "fake_customer_care",
+      "cat": "asr",
+      "why": "ASR lost/changed: কেয়ার"
+     }
+    ]
+   },
+   {
+    "id": "d6bn-05",
+    "lang": "bn",
+    "kind": "story",
+    "failRate": 0.75,
+    "runs": 4,
+    "refCorrect": true,
+    "text": "ট্রানজ্যাকশন আইডি তিন এক চার এক পাঁচ নয় দুই ছয় পাঁচ তিন পাঁচ আট, আর টাকার পরিমাণ ছিল দুই হাজার তিনশো টাকা",
+    "transcript": "ট্রানজেকশন আইডি তিন এক চার এক পাচ নয়, দুই চ্যয়ে পাচ তিন পাচ আত আ টাকার পরিমান ছিল দুই হাজার তিনস টাকা।",
+    "tid": "d6bn-05__VivienneDev6__r0__bn",
+    "fields": [
+     {
+      "field": "utr",
+      "outcome": "fn",
+      "expected": "314159265358",
+      "got": "-",
+      "refGot": "314159265358",
+      "cat": "asr",
+      "why": "value not in the transcript"
+     }
+    ]
+   },
+   {
+    "id": "d6bn-02",
+    "lang": "bn",
+    "kind": "story",
+    "failRate": 0.5,
+    "runs": 4,
+    "refCorrect": true,
+    "text": "হোয়াটসঅ্যাপে ভিডিও লাইক করার পার্ট টাইম জব দিল, তারপর টাকা জমা করাল, আমার ব্যাংক অফ বরোদা অ্যাকাউন্ট থেকে বাষট্টি হাজার টাকা চলে গেল",
+    "transcript": "হোয়াটসায়াপে ভিডিও লাইক করার পার্টটাইম জব দিল, তারপর টাকা জমা করাল, আমার ব্যাংক অফ বরোদা একাউন থেকে বাস্টি হাজার টাকা চলে গেল।",
+    "tid": "d6bn-02__RemyDev6__r0__bn",
+    "fields": [
+     {
+      "field": "amount",
+      "outcome": "fn",
+      "expected": "62000",
+      "got": "-",
+      "refGot": "62000",
+      "cat": "asr",
+      "why": "value not in the transcript"
+     }
+    ]
+   },
+   {
+    "id": "d6bn-06",
+    "lang": "bn",
+    "kind": "story",
+    "failRate": 0.5,
+    "runs": 4,
+    "refCorrect": true,
+    "text": "একজন বলল আমার ক্রেডিট কার্ডের পয়েন্ট শেষ হয়ে যাবে, আমি ওকে ওটিপি বলে দিলাম, তিন দিন আগে আমার কোটাক কার্ড থেকে এক লাখ পনেরো হাজার টাকা চলে গেছে",
+    "transcript": "একজন বলো আমার ক্রেডিট কার্ডের পয়েন সে সৈয়োজাবে আমিয়োকে অটিপি বলে দিলাম, তিন দিন আগে আমার কোটাক কার থেকে এক লাগ পনেরহ হাজার টাকা চলে গেছে।",
+    "tid": "d6bn-06__RemyDev6__r0__bn",
+    "fields": [
+     {
+      "field": "amount",
+      "outcome": "fn",
+      "expected": "115000",
+      "got": "-",
+      "refGot": "115000",
+      "cat": "asr",
+      "why": "value not in the transcript"
+     }
+    ]
+   },
+   {
+    "id": "d6bn-04",
+    "lang": "bn",
+    "kind": "story",
+    "failRate": 0.25,
+    "runs": 4,
+    "refCorrect": true,
+    "text": "এক মহিলা ফোন করে বলল ভুল করে আমার ফোনপেতে পাঁচ হাজার টাকা পাঠিয়েছে, আমি কাল সকাল দশটায় টাকা ফেরত পাঠিয়ে দিলাম",
+    "transcript": "এক মহিলা ফোন করে বলড় গুল করে আমার ফোন থে পাঁচ হাজার টাকা পাঠেছে।ামি কাল স্বকাল দষ্টায় টাকা ফেরে পাঠে দিলায়।",
+    "tid": "d6bn-04__VivienneDev6__r0__pink10__bn",
+    "fields": [
+     {
+      "field": "scamType",
+      "outcome": "fn",
+      "expected": "wrong_transfer",
+      "got": "-",
+      "refGot": "wrong_transfer",
+      "cat": "asr",
+      "why": "ASR lost/changed: ফেরত পাঠিয়ে"
+     },
+     {
+      "field": "paymentApp",
+      "outcome": "fn",
+      "expected": "PhonePe",
+      "got": "-",
+      "refGot": "PhonePe",
+      "cat": "asr",
+      "why": "ASR lost/changed: ফোনপেতে"
+     }
+    ]
+   }
+  ]
+ },
+ "reference": [
+  {
+   "id": "d6hi-01",
+   "got": {
+    "amount": 8750,
+    "time": "2026-11-19T08:30:00.000Z",
+    "scamType": "qr_scan"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6hi-02",
+   "got": {
+    "amount": 62000,
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6hi-03",
+   "got": {
+    "amount": 14999,
+    "time": "2026-11-21T06:00:00.000Z",
+    "scamType": "fake_customer_care",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6hi-04",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z",
+    "scamType": "wrong_transfer",
+    "paymentApp": "PhonePe"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6hi-05",
+   "got": {
+    "amount": 2300,
+    "utr": "314159265358"
+   },
+   "out": {
+    "amount": "tp",
+    "utr": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6hi-06",
+   "got": {
+    "amount": 115000,
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6en-01",
+   "got": {
+    "amount": 8750,
+    "time": "2026-11-19T08:30:00.000Z",
+    "scamType": "qr_scan"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6en-02",
+   "got": {
+    "amount": 62000,
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6en-03",
+   "got": {
+    "amount": 14999,
+    "time": "2026-11-21T06:00:00.000Z",
+    "scamType": "fake_customer_care",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6en-04",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z",
+    "scamType": "wrong_transfer",
+    "paymentApp": "PhonePe"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6en-05",
+   "got": {
+    "amount": 2300,
+    "utr": "314159265358"
+   },
+   "out": {
+    "amount": "tp",
+    "utr": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6en-06",
+   "got": {
+    "amount": 115000,
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6bn-01",
+   "got": {
+    "amount": 8750,
+    "time": "2026-11-19T08:30:00.000Z",
+    "scamType": "qr_scan"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6bn-02",
+   "got": {
+    "amount": 62000,
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6bn-03",
+   "got": {
+    "amount": 14999,
+    "time": "2026-11-21T06:00:00.000Z",
+    "scamType": "fake_customer_care",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6bn-04",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z",
+    "scamType": "wrong_transfer",
+    "paymentApp": "PhonePe"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6bn-05",
+   "got": {
+    "amount": 2300,
+    "utr": "314159265358"
+   },
+   "out": {
+    "amount": "tp",
+    "utr": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6bn-06",
+   "got": {
+    "amount": 115000,
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6ta-01",
+   "got": {
+    "amount": 8750,
+    "time": "2026-11-19T08:30:00.000Z",
+    "scamType": "qr_scan"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6ta-02",
+   "got": {
+    "amount": 62000,
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6ta-03",
+   "got": {
+    "amount": 14999,
+    "time": "2026-11-21T06:00:00.000Z",
+    "scamType": "fake_customer_care",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6ta-04",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z",
+    "scamType": "wrong_transfer",
+    "paymentApp": "PhonePe"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6ta-05",
+   "got": {
+    "amount": 2300,
+    "utr": "314159265358"
+   },
+   "out": {
+    "amount": "tp",
+    "utr": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6ta-06",
+   "got": {
+    "amount": 115000,
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6te-01",
+   "got": {
+    "amount": 8750,
+    "time": "2026-11-19T08:30:00.000Z",
+    "scamType": "qr_scan"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6te-02",
+   "got": {
+    "amount": 62000,
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6te-03",
+   "got": {
+    "amount": 14999,
+    "time": "2026-11-21T06:00:00.000Z",
+    "scamType": "fake_customer_care",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6te-04",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z",
+    "scamType": "wrong_transfer",
+    "paymentApp": "PhonePe"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6te-05",
+   "got": {
+    "amount": 2300,
+    "utr": "314159265358"
+   },
+   "out": {
+    "amount": "tp",
+    "utr": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6te-06",
+   "got": {
+    "amount": 115000,
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6mr-01",
+   "got": {
+    "amount": 8750,
+    "time": "2026-11-19T08:30:00.000Z",
+    "scamType": "qr_scan"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6mr-02",
+   "got": {
+    "amount": 62000,
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6mr-03",
+   "got": {
+    "amount": 14999,
+    "time": "2026-11-21T06:00:00.000Z",
+    "scamType": "fake_customer_care",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6mr-04",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z",
+    "scamType": "wrong_transfer",
+    "paymentApp": "PhonePe"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6mr-05",
+   "got": {
+    "amount": 2300,
+    "utr": "314159265358"
+   },
+   "out": {
+    "amount": "tp",
+    "utr": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6mr-06",
+   "got": {
+    "amount": 115000,
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6kn-01",
+   "got": {
+    "amount": 8750,
+    "time": "2026-11-19T08:30:00.000Z",
+    "scamType": "qr_scan"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6kn-02",
+   "got": {
+    "amount": 62000,
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6kn-03",
+   "got": {
+    "amount": 14999,
+    "time": "2026-11-21T06:00:00.000Z",
+    "scamType": "fake_customer_care",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6kn-04",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z",
+    "scamType": "wrong_transfer",
+    "paymentApp": "PhonePe"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6kn-05",
+   "got": {
+    "amount": 2300,
+    "utr": "314159265358"
+   },
+   "out": {
+    "amount": "tp",
+    "utr": "tp"
+   },
+   "correct": true
+  },
+  {
+   "id": "d6kn-06",
+   "got": {
+    "amount": 115000,
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true
+  }
+ ],
+ "runs": [
+  {
+   "tid": "d6bn-01__VivienneDev6__r0__bn",
+   "case": "d6bn-01",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "আমি পুরনো শোফা অনলাইনে বিক্রি করছিলাম, ক্রেতা টাকা পাঠানোর জন্য কিওয়ার কোট পাঠাল, স্ক্যান করতেই পর্শু দুপুরে আমার অ্যাকাউন থেকে আট হাজার সাচ্য পঞ্চ টাকা চলে গেল।",
+   "got": {
+    "time": "2026-11-19T08:30:00.000Z",
+    "scamType": "qr_scan"
+   },
+   "out": {
+    "amount": "fn",
+    "time": "tp",
+    "scamType": "tp"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.25925925925925924,
+   "cer": 0.1044776119402985
+  },
+  {
+   "tid": "d6bn-01__VivienneDev6__r0__phone8k__bn",
+   "case": "d6bn-01",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "phone8k",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "আমি পুরনো শোফা অনলাইনে বিক্রি করছিলেন, যেটা টাকা পাঠানোর জন্য কিওয়ার কোট পাঠাল, স্ক্যান করতেই পৌসু দুপুরে আমার একাউন থেকে আট হাজার সাত্সব পঞ্চ টাকা চলে গেল।",
+   "got": {
+    "amount": 8000,
+    "time": "2026-11-20T08:30:00.000Z",
+    "scamType": "qr_scan"
+   },
+   "out": {
+    "amount": "wrong",
+    "time": "wrong",
+    "scamType": "tp"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    },
+    "time": {
+     "cat": "asr",
+     "why": "ASR lost/changed: পরশু"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.3333333333333333,
+   "cer": 0.1865671641791045
+  },
+  {
+   "tid": "d6bn-01__RemyDev6__r0__bn",
+   "case": "d6bn-01",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "আমি পুরনো সোফা অনলাইনে বিকৃকরছিলাম, ক্রেতাকা পাঠানোর জন্য কিওয়ার কোট পাঠাল, স্ক্যান করতেই পশ্য দুপুরে আমার অ্যাকাউন থেকে আট হাজার সাচস পঞ্চাস টাকা চলে গেল।",
+   "got": {
+    "amount": 50,
+    "time": "2026-11-20T08:30:00.000Z",
+    "scamType": "qr_scan"
+   },
+   "out": {
+    "amount": "wrong",
+    "time": "wrong",
+    "scamType": "tp"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    },
+    "time": {
+     "cat": "asr",
+     "why": "ASR lost/changed: পরশু"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.37037037037037035,
+   "cer": 0.1417910447761194
+  },
+  {
+   "tid": "d6bn-01__RemyDev6__r0__slow__bn",
+   "case": "d6bn-01",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "slow",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "আমি পুরনো সোফা অনলাইনে বিক্রি করছিলাম, ক্রেতাটাক্ষাপাঠানোর জন্য কিওয়ার কোট পাঠাল, স্কেন করতেই পশ্যু দুপুরে আমার একাউন থেকে আট হাজার সাচ্য পঞ্চাস টাকা চলে গ�েল।।",
+   "got": {
+    "time": "2026-11-20T08:30:00.000Z"
+   },
+   "out": {
+    "amount": "fn",
+    "time": "wrong",
+    "scamType": "fn"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    },
+    "time": {
+     "cat": "asr",
+     "why": "ASR lost/changed: পরশু"
+    },
+    "scamType": {
+     "cat": "asr",
+     "why": "ASR lost/changed: স্ক্যান"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.4444444444444444,
+   "cer": 0.17164179104477612
+  },
+  {
+   "tid": "d6bn-02__VivienneDev6__r0__bn",
+   "case": "d6bn-02",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "হোয়াটসপে ভিডিও লাইক করার পার্ট টাইম জব্দিল, তারপর তাকা জমা করার, আমার ব্যাংক অফ বরোদা অ্যাকাউন থেকে বাঁচটি হাজার তাকা চলে গেল।",
+   "got": {
+    "amount": 62000,
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true,
+   "correctUnamb": true,
+   "attr": {},
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.34782608695652173,
+   "cer": 0.11926605504587157
+  },
+  {
+   "tid": "d6bn-02__VivienneDev6__r0__fast__bn",
+   "case": "d6bn-02",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "fast",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "হোয়াডসফ এ ভিডিও লাইক করার পার্টটা ইন জব্দিল, তারপর টাকা জমা করার, আমার ব্যাংক অফ বরোদা অ্যাকন থেকে বাঁশটি হাজার টাকা চলে গেল।",
+   "got": {
+    "amount": 62000,
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true,
+   "correctUnamb": true,
+   "attr": {},
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.391304347826087,
+   "cer": 0.1559633027522936
+  },
+  {
+   "tid": "d6bn-02__RemyDev6__r0__bn",
+   "case": "d6bn-02",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "হোয়াটসায়াপে ভিডিও লাইক করার পার্টটাইম জব দিল, তারপর টাকা জমা করাল, আমার ব্যাংক অফ বরোদা একাউন থেকে বাস্টি হাজার টাকা চলে গেল।",
+   "got": {
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "fn",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.21739130434782608,
+   "cer": 0.10091743119266056
+  },
+  {
+   "tid": "d6bn-02__RemyDev6__r0__pink10__bn",
+   "case": "d6bn-02",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "pink10",
+   "snr": 10,
+   "asrLang": "<|bn|>",
+   "transcript": "হয়াটসায়াপে ভিডিও লাইক করার পার্টটাইন যোগ দিল, তারপর তাকা জমা করার, আমার ব্যাংক অফ বরোদা একাউন থেকে বাস্টি হাজার তাকা চলে গে।",
+   "got": {
+    "scamType": "investment_task",
+    "bank": "Bank of Baroda"
+   },
+   "out": {
+    "amount": "fn",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.43478260869565216,
+   "cer": 0.1834862385321101
+  },
+  {
+   "tid": "d6bn-03__VivienneDev6__r0__bn",
+   "case": "d6bn-03",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "খাবারের অর্ডারের রিফান ডাসেনি, গুবলে কাস্টমার ক্যান্ডম্বর খুজে ফোজে ফোন করলাম ওরা একটা অ্যাপ ইন্সটল করাল আর আদ ঘণটা আগে পেটিয়াম থেকে চৌদ্য হাজার নৌস্ব নিরানবই তাকা কেটে গেল।",
+   "got": {
+    "amount": 14999,
+    "time": "2026-11-21T06:00:00.000Z",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "fn",
+    "paymentApp": "tp"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "scamType": {
+     "cat": "asr",
+     "why": "ASR lost/changed: কেয়ার"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.4827586206896552,
+   "cer": 0.19858156028368795
+  },
+  {
+   "tid": "d6bn-03__VivienneDev6__r0__slow__bn",
+   "case": "d6bn-03",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "slow",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "খাবারের অর্ডারের রিফান ডাশেনি, গুবলে কাস্টমার্কে এর নম্বর খুজে ফোন করলাম, ওরা একটা অ্যাপ ইন্সটল করাল আর আদ ঘণটা আগে পেটিয়াম থেকে চৌদ্য হাজার নোস্য নিরানবই তাকা কেটে গেল।",
+   "got": {
+    "amount": 14999,
+    "time": "2026-11-21T06:00:00.000Z",
+    "scamType": "fake_customer_care",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true,
+   "correctUnamb": true,
+   "attr": {},
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.4827586206896552,
+   "cer": 0.1773049645390071
+  },
+  {
+   "tid": "d6bn-03__RemyDev6__r0__bn",
+   "case": "d6bn-03",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "খাবারের অর্ডারের রিফান্ড আসেনি, গোগ্লে কাস্টমার্কে এর নম্বর খুজে ফোন করলাম, ওরা একটা অ্যাপ ইন্সটল করাল আর আত ঘনটা আগে পেটিয়াম থেকে চৌদ্য হাজার নস্য নিরানবি টাকা কেটে গ�েল।",
+   "got": {
+    "time": "2026-11-21T05:30:00.000Z",
+    "scamType": "fake_customer_care",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "fn",
+    "time": "wrong",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    },
+    "time": {
+     "cat": "asr",
+     "why": "ASR lost/changed: আধ ঘণ্টা"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.4482758620689655,
+   "cer": 0.16312056737588654
+  },
+  {
+   "tid": "d6bn-03__RemyDev6__r0__phone8k__bn",
+   "case": "d6bn-03",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "phone8k",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "খাবারের অর্ডারে রিফান্ড আসেনি, গুগলে কাস্টমার্কে এর নম্বর খুজে ফোন করলাম, ওরা একটা অ্যাপ ইন্সটল করাল আর আত ঘনটা আগে পেটিয়াম থেকে চৌদ্য হাজার নোস্য নিরানবাই তাকা কেটে গেল।",
+   "got": {
+    "amount": 1000,
+    "time": "2026-11-21T05:30:00.000Z",
+    "scamType": "fake_customer_care",
+    "paymentApp": "Paytm"
+   },
+   "out": {
+    "amount": "wrong",
+    "time": "wrong",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    },
+    "time": {
+     "cat": "asr",
+     "why": "ASR lost/changed: আধ ঘণ্টা"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.41379310344827586,
+   "cer": 0.16312056737588654
+  },
+  {
+   "tid": "d6bn-04__VivienneDev6__r0__bn",
+   "case": "d6bn-04",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "এক মহিলা ফোন করে বল্ল ভুল করে আমার ফোন পেতে পাঁচ হাজার টাকা পাঠিয়েছে, আমি কাল-সকাল দশটায় টাকা ফেরোগ পাঠিয়ে দিলাম।",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z",
+    "scamType": "wrong_transfer",
+    "paymentApp": "PhonePe"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true,
+   "correctUnamb": true,
+   "attr": {},
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.19047619047619047,
+   "cer": 0.03296703296703297
+  },
+  {
+   "tid": "d6bn-04__VivienneDev6__r0__pink10__bn",
+   "case": "d6bn-04",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "pink10",
+   "snr": 10,
+   "asrLang": "<|bn|>",
+   "transcript": "এক মহিলা ফোন করে বলড় গুল করে আমার ফোন থে পাঁচ হাজার টাকা পাঠেছে।ামি কাল স্বকাল দষ্টায় টাকা ফেরে পাঠে দিলায়।",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "fn",
+    "paymentApp": "fn"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "scamType": {
+     "cat": "asr",
+     "why": "ASR lost/changed: ফেরত পাঠিয়ে"
+    },
+    "paymentApp": {
+     "cat": "asr",
+     "why": "ASR lost/changed: ফোনপেতে"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.5238095238095238,
+   "cer": 0.21978021978021978
+  },
+  {
+   "tid": "d6bn-04__RemyDev6__r0__bn",
+   "case": "d6bn-04",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "এক মহিলা ফোন করে বল ভুল করে আমার ফোন পেতে পাঁচ হাজার টাকা পাঠিয়েছে, আমি কাল-সকাল দশ্টায় টাকা ফেরোত পাঠিয়ে দিলাম।",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z",
+    "scamType": "wrong_transfer",
+    "paymentApp": "PhonePe"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true,
+   "correctUnamb": true,
+   "attr": {},
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.23809523809523808,
+   "cer": 0.03296703296703297
+  },
+  {
+   "tid": "d6bn-04__RemyDev6__r0__fast__bn",
+   "case": "d6bn-04",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "fast",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "এক মহিলা ফোন করে বলু ভুল করে আমার ফোন পেতে পাঁচ হাজার টাকা পাঠিয়েছে, আমি কাল সকাল দষ্টায় টাকা ফেরত পাঠিয়ে দিলাম।",
+   "got": {
+    "amount": 5000,
+    "time": "2026-11-20T04:30:00.000Z",
+    "scamType": "wrong_transfer",
+    "paymentApp": "PhonePe"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "paymentApp": "tp"
+   },
+   "correct": true,
+   "correctUnamb": true,
+   "attr": {},
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.19047619047619047,
+   "cer": 0.03296703296703297
+  },
+  {
+   "tid": "d6bn-05__VivienneDev6__r0__bn",
+   "case": "d6bn-05",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "ট্রানজেকশন আইডি তিন এক চার এক পাচ নয়, দুই চ্যয়ে পাচ তিন পাচ আত আ টাকার পরিমান ছিল দুই হাজার তিনস টাকা।",
+   "got": {
+    "amount": 2300
+   },
+   "out": {
+    "amount": "tp",
+    "utr": "fn"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "utr": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.4090909090909091,
+   "cer": 0.17647058823529413
+  },
+  {
+   "tid": "d6bn-05__VivienneDev6__r0__phone8k__bn",
+   "case": "d6bn-05",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "phone8k",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "ট্রানজেকশন আইডি তিন এক চার এক পাঁচ নয়, দুই ছয়ে পাঁচ তিন পাঁচ আত আট টাকার পরিমান ছিল দুই হাজার তিনস টাকা।",
+   "got": {
+    "amount": 53588
+   },
+   "out": {
+    "amount": "wrong",
+    "utr": "fn"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    },
+    "utr": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.2727272727272727,
+   "cer": 0.10588235294117647
+  },
+  {
+   "tid": "d6bn-05__RemyDev6__r0__bn",
+   "case": "d6bn-05",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "ট্রানজেকশন আইডি তিন এক চার এক পাঁচ নয়, দুই ছয়, পাঁচ তিন পাঁচ আট, আর টাকার পরিমাণ ছিল দুই হাজার তিনস টাকা।",
+   "got": {
+    "amount": 2300,
+    "utr": "314159265358"
+   },
+   "out": {
+    "amount": "tp",
+    "utr": "tp"
+   },
+   "correct": true,
+   "correctUnamb": true,
+   "attr": {},
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.09090909090909091,
+   "cer": 0.058823529411764705
+  },
+  {
+   "tid": "d6bn-05__RemyDev6__r0__slow__bn",
+   "case": "d6bn-05",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "slow",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "ট্রান্ট্যাকশন আইডি তেন এক চার এক পাঁচ নয় দুই ছয়ে পাঁচ তিন পাঁচ আট আ টাকার পরিমান ছিল দুই হাজার তিনস টাকা।",
+   "got": {
+    "amount": 2300
+   },
+   "out": {
+    "amount": "tp",
+    "utr": "fn"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "utr": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.2727272727272727,
+   "cer": 0.09411764705882353
+  },
+  {
+   "tid": "d6bn-06__VivienneDev6__r0__bn",
+   "case": "d6bn-06",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "একজন বলল আমার ক্রেডিট কার্ডের পয়েন্স এ সহেজাবে আমিও কে অটিপি বলে দিলাম, তিন দিন আগে আমার কুটাক কার থেকে এক লাগ পনেরও হাজার তাকা চলে গেছে।",
+   "got": {
+    "amount": 115000,
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true,
+   "correctUnamb": true,
+   "attr": {},
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.42857142857142855,
+   "cer": 0.12173913043478261
+  },
+  {
+   "tid": "d6bn-06__VivienneDev6__r0__fast__bn",
+   "case": "d6bn-06",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "rate": "r0",
+   "noise": "fast",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "একজন বলল আমার ক্রেডিট কার্ডের পয়েন্ট শেষ হয়ে আমি ওকে অটিপি বলে দিলাম, তিনদি নাগে আমার কুটাগ কার থেকে এক লাগপনেরও হাজার টাকা চলে গেছে।",
+   "got": {
+    "amount": 115000,
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "tp",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": true,
+   "correctUnamb": true,
+   "attr": {},
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.32142857142857145,
+   "cer": 0.10434782608695652
+  },
+  {
+   "tid": "d6bn-06__RemyDev6__r0__bn",
+   "case": "d6bn-06",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "clean",
+   "snr": null,
+   "asrLang": "<|bn|>",
+   "transcript": "একজন বলো আমার ক্রেডিট কার্ডের পয়েন সে সৈয়োজাবে আমিয়োকে অটিপি বলে দিলাম, তিন দিন আগে আমার কোটাক কার থেকে এক লাগ পনেরহ হাজার টাকা চলে গেছে।",
+   "got": {
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "fn",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.39285714285714285,
+   "cer": 0.1391304347826087
+  },
+  {
+   "tid": "d6bn-06__RemyDev6__r0__pink10__bn",
+   "case": "d6bn-06",
+   "lang": "bn",
+   "kind": "story",
+   "tier": "dev6",
+   "voice": "fr-FR-RemyMultilingualNeural",
+   "rate": "r0",
+   "noise": "pink10",
+   "snr": 10,
+   "asrLang": "<|bn|>",
+   "transcript": "একজন বলল আমার ক্রেডিট কার্ডের পয়েন শেষ হয়ে আমিও কে অটিপি বলে দিলাম, তিন দিন আগে আমার কোটা কার্ড থেকে এক লাগ পনের হাজার তাকা চলে গেছে।",
+   "got": {
+    "time": "2026-11-18T06:30:00.000Z",
+    "scamType": "otp_shared",
+    "bank": "Kotak Mahindra Bank"
+   },
+   "out": {
+    "amount": "fn",
+    "time": "tp",
+    "scamType": "tp",
+    "bank": "tp"
+   },
+   "correct": false,
+   "correctUnamb": false,
+   "attr": {
+    "amount": {
+     "cat": "asr",
+     "why": "value not in the transcript"
+    }
+   },
+   "script": "beng",
+   "refScript": "beng",
+   "wer": 0.32142857142857145,
+   "cer": 0.09565217391304348
+  }
+ ]
+}
