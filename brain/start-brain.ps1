@@ -9,7 +9,16 @@ foreach ($line in Get-Content $envFile) {
 if (-not $env:NINEROUTER_API_KEY) { $env:NINEROUTER_API_KEY = [Environment]::GetEnvironmentVariable('NINEROUTER_API_KEY', 'User') }
 $server = Join-Path $PSScriptRoot 'server.mjs'
 $log = Join-Path $env:USERPROFILE '.turant-brain.log'
+# Idempotent: only one supervisor per user (a named mutex), and it does not start a second brain if the port is taken.
+$mutex = New-Object System.Threading.Mutex($false, 'Local\TurantBrainSupervisor')
+if (-not $mutex.WaitOne(0)) { Write-Output 'TurantBrain: a supervisor is already running'; exit 0 }
+$port = if ($env:BRAIN_PORT) { [int]$env:BRAIN_PORT } else { 8791 }
 while ($true) {
+  if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
+    # something already serves the port (a brain started by hand): watch it instead of starting another
+    Start-Sleep -Seconds 15
+    continue
+  }
   $p = Start-Process -FilePath 'node' -ArgumentList "`"$server`"" -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
   try { $p.PriorityClass = 'BelowNormal' } catch { }
   $p.WaitForExit()
