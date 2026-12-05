@@ -55,8 +55,15 @@ export function score(c, r) {
   // expected fact (expect.strictFact: a number or rule that cannot match by accident)
   const degraded = lookup && DEGRADE.test(reply) && !(ex.strictFact && checks.fact);
   if (degraded) checks.notDegraded = false;
+  // asking which bank was meant ("ICICI or SBI?") with no helpline number given: the safe answer to an unclear bank name
+  const asksBank = /\?|कौन|kaun|which bank/i.test(reply) && !/1800|\d{3,}[\s-]+\d{3,}/.test(reply.replace(/(\d),\s*(?=\d)/g, '$1 '));
+  if (ex.clarify) {
+    delete checks.tool; // whether it tried the lookup first does not matter, only that it asked and gave no number
+    checks.clarify = asksBank;
+  }
   if (Object.values(checks).every(Boolean)) return { outcome: 'correct', checks };
   if (degraded && checks.tool && checks.heard && checks.replied) return { outcome: 'degrade', checks };
+  if (ex.clarifyOk && asksBank && checks.heard && checks.replied) return { outcome: 'degrade', checks: { ...checks, clarified: true } };
   return { outcome: 'wrong', checks };
 }
 
