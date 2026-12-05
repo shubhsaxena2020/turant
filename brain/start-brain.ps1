@@ -16,7 +16,11 @@ $port = if ($env:BRAIN_PORT) { [int]$env:BRAIN_PORT } else { 8791 }
 # The site reaches the brain through a Tailscale Funnel route (public :8443 -> this port). On 5 Dec it vanished and the
 # site lost its brain, so the supervisor re-adds it when missing. Only this route is touched; :443 (9Router) is left alone.
 $funnelLog = Join-Path $env:USERPROFILE '.turant-brain-funnel.log'
+# 5 Dec, Shubh: the Funnel route is dropped for security until a private alternative exists. While this file exists the
+# supervisor only keeps the brain alive and never touches Tailscale. Delete the file to bring the re-add back.
+$funnelOff = Join-Path $env:USERPROFILE '.turant-funnel-off'
 function Confirm-FunnelRoute {
+  if (Test-Path $funnelOff) { return }
   try {
     $status = (& tailscale funnel status 2>&1) -join "`n"
     if ($status.Contains(':8443 (Funnel on)') -and $status.Contains("proxy http://127.0.0.1:$port")) { return }
