@@ -85,6 +85,15 @@ Held-out-3 (8 cases: Tamil- and Kannada-accented English, Devanagari Hindi, all 
 
 The 1.8 s statement wait did not make statement turns measurably slower: the time Whisper holds the page already counts against it.
 
+### 5 Dec, night: true pauses, long pauses, where the time goes
+
+- **Trimmed clips** (6a42d72): every clip is cut to its words, so pauseMs is the true pause and the clip end is the end of speech (`--untrimmed` replays earlier runs). Dev r12 on trimmed clips: **13 correct, 2 honest-degrade, 0 wrong**.
+- **Long-pause group** (its own line, not in the dev score): 2.5, 3.0 and 3.5 s true pauses after a statement, English, Hindi and a Kannada voice: **9/9 correct**. Only because the in-page Whisper holds the page and that time does not count as quiet; with Chrome's own recogniser (the phone), a statement pause over 1.8 s (2.2 s cap) ends the turn. Chrome's recogniser cannot be driven on this laptop (a fake audio file reaches `getUserMedia` but the recogniser returns nothing), so that limit is part of the phone pass. FINALE-READINESS: speak each turn in one breath.
+- **Profile, end of speech to first audio** (`call_profile.mjs`, dev r12, medians): meter tail ~0, the 1.0 s quiet wait 1.08 s, in-page Whisper 2.4 s (p90 4.6 s; first case of a run 7 to 22 s while the model warms up), end rule 0.33 s, hand-off 0.03 s: turn sent at 4.1 s; then the "Okay." 1.2 s later (5.3 s). Answer text: sent -> first text 4.4 s, of which the function's new connection to the brain through Funnel takes about 1.3 s to headers on every turn (0.3 s when reused) and the model's first sentence about 2.3 s.
+- **"Okay." at turn end** (09cfb2d; barge-in still arms on its old 1.2 s schedule, its code unchanged): end of speech to first audio **5341 -> 3732 ms median, p90 9827 -> 5221 ms** (dev r12 -> r13).
+- **Warm connection to the brain: tried and reverted.** A warm-up GET plus a 60 s keep-alive agent in the function. Only the first warm-up of the run reached the function, and turns still paid 1.3 to 1.6 s to headers (no reuse across invocations), so answer text did not get faster (network 1894 -> 1891 ms). Removed, as agreed beforehand.
+- **Dev r13: 12 correct, 2 honest-degrade, 1 wrong.** The wrong one (two-report-hi) got no answer: its request reached the function late, the model then took 7 s to its first sentence, the 12 s retry fired, and the retry never reached Vercel (the home-network stall on the browser -> Vercel connection). The 76.7 s turn seen in the long-pause run (request reached Vercel 72 s late, no retry logged) did not recur; long main-thread tasks are now recorded per turn (none over 3 s in r13).
+
 ## 30 Nov: known-good checkpoint before the freeze
 
 - **Agent outage found at 17:10 (found by the live smoke test, fixed by 17:20).**

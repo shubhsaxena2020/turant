@@ -9,7 +9,7 @@ import { siteName } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
 import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
-import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, warmBrain, type CallError, type CallEvent } from '../lib/call';
+import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, type CallError, type CallEvent } from '../lib/call';
 import { neuralVoice } from '../lib/voice';
 import { Presence, type PresenceState } from '../components/Presence';
 import { CopyButton } from '../components/CopyButton';
@@ -79,7 +79,6 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (!call.current || !live.current) return;
     barge.current?.disarm();
     setStatus('idle');
-    warmBrain();
     mic.start({ lang: ui.speakLang, silenceMs, smartPause: true, onOutcome });
   }
 

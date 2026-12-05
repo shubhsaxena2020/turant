@@ -3,15 +3,8 @@
 // speaking the first sentence while the model is still writing the rest. The secret never reaches the browser.
 // Env: TURANT_BRAIN_URL (https://…:8443), TURANT_BRAIN_SECRET.
 
-import { Agent, setGlobalDispatcher } from 'undici';
-
 const BRAIN = (process.env.TURANT_BRAIN_URL ?? '').replace(/\/$/, '');
 const SECRET = process.env.TURANT_BRAIN_SECRET ?? '';
-
-// A new connection to the brain through Funnel costs about 1 s before the first byte (measured 5 Dec: 1.2-1.9 s to
-// headers on a new one, 0.3-0.4 s on a reused one). Keep idle connections for a minute (Node's fetch default is 4 s),
-// so a turn can reuse the one the warm-up (GET below) or the previous turn opened, while this instance lives.
-setGlobalDispatcher(new Agent({ keepAliveTimeout: 60_000, keepAliveMaxTimeout: 120_000 }));
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
@@ -36,31 +29,6 @@ function sameSite(req: Request): boolean {
   } catch {
     return false;
   }
-}
-
-const warmed = new Map<string, number[]>();
-/**
- * GET /api/call: warm-up, sent when a call starts and when each turn starts listening. Opens (or keeps) the
- * connection to the brain by reading its public /health, so the turn itself does not pay for a new connection.
- * Always 204 and nothing else; at most 20 a minute per address.
- */
-export async function GET(req: Request): Promise<Response> {
-  const done = new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
-  if (!BRAIN) return done;
-  const ip = clientIp(req);
-  const now = Date.now();
-  const mine = (warmed.get(ip) ?? []).filter((t) => now - t < 60_000);
-  if (mine.length >= 20) return done;
-  warmed.set(ip, [...mine, now]);
-  if (warmed.size > 2000) warmed.clear();
-  try {
-    const r = await fetch(BRAIN + '/health', { signal: AbortSignal.timeout(5000) });
-    await r.arrayBuffer();
-    console.log('warm', Date.now() - now, r.status);
-  } catch (e) {
-    console.log('warm failed', Date.now() - now, String((e as Error)?.cause ?? e).slice(0, 80));
-  }
-  return done;
 }
 
 export async function POST(req: Request): Promise<Response> {
