@@ -27,10 +27,11 @@ The demo is **Call Turant**: a voice call in the browser (`?mode=call`), done li
 ### Slide 3: The live demo (what you are about to see)
 
 1. "Hi Turant, who are you?" It introduces itself in one breath.
-2. A fraud story in Hinglish. It says "Achha.", then gives the first step, and the report card fills in.
-3. "Which SBI number do I call?" It answers with SBI's official number and where that number comes from.
-4. "What do I say on the 1930 call?" It gives a script on screen, plus the golden-hour steps.
-5. "Read me the OTP code…" It refuses: it never asks for or accepts an OTP, PIN or password.
+2. "Yesterday at 7 pm I lost 5000 rupees from my SBI account…" It says "Okay.", gives the first step, and the report card fills in.
+3. "What exactly should I say when I call 1930?" A script appears on screen, filled with your details.
+4. "What is the official SBI number…?" It gives SBI's official number and says where the number came from.
+5. "Should I tell them the OTP?" No: it never asks for or accepts an OTP, PIN or password.
+6. (If time allows) a fraud story told in Hinglish, in a second call set to Hindi.
 
 ### Slide 4: An agent with six tools, not a chatbot
 
@@ -98,9 +99,9 @@ Time marks are cumulative. Lines in quotes are what you say. The live demo sits 
 "Turant is a phone call with an agent, in the browser. You talk to it in Hindi, English or Kannada. It tells you what to do first, and it writes your complaint while you talk."
 
 **0:40 – 2:00 · Live demo (slide 3; phone on screen)**
-Follow the run-sheet: intro, Hinglish story, SBI helpline, 1930 script, OTP refusal. While Turant answers, say one line at most:
+Follow the run-sheet, call 1: intro, the story, the 1930 script, the SBI helpline, then the OTP refusal. While Turant answers, say one line at most:
 
-- After the story: "It said 'Achha' at once, gave the first step, and the card filled itself: amount, time, bank."
+- After the story: "It said 'Okay' at once, gave the first step, and the card filled itself: amount, time, bank."
 - After the helpline: "That number is from SBI's own site. It even says when it was checked."
 - After the OTP turn: "It never asks for an OTP, whatever you say."
 
@@ -125,7 +126,7 @@ Use this if the slot is short or the demo is cut. Without a live demo, show slid
 **0:15 – 0:30**
 "Turant is a phone call with an agent, in your language. It tells you the first step, gives you your bank's official number, and writes your complaint while you talk."
 
-**0:30 – 1:05 · One live turn** (the Hinglish story, from the run-sheet)
+**0:30 – 1:05 · One live turn** (run-sheet call 2: the Hinglish story, in a call set to Hindi)
 "Listen: it says 'Achha' right away, then the first step, and the card fills in."
 
 **1:05 – 1:20**

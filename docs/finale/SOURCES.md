@@ -55,10 +55,20 @@ Each row: the number as said, where it comes from, and the caveat to give if ask
 
 | Number | Source | Caveat |
 |---|---|---|
-| Model is Claude Sonnet 5.5 | `BRAIN_MODEL=cc/claude-sonnet-5-5` in `%USERPROFILE%\.turant-brain.env` (checked 5 Dec), which is also the default in `brain/server.mjs` line 23. It runs through 9Router on the team laptop | Today 9Router uses the team's Claude subscription, so there is no per-call bill. The costs below are what the paid API would charge |
+| Model is Claude Sonnet 5.5 | `BRAIN_MODEL=cc/claude-sonnet-5-5` in `%USERPROFILE%\.turant-brain.env` (checked 5 Dec), which is also the default in `brain/server.mjs` line 23. It runs through 9Router on the team laptop | During the demo, calls are covered by a flat paid Claude subscription. At scale, cost follows the API list price below |
 | Sonnet 5.5: $2 per million input tokens, $10 per million output, $0.10 per million for cache hits | https://platform.claude.com/docs/en/about-claude/pricing, fetched 5 Dec 2026 | List price, in USD |
 | Haiku 5.5: $0.10 per million input tokens, $0.50 per million output (prompts under 100k tokens) | Same page, 5 Dec 2026 | Haiku has not been tested with Turant |
 | Tool use adds 286 system tokens per call on Sonnet 5.5 | Same page, "Tool use pricing" | |
+
+The same page, 5 Dec 2026, quoted row for row (columns: Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens):
+
+```
+| Claude Sonnet 5.5 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |
+| Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok | $0.125 / MTok | $0.20 / MTok | $0.01 / MTok | $0.50 / MTok |
+```
+
+Footnote 2 on that page: "Cache hits and refreshes on Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x the base input price." So a cache hit costs 5% of the base price, which is where "about 95% cheaper" comes from. Haiku 5.5 vs Sonnet 5.5: $0.10 vs $2 for input and $0.50 vs $10 for output, so 20× on both.
+
 | Fixed prompt plus tools: about 2,500 tokens per model call | System prompt (7,236 chars) plus tool definitions (2,948 chars), divided by 4 (5 Dec) | Rough estimate. History adds up to 16,000 chars (about 4,000 tokens) |
 | Reply cap 700 tokens; up to 3 tool rounds per turn | `brain/brain.mjs` `LIMITS` | |
 | ₹ conversions at ₹88 per $ | Assumption | |
