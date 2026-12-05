@@ -36,6 +36,10 @@ while ($true) {
   }
   $p = Start-Process -FilePath 'node' -ArgumentList "`"$server`"" -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
   try { $p.PriorityClass = 'BelowNormal' } catch { }
-  $p.WaitForExit()
+  # Wait in 15 s steps, not one blocking WaitForExit(): the Funnel check must keep running while this brain is up
+  # (5 Dec: the :8443 route vanished at ~17:52 and was never re-added, because the loop sat here since 06:37).
+  while (-not $p.WaitForExit(15000)) {
+    if (((Get-Date) - $lastFunnelCheck).TotalSeconds -ge 60) { Confirm-FunnelRoute; $lastFunnelCheck = Get-Date }
+  }
   Start-Sleep -Seconds 5
 }
