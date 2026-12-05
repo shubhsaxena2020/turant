@@ -1,0 +1,36 @@
+round 0 idle  2 s -> fetch   139 ms    status 200 | cookie-less twin   752 ms (error) | other origins   342   342 ms
+round 0 idle  4 s -> fetch    48 ms    status 200 | cookie-less twin   474 ms (error) | other origins 19723 19705 ms
+round 0 idle  6 s -> fetch    52 ms    status 200 | cookie-less twin   397 ms (error) | other origins   313    45 ms
+round 0 idle  8 s -> fetch    48 ms    status 200 | cookie-less twin   417 ms (error) | other origins    60    50 ms
+round 0 idle 10 s -> fetch   151 ms    status 200 | cookie-less twin   556 ms (error) | other origins   150   150 ms
+round 0 idle 12 s -> fetch    98 ms    status 200 | cookie-less twin   476 ms (error) | other origins    98    50 ms
+round 1 idle  2 s -> fetch    84 ms    status 200 | cookie-less twin   447 ms (error) | other origins    91    84 ms
+round 1 idle  4 s -> fetch    50 ms    status 200 | cookie-less twin   498 ms (error) | other origins    52    67 ms
+round 1 idle  6 s -> fetch    51 ms    status 200 | cookie-less twin   386 ms (error) | other origins    47    47 ms
+round 1 idle  8 s -> fetch 19422 ms    status 200 | cookie-less twin 19825 ms (error) | other origins    54    46 ms  <-- DEAD CONNECTION
+round 1 idle 10 s -> fetch 10149 ms    status 200 | cookie-less twin 10498 ms (error) | other origins    50    47 ms  <-- DEAD CONNECTION
+round 1 idle 12 s -> fetch    49 ms    status 200 | cookie-less twin   454 ms (error) | other origins    51    48 ms
+round 2 idle  2 s -> fetch    53 ms    status 200 | cookie-less twin   684 ms (error) | other origins    52    51 ms
+round 2 idle  4 s -> fetch    54 ms    status 200 | cookie-less twin   723 ms (error) | other origins    43    45 ms
+round 2 idle  6 s -> fetch    46 ms    status 200 | cookie-less twin   523 ms (error) | other origins    50    46 ms
+round 2 idle  8 s -> fetch    50 ms    status 200 | cookie-less twin   442 ms (error) | other origins 19401 19498 ms
+round 2 idle 10 s -> fetch    51 ms    status 200 | cookie-less twin   466 ms (error) | other origins    58    62 ms
+round 2 idle 12 s -> fetch    51 ms    status 200 | cookie-less twin   431 ms (error) | other origins    48    66 ms
+round 3 idle  2 s -> fetch 19409 ms    status 200 | cookie-less twin 19756 ms (error) | other origins    75 19507 ms  <-- DEAD CONNECTION
+round 3 idle  4 s -> fetch    70 ms    status 200 | cookie-less twin   436 ms (error) | other origins    59    46 ms
+round 3 idle  6 s -> fetch    73 ms    status 200 | cookie-less twin   628 ms (error) | other origins    51    46 ms
+round 3 idle  8 s -> fetch    69 ms    status 200 | cookie-less twin   410 ms (error) | other origins    69    43 ms
+round 3 idle 10 s -> fetch    87 ms    status 200 | cookie-less twin   695 ms (error) | other origins  1215 10594 ms
+round 3 idle 12 s -> fetch    71 ms    status 200 | cookie-less twin   869 ms (error) | other origins    51    64 ms
+round 4 idle  2 s -> fetch   287 ms    status 200 | cookie-less twin   499 ms (error) | other origins   286   140 ms
+round 4 idle  4 s -> fetch    71 ms    status 200 | cookie-less twin   689 ms (error) | other origins    53    70 ms
+round 4 idle  6 s -> fetch   187 ms    status 200 | cookie-less twin   759 ms (error) | other origins   160   177 ms
+round 4 idle  8 s -> fetch    69 ms    status 200 | cookie-less twin   410 ms (error) | other origins    61    87 ms
+round 4 idle 10 s -> fetch   183 ms    status 200 | cookie-less twin   587 ms (error) | other origins 10181 10108 ms
+round 4 idle 12 s -> fetch    76 ms    status 200 | cookie-less twin   412 ms (error) | other origins    76    74 ms
+round 5 idle  2 s -> fetch    72 ms    status 200 | cookie-less twin   442 ms (error) | other origins    63    68 ms
+round 5 idle  4 s -> fetch    70 ms    status 200 | cookie-less twin   490 ms (error) | other origins    65    47 ms
+round 5 idle  6 s -> fetch    86 ms    status 200 | cookie-less twin   450 ms (error) | other origins    85    85 ms
+round 5 idle  8 s -> fetch    80 ms    status 200 | cookie-less twin   593 ms (error) | other origins    64    50 ms
+round 5 idle 10 s -> fetch   243 ms    status 200 | cookie-less twin   430 ms (error) | other origins    66    46 ms
+round 5 idle 12 s -> fetch   127 ms    status 200 | cookie-less twin   719 ms (error) | other origins   127   107 ms
