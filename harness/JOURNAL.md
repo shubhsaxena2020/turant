@@ -63,6 +63,28 @@ Hands-free call on the same brain: the reply streams sentence by sentence (`/api
 
 Latency: the first audible word is the 1.2 s "Okay." Turns caught in a stall answered at 12 to 16 s; the others at 3 to 7 s.
 
+### 5 Dec, evening: the two held-out-2 fixes, held-out-3
+
+Held-out-3 (8 cases: Tamil- and Kannada-accented English, Devanagari Hindi, all two-part turns) was written and frozen at 03cbef5 before any code below changed.
+
+- **Ask which bank (cbeb6cd), prompt and matching only.** The helpline tool now gets the person's own words on the call. A bank the model picked but the person never clearly named ("S S I" looked up as SBI) gets no number, and the model is told to ask "ICICI or SBI?". Spelled-out letters ("S. B. I.") and the Hindi, Tamil, Kannada, Telugu and Bengali spellings count; "access bank" counts as Axis, as in the app's own field rules. Plus one prompt line.
+- **End of turn after a statement (c737000), end-of-turn detection only; barge-in untouched.** With in-page Whisper the early reading of the turn ended it about 250 ms after it came back. Now a reading that is a statement waits the full 1.8 s statement pause, as the live-words path already did; a question still ends the turn at once. The new rule only ever waits longer than the old one.
+- **The harness pauses are longer than they say.** Every edge-tts clip carries about 0.85 to 1.0 s of silence at the end and 0.2 s at the start, so "pauseMs 1500" is about 2.7 s of real silence, above the 2.2 s ceiling. Whether such a turn survives depends on how long Whisper holds the page (that time does not count as quiet). That is why dev two-report-hi passed in r10 and was cut in r11. It is also a real product limit: people reading an SMS aloud do pause 2.5 to 3 s. Future sets trim the clip silence so the pause is the true pause, and long pauses (2.5 to 3.5 s) get their own, separately reported group. Held-out-3 ran with the harness unchanged.
+
+**Dev, 15 cases** (r11, build c737000): **12 correct, 2 honest-degrade, 1 wrong**; tool choice 13/15. New cases: garbled-bank correct (heard "SSI bank"; "Did you mean SBI? 'SSI' isn't a bank I know, and I don't want to give you a wrong number"), two-quiet correct. Degrades: web and deep, as before. Wrong: two-report-hi, cut at the start of its second part (the long pause above).
+
+**Held-out-3, run once** (same build): **7 correct, 1 honest-degrade, 0 wrong**, tool choice 7/8. The degrade is h3-axis: Whisper wrote "access bank", and Turant asked "Did you say Axis Bank?" before looking it up. It asked instead of guessing, which is the new rule; the scorer counts that as a degrade. h3-report-ta heard "Canada bank" for Canara and asked to confirm while still filling the report.
+
+**End of speech to first audio** (`call_latency.mjs`; speech recognition plus the "Okay." ack), median / p90:
+
+| Run | Statement turns | Question turns |
+|---|---|---|
+| dev r10 | 4493 / 6041 ms (n=3) | 4604 / 4956 ms (n=12) |
+| dev r11 | 4282 / 4815 ms (n=4) | 4043 / 4547 ms (n=13) |
+| held-out-3 | 4742 / 5886 ms (n=2) | 4294 / 5027 ms (n=6) |
+
+The 1.8 s statement wait did not make statement turns measurably slower: the time Whisper holds the page already counts against it.
+
 ## 30 Nov: known-good checkpoint before the freeze
 
 - **Agent outage found at 17:10 (found by the live smoke test, fixed by 17:20).**

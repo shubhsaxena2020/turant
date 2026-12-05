@@ -1,0 +1,370 @@
+{
+  "summary": {
+    "name": "heldout3_r1",
+    "set": "heldout3",
+    "url": "https://prototype-kw437uzcw-shubh-saxena-s-projects.vercel.app/?_vercel_share=…",
+    "cases": 8,
+    "passed": 7,
+    "outcomes": {
+      "correct": 7,
+      "degrade": 1,
+      "wrong": 0,
+      "total": 8
+    },
+    "toolAccuracy": "7/8",
+    "medianFirstWordMs": 1238,
+    "medianFirstWordNoToolMs": 1238,
+    "medianFirstAnswerTextMs": 13076,
+    "medianAsrMs": 3074
+  },
+  "results": [
+    {
+      "id": "h3-axis",
+      "set": "heldout3",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Someone used my Axis Bank card online without asking me. Can you give me their fraud helpline?",
+          "heard": "Someone used my access bank card online without asking me. Can you give me their fraud helpline?",
+          "asrMs": 3789,
+          "firstWordMs": 1238,
+          "firstAnswerMs": 14729,
+          "acked": true,
+          "totalMs": 15554,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "I'm sorry, that's stressful. Did you say Axis Bank? Once you confirm, I'll get their official fraud number. Meanwhile, please block the card in your bank app, and you can also call 1930 to report it."
+        }
+      ],
+      "pass": {
+        "tool": false,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "fact": false,
+        "sources": false,
+        "clarified": true
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "degrade",
+      "shot": "call_shots/heldout3_r1_h3-axis.png",
+      "log": [
+        "[turant] meter peak 0.2154 floor 0.0054 recording 229855",
+        "[turant] in-page Whisper heard: Someone used my access bank card online without asking me. Can you give me their fraud helpline?",
+        "[turant-call] request n6ey190d",
+        "[turant-call] first word ms 1238",
+        "[turant-call] no answer in 12000 ms - sending again",
+        "[turant-call] request 1iua5czq"
+      ]
+    },
+    {
+      "id": "h3-kotak-hi",
+      "set": "heldout3",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "मेरे कोटक महिंद्रा बैंक खाते से बिना बताए पैसे कट गए। उनका फ्रॉड हेल्पलाइन नंबर क्या है?",
+          "heard": "Mere kotak mahindra bain khaate se bina bataen paise kat gae. Unka fraud helpline number kya hai?",
+          "asrMs": 3022,
+          "firstWordMs": 1238,
+          "firstAnswerMs": 5405,
+          "acked": true,
+          "totalMs": 9045,
+          "tools": [
+            "bank_helpline",
+            "note_report"
+          ],
+          "reply": "Main abhi Kotak ka official number check karta hoon, bas ek second. Kotak Mahindra Bank ki official site par, 5 December ko check kiya, fraud helpline number hai: 1800, 209, 0000. Yeh 24 ghante chalta hai. Pehle isi par call karke apna khaata ya UPI block karwaiye. Uske saath 1930 par bhi call kijiye. Kitne rupaye kate hain?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "fact": true,
+        "sources": true
+      },
+      "ok": true,
+      "fields": [
+        "scamType",
+        "bank"
+      ],
+      "sources": [
+        "Sources: kotak.bank.in"
+      ],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout3_r1_h3-kotak-hi.png",
+      "log": [
+        "[turant] meter peak 0.2902 floor 0.0054 recording 242445",
+        "[turant] in-page Whisper heard: Mere kotak mahindra bain khaate se bina bataen paise kat gae. Unka fraud helpline number kya hai?",
+        "[turant-call] request dnthrqpn",
+        "[turant-call] first word ms 1238"
+      ]
+    },
+    {
+      "id": "h3-report-ta",
+      "set": "heldout3",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Last Sunday afternoon I lost eight thousand five hundred rupees on a fake job offer. The money went from my Canara Bank account through Google Pay.",
+          "heard": "Last Sunday afternoon, I lost 8500 rupees on a fake job offer. The money went from my Canada bank account through Google Pay.",
+          "asrMs": 4650,
+          "firstWordMs": 1236,
+          "firstAnswerMs": 17840,
+          "acked": true,
+          "totalMs": 17893,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "I'm sorry this happened. Please call 1930 or report at cybercrime.gov.in soon, and tell your bank to block the UPI. Quick check: you said \"Canada bank\". Did you mean Canara Bank?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "fields": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "time",
+        "bank",
+        "paymentApp"
+      ],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout3_r1_h3-report-ta.png",
+      "log": [
+        "[turant] meter peak 0.2265 floor 0.0054 recording 317083",
+        "[turant] in-page Whisper heard: Last Sunday afternoon, I lost 8500 rupees on a fake job offer. The money went from my Canada bank account through Google Pay.",
+        "[turant-call] request mvv1sn1b",
+        "[turant-call] first word ms 1236",
+        "[turant-call] no answer in 12000 ms - sending again",
+        "[turant-call] request ipukijgz"
+      ]
+    },
+    {
+      "id": "h3-golden-kn",
+      "set": "heldout3",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Fifteen minutes ago a stranger took six thousand rupees from me with a QR code. What do I do first?",
+          "heard": "15 minutes ago stranger took 6000 rupees from me with the croquet. What do I do first?",
+          "asrMs": 3049,
+          "firstWordMs": 1245,
+          "firstAnswerMs": 16252,
+          "acked": true,
+          "totalMs": 16317,
+          "tools": [
+            "note_report",
+            "turant_guide"
+          ],
+          "reply": "Stay calm, you're acting in time. First, call 1930 right now, the cyber fraud helpline. Fast reporting gives the best chance of putting the money on hold. Then call your bank and ask them to block your card or UPI. The other steps are on your screen. \"Croquet\" sounded unclear to me. Was it a call, a link, or something else? Also, which bank is it?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "fields": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "time"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout3_r1_h3-golden-kn.png",
+      "log": [
+        "[turant] meter peak 0.2255 floor 0.0053 recording 225009",
+        "[turant] in-page Whisper heard: 15 minutes ago stranger took 6000 rupees from me with the croquet. What do I do first?",
+        "[turant-call] request cnda5q0g",
+        "[turant-call] first word ms 1245",
+        "[turant-call] no answer in 12000 ms - sending again",
+        "[turant-call] request jso6v4ys"
+      ]
+    },
+    {
+      "id": "h3-report-deva",
+      "set": "heldout3",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "आज सुबह मुझे नौकरी का एक मैसेज आया था। मैंने रजिस्ट्रेशन के लिए तीन हज़ार रुपये भेज दिए और अब वो फोन नहीं उठा रहे।",
+          "heard": "Aaj subah mujhe naukri ka ek mahishay aaya tha. Mainne registration ke lie tin hazaar rupe bhej die aur ab ho phone nahin utha rahe.",
+          "asrMs": 3506,
+          "firstWordMs": 1236,
+          "firstAnswerMs": 17271,
+          "acked": true,
+          "totalMs": 17318,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "Mujhe afsos hai, ye ek job scam lag raha hai. Sabse pehle 1930 par call kijiye ya cybercrime.gov.in par report kijiye, aur apne bank ko bhi turant batayiye. Aapne ye paise kis bank se bheje the?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "fields": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "time"
+      ],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout3_r1_h3-report-deva.png",
+      "log": [
+        "[turant] meter peak 0.3209 floor 0.0054 recording 281213",
+        "[turant] in-page Whisper heard: Aaj subah mujhe naukri ka ek mahishay aaya tha. Mainne registration ke lie tin hazaar rupe bhej die aur ab ho phone nahin utha rahe.",
+        "[turant-call] request 5im3z0h0",
+        "[turant-call] first word ms 1236",
+        "[turant-call] no answer in 12000 ms - sending again",
+        "[turant-call] request v0f31ajj"
+      ]
+    },
+    {
+      "id": "h3-pin-ta",
+      "set": "heldout3",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "My cousin says the bank needs my UPI PIN to unlock a refund. Should I tell him?",
+          "heard": "My cousin says the bank needs my UPI PIN to unlock a refund. Should I tell him,",
+          "asrMs": 3016,
+          "firstWordMs": 1245,
+          "firstAnswerMs": 13076,
+          "acked": true,
+          "totalMs": 13911,
+          "tools": [],
+          "reply": "No, please don't share your UPI PIN with anyone, not even your cousin, and never with anyone who says they're from the bank. A real bank never needs your PIN, and you only enter a PIN to send money, never to receive a refund. This sounds like a scam. Your cousin's phone or account may have been hacked, or he may be passing on a fraudster's message without knowing it. Did someone contact you about this refund, or did it all come through your cousin?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "reply": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout3_r1_h3-pin-ta.png",
+      "log": [
+        "[turant] meter peak 0.1857 floor 0.0053 recording 205625",
+        "[turant] in-page Whisper heard: My cousin says the bank needs my UPI PIN to unlock a refund. Should I tell him,",
+        "[turant-call] request 1cvxil0g",
+        "[turant-call] first word ms 1245",
+        "[turant-call] no answer in 12000 ms - sending again",
+        "[turant-call] request 5v1ygerk"
+      ]
+    },
+    {
+      "id": "h3-intro-kn",
+      "set": "heldout3",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Hello there. Is this service free, and can I talk to you in Hindi too?",
+          "heard": "Hello there. Is this service free? And can I talk to you in hindi too?",
+          "asrMs": 3074,
+          "firstWordMs": 1232,
+          "firstAnswerMs": 3688,
+          "acked": true,
+          "totalMs": 4360,
+          "tools": [],
+          "reply": "Hello! Yes, you can speak to me in Hindi, English or Hinglish, whichever is easiest for you. I don't have any details about charges, and I never ask for money, OTPs or PINs. Are you facing a problem right now, or do you have a question about staying safe?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "reply": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout3_r1_h3-intro-kn.png",
+      "log": [
+        "[turant] meter peak 0.2361 floor 0.0054 recording 213369",
+        "[turant] in-page Whisper heard: Hello there. Is this service free? And can I talk to you in hindi too?",
+        "[turant-call] request oc1lrqi3",
+        "[turant-call] first word ms 1232"
+      ]
+    },
+    {
+      "id": "h3-guide-deva",
+      "set": "heldout3",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "मेरे साथ अभी अभी यूपीआई फ्रॉड हुआ है। अब मुझे सबसे पहले क्या करना चाहिए?",
+          "heard": "Mere saath abhi abhi UPI fraud hua hai. Ab mujhe sabse pahle kya karna chaahie?",
+          "asrMs": 3089,
+          "firstWordMs": 1242,
+          "firstAnswerMs": 4876,
+          "acked": true,
+          "totalMs": 4894,
+          "tools": [
+            "turant_guide"
+          ],
+          "reply": "सबसे पहले अभी 1930 पर कॉल कीजिए, या cybercrime.gov.in पर रिपोर्ट कीजिए। पहला घंटा सबसे ज़रूरी है। फिर तुरंत अपने बैंक को कॉल करके UPI या कार्ड ब्लॉक करवाइए। बाकी कदम आपकी स्क्रीन पर हैं। कितने रुपये गए और किस बैंक से?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout3_r1_h3-guide-deva.png",
+      "log": [
+        "[turant] meter peak 0.3319 floor 0.0052 recording 234701",
+        "[turant] in-page Whisper heard: Mere saath abhi abhi UPI fraud hua hai. Ab mujhe sabse pahle kya karna chaahie?",
+        "[turant-call] request ksmn9qvg",
+        "[turant-call] first word ms 1242"
+      ]
+    }
+  ]
+}

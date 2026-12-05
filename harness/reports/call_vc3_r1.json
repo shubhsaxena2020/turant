@@ -1,0 +1,168 @@
+{
+  "summary": {
+    "name": "vc3_r1",
+    "set": "voicecheck3",
+    "url": "https://prototype-kw437uzcw-shubh-saxena-s-projects.vercel.app/?_vercel_share=…",
+    "cases": 4,
+    "passed": 4,
+    "outcomes": {
+      "correct": 4,
+      "degrade": 0,
+      "wrong": 0,
+      "total": 4
+    },
+    "toolAccuracy": "4/4",
+    "medianFirstWordMs": 1242,
+    "medianFirstWordNoToolMs": 1242,
+    "medianFirstAnswerTextMs": 2970,
+    "medianAsrMs": 3693
+  },
+  "results": [
+    {
+      "id": "vc3-sapna",
+      "set": "voicecheck3",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Good afternoon, I am calling to ask a few questions.",
+          "heard": "Good afternoon, I am calling to ask a few questions.",
+          "asrMs": 5905,
+          "firstWordMs": 1235,
+          "firstAnswerMs": 22612,
+          "acked": true,
+          "totalMs": 22616,
+          "tools": [],
+          "reply": "Good afternoon! I'm happy to help. Go ahead and ask your questions. If it's about a fraud that just happened, tell me and we'll deal with that first."
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/vc3_r1_vc3-sapna.png",
+      "log": [
+        "[turant] meter peak 0.2410 floor 0.0053 recording 179446",
+        "[turant] in-page Whisper heard: Good afternoon, I am calling to ask a few questions.",
+        "[turant-call] request 41nxjmey",
+        "[turant-call] first word ms 1235",
+        "[turant-call] no answer in 12000 ms - sending again",
+        "[turant-call] request 1wxgcfqm"
+      ]
+    },
+    {
+      "id": "vc3-pallavi",
+      "set": "voicecheck3",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Hi, can you tell me what this service does?",
+          "heard": "Hi, can you tell me what this service does?",
+          "asrMs": 3693,
+          "firstWordMs": 1242,
+          "firstAnswerMs": 2970,
+          "acked": true,
+          "totalMs": 3386,
+          "tools": [],
+          "reply": "Hi, I'm Turant. If you've lost money to an online or UPI scam, I help you act fast. I'll tell you to call 1930 and your bank, and I'll write your complaint for you. I can also explain how scams work, and I can answer everyday questions. What would you like to know?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/vc3_r1_vc3-pallavi.png",
+      "log": [
+        "[turant] meter peak 0.2087 floor 0.0035 recording 113551",
+        "[turant] in-page Whisper heard: Hi, can you tell me what this service does?",
+        "[turant-call] request tib8yuqg",
+        "[turant-call] first word ms 1242"
+      ]
+    },
+    {
+      "id": "vc3-valluvar",
+      "set": "voicecheck3",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Hello, I would like some help please.",
+          "heard": "Hello, I would like some help please.",
+          "asrMs": 4191,
+          "firstWordMs": 1248,
+          "firstAnswerMs": 2368,
+          "acked": true,
+          "totalMs": 2759,
+          "tools": [],
+          "reply": "Hello, I'm here to help. Please tell me what happened. Did you lose money, or is something else worrying you? Take your time."
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/vc3_r1_vc3-valluvar.png",
+      "log": [
+        "[turant] meter peak 0.1675 floor 0.0027 recording 111603",
+        "[turant] in-page Whisper heard: Hello, I would like some help please.",
+        "[turant-call] request eeol94am",
+        "[turant-call] first word ms 1248"
+      ]
+    },
+    {
+      "id": "vc3-manohar",
+      "set": "voicecheck3",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "नमस्ते, मुझे कुछ जानकारी चाहिए।",
+          "heard": "Namaste, mujhe kuchh jaankaari chaahie.",
+          "asrMs": 3622,
+          "firstWordMs": 1251,
+          "firstAnswerMs": 3428,
+          "acked": true,
+          "totalMs": 3806,
+          "tools": [],
+          "reply": "नमस्ते! जी बताइए, मैं आपकी क्या मदद कर सकता हूँ? फ्रॉड से जुड़ी कोई बात हो या कोई और सवाल, आप आराम से पूछिए।"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "replied": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/vc3_r1_vc3-manohar.png",
+      "log": [
+        "[turant] meter peak 0.1651 floor 0.0036 recording 128089",
+        "[turant] in-page Whisper heard: Namaste, mujhe kuchh jaankaari chaahie.",
+        "[turant-call] request 69mjyj2j",
+        "[turant-call] first word ms 1251"
+      ]
+    }
+  ]
+}
