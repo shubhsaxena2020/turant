@@ -45,7 +45,16 @@ The demo is **Call Turant**: a voice call in the browser (`?mode=call`), done li
 
 The model is Claude Sonnet 5.5. The voice runs in the phone's browser and the agent server streams its answer, so Turant starts speaking the first sentence while the rest is still being written.
 
-### Slide 5: Measured, not claimed
+### Slide 5: Honest by design
+
+- **Ask, don't guess.** If it hears "SSI bank", it doesn't pick a bank. It asks "Did you say ICICI or SBI?" A wrong helpline number is worse than no number.
+- **Honest degrade.** If live search fails, it says "I couldn't check online just now", then uses saved official notes. It never pretends.
+- **Never the secrets.** It never asks for an OTP, PIN or password, and it can't move money. 33/33 red-team cases passed on the agent (30 Nov).
+- **The person stays in control.** You can interrupt any reply. Turant prepares the complaint, and you file it yourself.
+
+*Speaker line:* "In fraud, a confident wrong answer is the scam. Turant is built to say 'I'm not sure' out loud."
+
+### Slide 6: Measured, not claimed
 
 All of these are spoken test calls (synthetic Indian voices, real audio through the real app). Each call is scored **correct**, **honest-degrade** (it said it couldn't check and gave a safe answer) or **wrong**.
 
@@ -59,15 +68,6 @@ All of these are spoken test calls (synthetic Indian voices, real audio through 
 - **Tests:** 278/278 app tests and 47/47 agent-server tests pass.
 
 *Speaker line:* "We show the held-out set that went badly, because that is the one that taught us something."
-
-### Slide 6: Honest by design
-
-- **Ask, don't guess.** If it hears "SSI bank", it doesn't pick a bank. It asks "Did you say ICICI or SBI?" A wrong helpline number is worse than no number.
-- **Honest degrade.** If live search fails, it says "I couldn't check online just now", then uses saved official notes. It never pretends.
-- **Never the secrets.** It never asks for an OTP, PIN or password, and it can't move money. 33/33 red-team cases passed on the agent (30 Nov).
-- **The person stays in control.** You can interrupt any reply. Turant prepares the complaint, and you file it yourself.
-
-*Speaker line:* "In fraud, a confident wrong answer is the scam. Turant is built to say 'I'm not sure' out loud."
 
 ### Slide 7: Limits, then next
 
@@ -105,10 +105,10 @@ Follow the run-sheet, call 1: intro, the story, the 1930 script, the SBI helplin
 - After the helpline: "That number is from SBI's own site. It even says when it was checked."
 - After the OTP turn: "It never asks for an OTP, whatever you say."
 
-**2:00 – 2:25 · Honest by design (slide 6)**
+**2:00 – 2:25 · Honest by design (slide 5)**
 "Two things we built on purpose. First, if Turant isn't sure, it asks. When it hears 'SSI bank', it asks 'ICICI or SBI?', because a wrong helpline number is how scams work. Second, when it can't check online, it says so."
 
-**2:25 – 2:45 · Numbers (slide 5)**
+**2:25 – 2:45 · Numbers (slide 6)**
 "We test with spoken calls and keep held-out sets. One held-out set went badly, three wrong out of seven. We fixed the causes, and on a new set it scored seven correct, one honest 'couldn't check', zero wrong. You hear Turant about three and a half seconds after you stop talking."
 
 **2:45 – 3:00 · Limits and ask (slide 7)**
@@ -118,7 +118,7 @@ Follow the run-sheet, call 1: intro, the story, the 1930 script, the SBI helplin
 
 ## Script: 90 seconds (about 210 words)
 
-Use this if the slot is short or the demo is cut. Without a live demo, show slides 1, 2, 6 and 5.
+Use this if the slot is short or the demo is cut. Without a live demo, show slides 1, 2, 5 and 6.
 
 **0:00 – 0:15**
 "Last year Indians lost twenty-two thousand crore rupees to cyber fraud. Money can be frozen if you report it within about an hour. But a frightened person spends that hour searching, in English, for a number they can trust."
