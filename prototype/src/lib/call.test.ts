@@ -179,6 +179,22 @@ describe('streamCall', () => {
     await expect(streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, () => undefined, undefined, 10_000, 5_000, 60)).rejects.toBe('offline');
     vi.unstubAllGlobals();
   });
+  it('a quick failure before any answer (the function could not reach the brain) is tried once more', async () => {
+    let n = 0;
+    vi.stubGlobal('fetch', async () => (++n === 1 ? new Response('{"offline":true}', { status: 503 }) : new Response('{"t":"say","text":"Hi."}\n{"t":"done","reply":"Hi."}\n', { status: 200 })));
+    const ev: string[] = [];
+    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e.t));
+    expect(n).toBe(2);
+    expect(ev).toEqual(['say', 'done']);
+    vi.unstubAllGlobals();
+  });
+  it('two failures in a row give up (offline)', async () => {
+    let n = 0;
+    vi.stubGlobal('fetch', async () => (n++, new Response('{"offline":true}', { status: 503 })));
+    await expect(streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, () => undefined)).rejects.toBe('offline');
+    expect(n).toBe(2);
+    vi.unstubAllGlobals();
+  });
   it('a busy brain is not retried', async () => {
     let n = 0;
     vi.stubGlobal('fetch', async () => (n++, new Response('{}', { status: 429 })));

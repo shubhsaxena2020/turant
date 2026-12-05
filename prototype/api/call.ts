@@ -50,11 +50,15 @@ export async function POST(req: Request): Promise<Response> {
       signal: AbortSignal.timeout(75_000),
     });
     const tHeaders = Date.now();
-    if (r.status >= 500 || !r.body) return json(503, { offline: true });
+    if (r.status >= 500 || !r.body) {
+      console.log('call', rid || '-', 'brain status', r.status);
+      return json(503, { offline: true });
+    }
     if (!r.ok) return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
     console.log('call', rid || '-', 'fetch', tFetch - tIn, 'headers', tHeaders - tFetch);
     return new Response(withTrace(r.body, { t: 'trace', at: 'fn', rid, in: tIn, fetch: tFetch, headers: tHeaders }), { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' } });
-  } catch {
+  } catch (e) {
+    console.log('call', rid || '-', 'brain unreachable', Date.now() - tIn, String((e as Error)?.cause ?? e).slice(0, 120));
     return json(503, { offline: true });
   }
 }

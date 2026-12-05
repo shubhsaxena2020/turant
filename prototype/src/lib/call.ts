@@ -60,7 +60,8 @@ export const TAIL_MS = 8_000;
 
 /**
  * One call turn, streamed. Calls onEvent for each event as it arrives; rejects with a CallError.
- * If there are no response headers within HEADERS_MS, or no event within FIRST_EVENT_MS, the request is sent once more
+ * If the request fails before any event, or there are no response headers within HEADERS_MS, or no event within
+ * FIRST_EVENT_MS, it is sent once more
  * (seen on 5 Dec: about 1 request in 8 sent ~3 s after a finished turn reused a dead connection and never left the browser).
  * Both attempts carry the same turn id, so the brain runs the turn (and its actions) once even if both reach it.
  */
@@ -75,8 +76,10 @@ export async function streamCall(messages: { role: 'user' | 'assistant'; content
     try {
       return await streamOnce(messages, lang, fields, turn, (e) => ((got = true), onEvent(e)), signal ? AbortSignal.any([signal, stall.signal]) : stall.signal, () => (headers = true), tailMs);
     } catch (e) {
-      if (signal?.aborted || got || !stall.signal.aborted || attempt >= 1) throw e === 'busy' || e === 'bad' ? e : ('offline' as CallError);
-      console.info('[turant-call]', headers ? `no answer in ${firstEventMs} ms` : `no headers in ${headersMs} ms`, '- sending again');
+      // stuck (no headers / no event) or failed (the function could not reach the brain) before anything arrived: one more
+      // try is safe, the brain runs a turn id once
+      if (signal?.aborted || got || attempt >= 1 || e === 'busy' || e === 'bad') throw e === 'busy' || e === 'bad' ? e : ('offline' as CallError);
+      console.info('[turant-call]', !stall.signal.aborted ? 'failed' : headers ? `no answer in ${firstEventMs} ms` : `no headers in ${headersMs} ms`, '- sending again');
     } finally {
       clearTimeout(timer);
       clearTimeout(headersTimer);
