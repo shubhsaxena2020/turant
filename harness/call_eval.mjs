@@ -33,6 +33,9 @@ const set = flag('--set', 'dev');
 const only = flag('--only', '')?.split(',').filter(Boolean) ?? [];
 const name = flag('--name', `${set}_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')}`);
 const headed = argv.includes('--headed');
+// Clips are trimmed of edge-tts's own silence (about 0.2 s before and 0.85 to 1.0 s after the words), so a case's
+// pauseMs is the true pause and the clip ends when the words end. --untrimmed replays runs before 5 Dec evening.
+const untrimmed = argv.includes('--untrimmed');
 
 const spec = JSON.parse(readFileSync(join(here, 'call_cases.json'), 'utf8'));
 const cases = spec.cases.filter((c) => (set === 'all' || c.set === set) && (!only.length || only.includes(c.id)));
@@ -43,6 +46,7 @@ mkdirSync(join(here, 'reports', 'call_shots'), { recursive: true });
 /**
  * edge-tts audio for one turn (cached): a list of clips, one per part. A turn written "First sentence. | Second?"
  * is spoken as two clips with a pause of c.pauseMs (default 1500 ms) between them, like a person stopping to think.
+ * Each clip is trimmed to its words (see untrimmed), so that pause is the true silence between them.
  */
 function clip(c, i) {
   const voice = c.voice ?? spec.voices[c.set][c.lang];
@@ -54,7 +58,14 @@ function clip(c, i) {
       const r = spawnSync('python', ['-c', py, text, voice, file], { encoding: 'utf8' });
       if (r.status !== 0) throw new Error('edge-tts failed: ' + r.stderr);
     }
-    return readFileSync(file).toString('base64');
+    if (untrimmed) return readFileSync(file).toString('base64');
+    const cut = file.replace(/\.mp3$/, '.trim.wav');
+    if (!existsSync(cut)) {
+      const strip = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03';
+      const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-af', `${strip},areverse,${strip},areverse`, '-ac', '1', cut], { encoding: 'utf8' });
+      if (r.status !== 0) throw new Error('ffmpeg trim failed: ' + r.stderr);
+    }
+    return readFileSync(cut).toString('base64');
   });
   return { clips, gapMs: c.pauseMs ?? 1500 };
 }
@@ -78,6 +89,14 @@ const FAKE_MIC = () => {
   noise.loop = true;
   noise.connect(dest);
   noise.start();
+  window.__turantListen = []; // end-of-turn timing marks from the app (useListen), for the latency profile
+  // main-thread tasks over 200 ms (in-page Whisper, model loads): time the page could not run its timers or meter
+  window.__longTasks = [];
+  try {
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => e.duration > 200 && window.__longTasks.push({ t: e.startTime, d: e.duration }))).observe({ type: 'longtask', buffered: true });
+  } catch {
+    /* no longtask support */
+  }
   window.__fakeMic = {
     /** Plays the clips one after another with gapMs of room noise between; resolves when the last one ends. */
     async play({ clips, gapMs }) {
@@ -149,7 +168,10 @@ async function runCase(c) {
   await page.click('[data-testid="call-mic"]');
   const result = { id: c.id, set: c.set, lang: c.lang, turns: [], pass: {}, ok: false };
   try {
-    const record = (t, i, clipEnd) => ({ said: c.turns[i].replace(/\s*\|\s*/g, ' '), heard: t.said, asrMs: Math.round(t.at - clipEnd), firstWordMs: t.firstWordMs, firstAnswerMs: t.firstAnswerMs, acked: t.acked, totalMs: t.totalMs, tools: t.usedTools, reply: t.reply });
+    // marks: the app's end-of-turn steps and long main-thread tasks; at = ms after the clip (the speech) ended, ms = the
+    // quiet time so far (read-start, turn-end) or the task length (long-task). answerAudioMs: the answer's own first audio
+    const record = (t, i, clipEnd, marks = []) => ({ said: c.turns[i].replace(/\s*\|\s*/g, ' '), heard: t.said, asrMs: Math.round(t.at - clipEnd), firstWordMs: t.firstWordMs, answerAudioMs: t.answerAudioMs ?? null, firstAnswerMs: t.firstAnswerMs, acked: t.acked, totalMs: t.totalMs, tools: t.usedTools, reply: t.reply, marks: marks.map((m) => ({ ev: m.ev, at: Math.round(m.t - clipEnd), ...(m.ms != null ? { ms: Math.round(m.ms) } : {}) })) });
+    const takeMarks = () => page.evaluate(() => [...(window.__turantListen ?? []).splice(0), ...(window.__longTasks ?? []).splice(0).map((x) => ({ ev: 'long-task', t: x.t, ms: x.d }))]);
     for (let i = 0; i < c.turns.length; i++) {
       const b64 = clip(c, i);
       const bargeNext = c.bargeIn && i === c.turns.length - 2;
@@ -172,7 +194,7 @@ async function runCase(c) {
       // the turn is done when its reply has finished streaming and Turant has finished speaking (listening again)
       await page.waitForFunction((n) => (window.__turantCall?.turns.length ?? 0) > n && window.__turantCall.turns[n].totalMs != null, before, { timeout: 120000 });
       await listening(page).catch(() => undefined);
-      result.turns.push(record((await turnsOf(page))[before], i, clipEnd));
+      result.turns.push(record((await turnsOf(page))[before], i, clipEnd, await takeMarks()));
     }
   } catch (e) {
     result.error = String(e.message ?? e).slice(0, 200);

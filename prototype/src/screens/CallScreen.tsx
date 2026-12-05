@@ -33,7 +33,7 @@ interface Line {
 /** Timings the end-to-end test reads: ms from the end of your turn to Turant's first spoken word. */
 declare global {
   interface Window {
-    __turantCall?: { turns: { said: string; at: number; firstWordMs: number | null; firstAnswerMs: number | null; acked: boolean; tools: string[]; usedTools: string[]; totalMs: number | null; reply: string }[] };
+    __turantCall?: { turns: { said: string; at: number; firstWordMs: number | null; answerAudioMs?: number | null; firstAnswerMs: number | null; acked: boolean; tools: string[]; usedTools: string[]; totalMs: number | null; reply: string }[] };
   }
 }
 
@@ -132,12 +132,13 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     setStatus('thinking');
     interrupted.current = false;
     const t0 = performance.now();
-    const metric = { said, at: t0, firstWordMs: null as number | null, firstAnswerMs: null as number | null, acked: false, tools: [] as string[], usedTools: [] as string[], totalMs: null as number | null, reply: '' };
+    const metric = { said, at: t0, firstWordMs: null as number | null, answerAudioMs: null as number | null, firstAnswerMs: null as number | null, acked: false, tools: [] as string[], usedTools: [] as string[], totalMs: null as number | null, reply: '' };
     window.__turantCall?.turns.push(metric);
     const v = voice.current!;
     // time to the first audible word: the audio element (or device voice) actually starting, not the text arriving
     const onVoiceStart = () => {
-      window.removeEventListener('turant-voice-start', onVoiceStart);
+      // profiling: the first sentence of the answer itself starting to play (after the "Okay." if one was said)
+      if (saidAnything && metric.answerAudioMs == null) metric.answerAudioMs = Math.round(performance.now() - t0);
       if (metric.firstWordMs === null) {
         metric.firstWordMs = Math.round(performance.now() - t0);
         console.info('[turant-call] first word ms', metric.firstWordMs);

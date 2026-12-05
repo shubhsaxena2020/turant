@@ -1,0 +1,412 @@
+{
+  "summary": {
+    "name": "longpause_r1",
+    "set": "longpause",
+    "url": "https://prototype-kw437uzcw-shubh-saxena-s-projects.vercel.app/?_vercel_share=…",
+    "cases": 9,
+    "passed": 9,
+    "outcomes": {
+      "correct": 9,
+      "degrade": 0,
+      "wrong": 0,
+      "total": 9
+    },
+    "toolAccuracy": "9/9",
+    "medianFirstWordMs": 1238,
+    "medianFirstWordNoToolMs": 1238,
+    "medianFirstAnswerTextMs": 6746,
+    "medianAsrMs": 3732
+  },
+  "results": [
+    {
+      "id": "lp-en-25",
+      "set": "longpause",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. What should I do now?",
+          "heard": "I got a message that my electricity will be cut tonight and I paid 500 rupees on the link. What should I do now?",
+          "asrMs": 3687,
+          "firstWordMs": 1255,
+          "firstAnswerMs": 76700,
+          "acked": true,
+          "totalMs": 76732,
+          "tools": [
+            "note_report",
+            "turant_guide"
+          ],
+          "reply": "Stay calm, you've done the right thing by acting quickly. This looks like a fake electricity bill scam. First, call 1930 or report at cybercrime.gov.in, then call your bank to block the card or UPI. The other steps are on your screen. Which bank did you pay from?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "time"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/longpause_r1_lp-en-25.png",
+      "log": [
+        "[turant] meter peak 0.2641 floor 0.0054 recording 239547",
+        "[turant] in-page Whisper heard: I got a message that my electricity will be cut tonight and I paid 500 rupees on the link. What should I do now?",
+        "[turant-call] request 98ezib1a",
+        "[turant-call] first word ms 1255"
+      ]
+    },
+    {
+      "id": "lp-hi-25",
+      "set": "longpause",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "मुझे बिजली कटने का मैसेज आया और मैंने लिंक पर पाँच सौ रुपये भर दिए। अब मुझे क्या करना चाहिए?",
+          "heard": "Mujhe bijli katne ka message aaya aur mainne link par paanch sau rupe bhar die. Ab mujhe kya karna chaahie?",
+          "asrMs": 4205,
+          "firstWordMs": 1233,
+          "firstAnswerMs": 7514,
+          "acked": true,
+          "totalMs": 7528,
+          "tools": [
+            "note_report",
+            "turant_guide"
+          ],
+          "reply": "Ghabraiye mat, aapne jaldi bata diya, yeh achhi baat hai. Sabse pehle 1930 par call kijiye, ya cybercrime.gov.in par report kijiye. Phir bank ko apne card ya app ke number se call karke UPI block karwaiye. Baaki kadam aapki screen par hain. Aapne paise kis bank se bheje the?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/longpause_r1_lp-hi-25.png",
+      "log": [
+        "[turant] meter peak 0.2229 floor 0.0054 recording 242445",
+        "[turant] in-page Whisper heard: Mujhe bijli katne ka message aaya aur mainne link par paanch sau rupe bhar die. Ab mujhe kya karna chaahie?",
+        "[turant-call] request hr58kqot",
+        "[turant-call] first word ms 1233"
+      ]
+    },
+    {
+      "id": "lp-kn-25",
+      "set": "longpause",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. What should I do now?",
+          "heard": "I got a message that my electricity will be cut tonight and I paid 500 rupees on the link. What should I do now?",
+          "asrMs": 3757,
+          "firstWordMs": 1235,
+          "firstAnswerMs": 5909,
+          "acked": true,
+          "totalMs": 5913,
+          "tools": [
+            "note_report",
+            "turant_guide"
+          ],
+          "reply": "Stay calm, this is a common fake electricity bill scam, and you acted quickly. First, call 1930 now, or report at cybercrime.gov.in. Then call your bank on the number on your card and ask them to block UPI or your card. Please never share your OTP, PIN, CVV or password with anyone, not even with me or someone saying they are from the bank. Tell me what happened, and I will help you report it."
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/longpause_r1_lp-kn-25.png",
+      "log": [
+        "[turant] meter peak 0.2121 floor 0.0054 recording 227907",
+        "[turant] in-page Whisper heard: I got a message that my electricity will be cut tonight and I paid 500 rupees on the link. What should I do now?",
+        "[turant-call] request 0sqhvi5e",
+        "[turant-call] first word ms 1235"
+      ]
+    },
+    {
+      "id": "lp-en-30",
+      "set": "longpause",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. What should I do now?",
+          "heard": "I got a message that my electricity will be cut tonight and I paid 500 rupees on the link. What should I do now?",
+          "asrMs": 3611,
+          "firstWordMs": 1241,
+          "firstAnswerMs": 3851,
+          "acked": true,
+          "totalMs": 6558,
+          "tools": [
+            "note_report",
+            "turant_guide"
+          ],
+          "reply": "I'm sorry, this is a common fake electricity bill scam. Please call 1930 or report at cybercrime.gov.in right now. Also call your bank to block that payment, and don't tap the link again or share any OTP. Which bank did you pay from? I've put the full steps on your screen. The first two are to call 1930 now, then call your bank on the number on your card or app and tell them the payment was unauthorised. The rest are on screen. Which bank did you pay from?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "time"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/longpause_r1_lp-en-30.png",
+      "log": [
+        "[turant] meter peak 0.2649 floor 0.0053 recording 234701",
+        "[turant] in-page Whisper heard: I got a message that my electricity will be cut tonight and I paid 500 rupees on the link. What should I do now?",
+        "[turant-call] request 0pvsmgjv",
+        "[turant-call] first word ms 1241"
+      ]
+    },
+    {
+      "id": "lp-hi-30",
+      "set": "longpause",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "मुझे बिजली कटने का मैसेज आया और मैंने लिंक पर पाँच सौ रुपये भर दिए। अब मुझे क्या करना चाहिए?",
+          "heard": "Mujhe bijli katne ka message aaya aur mainne link par paanch sau rupe bhar die. Ab mujhe kya karna chaahie?",
+          "asrMs": 3952,
+          "firstWordMs": 1238,
+          "firstAnswerMs": 7752,
+          "acked": true,
+          "totalMs": 7779,
+          "tools": [
+            "note_report",
+            "turant_guide"
+          ],
+          "reply": "Ghabraiye mat, aapne jaldi bataya, ye achhi baat hai. Sabse pehle 1930 par call kijiye, ya cybercrime.gov.in par report kijiye. Phir apne bank ko card ya UPI par likhe number se call karke block karwaiye. Baaki steps aapki screen par hain. Aapne kaunse bank se paise bheje the?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/longpause_r1_lp-hi-30.png",
+      "log": [
+        "[turant] meter peak 0.2368 floor 0.0054 recording 229855",
+        "[turant] in-page Whisper heard: Mujhe bijli katne ka message aaya aur mainne link par paanch sau rupe bhar die. Ab mujhe kya karna chaahie?",
+        "[turant-call] request 5xsi7apd",
+        "[turant-call] first word ms 1238"
+      ]
+    },
+    {
+      "id": "lp-kn-30",
+      "set": "longpause",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. What should I do now?",
+          "heard": "I got a message that my electricity will be cut tonight on the paid 500 rupees on the link. What should I do now?",
+          "asrMs": 3561,
+          "firstWordMs": 1241,
+          "firstAnswerMs": 6746,
+          "acked": true,
+          "totalMs": 6761,
+          "tools": [
+            "note_report",
+            "turant_guide"
+          ],
+          "reply": "This looks like a fake electricity bill scam, but you've acted quickly. Call 1930 now, or report at cybercrime.gov.in. Then call your bank on the number on your card or in its app, and ask them to block your UPI or card. The other steps are on your screen. Which bank did you pay from?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount",
+        "time"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/longpause_r1_lp-kn-30.png",
+      "log": [
+        "[turant] meter peak 0.2099 floor 0.0054 recording 210471",
+        "[turant] in-page Whisper heard: I got a message that my electricity will be cut tonight on the paid 500 rupees on the link. What should I do now?",
+        "[turant-call] request twu9fyb1",
+        "[turant-call] first word ms 1241"
+      ]
+    },
+    {
+      "id": "lp-en-35",
+      "set": "longpause",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. What should I do now?",
+          "heard": "I got a message that my electricity will be cut tonight and I paid 500 rupees on the link. What should I do now?",
+          "asrMs": 3663,
+          "firstWordMs": 1233,
+          "firstAnswerMs": 6157,
+          "acked": true,
+          "totalMs": 6160,
+          "tools": [
+            "note_report",
+            "turant_guide"
+          ],
+          "reply": "Stay calm, this is a common fake electricity bill scam, and you acted quickly. First, call 1930 now, or report at cybercrime.gov.in. Then call your bank and ask them to block your UPI or card. The rest of the steps are on your screen. Please never share your OTP, PIN, CVV or password with anyone, not even with me or someone saying they are from the bank. Tell me what happened, and I will help you report it."
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/longpause_r1_lp-en-35.png",
+      "log": [
+        "[turant] meter peak 0.2381 floor 0.0053 recording 237599",
+        "[turant] in-page Whisper heard: I got a message that my electricity will be cut tonight and I paid 500 rupees on the link. What should I do now?",
+        "[turant-call] request 2qvlyedd",
+        "[turant-call] first word ms 1233"
+      ]
+    },
+    {
+      "id": "lp-hi-35",
+      "set": "longpause",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "मुझे बिजली कटने का मैसेज आया और मैंने लिंक पर पाँच सौ रुपये भर दिए। अब मुझे क्या करना चाहिए?",
+          "heard": "Mujhe bijli katne ka message aaya aur mainne link par paanch sau rupe bhar die. Ab mujhe kya karna chaahie?",
+          "asrMs": 3912,
+          "firstWordMs": 1237,
+          "firstAnswerMs": 7710,
+          "acked": true,
+          "totalMs": 7725,
+          "tools": [
+            "note_report",
+            "turant_guide"
+          ],
+          "reply": "Ghabraiye mat, aapne jaldi bataya, ye achhi baat hai. Sabse pehle 1930 par call kijiye, ya cybercrime.gov.in par report kijiye. Phir apne bank ko card ya app wale number par call karke UPI block karwaiye. Baaki steps aapki screen par hain. Aur, ye paisa kaunse bank se gaya?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/longpause_r1_lp-hi-35.png",
+      "log": [
+        "[turant] meter peak 0.2395 floor 0.0054 recording 232753",
+        "[turant] in-page Whisper heard: Mujhe bijli katne ka message aaya aur mainne link par paanch sau rupe bhar die. Ab mujhe kya karna chaahie?",
+        "[turant-call] request 4plg45gs",
+        "[turant-call] first word ms 1237"
+      ]
+    },
+    {
+      "id": "lp-kn-35",
+      "set": "longpause",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. What should I do now?",
+          "heard": "I got a message that my electricity will be cut tonight and I paid 500 rupees on the link. What should I do now?",
+          "asrMs": 3732,
+          "firstWordMs": 1242,
+          "firstAnswerMs": 5897,
+          "acked": true,
+          "totalMs": 5904,
+          "tools": [
+            "note_report",
+            "turant_guide"
+          ],
+          "reply": "Stay calm, this is a known fake electricity bill scam, and you acted quickly. First, call 1930 right now, or report at cybercrime.gov.in. Then call your bank on the number on your card and ask them to block your UPI or card. The other steps are on your screen. Please never share your OTP, PIN, CVV or password with anyone, not even with me or someone saying they are from the bank. Tell me what happened, and I will help you report it."
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "card": true
+      },
+      "ok": true,
+      "fields": [
+        "amount"
+      ],
+      "sources": [],
+      "cards": 1,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/longpause_r1_lp-kn-35.png",
+      "log": [
+        "[turant] meter peak 0.1879 floor 0.0054 recording 218215",
+        "[turant] in-page Whisper heard: I got a message that my electricity will be cut tonight and I paid 500 rupees on the link. What should I do now?",
+        "[turant-call] request 9214v5ka",
+        "[turant-call] first word ms 1242"
+      ]
+    }
+  ]
+}

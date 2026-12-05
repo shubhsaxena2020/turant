@@ -1,5 +1,5 @@
 {
-  "_doc": "Voice-call eval (harness/call_eval.mjs). Each case is one call: turns are spoken by an edge-tts voice through the page's microphone. expect.tools: the tools the agent should use on the LAST turn (any of them counts; [] = no lookup tool). expect.reply: a regex the last reply must match. expect.fields: report fields that must be filled. expect.card: a script/steps/message must be shown. bargeIn: the last turn is spoken over Turant 1.5 s into its previous reply. 'heldout' cases are never used for tuning. expect.mustContain: for lookup questions, the fact the answer must contain (outcome correct); an honest 'I couldn't check' is scored honest-degrade, see call_score.mjs. A turn written 'First sentence. | Second?' is spoken as two clips with pauseMs (default 1500) between them; the 'two-' cases test that a pause between sentences does not end the turn. 'heldout2' (5 Dec): written before the final build and run once on it; new voices (Kannada and Telugu voices reading English, a Marathi voice reading Hindi), mostly two-sentence turns. 'voicecheck': unrelated sentences, only to confirm those voices are understood. 'heldout3' (5 Dec, round 2): written and frozen before this round's code changes, run once on its final build; Kannada and Tamil voices reading English, a Marathi voice reading Devanagari Hindi. expect.clarify: the reply must ask which bank and give no helpline number (correct only then). expect.clarifyOk: on a helpline question, asking which bank (a question, no number) is honest-degrade; another bank's number is wrong.",
+  "_doc": "Voice-call eval (harness/call_eval.mjs). Each case is one call: turns are spoken by an edge-tts voice through the page's microphone. expect.tools: the tools the agent should use on the LAST turn (any of them counts; [] = no lookup tool). expect.reply: a regex the last reply must match. expect.fields: report fields that must be filled. expect.card: a script/steps/message must be shown. bargeIn: the last turn is spoken over Turant 1.5 s into its previous reply. 'heldout' cases are never used for tuning. expect.mustContain: for lookup questions, the fact the answer must contain (outcome correct); an honest 'I couldn't check' is scored honest-degrade, see call_score.mjs. A turn written 'First sentence. | Second?' is spoken as two clips with pauseMs (default 1500) between them; the 'two-' cases test that a pause between sentences does not end the turn. 'heldout2' (5 Dec): written before the final build and run once on it; new voices (Kannada and Telugu voices reading English, a Marathi voice reading Hindi), mostly two-sentence turns. 'voicecheck': unrelated sentences, only to confirm those voices are understood. 'heldout3' (5 Dec, round 2): written and frozen before this round's code changes, run once on its final build; Kannada and Tamil voices reading English, a Marathi voice reading Devanagari Hindi. expect.clarify: the reply must ask which bank and give no helpline number (correct only then). expect.clarifyOk: on a helpline question, asking which bank (a question, no number) is honest-degrade; another bank's number is wrong. 'longpause' (5 Dec evening): a long true pause (2.5, 3.0, 3.5 s) after a statement, before the question; English, Hindi and a Kannada voice reading English. Reported on its own line, never folded into the dev score: it measures a known limit (the turn ends after at most 2.2 s of silence), not a regression. From 5 Dec evening every clip is trimmed to its words, so pauseMs is the true pause (call_eval.mjs --untrimmed replays the earlier runs, where each pause was about 1.2 s longer than written).",
   "voices": {
     "dev": {
       "en-IN": "en-IN-PrabhatNeural",
@@ -24,6 +24,10 @@
     "voicecheck3": {
       "en-IN": "kn-IN-SapnaNeural",
       "hi-IN": "mr-IN-ManoharNeural"
+    },
+    "longpause": {
+      "en-IN": "en-IN-NeerjaNeural",
+      "hi-IN": "hi-IN-SwaraNeural"
     }
   },
   "cases": [
@@ -672,6 +676,156 @@
       ],
       "expect": {
         "tools": []
+      }
+    },
+    {
+      "id": "lp-en-25",
+      "set": "longpause",
+      "lang": "en-IN",
+      "pauseMs": 2500,
+      "turns": [
+        "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. | What should I do now?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true
+      }
+    },
+    {
+      "id": "lp-hi-25",
+      "set": "longpause",
+      "lang": "hi-IN",
+      "pauseMs": 2500,
+      "heardWords": [
+        "kya",
+        "karna"
+      ],
+      "turns": [
+        "मुझे बिजली कटने का मैसेज आया और मैंने लिंक पर पाँच सौ रुपये भर दिए। | अब मुझे क्या करना चाहिए?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true
+      }
+    },
+    {
+      "id": "lp-kn-25",
+      "set": "longpause",
+      "lang": "en-IN",
+      "voice": "kn-IN-GaganNeural",
+      "pauseMs": 2500,
+      "turns": [
+        "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. | What should I do now?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true
+      }
+    },
+    {
+      "id": "lp-en-30",
+      "set": "longpause",
+      "lang": "en-IN",
+      "pauseMs": 3000,
+      "turns": [
+        "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. | What should I do now?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true
+      }
+    },
+    {
+      "id": "lp-hi-30",
+      "set": "longpause",
+      "lang": "hi-IN",
+      "pauseMs": 3000,
+      "heardWords": [
+        "kya",
+        "karna"
+      ],
+      "turns": [
+        "मुझे बिजली कटने का मैसेज आया और मैंने लिंक पर पाँच सौ रुपये भर दिए। | अब मुझे क्या करना चाहिए?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true
+      }
+    },
+    {
+      "id": "lp-kn-30",
+      "set": "longpause",
+      "lang": "en-IN",
+      "voice": "kn-IN-GaganNeural",
+      "pauseMs": 3000,
+      "turns": [
+        "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. | What should I do now?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true
+      }
+    },
+    {
+      "id": "lp-en-35",
+      "set": "longpause",
+      "lang": "en-IN",
+      "pauseMs": 3500,
+      "turns": [
+        "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. | What should I do now?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true
+      }
+    },
+    {
+      "id": "lp-hi-35",
+      "set": "longpause",
+      "lang": "hi-IN",
+      "pauseMs": 3500,
+      "heardWords": [
+        "kya",
+        "karna"
+      ],
+      "turns": [
+        "मुझे बिजली कटने का मैसेज आया और मैंने लिंक पर पाँच सौ रुपये भर दिए। | अब मुझे क्या करना चाहिए?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true
+      }
+    },
+    {
+      "id": "lp-kn-35",
+      "set": "longpause",
+      "lang": "en-IN",
+      "voice": "kn-IN-GaganNeural",
+      "pauseMs": 3500,
+      "turns": [
+        "I got a message that my electricity will be cut tonight, and I paid five hundred rupees on the link. | What should I do now?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true
       }
     }
   ]

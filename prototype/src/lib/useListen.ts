@@ -64,6 +64,9 @@ export function earlyReadingEnds(said: string, quietFor: number, settledFor: num
   return settledFor > 250 && (asksSomething(said) || quietFor > Math.min(STATEMENT_PAUSE_MS, PAUSE_CEILING_MS));
 }
 
+/** Profiling only: when the eval harness creates window.__turantListen, the end-of-turn steps are timed into it. */
+const mark = (ev: string, extra?: number) => (globalThis as { __turantListen?: { ev: string; t: number; ms?: number }[] }).__turantListen?.push({ ev, t: performance.now(), ms: extra });
+
 const BARS = 28;
 
 /** `?speech=whisper`: skip the browser's recogniser and use only our recorder + in-page Whisper
@@ -444,12 +447,14 @@ export function useListen() {
           if (earlyRunning) return; // a dropped reading is still running: one model run at a time
           const snap = m.snapshot();
           if (!snap) return wrapUp();
+          mark('read-start', quietFor);
           const p = { seq: voiceSeq, settledAt: 0, said: '', text: Promise.resolve('') };
           p.text = transcribe(snap, req.lang)
             .catch(() => '')
             .then((t) => (p.said = t));
           const run = p.text.finally(() => {
             p.settledAt = Date.now();
+            mark('read-back');
             if (earlyRunning === run) earlyRunning = null;
           });
           earlyRunning = run;
@@ -458,6 +463,7 @@ export function useListen() {
         }
         // nobody spoke since the reading started: it is the whole turn (see earlyReadingEnds)
         if (earlyReadingEnds(pending.said, quietFor, pending.settledAt ? Date.now() - pending.settledAt : 0)) {
+          mark('turn-end', quietFor);
           early = pending.text;
           wrapUp();
         }
