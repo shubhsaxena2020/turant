@@ -29,6 +29,8 @@ no form submit, no YouTube upload, no upload to Shubh's HF account, no spending.
 | 17 | Recogniser lever for Kannada (unseen 53.8%, 19 of 19 analysis-half errors are ASR): vasista22/whisper-kannada-small (Apache-2.0) vs the base model on tuned + unseen clips; adopt only if unseen moves enough to justify ~290 MB vs ~100 MB | **done, rejected**: unseen clean 53.8% = 53.8%, Indian voices 50.0% -> 41.3%, 3x download |
 | 18 | Marathi recogniser: in-page Marathi uses the Hinglish model (unseen 42.5%); try steja/whisper-small-marathi (Apache-2.0, Common Voice 11) on tuned + unseen clips; same adoption bar as item 17 | **done, rejected**: unseen 42.5% -> 16.3%, Indian voices 53.8% -> 28.8% |
 | 6 | README / JOURNAL / deck numbers in sync, every claim with a tuned vs unseen vs blind split | **done** for unseen (re-sync after each round) |
+| 19 | **Post-finale, first app change.** Phone-path end of turn: incomplete-utterance hold. If the live words end on a connector (and / but / so / because / aur / lekin / phir / ki / ke / se / mein) or a number still being said, wait ~3 s instead of 1.8 s (`STATEMENT_PAUSE_MS`, `useListen.ts`); complete statements stay at 1.8 s. Pure function + unit tests, then a preview + phone pass. Alternatives weighed 5 Dec: recogniser restart when Android ends its own session, a flat 2.5 s, opt-in hold-to-talk | open (agreed 5 Dec, nothing before 13 Dec) |
+| 20 | **Post-finale.** Harness for the phone (live-words) path: a fake `SpeechRecognition` injected by Playwright, emitting interim/final results timed to each clip, so end-of-turn on the Chrome-recogniser path (and item 19) can be measured on the laptop. Today the harness only drives in-page Whisper | open |
 
 ## 1. Unseen speakers
 
