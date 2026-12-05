@@ -31,16 +31,38 @@ function sameSite(req: Request): boolean {
   }
 }
 
+/** Experiment (exp/alt-origin): the app's retry may come from another host of this same deployment (its unique URL or
+ *  its branch URL, from Vercel's system env). Returns that origin so the response can carry CORS headers; '' otherwise. */
+function partnerOrigin(req: Request): string {
+  const origin = req.headers.get('origin');
+  if (!origin) return '';
+  try {
+    const host = new URL(origin).host;
+    const own = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].filter(Boolean);
+    return host !== new URL(req.url).host && own.includes(host) ? origin : '';
+  } catch {
+    return '';
+  }
+}
+
 export async function POST(req: Request): Promise<Response> {
   if (!BRAIN || !SECRET) return json(503, { offline: true });
-  if (!sameSite(req)) return json(403, { error: 'forbidden' });
-  if (Number(req.headers.get('content-length') ?? 0) > 64_000) return json(413, { error: 'too large' });
+  const partner = partnerOrigin(req);
+  if (!sameSite(req) && !partner) return json(403, { error: 'forbidden' });
+  const cors: Record<string, string> = partner ? { 'access-control-allow-origin': partner, vary: 'origin' } : {};
+  /** Error replies to a partner-origin retry carry the CORS header too, so the app can read 429 as "busy". */
+  const reply = (status: number, b: unknown) => {
+    const r = json(status, b);
+    for (const [k, v] of Object.entries(cors)) r.headers.set(k, v);
+    return r;
+  };
+  if (Number(req.headers.get('content-length') ?? 0) > 64_000) return reply(413, { error: 'too large' });
   const ip = clientIp(req);
-  if (tooMany(ip)) return json(429, { error: 'slow down' });
+  if (tooMany(ip)) return reply(429, { error: 'slow down' });
   const tIn = Date.now();
-  const rid = (req.headers.get('x-turant-rid') ?? '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
+  const rid = (req.headers.get('x-turant-rid') ?? new URL(req.url).searchParams.get('rid') ?? '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
   const body = await req.text();
-  if (body.length > 64_000) return json(413, { error: 'too large' });
+  if (body.length > 64_000) return reply(413, { error: 'too large' });
   try {
     const tFetch = Date.now();
     const r = await fetch(BRAIN + '/call', {
@@ -52,14 +74,14 @@ export async function POST(req: Request): Promise<Response> {
     const tHeaders = Date.now();
     if (r.status >= 500 || !r.body) {
       console.log('call', rid || '-', 'brain status', r.status);
-      return json(503, { offline: true });
+      return reply(503, { offline: true });
     }
-    if (!r.ok) return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-    console.log('call', rid || '-', 'fetch', tFetch - tIn, 'headers', tHeaders - tFetch);
-    return new Response(withTrace(r.body, { t: 'trace', at: 'fn', rid, in: tIn, fetch: tFetch, headers: tHeaders }), { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' } });
+    if (!r.ok) return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors } });
+    console.log('call', rid || '-', partner ? 'via partner' : '', 'fetch', tFetch - tIn, 'headers', tHeaders - tFetch);
+    return new Response(withTrace(r.body, { t: 'trace', at: 'fn', rid, in: tIn, fetch: tFetch, headers: tHeaders }), { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no', ...cors } });
   } catch (e) {
     console.log('call', rid || '-', 'brain unreachable', Date.now() - tIn, String((e as Error)?.cause ?? e).slice(0, 120));
-    return json(503, { offline: true });
+    return reply(503, { offline: true });
   }
 }
 

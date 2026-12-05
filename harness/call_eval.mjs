@@ -149,6 +149,19 @@ const ctx = await chromium.launchPersistentContext(profile, {
 });
 await ctx.addInitScript(FAKE_MIC);
 
+// exp/alt-origin: --alt <host> makes the app send its 12 s retry to that host (?alt=). A preview's other host has no
+// share cookie, so its requests carry Vercel's automation-bypass header (env VERCEL_AUTOMATION_BYPASS_SECRET, never
+// logged or written to a report). --force-stall holds every first request to the page's own /api/call unanswered (a
+// dead connection), so the retry path runs on every turn.
+const altHost = flag('--alt', '');
+const forceStall = argv.includes('--force-stall');
+if (altHost) {
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? '';
+  if (!bypass) throw new Error('--alt needs VERCEL_AUTOMATION_BYPASS_SECRET in the environment');
+  await ctx.route(`https://${altHost}/api/call**`, (r) => r.continue({ headers: { ...r.request().headers(), 'x-vercel-protection-bypass': bypass } }));
+}
+if (forceStall) await ctx.route(`${new URL(base).origin}/api/call`, () => undefined);
+
 const listening = (page) => page.waitForSelector('[data-testid="call-mic"][data-state="listening"]', { timeout: 60000 });
 const turnsOf = (page) => page.evaluate(() => window.__turantCall?.turns ?? []);
 
@@ -162,7 +175,7 @@ async function runCase(c) {
     localStorage.setItem('turant.lang', lang);
   }, c.lang);
   const u = new URL(base);
-  u.search = '?mode=call&speech=whisper';
+  u.search = '?mode=call&speech=whisper' + (altHost ? `&alt=${altHost}` : '');
   await page.goto(u.href, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-testid="call"]', { timeout: 30000 });
   await page.click('[data-testid="call-mic"]');
@@ -215,6 +228,8 @@ async function runCase(c) {
   result.shot = `call_shots/${name}_${c.id}.png`;
   await page.screenshot({ path: join(here, 'reports', result.shot), fullPage: true });
   result.log = logs.filter((l) => l.includes('[turant')).slice(-12);
+  result.retries = logs.filter((l) => l.includes('sending again')).length;
+  result.altRequests = logs.filter((l) => /request \w+ via https/.test(l)).length;
   await page.close();
   return result;
 }
@@ -226,6 +241,7 @@ for (const c of cases) {
   const l = r.turns.at(-1);
   console.log(`${r.outcome.toUpperCase().padEnd(7)} ${c.id.padEnd(12)} asr ${l?.asrMs ?? '-'}ms  first word ${l?.firstWordMs ?? '-'}ms${l?.acked ? ' (ack)' : ''}  answer text ${l?.firstAnswerMs ?? '-'}ms  tools ${JSON.stringify(l?.tools ?? [])}  ${Object.entries(r.pass).filter(([, v]) => !v).map(([k]) => '!' + k).join(' ')} ${r.error ?? ''}`);
   if (l) console.log(`     heard: ${l.heard}\n     reply: ${(l.reply ?? '').slice(0, 160)}`);
+  if (r.retries) console.log(`     retries ${r.retries} (to the other origin: ${r.altRequests}); per turn: ${r.turns.map((t) => t.firstAnswerMs).join(', ')} ms to first answer text`);
 }
 await ctx.close();
 

@@ -30,6 +30,19 @@ describe('/api/call', () => {
     expect((await api.POST(post('https://evil.example'))).status).toBe(403);
   });
 
+  it("alt-origin retry: only this deployment's own other host is accepted, with a CORS header", async () => {
+    vi.stubGlobal('fetch', async () => new Response('{"t":"done","reply":""}\n', { status: 200 }));
+    const env ={ TURANT_BRAIN_URL: 'https://brain.example', TURANT_BRAIN_SECRET: 's'.repeat(32), VERCEL_URL: 'proto-abc.vercel.app', VERCEL_BRANCH_URL: 'proto-git-x.vercel.app' };
+    const api = await load(env);
+    const ok = await api.POST(post('https://proto-git-x.vercel.app'));
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get('access-control-allow-origin')).toBe('https://proto-git-x.vercel.app');
+    const same = await api.POST(post('https://turant.example'));
+    expect(same.status).toBe(200);
+    expect(same.headers.get('access-control-allow-origin')).toBeNull();
+    expect((await api.POST(post('https://someone-else.vercel.app'))).status).toBe(403);
+  });
+
   it('brain unreachable: offline, quickly', async () => {
     const api = await load({ TURANT_BRAIN_URL: 'http://127.0.0.1:9', TURANT_BRAIN_SECRET: 'x'.repeat(32) });
     const r = await api.POST(post('https://turant.example'));

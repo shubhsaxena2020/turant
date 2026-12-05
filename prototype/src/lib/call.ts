@@ -72,7 +72,7 @@ export async function streamCall(messages: { role: 'user' | 'assistant'; content
     const stall = new AbortController();
     const timer = setTimeout(() => !got && stall.abort(), firstEventMs);
     try {
-      return await streamOnce(messages, lang, fields, turn, (e) => ((got = true), onEvent(e)), signal ? AbortSignal.any([signal, stall.signal]) : stall.signal, tailMs);
+      return await streamOnce(messages, lang, fields, turn, (e) => ((got = true), onEvent(e)), signal ? AbortSignal.any([signal, stall.signal]) : stall.signal, tailMs, attempt > 0 ? altOrigin() : '');
     } catch (e) {
       // stuck or failed (the function could not reach the brain) before anything arrived: one more try is safe, the
       // brain runs a turn id once
@@ -84,18 +84,36 @@ export async function streamCall(messages: { role: 'user' | 'assistant'; content
   }
 }
 
-async function streamOnce(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, turn: string, onEvent: (e: CallEvent) => void, signal: AbortSignal, tailMs: number): Promise<void> {
+/**
+ * Experiment (exp/alt-origin, not on prod): `?alt=<host>` sends the retry to another host of the same deployment.
+ * On the home network a request can sit on a dead connection for 10-19 s; a different origin gets its own connection.
+ * The retry is a "simple" CORS request (text/plain, no custom headers, no cookies), so there is no preflight; the
+ * function accepts it only from this deployment's own hosts.
+ */
+export function altOrigin(): string {
+  try {
+    const h = new URLSearchParams(location.search).get('alt') ?? '';
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.vercel\.app$/i.test(h) && h !== location.host ? 'https://' + h : '';
+  } catch {
+    return '';
+  }
+}
+
+async function streamOnce(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, turn: string, onEvent: (e: CallEvent) => void, signal: AbortSignal, tailMs: number, base = ''): Promise<void> {
   let r: Response;
   // one id per attempt, logged here and by /api/call and the brain, to find where a stalled request stopped
   const rid = Math.random().toString(36).slice(2, 10);
-  console.info('[turant-call] request', rid);
+  console.info('[turant-call] request', rid, base ? 'via ' + base : '');
+  const body = JSON.stringify({ turn, lang, report: reportSummary(fields), messages: messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) });
   try {
-    r = await fetch('/api/call', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-turant-rid': rid },
-      body: JSON.stringify({ turn, lang, report: reportSummary(fields), messages:messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(80_000)]),
-    });
+    r = base
+      ? await fetch(`${base}/api/call?rid=${rid}`, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body, signal: AbortSignal.any([signal, AbortSignal.timeout(80_000)]) })
+      : await fetch('/api/call', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-turant-rid': rid },
+          body,
+          signal: AbortSignal.any([signal, AbortSignal.timeout(80_000)]),
+        });
   } catch {
     throw 'offline' as CallError;
   }
