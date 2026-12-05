@@ -25,9 +25,19 @@ export function score(c, r) {
   // a turn spoken in parts ("First. | Second?"): the second part must have been heard too, not cut off by the pause
   const parts = String(c.turns.at(-1) ?? '').split('|');
   if (parts.length > 1) {
-    const words = (parts.at(-1).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g) ?? []).filter((w, i, a) => a.indexOf(w) === i);
     const heard = String(last.heard ?? '').toLowerCase();
-    checks.heardAll = words.filter((w) => heard.includes(w)).length >= Math.ceil(words.length / 2);
+    const deva = (s) => /[ऀ-ॿ]/.test(s);
+    if (deva(parts.at(-1)) !== deva(heard)) {
+      // the case is written in Devanagari but Whisper wrote Hindi in Latin letters (or the other way round): words cannot
+      // be matched across scripts (held-out-2's h2-report-hi was marked "cut" by this). Use the case's own Latin keywords
+      // when it has them, else require the transcript to be most of the whole turn's length (a cut turn is about half).
+      checks.heardAll = c.heardWords
+        ? c.heardWords.filter((w) => heard.includes(w.toLowerCase())).length >= Math.ceil(c.heardWords.length / 2)
+        : heard.length >= 0.8 * parts.join(' ').trim().length;
+    } else {
+      const words = (parts.at(-1).toLowerCase().match(/[a-zऀ-ॿ]{4,}/g) ?? []).filter((w, i, a) => a.indexOf(w) === i);
+      checks.heardAll = words.filter((w) => heard.includes(w)).length >= Math.ceil(words.length / 2);
+    }
   }
   checks.replied = !!reply;
   if (ex.reply) checks.reply = new RegExp(ex.reply, 'i').test(reply);

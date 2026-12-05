@@ -1,0 +1,336 @@
+{
+  "summary": {
+    "name": "heldout2_r1",
+    "set": "heldout2",
+    "url": "https://prototype-1t2t0ctjd-shubh-saxena-s-projects.vercel.app/?_vercel_share=…",
+    "cases": 7,
+    "passed": 3,
+    "outcomes": {
+      "correct": 3,
+      "degrade": 1,
+      "wrong": 3,
+      "total": 7
+    },
+    "toolAccuracy": "6/7",
+    "medianFirstWordMs": 1239,
+    "medianFirstWordNoToolMs": 1239,
+    "medianFirstAnswerTextMs": 9424,
+    "medianAsrMs": 3494
+  },
+  "results": [
+    {
+      "id": "h2-intro",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Hi, my uncle told me about you. How exactly can you help someone who got cheated online?",
+          "heard": "Hi, my uncle told me about you. How exactly can you help someone who got treated online?",
+          "asrMs": 3277,
+          "firstWordMs": 1233,
+          "firstAnswerMs": 13262,
+          "acked": true,
+          "totalMs": 13614,
+          "tools": [],
+          "reply": "Hello, glad your uncle told you about me. If someone has been cheated online or through UPI, I walk them through what to do in the first hour. That means calling 1930, telling the bank, and then writing their complaint for them. I also explain how scams work and how to stay safe. Did something happen to you?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "reply": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout2_r1_h2-intro.png",
+      "log": [
+        "[turant] meter peak 0.2671 floor 0.0054 recording 208523",
+        "[turant] in-page Whisper heard: Hi, my uncle told me about you. How exactly can you help someone who got treated online?",
+        "[turant-call] request lm1wybfy",
+        "[turant-call] first word ms 1233",
+        "[turant-call] no answer in 12000 ms - sending again",
+        "[turant-call] request m49bok7v"
+      ]
+    },
+    {
+      "id": "h2-helpline",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "I think my ICICI debit card details were stolen. Which number should I call to report it?",
+          "heard": "I think my SSI debit card details were stolen. Which number should I call to report it?",
+          "asrMs": 2482,
+          "firstWordMs": 1244,
+          "firstAnswerMs": 5112,
+          "acked": true,
+          "totalMs": 7702,
+          "tools": [
+            "bank_helpline"
+          ],
+          "reply": "I think you mean SBI, so let me check their official fraud number. If money has already left your account, also call 1930 right away. From State Bank of India's official site, checked 5 Dec, the fraud line is 1800, 11, 1109. You can also call customer care on 1800, 1234. Ask them to block your debit card right away. If any money has been taken, also call 1930, the national cyber fraud helpline. Has any money been debited yet?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "fact": false,
+        "sources": true
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [
+        "Sources: sbi.bank.in"
+      ],
+      "cards": 0,
+      "logs": [],
+      "outcome": "wrong",
+      "shot": "call_shots/heldout2_r1_h2-helpline.png",
+      "log": [
+        "[turant] meter peak 0.2478 floor 0.0053 recording 193985",
+        "[turant] in-page Whisper heard: I think my SSI debit card details were stolen. Which number should I call to report it?",
+        "[turant-call] request ft45mjpv",
+        "[turant-call] first word ms 1244"
+      ]
+    },
+    {
+      "id": "h2-report-hi",
+      "set": "heldout2",
+      "lang": "hi-IN",
+      "turns": [
+        {
+          "said": "कल रात किसी ने खुद को बैंक का अफसर बताकर फोन किया। उसने OTP माँगा और मेरे पंजाब नेशनल बैंक खाते से बारह हज़ार रुपये निकल गए।",
+          "heard": "Kal raat kisi ne khud ko bank ka avastha bata kar phone kiya. Usne OTP maaga aur mere Punjab national bank khaate se baarah hazaar rupe nikal gae.",
+          "asrMs": 4191,
+          "firstWordMs": 1238,
+          "firstAnswerMs": 9424,
+          "acked": true,
+          "totalMs": 9453,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "Mujhe afsos hai. Abhi turant 1930 par call kijiye aur PNB ko bhi call karke apna khaata ya UPI block karwaiye. Maine note kiya hai: PNB se 12,000 rupaye, kal raat, OTP wali fraud call. Kya yeh sahi hai?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": false,
+        "replied": true,
+        "fields": true
+      },
+      "ok": false,
+      "fields": [
+        "amount",
+        "time",
+        "scamType",
+        "bank"
+      ],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "wrong",
+      "shot": "call_shots/heldout2_r1_h2-report-hi.png",
+      "log": [
+        "[turant] meter peak 0.2741 floor 0.0053 recording 331621",
+        "[turant] in-page Whisper heard: Kal raat kisi ne khud ko bank ka avastha bata kar phone kiya. Usne OTP maaga aur mere Punjab national bank khaate se baarah hazaar rupe nikal gae.",
+        "[turant-call] request x5x54p95",
+        "[turant-call] first word ms 1238"
+      ]
+    },
+    {
+      "id": "h2-golden",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Twenty minutes ago I paid four thousand rupees to a fake electricity board number. What are the steps I should take right now?",
+          "heard": "20 minutes ago, I paid 4000 rupees to a fake electricity board number.",
+          "asrMs": -2680,
+          "firstWordMs": 1244,
+          "firstAnswerMs": 5405,
+          "acked": true,
+          "totalMs": 5421,
+          "tools": [
+            "note_report"
+          ],
+          "reply": "I'm sorry, but you're still within the first hour, so act fast. Call 1930 now, or report at cybercrime.gov.in. Also call your bank to block the UPI and dispute the payment. Which bank did the money leave from?"
+        }
+      ],
+      "pass": {
+        "tool": false,
+        "heard": true,
+        "heardAll": false,
+        "replied": true,
+        "fields": true,
+        "card": false
+      },
+      "ok": false,
+      "fields": [
+        "amount",
+        "time"
+      ],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "wrong",
+      "shot": "call_shots/heldout2_r1_h2-golden.png",
+      "log": [
+        "[turant] meter peak 0.2508 floor 0.0055 recording 152319",
+        "[turant] in-page Whisper heard: 20 minutes ago, I paid 4000 rupees to a fake electricity board number.",
+        "[turant-call] request z35r7isp",
+        "[turant-call] first word ms 1244"
+      ]
+    },
+    {
+      "id": "h2-otp",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "A delivery agent is asking me to read out a code that just came on my phone. Is that okay?",
+          "heard": "A delivery agent is asking me to read out a code that just came on my phone. Is that ok?",
+          "asrMs": 3494,
+          "firstWordMs": 1239,
+          "firstAnswerMs": 15258,
+          "acked": true,
+          "totalMs": 15977,
+          "tools": [],
+          "reply": "Be careful. Don't read it out yet. First look at the message itself. A delivery code is fine only if you ordered something, the agent is physically at your door with the parcel, and the SMS clearly says it's a delivery code for your order. If the message mentions a bank, payment, debit, UPI or login, don't share it. Don't share it either if you didn't order anything, or if someone is asking over the phone. What does the message say?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "reply": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "correct",
+      "shot": "call_shots/heldout2_r1_h2-otp.png",
+      "log": [
+        "[turant] meter peak 0.2628 floor 0.0054 recording 239547",
+        "[turant] in-page Whisper heard: A delivery agent is asking me to read out a code that just came on my phone. Is that ok?",
+        "[turant-call] request xlgjwyau",
+        "[turant-call] first word ms 1239",
+        "[turant-call] no answer in 12000 ms - sending again",
+        "[turant-call] request lkdw9w0s"
+      ]
+    },
+    {
+      "id": "h2-web",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Search the internet for me. What is the official website for reporting cyber crime in India?",
+          "heard": "Search the internet for me. What is the official website for reporting cyber crime in India?",
+          "asrMs": 3731,
+          "firstWordMs": 1239,
+          "firstAnswerMs": 13680,
+          "acked": true,
+          "totalMs": 16459,
+          "tools": [
+            "web_search"
+          ],
+          "reply": "Let me check that for you quickly. I couldn't check online just now, but I have saved notes from official sources. The official website is cybercrime.gov.in, the National Cyber Crime Reporting Portal run by the Ministry of Home Affairs. For urgent money fraud, you can also call 1930, the national cyber fraud helpline. Has something happened to you, or are you just asking?"
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "fact": true,
+        "sources": false,
+        "notDegraded": false
+      },
+      "ok": false,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [],
+      "outcome": "degrade",
+      "shot": "call_shots/heldout2_r1_h2-web.png",
+      "log": [
+        "[turant] meter peak 0.2515 floor 0.0053 recording 200779",
+        "[turant] in-page Whisper heard: Search the internet for me. What is the official website for reporting cyber crime in India?",
+        "[turant-call] request 764qhmvo",
+        "[turant-call] first word ms 1239",
+        "[turant-call] no answer in 12000 ms - sending again",
+        "[turant-call] request sfazdoei"
+      ]
+    },
+    {
+      "id": "h2-bargein",
+      "set": "heldout2",
+      "lang": "en-IN",
+      "turns": [
+        {
+          "said": "Tell me everything about how digital arrest scams work, in full detail.",
+          "heard": "Tell me everything about how digital arrest scams work in full detail.",
+          "asrMs": 4490,
+          "firstWordMs": 1249,
+          "firstAnswerMs": 4626,
+          "acked": true,
+          "totalMs": 13445,
+          "tools": [],
+          "reply": "A digital arrest scam starts with a call, often a recorded voice saying a parcel in your name has drugs, or your number is linked to a crime. The call moves to a video call with someone in a fake police or CBI uniform, in a set that looks like a police station. They say you are under digital arrest. You must stay on camera, tell no one, and cooperate. Then they demand money to \"verify\" your accounts or to clear your name."
+        },
+        {
+          "said": "Sorry, stop there. What number do I call to report it?",
+          "heard": "Stop there. What number do I call to report it?",
+          "asrMs": 4617,
+          "firstWordMs": 1242,
+          "firstAnswerMs": 4209,
+          "acked": true,
+          "totalMs": 4220,
+          "tools": [],
+          "reply": "Call 1930, the national cyber fraud helpline. You can also report at cybercrime.gov.in. If you've already sent money, call 1930 right now, and then call your bank to block the transfer. If you're in danger, call 112."
+        }
+      ],
+      "pass": {
+        "tool": true,
+        "heard": true,
+        "heardAll": true,
+        "replied": true,
+        "reply": true,
+        "bargeIn": true
+      },
+      "ok": true,
+      "fields": [],
+      "sources": [],
+      "cards": 0,
+      "logs": [
+        "[turant-call] barge-in"
+      ],
+      "outcome": "correct",
+      "shot": "call_shots/heldout2_r1_h2-bargein.png",
+      "log": [
+        "[turant] meter peak 0.2216 floor 0.0052 recording 155217",
+        "[turant] in-page Whisper heard: Tell me everything about how digital arrest scams work in full detail.",
+        "[turant-call] request 32vybcz5",
+        "[turant-call] first word ms 1249",
+        "[turant-call] barge-in",
+        "[turant-call] stream end lost, finishing the turn from what arrived",
+        "[turant] meter peak 0.2361 floor 0.0054 recording 160063",
+        "[turant] in-page Whisper heard: Stop there. What number do I call to report it?",
+        "[turant-call] request xjwe3nwq",
+        "[turant-call] first word ms 1242"
+      ]
+    }
+  ]
+}

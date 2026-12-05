@@ -27,6 +27,42 @@ Hands-free call on the same brain: the reply streams sentence by sentence (`/api
   - **Dropped request (r1, r5):** about 1 request in 20 stalls between Vercel and the brain; the retry recovers most. When both fail the call now says "Sorry, I lost you for a moment. Could you say that again?" and keeps listening.
 - **Still weak:** live web and research answers, because keyless DuckDuckGo / Bing block or return junk. A Firecrawl cloud key (env-only) would fix most of it; the Jina key on this laptop is invalid and the self-hosted Firecrawl is down.
 
+### 5 Dec, later: end of turn, the stall root cause, final numbers
+
+- **Two-sentence turns (6 new dev cases, "statement | pause | question"):**
+  - On the old build, all 6 were cut after the first sentence.
+  - The fix (`smartPause`): end the turn after 1.0 s of silence only when it sounds like a question; after a statement, wait 1.8 s, capped at 2.2 s.
+  - The first try failed (dev_r6): the in-page Whisper blocks the main thread, so the voice meter never saw the second sentence start. The voice detector moved to an AudioWorklet on the audio thread; while the first sentence is being transcribed early, new voice cancels that.
+  - two_r2: all heard in full, with no added delay.
+- **The "1 in 20" stall, root-caused (`stall_probe.mjs`, `idle_probe.mjs --netlog`):**
+  - Early guess, from Node: the client reuses a connection after a streamed reply. 5 of 20 such requests failed after 19.2 s and never reached Vercel; a fresh connection each time failed 0 of 20.
+  - The real cause, from Chrome's net-log: on this network, all open connections to the Vercel edge address go silent at the same moment for 10 to 19 s, then a reset arrives. It hit about 1 fetch in 6, whether the connection was busy or idle. New connections are fine, so curl never saw it.
+  - Ruled out: DNS, IPv6, a Windows network change, Chrome.
+  - Chrome then re-sends the request by itself on a new connection.
+- **What the client does about it, and what went wrong:**
+  - A 5 s "no headers" abort (dev_r9) killed the request before Chrome's own re-send, and the retry went out on the same dead connection: 4 of 13 dev cases got no answer.
+  - Removed. The 12 s retry stays.
+  - The brain now runs each turn id once and replays it to a duplicate. Verified live: Chrome's late re-send and the 12 s retry both reached the brain for the same turn and ended within 2 to 4 ms of each other, one model run.
+  - A turn whose stream end is lost after Turant started talking now finishes from what arrived. The brain sends a heartbeat every 3 s, so the app can tell a quiet turn from a lost one.
+- **The Funnel route vanished (morning, cause unknown):** the brain was healthy on localhost but `:8443` was gone, so the live site had no agent. It was restored. `start-brain.ps1` now re-adds it every minute if it is missing, and the harness refuses to run unless the public route answers.
+- **Prompt:** "what should I do now" now calls `turant_guide` (golden hour) even with details missing.
+
+**Dev, 13 cases (correct / honest-degrade / wrong):**
+
+| Run | Correct | Honest-degrade | Wrong | Note |
+|---|---|---|---|---|
+| r6 | 5 | 1 | 7 | first smartPause, main thread blocked |
+| r9 | 7 | 2 | 4 | the 5 s abort |
+| **r10** (build f460895) | **11** | **2** | **0** | tool choice 13/13; the 2 degrades are web and deep, no live search key |
+
+**Held-out-2** (7 new cases, new voices: Kannada-accented English, Telugu-accented English, a Marathi voice speaking Hindi). Run once on the r10 build: **3 correct, 1 honest-degrade, 3 wrong**, tool choice 6/7. The three wrong cases:
+
+- **h2-helpline:** "ICICI" was heard as "SSI", and Turant guessed "I think you mean SBI" and gave SBI's number. It should ask when a bank name comes through garbled.
+- **h2-golden:** the turn ended after the statement, 1.3 s into the pause, so the question ("what are the steps") was never heard. The early transcription of the first sentence was used although the second had started. A likely cause is that the quiet start of the Kannada-accented voice did not trip the voice detector.
+- **h2-report-hi:** scored wrong by a **scorer bug**. The case text is Devanagari, Whisper writes Hindi in Latin letters, and the "heard it all" check compares words across the two scripts. The transcript and reply were right (PNB, ₹12,000, note made). The official score stands; the check is fixed for future sets only.
+
+Latency: the first audible word is the 1.2 s "Okay." Turns caught in a stall answered at 12 to 16 s; the others at 3 to 7 s.
+
 ## 30 Nov: known-good checkpoint before the freeze
 
 - **Agent outage found at 17:10 (found by the live smoke test, fixed by 17:20).**
