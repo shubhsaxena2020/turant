@@ -2,9 +2,21 @@
 
 For whoever holds the phone on stage. Every line to say below is a **tested phrase**: it is word for word a case in our spoken test set (`harness/call_cases.json`), and the dev set passed 12–13 of 15 cases on 5 Dec. Say each line **in one breath**: on a phone, a pause of about 2 s in the middle of a sentence ends your turn early.
 
-## Which URL and which build: decide before 13 Dec
+## Which URL and which build: option A chosen (5 Dec)
 
-**Call Turant exists only on branch `next`.** The live site, turant-voice.vercel.app, is frozen on `master` (07c7017, the Round 2 build of 30 Nov), and master has **no call mode at all**: no `CallScreen`, no `/api/call`. On master, `?mode=call` is ignored, and the page opens on the Round 2 chat agent. Checked 5 Dec: `git show master:prototype/api/call.ts` fails. Prod `/api/chat` returns `{"available":true}`. Everything below this section assumes the `next` build.
+**Decided: option A.** Shubh approved it. On 5 Dec `next` (6b99b26) was promoted to prod as deployment `dpl_H7X4P9yV8dxdrMeqYQkFFvZEKupu`. **The stage URL is `https://turant-voice.vercel.app/?mode=call`.** After the switch, the page loads bundle `index-SPSl8b-Q.js`, and `/api/call` exists (it answers a GET with 405).
+
+- **Alias gotcha:** `turant-voice.vercel.app` is a manually set alias, so `vercel deploy --prod` does **not** move it. After any prod deploy, run `vercel alias set <new deployment host> turant-voice.vercel.app`, then check the bundle name the page loads.
+- **Rollback (two steps):**
+  1. `vercel alias set prototype-ukyly7l5p-shubh-saxena-s-projects.vercel.app turant-voice.vercel.app` moves the domain back to the Round 2 build, `dpl_3B7tir3CaxQ49iehYUQcoCranaW9` (master 07c7017, no call mode).
+  2. `vercel rollback` moves the project's own prod aliases back.
+
+  After a rollback there is no call mode, so use the B row below.
+- `master` stays at 07c7017 as the Round 2 record.
+
+The table below records the options as they were weighed before the decision.
+
+**Before 5 Dec, Call Turant existed only on branch `next`.** The live site, turant-voice.vercel.app, is frozen on `master` (07c7017, the Round 2 build of 30 Nov), and master has **no call mode at all**: no `CallScreen`, no `/api/call`. On master, `?mode=call` is ignored, and the page opens on the Round 2 chat agent. Checked 5 Dec: `git show master:prototype/api/call.ts` fails. Prod `/api/chat` returns `{"available":true}`. Everything below this section assumes the `next` build.
 
 | Option | URL on stage | What you can demo | Risk |
 |---|---|---|---|

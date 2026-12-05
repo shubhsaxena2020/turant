@@ -2,7 +2,7 @@
 
 For Shubh and Sugandhi, presenting live. Every number here has a line in [SOURCES.md](SOURCES.md) with its source and caveat. If a number changes, change it in both files. Judges compare what you say with the slides.
 
-The demo is **Call Turant**: a voice call in the browser (`?mode=call`), done live from a phone. It exists only on branch `next`, not on the frozen prod site. See [RUN_SHEET.md](RUN_SHEET.md), "Which URL and which build", for options A, B and C.
+The demo is **Call Turant**: a voice call in the browser (`?mode=call`), done live from a phone. Option A was chosen on 5 Dec: `next` (6b99b26) is now live on prod as deployment `dpl_H7X4P9yV8dxdrMeqYQkFFvZEKupu`, at `https://turant-voice.vercel.app/?mode=call`. The rollback target is `dpl_3B7tir3CaxQ49iehYUQcoCranaW9`, which has no call mode. See [RUN_SHEET.md](RUN_SHEET.md), "Which URL and which build", for the alias gotcha and the rollback steps.
 
 ---
 
