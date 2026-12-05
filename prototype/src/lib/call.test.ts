@@ -84,36 +84,15 @@ describe('streamCall', () => {
     expect(ev).toEqual(['say', 'done']);
     vi.unstubAllGlobals();
   });
-  it('sends again quickly when there are no response headers, long before the first-event deadline', async () => {
-    let n = 0;
-    vi.stubGlobal('fetch', (_u: string, init: RequestInit) => {
-      n++;
-      if (n === 1) return new Promise((_ok, no) => init.signal?.addEventListener('abort', () => no(new DOMException('aborted', 'AbortError'))));
-      return Promise.resolve(new Response('{"t":"say","text":"Hi."}\n{"t":"done","reply":"Hi."}\n', { status: 200 }));
-    });
-    const t0 = Date.now();
-    const ev: string[] = [];
-    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e.t), undefined, 10_000, 50);
-    expect(n).toBe(2);
-    expect(ev).toEqual(['say', 'done']);
-    expect(Date.now() - t0).toBeLessThan(2000);
-    vi.unstubAllGlobals();
-  });
-  it('a slow model after quick headers is not cut by the headers deadline', async () => {
+  it('a request that is slow to answer is not abandoned before the deadline (the browser may still deliver it)', async () => {
     let n = 0;
     vi.stubGlobal('fetch', async () => {
       n++;
-      const body = new ReadableStream<Uint8Array>({
-        async start(c) {
-          await new Promise((ok) => setTimeout(ok, 150));
-          c.enqueue(new TextEncoder().encode('{"t":"say","text":"Hi."}\n{"t":"done","reply":"Hi."}\n'));
-          c.close();
-        },
-      });
-      return new Response(body, { status: 200 });
+      await new Promise((ok) => setTimeout(ok, 200)); // like a request Chrome re-sends on a fresh connection
+      return new Response('{"t":"say","text":"Hi."}\n{"t":"done","reply":"Hi."}\n', { status: 200 });
     });
     const ev: string[] = [];
-    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e.t), undefined, 10_000, 50);
+    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e.t), undefined, 1000);
     expect(n).toBe(1);
     expect(ev).toEqual(['say', 'done']);
     vi.unstubAllGlobals();
@@ -126,8 +105,8 @@ describe('streamCall', () => {
       if (++n === 1) return new Promise((_ok, no) => init.signal?.addEventListener('abort', () => no(new DOMException('aborted', 'AbortError'))));
       return Promise.resolve(new Response('{"t":"say","text":"Hi."}\n{"t":"done","reply":"Hi."}\n', { status: 200 }));
     });
-    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, () => undefined, undefined, 10_000, 50);
-    await streamCall([{ role: 'user', content: 'again' }], 'en-IN', {}, () => undefined, undefined, 10_000, 50);
+    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, () => undefined, undefined, 50);
+    await streamCall([{ role: 'user', content: 'again' }], 'en-IN', {}, () => undefined, undefined, 50);
     expect(turns).toHaveLength(3);
     expect(turns[0]).toMatch(/^[a-z0-9]{6,}$/);
     expect(turns[1]).toBe(turns[0]);
@@ -146,7 +125,7 @@ describe('streamCall', () => {
     });
     const ev: CallEvent[] = [];
     const t0 = Date.now();
-    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e), undefined, 10_000, 5_000, 60);
+    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e), undefined, 10_000, 60);
     expect(Date.now() - t0).toBeLessThan(2000);
     expect(ev.map((e) => e.t)).toEqual(['say', 'say', 'done']);
     expect(ev[2]).toMatchObject({ t: 'done', reply: 'Call 1930 now. Then block your card.', notes: [] });
@@ -169,14 +148,14 @@ describe('streamCall', () => {
       return new Response(body, { status: 200 });
     });
     const ev: CallEvent[] = [];
-    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e), undefined, 10_000, 5_000, 70);
+    await streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, (e) => ev.push(e), undefined, 10_000, 70);
     expect(ev.map((e) => e.t)).toEqual(['say', 'tool', 'say', 'done']);
     expect(ev[3]).toMatchObject({ notes: ['x'] });
     vi.unstubAllGlobals();
   });
   it('a stream that closes before any answer is still an error', async () => {
     vi.stubGlobal('fetch', async () => new Response('{"t":"ping"}\n', { status: 200 }));
-    await expect(streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, () => undefined, undefined, 10_000, 5_000, 60)).rejects.toBe('offline');
+    await expect(streamCall([{ role: 'user', content: 'hi' }], 'en-IN', {}, () => undefined, undefined, 10_000, 60)).rejects.toBe('offline');
     vi.unstubAllGlobals();
   });
   it('a quick failure before any answer (the function could not reach the brain) is tried once more', async () => {
