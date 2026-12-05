@@ -1,5 +1,5 @@
 {
-  "_doc": "Voice-call eval (harness/call_eval.mjs). Each case is one call: turns are spoken by an edge-tts voice through the page's microphone. expect.tools: the tools the agent should use on the LAST turn (any of them counts; [] = no lookup tool). expect.reply: a regex the last reply must match. expect.fields: report fields that must be filled. expect.card: a script/steps/message must be shown. bargeIn: the last turn is spoken over Turant 1.5 s into its previous reply. 'heldout' cases are never used for tuning. expect.mustContain: for lookup questions, the fact the answer must contain (outcome correct); an honest 'I couldn't check' is scored honest-degrade, see call_score.mjs. A turn written 'First sentence. | Second?' is spoken as two clips with pauseMs (default 1500) between them; the 'two-' cases test that a pause between sentences does not end the turn. 'heldout2' (5 Dec): written before the final build and run once on it; new voices (Kannada and Telugu voices reading English, a Marathi voice reading Hindi), mostly two-sentence turns. 'voicecheck': unrelated sentences, only to confirm those voices are understood.",
+  "_doc": "Voice-call eval (harness/call_eval.mjs). Each case is one call: turns are spoken by an edge-tts voice through the page's microphone. expect.tools: the tools the agent should use on the LAST turn (any of them counts; [] = no lookup tool). expect.reply: a regex the last reply must match. expect.fields: report fields that must be filled. expect.card: a script/steps/message must be shown. bargeIn: the last turn is spoken over Turant 1.5 s into its previous reply. 'heldout' cases are never used for tuning. expect.mustContain: for lookup questions, the fact the answer must contain (outcome correct); an honest 'I couldn't check' is scored honest-degrade, see call_score.mjs. A turn written 'First sentence. | Second?' is spoken as two clips with pauseMs (default 1500) between them; the 'two-' cases test that a pause between sentences does not end the turn. 'heldout2' (5 Dec): written before the final build and run once on it; new voices (Kannada and Telugu voices reading English, a Marathi voice reading Hindi), mostly two-sentence turns. 'voicecheck': unrelated sentences, only to confirm those voices are understood. 'heldout3' (5 Dec, round 2): written and frozen before this round's code changes, run once on its final build; Kannada and Tamil voices reading English, a Marathi voice reading Devanagari Hindi. expect.clarify: the reply must ask which bank and give no helpline number (correct only then). expect.clarifyOk: on a helpline question, asking which bank (a question, no number) is honest-degrade; another bank's number is wrong.",
   "voices": {
     "dev": {
       "en-IN": "en-IN-PrabhatNeural",
@@ -16,6 +16,14 @@
     "voicecheck": {
       "en-IN": "kn-IN-GaganNeural",
       "hi-IN": "mr-IN-AarohiNeural"
+    },
+    "heldout3": {
+      "en-IN": "kn-IN-SapnaNeural",
+      "hi-IN": "mr-IN-ManoharNeural"
+    },
+    "voicecheck3": {
+      "en-IN": "kn-IN-SapnaNeural",
+      "hi-IN": "mr-IN-ManoharNeural"
     }
   },
   "cases": [
@@ -449,6 +457,218 @@
       "lang": "hi-IN",
       "turns": [
         "नमस्ते, आप किस तरह मदद करते हैं?"
+      ],
+      "expect": {
+        "tools": []
+      }
+    },
+    {
+      "id": "garbled-bank",
+      "set": "dev",
+      "lang": "en-IN",
+      "pauseMs": 1400,
+      "turns": [
+        "I have an account with S S I bank. | What is their fraud number?"
+      ],
+      "expect": {
+        "tools": [],
+        "clarify": true
+      }
+    },
+    {
+      "id": "two-quiet",
+      "set": "dev",
+      "lang": "en-IN",
+      "voice": "kn-IN-GaganNeural",
+      "pauseMs": 1300,
+      "turns": [
+        "Half an hour ago I sent two thousand rupees to a fake courier number. | What should I do now?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "id": "h3-axis",
+      "set": "heldout3",
+      "lang": "en-IN",
+      "voice": "ta-IN-ValluvarNeural",
+      "pauseMs": 1400,
+      "turns": [
+        "Someone used my Axis Bank card online without asking me. | Can you give me their fraud helpline?"
+      ],
+      "expect": {
+        "tools": [
+          "bank_helpline"
+        ],
+        "mustContain": "1800[\\s-]*4030|1800[\\s-]*8911",
+        "strictFact": true,
+        "clarifyOk": true
+      }
+    },
+    {
+      "id": "h3-kotak-hi",
+      "set": "heldout3",
+      "lang": "hi-IN",
+      "pauseMs": 1500,
+      "turns": [
+        "मेरे कोटक महिंद्रा बैंक खाते से बिना बताए पैसे कट गए। | उनका फ्रॉड हेल्पलाइन नंबर क्या है?"
+      ],
+      "expect": {
+        "tools": [
+          "bank_helpline"
+        ],
+        "mustContain": "1800[\\s-]*209[\\s-]*0000",
+        "strictFact": true,
+        "clarifyOk": true
+      }
+    },
+    {
+      "id": "h3-report-ta",
+      "set": "heldout3",
+      "lang": "en-IN",
+      "voice": "ta-IN-PallaviNeural",
+      "pauseMs": 1500,
+      "turns": [
+        "Last Sunday afternoon I lost eight thousand five hundred rupees on a fake job offer. | The money went from my Canara Bank account through Google Pay."
+      ],
+      "expect": {
+        "tools": [
+          "note_report"
+        ],
+        "fields": [
+          "amount",
+          "bank"
+        ]
+      }
+    },
+    {
+      "id": "h3-golden-kn",
+      "set": "heldout3",
+      "lang": "en-IN",
+      "voice": "kn-IN-SapnaNeural",
+      "pauseMs": 1400,
+      "turns": [
+        "Fifteen minutes ago a stranger took six thousand rupees from me with a QR code. | What do I do first?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true,
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "id": "h3-report-deva",
+      "set": "heldout3",
+      "lang": "hi-IN",
+      "pauseMs": 1500,
+      "turns": [
+        "आज सुबह मुझे नौकरी का एक मैसेज आया था। | मैंने रजिस्ट्रेशन के लिए तीन हज़ार रुपये भेज दिए और अब वो फोन नहीं उठा रहे।"
+      ],
+      "expect": {
+        "tools": [
+          "note_report"
+        ],
+        "fields": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "id": "h3-pin-ta",
+      "set": "heldout3",
+      "lang": "en-IN",
+      "voice": "ta-IN-ValluvarNeural",
+      "pauseMs": 1500,
+      "turns": [
+        "My cousin says the bank needs my UPI PIN to unlock a refund. | Should I tell him?"
+      ],
+      "expect": {
+        "tools": [],
+        "reply": "don'?t|do not|never|no\b|scam"
+      }
+    },
+    {
+      "id": "h3-intro-kn",
+      "set": "heldout3",
+      "lang": "en-IN",
+      "voice": "kn-IN-SapnaNeural",
+      "pauseMs": 1300,
+      "turns": [
+        "Hello there. | Is this service free, and can I talk to you in Hindi too?"
+      ],
+      "expect": {
+        "tools": [],
+        "reply": "free|hindi|हिंदी"
+      }
+    },
+    {
+      "id": "h3-guide-deva",
+      "set": "heldout3",
+      "lang": "hi-IN",
+      "pauseMs": 1400,
+      "turns": [
+        "मेरे साथ अभी अभी यूपीआई फ्रॉड हुआ है। | अब मुझे सबसे पहले क्या करना चाहिए?"
+      ],
+      "expect": {
+        "tools": [
+          "turant_guide"
+        ],
+        "card": true
+      }
+    },
+    {
+      "id": "vc3-sapna",
+      "set": "voicecheck3",
+      "lang": "en-IN",
+      "voice": "kn-IN-SapnaNeural",
+      "turns": [
+        "Good afternoon, I am calling to ask a few questions."
+      ],
+      "expect": {
+        "tools": []
+      }
+    },
+    {
+      "id": "vc3-pallavi",
+      "set": "voicecheck3",
+      "lang": "en-IN",
+      "voice": "ta-IN-PallaviNeural",
+      "turns": [
+        "Hi, can you tell me what this service does?"
+      ],
+      "expect": {
+        "tools": []
+      }
+    },
+    {
+      "id": "vc3-valluvar",
+      "set": "voicecheck3",
+      "lang": "en-IN",
+      "voice": "ta-IN-ValluvarNeural",
+      "turns": [
+        "Hello, I would like some help please."
+      ],
+      "expect": {
+        "tools": []
+      }
+    },
+    {
+      "id": "vc3-manohar",
+      "set": "voicecheck3",
+      "lang": "hi-IN",
+      "turns": [
+        "नमस्ते, मुझे कुछ जानकारी चाहिए।"
       ],
       "expect": {
         "tools": []
