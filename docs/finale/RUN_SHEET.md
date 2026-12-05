@@ -2,11 +2,23 @@
 
 For whoever holds the phone on stage. Every line to say below is a **tested phrase**: it is word for word a case in our spoken test set (`harness/call_cases.json`), and the dev set passed 12–13 of 15 cases on 5 Dec. Say each line **in one breath**: on a phone, a pause of about 2 s in the middle of a sentence ends your turn early.
 
+## Which URL and which build: decide before 13 Dec
+
+**Call Turant exists only on branch `next`.** The live site, turant-voice.vercel.app, is frozen on `master` (07c7017, the Round 2 build of 30 Nov), and master has **no call mode at all**: no `CallScreen`, no `/api/call`. On master, `?mode=call` is ignored, and the page opens on the Round 2 chat agent. Checked 5 Dec: `git show master:prototype/api/call.ts` fails. Prod `/api/chat` returns `{"available":true}`. Everything below this section assumes the `next` build.
+
+| Option | URL on stage | What you can demo | Risk |
+|---|---|---|---|
+| **A. Shubh promotes `next` to prod before the finale** | `https://turant-voice.vercel.app/?mode=call` | This whole run-sheet, as written. The expected replies were measured on `next` (dev_r13, 5 Dec) | A prod deploy days before the finale. Do it early (by 11 Dec), then run the 5 call-1 phrases once from the phone on mobile data |
+| **B. Prod stays on master** | `https://turant-voice.vercel.app` (the chat agent, not a call) | **None of the call beats.** No call screen, no "Okay."/"Achha." acknowledgement, no pause fix, no tap-to-interrupt in a call. Use the Round 2 demo in `docs/ROUND3_PREP.md` (tap the mic per turn, Hinglish story, review screen, 1930 script, OTP refusal). The deck's slide 3 and the 3-minute demo lines would need changing to match | **Not measured on master in call form, because the call doesn't exist there.** The chat agent talks to the same brain (one process on the laptop, `next` code), so brain-side behaviour such as the official bank numbers and the "ICICI or SBI?" clarify should also show up in chat. Not measured through master's chat UI |
+| **C. A fresh `next` preview link** | Preview share link + `?mode=call` | This whole run-sheet, as written | Share links expire about 23 h after they are made, so one must be **made on the morning of 13 Dec** (`npx vercel deploy --yes` from `prototype/`, then the share link). Whoever makes it needs Vercel access that morning. Without that, there is no demo URL. Test the new link from the phone once before going on stage |
+
+Recommendation: **A or C.** Pick A if Shubh approves a prod deploy, because a fixed URL is safest on stage. Otherwise C, with the person and the time for regenerating the link written down. Keep B only as the fallback if the call path fails on the day.
+
 ## Before you go on (10 minutes before)
 
 1. **Phone on mobile data**, not the venue or home Wi-Fi, unless the venue Wi-Fi has been tested that morning. Battery above 50%. Do-not-disturb on. Volume at maximum, or Bluetooth to the room speaker.
 2. **Brain up:** the person at the laptop opens `https://<funnel host>:8443/health` and must see `{"ok":true}`. That person also checks that the supervisor log shows no errors.
-3. **Open the call page once:** open the preview share link (from shubh-fa), then the same preview with `?mode=call`. **Don't reload it after this.**
+3. **Open the call page once:** option A: `https://turant-voice.vercel.app/?mode=call`. Option C: open the morning's share link, then the same preview with `?mode=call`. **Don't reload it after this.**
 4. **Language: English (India)** for call 1. Mic allowed. Do one throwaway test only: say "Hello" and hear "Okay." or the greeting. Then end that call.
 5. **Second tab ready:** the backup video (`demo/turant_agent_demo_landscape.mp4`) open on the laptop.
 
