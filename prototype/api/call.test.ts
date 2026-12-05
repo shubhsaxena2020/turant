@@ -25,6 +25,19 @@ describe('/api/call', () => {
     expect((await api.POST(post('https://turant.example'))).status).toBe(503);
   });
 
+  it("warm-up (GET): reads the brain's public /health without the secret, answers 204, at most 20 a minute", async () => {
+    const urls: string[] = [];
+    const heads: unknown[] = [];
+    vi.stubGlobal('fetch', async (u: string, init?: RequestInit) => (urls.push(u), heads.push(init?.headers), new Response('{"ok":true}', { status: 200 })));
+    const api = await load({ TURANT_BRAIN_URL: 'https://brain.example:8443', TURANT_BRAIN_SECRET: 'x'.repeat(32) });
+    const get = () => new Request('https://turant.example/api/call', { headers: { 'x-forwarded-for': '1.2.3.4' } });
+    expect((await api.GET(get())).status).toBe(204);
+    expect(urls).toEqual(['https://brain.example:8443/health']);
+    expect(heads[0]).toBeUndefined();
+    for (let i = 0; i < 25; i++) await api.GET(get());
+    expect(urls).toHaveLength(20);
+  });
+
   it('another website is refused', async () => {
     const api = await load({ TURANT_BRAIN_URL: 'http://127.0.0.1:9', TURANT_BRAIN_SECRET: 'x'.repeat(32) });
     expect((await api.POST(post('https://evil.example'))).status).toBe(403);

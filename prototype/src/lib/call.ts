@@ -60,6 +60,12 @@ export const FIRST_EVENT_MS = 12_000;
  *  the end of the stream was lost. The turn ends with what was said, and the call goes on listening. */
 export const TAIL_MS = 8_000;
 
+/** As a turn starts listening: have the server open its connection to the brain now, while the person talks, so the
+ *  turn does not wait about 1 s for a new one. Fire and forget. */
+export function warmBrain(): void {
+  void fetch('/api/call', { method: 'GET', cache: 'no-store' }).catch(() => undefined);
+}
+
 /**
  * One call turn, streamed. Calls onEvent for each event as it arrives; rejects with a CallError.
  * If the request fails before any event, or no event arrives within FIRST_EVENT_MS, it is sent once more.

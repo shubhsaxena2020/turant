@@ -9,7 +9,7 @@ import { siteName } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
 import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
-import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, type CallError, type CallEvent } from '../lib/call';
+import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, warmBrain, type CallError, type CallEvent } from '../lib/call';
 import { neuralVoice } from '../lib/voice';
 import { Presence, type PresenceState } from '../components/Presence';
 import { CopyButton } from '../components/CopyButton';
@@ -79,6 +79,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (!call.current || !live.current) return;
     barge.current?.disarm();
     setStatus('idle');
+    warmBrain();
     mic.start({ lang: ui.speakLang, silenceMs, smartPause: true, onOutcome });
   }
 
@@ -145,13 +146,13 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       }
     };
     window.addEventListener('turant-voice-start', onVoiceStart);
-    // nothing to say yet after 1.2 s: a short "Okay." so the person knows they were heard (audio fetched at call start)
+    // a short "Okay." as soon as the turn ends, so the person knows they were heard (audio fetched at call start); the
+    // answer follows it. (It used to wait 1.2 s for an answer first; almost none came that fast.)
+    metric.acked = true; // a tool filler may still follow ("Okay. One moment, let me check.")
+    v.add(ackFor(ui.speakLang));
+    // barge-in arms on the same schedule as before: 1.2 s in if nothing else has been said yet
     const ack = setTimeout(() => {
-      if (!saidAnything && !interrupted.current && call.current) {
-        metric.acked = true; // a tool filler may still follow ("Okay. One moment, let me check.")
-        v.add(ackFor(ui.speakLang));
-        barge.current?.arm(); // from here on, talking (even in the pause before the answer) interrupts
-      }
+      if (!saidAnything && !interrupted.current && call.current) barge.current?.arm(); // from here on, talking (even in the pause before the answer) interrupts
     }, 1200);
     let spoken = '';
     let saidAnything = false;
