@@ -26,13 +26,39 @@ The table below records the options as they were weighed before the decision.
 
 Recommendation: **A or C.** Pick A if Shubh approves a prod deploy, because a fixed URL is safest on stage. Otherwise C, with the person and the time for regenerating the link written down. Keep B only as the fallback if the call path fails on the day.
 
+## Finale day: travel reality (land 00:45 on 13 Dec, about 3 h of sleep)
+
+You will be tired, on a new network, with no time to debug. Do everything that can break **on 12 Dec, at home**, and on 13 Dec only check.
+
+**On 12 Dec, before leaving (20 minutes, on good Wi-Fi):**
+1. On the demo phone, open `https://turant-voice.vercel.app/?mode=call` and run call 1 once on **mobile data**. If any beat fails, tell the laptop owner then, not on stage.
+2. Open `https://turant-voice.vercel.app/?mode=guided` once and tap through the sample. Then switch on **airplane mode** and reload: the guided flow must still load ("You are offline…"). That proves the offline copy is installed. If it isn't, add the site to the home screen and try again.
+3. Copy the **backup video** (`demo/turant_agent_demo_landscape.mp4`) onto the phone's own storage, not a cloud link.
+4. Put the demo lines in the phone's notes app (call 1, the Hinglish story, the OTP question), so they can be pasted into chat if voice fails.
+5. Charge the phone and a power bank. Turn off auto-updates.
+
+**The brain laptop:** wherever it runs on 13 Dec (at home, or carried and on a hotspot), it must be plugged in, with sleep off, the supervisor running and the Funnel up. Check `/health` at about 08:00 on 13 Dec and again 10 minutes before the slot. If nobody can keep it up, plan on the guided rung of the ladder below and say so in the pitch.
+
+**On 13 Dec at the venue:** only the "Before you go on" list below. No new setup.
+
 ## Before you go on (10 minutes before)
 
 1. **Phone on mobile data**, not the venue or home Wi-Fi, unless the venue Wi-Fi has been tested that morning. Battery above 50%. Do-not-disturb on. Volume at maximum, or Bluetooth to the room speaker.
 2. **Brain up:** the person at the laptop opens `https://<funnel host>:8443/health` and must see `{"ok":true}`. That person also checks that the supervisor log shows no errors.
 3. **Open the call page once:** option A: `https://turant-voice.vercel.app/?mode=call`. Option C: open the morning's share link, then the same preview with `?mode=call`. **Don't reload it after this.**
 4. **Language: English (India)** for call 1. Mic allowed. Do one throwaway test only: say "Hello" and hear "Okay." or the greeting. Then end that call.
-5. **Second tab ready:** the backup video (`demo/turant_agent_demo_landscape.mp4`) open on the laptop.
+5. **Second tab ready:** the backup video (`demo/turant_agent_demo_landscape.mp4`) open on the laptop **and saved on the phone**. Note that this is the 30 Nov recording of the typed/voice **chat** agent (2:26), not a call. No recording of the call exists yet.
+
+## How to speak on stage (read this once)
+
+> **Turant ends your turn when you go quiet.** After a statement it waits **1.8 s** (2.2 s at most). After a question it waits **1.0 s**.
+>
+> - **Say each line in one breath**, from the first word to the last. Don't stop to think in the middle, and don't read a long SMS aloud.
+> - **Know the line before you tap.** The phrases below are short on purpose.
+> - **Don't start a statement with a question word** ("What happened is…", "How it started…"). Turant takes it as a question and ends your turn after 1 s.
+> - **If it cuts you off,** don't fight it. Turant answers the first half. Say the rest as your next turn.
+> - **Tap the circle to end your turn early** if you've finished and it is still listening.
+> - The 1.8 s rule is Turant's own (`STATEMENT_PAUSE_MS` in `prototype/src/lib/useListen.ts`), not Chrome's. It is frozen on prod for the finale.
 
 ## Rules for every turn
 
@@ -74,10 +100,35 @@ Switch **Speaking** to **Hindi**, then start a new call.
 
 | Failure | Do | Say |
 |---|---|---|
-| The call page won't load | Switch to the laptop and play the backup video | "The venue network isn't letting us through. Here's the same call, recorded on 5 Dec." |
+| The call page won't load | Go down the fallback ladder below. Play the video only as the last step | "The venue network isn't letting us through. Here's a recording of the same agent from Round 2." |
 | It hears nothing (no "Okay.") | Check the mic permission, then end the call and start again **once** | "Let me restart the call; the mic dropped." |
 | The brain is down ("Sorry, I lost you" twice in a row, and `/health` fails) | Open `?mode=guided` and tell the Hinglish story by tapping | "When the agent can't be reached, the same app runs step by step, entirely on the phone." |
 | A wrong answer on stage | Don't argue with it. Say what it should have done | "That's a miss. It should have said X. This is exactly why we test on held-out calls, and we'll show you that number." |
+
+## Fallback ladder (go down one rung at a time; never reload mid-call)
+
+| Rung | When | What you open | What still works |
+|---|---|---|---|
+| 1. Call | Default | `https://turant-voice.vercel.app/?mode=call` | Everything in this sheet |
+| 2. Typed chat | Voice fails (no words heard, mic blocked, the venue is too loud) but the brain is up | `https://turant-voice.vercel.app/` (no `?mode`). Tap **Type instead**, then paste the line from your notes | The same agent: the official SBI number, the OTP refusal, the 1930 script, the card. Checked on prod on 5 Dec: the OTP question was answered correctly in 3.3 s |
+| 3. Guided, offline | The brain is down (`/health` fails, or chat says the agent isn't available), or there is no network at all | `https://turant-voice.vercel.app/?mode=guided`. It works in airplane mode if step 2 of the 12 Dec list was done | Tap or type the Hinglish story. The card fills in from Turant's own rules extractor on the phone, then the review screen, the 1930 script and the family warning. No agent, no live answers |
+| 4. Video | Nothing loads at all | The video file on the phone or the laptop | The 30 Nov chat-agent recording (2:26). Talk over it |
+
+## If the call fails: the 60-second script
+
+Use this when you drop to rung 2, 3 or 4. Say it while you switch screens. It turns the failure into the "honest by design" point.
+
+> **(0–10 s)** "The venue network is fighting us, which is exactly what a real victim's phone does. So let me show you what Turant does when the call can't get through."
+>
+> **(10–35 s), rung 2, typed chat.** Paste: *"Someone from my bank called me just now. Should I tell them the OTP they sent me?"* While it answers: "Same agent, typed instead of spoken. It never asks for an OTP, and it can't move money." Then paste: *"What is the official SBI number to block my debit card after a fraud?"*, and add: "It gives only a number checked on SBI's own site, and says when."
+>
+> **(10–35 s), rung 3, guided offline** (if the brain is down). Type or tap the Hinglish story. "No server at all now: the phone itself pulls out the amount, the time, the bank and the scam type, and fills the complaint in the order cybercrime.gov.in asks for it."
+>
+> **(35–50 s)** Point at the card and the 1930 script. "Whatever breaks, the person leaves with a filled complaint and the exact words to say to 1930."
+>
+> **(50–60 s)** "We measured this: on calls it had never heard, seven right, one honest 'couldn't check', zero wrong. Back to the slides."
+
+If even rung 4 fails, say the 0–10 s line, then go straight to slide 5 ("Honest by design") and the numbers slide.
 
 ## Timing
 
