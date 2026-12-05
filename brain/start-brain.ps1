@@ -1,6 +1,6 @@
 # Starts Turant's conversation brain (brain/server.mjs) with the settings in %USERPROFILE%\.turant-brain.env
 # (TURANT_BRAIN_SECRET, NINEROUTER_URL, BRAIN_MODEL, BRAIN_PORT; NINEROUTER_API_KEY comes from the user environment).
-# Restarts it if it stops. Logs to %USERPROFILE%\.turant-brain.log. Run at logon by the "TurantBrain" scheduled task.
+# Restarts it if it stops, and keeps its Funnel route (:8443) in place. Logs to %USERPROFILE%\.turant-brain.log. Run at logon by the "TurantBrain" scheduled task.
 $ErrorActionPreference = 'Stop'
 $envFile = Join-Path $env:USERPROFILE '.turant-brain.env'
 foreach ($line in Get-Content $envFile) {
@@ -13,7 +13,22 @@ $log = Join-Path $env:USERPROFILE '.turant-brain.log'
 $mutex = New-Object System.Threading.Mutex($false, 'Local\TurantBrainSupervisor')
 if (-not $mutex.WaitOne(0)) { Write-Output 'TurantBrain: a supervisor is already running'; exit 0 }
 $port = if ($env:BRAIN_PORT) { [int]$env:BRAIN_PORT } else { 8791 }
+# The site reaches the brain through a Tailscale Funnel route (public :8443 -> this port). On 5 Dec it vanished and the
+# site lost its brain, so the supervisor re-adds it when missing. Only this route is touched; :443 (9Router) is left alone.
+$funnelLog = Join-Path $env:USERPROFILE '.turant-brain-funnel.log'
+function Confirm-FunnelRoute {
+  try {
+    $status = (& tailscale funnel status 2>&1) -join "`n"
+    if ($status.Contains(':8443 (Funnel on)') -and $status.Contains("proxy http://127.0.0.1:$port")) { return }
+    $out = (& tailscale funnel --bg --https=8443 "http://127.0.0.1:$port" 2>&1) -join ' '
+    Add-Content -Path $funnelLog -Value "$(Get-Date -Format o) funnel :8443 was missing, re-added: $out"
+  } catch {
+    Add-Content -Path $funnelLog -Value "$(Get-Date -Format o) funnel check failed: $_"
+  }
+}
+$lastFunnelCheck = [datetime]::MinValue
 while ($true) {
+  if (((Get-Date) - $lastFunnelCheck).TotalSeconds -ge 60) { Confirm-FunnelRoute; $lastFunnelCheck = Get-Date }
   if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
     # something already serves the port (a brain started by hand): watch it instead of starting another
     Start-Sleep -Seconds 15

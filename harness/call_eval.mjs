@@ -105,6 +105,21 @@ const FAKE_MIC = () => {
   };
 };
 
+// Preflight: the brain must be reachable the way the site reaches it (the PUBLIC Funnel route, which vanished once on
+// 5 Dec), and the site under test must report it available. Otherwise every case would fail for a reason that is not
+// the app's, and a held-out set would be spent on it.
+{
+  const funnel = await fetch('https://ztytzy.tail90da1b.ts.net:8443/health', { signal: AbortSignal.timeout(15_000) }).then((r) => r.status, (e) => String(e.cause ?? e));
+  const first = await fetch(base, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
+  const cookie = (first.headers.getSetCookie?.() ?? []).map((c) => c.split(';')[0]).join('; ');
+  const site = await fetch(new URL(base).origin + '/api/chat', { headers: { cookie }, signal: AbortSignal.timeout(15_000) }).then((r) => r.json(), (e) => ({ error: String(e) }));
+  console.log(`preflight: public brain route ${funnel}, site /api/chat ${JSON.stringify(site)}`);
+  if (funnel !== 200 || site.available !== true) {
+    console.error('preflight failed: the brain is not reachable through the public route. Not running.');
+    process.exit(2);
+  }
+}
+
 const profile = join(here, '..', 'harness', '.call_profile'); // keeps the in-page Whisper model between runs
 const ctx = await chromium.launchPersistentContext(profile, {
   executablePath: findChrome(),
