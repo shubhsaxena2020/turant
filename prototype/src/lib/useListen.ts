@@ -53,6 +53,17 @@ export function asksSomething(text: string): boolean {
   );
 }
 
+/**
+ * smartPause with in-page Whisper only: may the early reading of the turn end it? Only once it has been back for 250 ms
+ * (voice heard on the audio thread while Whisper held the page arrives first), and, when it reads as a statement, only
+ * after the same statement pause as the live-words path: a person who pauses after "I sent two thousand rupees." and
+ * then starts the question softly was cut off when the reading came back first.
+ */
+export function earlyReadingEnds(said: string, quietFor: number, settledFor: number): boolean {
+  if (quietFor > 10000) return true; // a slow first model load: stop listening anyway
+  return settledFor > 250 && (asksSomething(said) || quietFor > Math.min(STATEMENT_PAUSE_MS, PAUSE_CEILING_MS));
+}
+
 const BARS = 28;
 
 /** `?speech=whisper`: skip the browser's recogniser and use only our recorder + in-page Whisper
@@ -351,7 +362,7 @@ export function useListen() {
       // whether the person spoke again); pending is the early Whisper reading started at the last pause.
       let voiceSeq = 0;
       let liveText = '';
-      let pending: { seq: number; settledAt: number; text: Promise<string> } | null = null;
+      let pending: { seq: number; settledAt: number; said: string; text: Promise<string> } | null = null;
       /** Silence that ends the turn when live words are available. */
       const turnWait = () => (!req.smartPause || asksSomething(result?.text || liveText) ? silenceMs : Math.min(STATEMENT_PAUSE_MS, PAUSE_CEILING_MS));
       const end = () => {
@@ -433,8 +444,10 @@ export function useListen() {
           if (earlyRunning) return; // a dropped reading is still running: one model run at a time
           const snap = m.snapshot();
           if (!snap) return wrapUp();
-          const p = { seq: voiceSeq, settledAt: 0, text: Promise.resolve('') };
-          p.text = transcribe(snap, req.lang).catch(() => '');
+          const p = { seq: voiceSeq, settledAt: 0, said: '', text: Promise.resolve('') };
+          p.text = transcribe(snap, req.lang)
+            .catch(() => '')
+            .then((t) => (p.said = t));
           const run = p.text.finally(() => {
             p.settledAt = Date.now();
             if (earlyRunning === run) earlyRunning = null;
@@ -443,9 +456,8 @@ export function useListen() {
           pending = p;
           return;
         }
-        // nobody spoke since the reading started: it is the whole turn. The 250 ms let voice heard on the audio thread
-        // while Whisper held the page arrive first. (A slow first model load: stop listening anyway.)
-        if ((pending.settledAt && Date.now() - pending.settledAt > 250) || quietFor > 10000) {
+        // nobody spoke since the reading started: it is the whole turn (see earlyReadingEnds)
+        if (earlyReadingEnds(pending.said, quietFor, pending.settledAt ? Date.now() - pending.settledAt : 0)) {
           early = pending.text;
           wrapUp();
         }

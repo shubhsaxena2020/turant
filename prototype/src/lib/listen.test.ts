@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asksSomething } from './useListen';
+import { asksSomething, earlyReadingEnds, STATEMENT_PAUSE_MS } from './useListen';
 
 describe('asksSomething (voice call: does a short pause end the turn?)', () => {
   it('a question or a request ends it', () => {
@@ -26,5 +26,21 @@ describe('asksSomething (voice call: does a short pause end the turn?)', () => {
       '',
     ])
       expect(asksSomething(s), s).toBe(false);
+  });
+});
+
+describe('earlyReadingEnds (voice call, in-page Whisper: does the early reading end the turn?)', () => {
+  it('a question ends the turn as soon as the reading is back', () => {
+    expect(earlyReadingEnds('What should I do now?', 1300, 300)).toBe(true);
+  });
+  it('a statement waits for the full statement pause, so a softly started second sentence is not cut off', () => {
+    const s = 'Half an hour ago I sent two thousand rupees to a fake courier number.';
+    expect(earlyReadingEnds(s, 1300, 300)).toBe(false);
+    expect(earlyReadingEnds(s, STATEMENT_PAUSE_MS + 50, 300)).toBe(true);
+  });
+  it('never before the reading has been back 250 ms, except after a very long silence', () => {
+    expect(earlyReadingEnds('What now?', 3000, 0)).toBe(false);
+    expect(earlyReadingEnds('What now?', 3000, 200)).toBe(false);
+    expect(earlyReadingEnds('', 10001, 0)).toBe(true);
   });
 });
