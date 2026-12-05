@@ -91,6 +91,8 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
   let guarded = false;
   let leakRetried = false;
   const used = [];
+  // the person's own words on this call: a bank's number is only looked up for a bank they actually named
+  const personSaid = messages.filter((m) => m.role === 'user').map((m) => String(m.content ?? '')).join(' | ');
 
   const say = (s) => {
     if (guarded) return;
@@ -167,7 +169,7 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
         for (const r of res.results.slice(0, 2)) if (!sources.some((x) => x.url === r.url)) sources.push({ title: r.title.slice(0, 90), url: r.url });
         out = { content: res.results.length ? searchBlock(query, res.results) : res.canned ?? searchBlock(query, []) };
       } else {
-        out = await runCallTool(name, a, report, { search: async (q) => (await search(q)).results, ...(deps.read ? { read: deps.read } : {}) });
+        out = await runCallTool(name, a, report, { search: async (q) => (await search(q)).results, said: personSaid, ...(deps.read ? { read: deps.read } : {}) });
       }
       for (const s of out.sources ?? []) if (!sources.some((x) => x.url === s.url)) sources.push(s);
       if (out.card) {

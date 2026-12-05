@@ -191,6 +191,37 @@ export const BANK_SITES = [
   [/bhim|npci/i, 'BHIM / NPCI', ['npci.org.in', 'bhimupi.org.in']],
 ];
 
+/**
+ * How each bank can appear in what the person actually said (speech recognition writes Hindi in Devanagari, Tamil and
+ * Kannada in their own scripts, and mishears some names: "Axis" as "access bank"). Same keys as the app's own field rules.
+ */
+const SAID_AS = {
+  'State Bank of India': /\bsbi|state bank|stay bank|yono|एसबीआई|स्टेट बैंक|எஸ்பிஐ|ஸ்டேட் பேங்க்|ಎಸ್‌?ಬಿಐ|ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್|ఎస్‌?బీఐ|స్టేట్ బ్యాంక్|এসবিআই|স্টেট ব্যাংক/i,
+  'HDFC Bank': /hdfc|एचडीएफसी|ஹெச்டிஎஃப்சி|ಎಚ್‌ಡಿಎಫ್‌ಸಿ|హెచ్‌డీఎఫ్‌సీ|এইচডিএফসি/i,
+  'ICICI Bank': /icici|आईसीआईसीआई|ஐசிஐசிஐ|ಐಸಿಐಸಿಐ|ఐసీఐసీఐ|আইসিআইসিআই/i,
+  'Axis Bank': /axis|access (?:bank|account)|excess (?:bank|account)|एक्सिस|ஆக்சிஸ்|ஆக்சுஸ்|ಆಕ್ಸಿಸ್|యాక్సిస్|অ্যাক্সিস/i,
+  'Kotak Mahindra Bank': /kotak|quota (?:bank|account)|quote (?:bank|account)|कोटक|கோடக்|ಕೋಟಕ್/i,
+  'Punjab National Bank': /\bpnb\b|punjab national|पीएनबी|पंजाब नेशनल/i,
+  'Bank of Baroda': /\bbob\b|baroda|बड़ौदा|बडौदा/i,
+  'Canara Bank': /canara|kenara|kendra bank|केनरा|कैनरा|ಕೆನರಾ|கனரா/i,
+  'Union Bank of India': /union bank|यूनियन बैंक/i,
+  'Bank of India': /\bboi\b|bank of india|बैंक ऑफ इंडिया/i,
+  'Indian Bank': /indian bank|इंडियन बैंक/i,
+  'Yes Bank': /yes bank|यस बैंक/i,
+  'IDFC FIRST Bank': /idfc|आईडीएफसी/i,
+  'IndusInd Bank': /indusind|induslnd|इंडसइंड/i,
+  'Federal Bank': /federal|फेडरल/i,
+  'AU Small Finance Bank': /\bau\b|au small|एयू/i,
+  'Airtel Payments Bank': /airtel|एयरटेल/i,
+  Paytm: /paytm|पेटीएम/i,
+  PhonePe: /phone ?pe|फ़?ोन ?पे|फ़ोन ?पे/i,
+  'Google Pay': /google ?pay|gpay|g pay|गूगल ?पे|जी ?पे/i,
+  'BHIM / NPCI': /bhim|npci|भीम/i,
+};
+
+/** The person's own words, with spelled-out letters joined ("S. B. I." and "S B I" become "SBI"). */
+const joinLetters = (s) => String(s ?? '').replace(/\b([A-Z])\.?\s+(?=[A-Z]\b)/g, '$1').replace(/\b([A-Z])\.(?=[A-Z]\b)/g, '$1');
+
 const onSite = (url, sites) => {
   const h = host(url);
   return !!h && sites.some((s) => h === s || h.endsWith('.' + s));
@@ -230,14 +261,25 @@ export function savedHelpline(official, table = HELPLINES) {
   };
 }
 
-export async function bankHelpline(bank, { search = webSearch, read = readPage, table = HELPLINES } = {}) {
+/**
+ * said: what the person said on the call (their own words). When given, the bank asked for must appear in it: speech
+ * recognition garbles names ("SSI" for SBI or ICICI), and a guessed bank would mean giving a wrong bank's number.
+ */
+export async function bankHelpline(bank, { search = webSearch, read = readPage, table = HELPLINES, said } = {}) {
   const name = String(bank ?? '').slice(0, 60);
   const entry = BANK_SITES.find(([re]) => re.test(name));
+  const heard = said == null ? null : joinLetters(said);
+  if (entry && heard != null && !(SAID_AS[entry[1]] ?? entry[0]).test(heard)) {
+    return {
+      content: `<helpline bank="${entry[1]}">The person never clearly said ${entry[1]}: the name may have been misheard. Do NOT give any number. Ask which bank they meant, naming the closest ones ("Did you say ICICI or SBI?"), and say 1930 is the number for the fraud itself.</helpline>`,
+      sources: [],
+    };
+  }
   const saved = entry && savedHelpline(entry[1], table);
   if (saved) return saved;
   if (!entry) {
     return {
-      content: `<helpline bank="${name.replace(/[<>"]/g, '')}">Not a bank Turant knows the official website of. Do NOT give any number. Tell them to use the number on the back of their card, in their bank's official app or on the bank's own website, and to call 1930 for the fraud itself.</helpline>`,
+      content: `<helpline bank="${name.replace(/[<>"]/g, '')}">Not a bank Turant knows the official website of. Do NOT give any number. If the name sounds misheard, ask which bank they meant ("Did you say ICICI or SBI?"); otherwise tell them to use the number on the back of their card, in their bank's official app or on the bank's own website. Either way, 1930 is the number for the fraud itself.</helpline>`,
       sources: [],
     };
   }
@@ -334,6 +376,7 @@ export async function runCallTool(name, args, report = {}, deps = {}) {
 export const CALL_PROMPT = `This is a live voice call ("Call Turant"): the person is talking hands-free and hears every word you write.
 - Keep replies short and natural, like a phone call. They can interrupt you at any time.
 - You have more tools on a call: deep_research (careful multi-source answers, 10 to 20 seconds), bank_helpline (a bank's official fraud number, only from its own website; use it instead of web_search for bank numbers) and turant_guide (the 1930 call script, the golden-hour next steps, a message to warn family; it shows the text on their screen).
+- Bank names are often misheard ("SSI", "ICIC bank"). If the name they said does not clearly match one real bank, do not guess and do not give any number: ask which one they meant ("Did you say ICICI or SBI?").
 - Before deep_research or bank_helpline, write one short sentence in the same turn ("Let me check that properly, one moment."): the person hears it while you look.
 - When someone has just been cheated, offer the 1930 call script or the next steps with turant_guide once the main details are known.
 - When they ask what to do now (the next steps, the first hour, "what should I do"), call turant_guide with golden_hour in that same turn, even if some details are still missing: the steps go on their screen, and you can ask for the missing detail after.`;

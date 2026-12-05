@@ -191,6 +191,32 @@ test('bank_helpline: a bank not in the table still goes to its official site', a
   assert.equal(searched, true);
 });
 
+test('bank_helpline: a bank the person never clearly named gives no number and asks which one', async () => {
+  const no = async () => assert.fail('must not search');
+  for (const [bank, said] of [['SBI', 'I have an account with S S I bank. What is their fraud number?'], ['ICICI', 'my bank is ICIC something'], ['Yes Bank', 'Yes, I lost money from my account']]) {
+    const out = await bankHelpline(bank, { said, search: no });
+    assert.match(out.content, /Do NOT give any number/, bank);
+    assert.match(out.content, /which bank they meant/, bank);
+    assert.doesNotMatch(out.content, /1800/, bank);
+  }
+  // named clearly, in any form speech recognition writes it: the saved number is given
+  for (const [bank, said] of [['SBI', 'My account is in S. B. I.'], ['SBI', 'S B I bank'], ['State Bank of India', 'state bank wala account'], ['Kotak', 'मेरा खाता कोटक बैंक में है'], ['SBI', 'எஸ்பிஐ வங்கி'], ['Axis Bank', 'I have an access bank account'], ['HDFC', 'hdfc']]) {
+    const out = await bankHelpline(bank, { said, search: no });
+    assert.match(out.content, /official site/, `${bank}: ${said}`);
+  }
+  // no transcript given (the text chat): unchanged
+  assert.match((await bankHelpline('SBI', { search: no })).content, /official site/);
+});
+
+test('a call where the bank name was misheard: the model\'s guess is not answered with a number', async () => {
+  const r = await run('I have an account with S S I bank. What is their fraud number?', [
+    { text: 'Let me check that, one moment.', calls: [call('bank_helpline', { bank: 'SBI' })] },
+    { text: 'Did you say ICICI or SBI? For the fraud itself, call 1930.' },
+  ]);
+  assert.match(r.seen.at(-1).messages.at(-1).content, /Do NOT give any number/);
+  assert.doesNotMatch(r.done.reply, /1800/);
+});
+
 test('helplines.json: every entry is an official https page of a known bank, with numbers and a date', () => {
   assert.match(HELPLINES.checked, /^\d{4}-\d{2}-\d{2}$/);
   for (const e of HELPLINES.entries) {
