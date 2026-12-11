@@ -1,12 +1,16 @@
-// Prepare same-origin Whisper weights for all seven supported speech languages.
-// A successful download is renamed atomically; reruns resume missing files.
+// Fetch the self-hosted speech models (Telugu, Kannada, Tamil) into public/models/ for a local or Docker build.
+// They are not kept in git (about 100, 100 and 290 MB). If the download fails, the build still works and the
+// app falls back to stock whisper-base for those languages. Rebuild them from source instead with
+// harness/convert_whisper.py.
+// Large files can drop mid-download ("terminated"), so each file is retried, written to a temp file and renamed
+// only when complete; a model that still fails is removed whole, so the app never loads a partial model.
 import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'models');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'models', 'turant');
 const SOURCE = process.env.TURANT_MODELS_URL ?? 'https://turant-voice.vercel.app/models/turant';
 const MODELS = ['whisper-telugu-base-onnx', 'whisper-kannada-base-onnx', 'whisper-tamil-small-onnx'];
 const FILES = [
@@ -36,27 +40,23 @@ async function download(url, dest) {
   }
 }
 
-const hosted = MODELS.map(m => ({ id: 'turant/' + m, source: SOURCE + '/' + m }));
-const upstream = ['Hirecentive-D3l/Whisper-Hindi2Hinglish-Swift-ONNX','shamim1122/whisper-small-bangla-onnx','onnx-community/whisper-base'].map(id => ({ id, source: 'https://huggingface.co/' + id + '/resolve/main' }));
-for (const {id:m,source} of [...upstream,...hosted]) {
+for (const m of MODELS) {
   try {
     // a decoder split into external-data chunks (harness/split_onnx.py) lists them in config.json
     const cfgPath = join(ROOT, m, 'config.json');
-    if (!existsSync(cfgPath)) await download(`${source}/config.json`, cfgPath);
+    await download(`${SOURCE}/${m}/config.json`, cfgPath);
     const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
     const chunks = Object.entries(cfg['transformers.js_config']?.use_external_data_format ?? {}).flatMap(([f, n]) =>
       Array.from({ length: Number(n) }, (_, i) => `onnx/${f}_data${i ? '_' + i : ''}`),
     );
-    const gpuFiles = m === 'onnx-community/whisper-base' ? ['onnx/encoder_model.onnx', 'onnx/decoder_model_merged_fp16.onnx'] : [];
-    for (const f of [...FILES, ...chunks, ...gpuFiles]) {
+    for (const f of [...FILES, ...chunks]) {
       const dest = join(ROOT, m, f);
       if (existsSync(dest)) continue;
-      if (['special_tokens_map.json','added_tokens.json','normalizer.json','vocab.json','merges.txt'].includes(f) && !m.startsWith('turant/')) continue;
-      await download(`${source}/${f}`, dest);
+      await download(`${SOURCE}/${m}/${f}`, dest);
     }
     console.log(`models: ${m} ready`);
   } catch (e) {
-    process.exitCode = 1;
-    console.log(`models: ${m} not fetched (${e.message}); rerun to finish`);
+    rmSync(join(ROOT, m), { recursive: true, force: true });
+    console.log(`models: ${m} not fetched (${e.message}); the app will use whisper-base for it`);
   }
 }
