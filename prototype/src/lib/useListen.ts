@@ -1,3 +1,4 @@
+import { micActivity } from '../head/activity';
 // One listening turn: mic (or a simulated transcript for the demo), live words,
 // a live waveform from the microphone, earcons, and a single outcome callback.
 //
@@ -73,7 +74,8 @@ const BARS = 28;
  *  (machines where Chrome's recogniser misbehaves, and demo recordings that feed a voice clip as the microphone). */
 const whisperOnly = () => {
   try {
-    return new URLSearchParams(location.search).get('speech') === 'whisper';
+    const Ctor=(window as unknown as {SpeechRecognition?:{prototype:object};webkitSpeechRecognition?:{prototype:object}}).SpeechRecognition ?? (window as unknown as {webkitSpeechRecognition?:{prototype:object}}).webkitSpeechRecognition;
+    return new URLSearchParams(location.search).get('speech') === 'whisper' || !Ctor || !('processLocally' in Ctor.prototype);
   } catch {
     return false;
   }
@@ -82,7 +84,7 @@ const quietBars = () => Array.from({ length: BARS }, () => 0.06);
 
 /** Phones: Chrome on Android can starve the speech service if we also hold the mic, so we only meter on desktop. */
 const canMeter = () =>
-  typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
 interface Meter {
   peak: number;
@@ -225,6 +227,12 @@ export function useListen() {
   const [transcribing, setTranscribing] = useState(false);
   /** One-time model download, 0..1 (undefined once it is cached / not downloading). */
   const [modelProgress, setModelProgress] = useState<number | undefined>(undefined);
+  useEffect(()=>{
+    if(!listening && !transcribing)return;
+    micActivity(true,Math.max(...bars));
+    return ()=>micActivity(false,0);
+  },[listening,transcribing]);
+  useEffect(()=>{if(listening)micActivity(true,Math.max(...bars));},[listening,bars]);
   const handle = useRef<ListenHandle | null>(null);
   const meter = useRef<Meter | null>(null);
   const cancelled = useRef(false);
@@ -347,6 +355,7 @@ export function useListen() {
       const silenceMs = req.silenceMs ?? 2000;
       const m = meter.current;
       if (!m) {
+        if(whisperOnly()){error='audio-capture';void finish();return;}
         handle.current = speech.listen(req.lang, cb, { silenceMs, initialSilenceMs: 9000 });
         return;
       }

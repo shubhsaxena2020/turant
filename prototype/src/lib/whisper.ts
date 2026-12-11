@@ -1,3 +1,5 @@
+import wasmUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url';
+import runtimeUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs?url';
 // In-page speech-to-text with Whisper (transformers.js + ONNX Runtime Web). The fallback for when the
 // browser's own speech service hears the microphone but returns no words (seen on Chrome for Windows).
 // Loaded only when needed: the first use downloads the model (100-290 MB) and runtime (21 MB), then the browser
@@ -44,8 +46,8 @@ const MODEL_FOR: Record<string, ModelChoice> = {
   'ta-IN': TAMIL,
 };
 /** Where a model's files live: Hugging Face, or Turant's own /models/ folder. */
-const modelHost = (model: ModelChoice) =>
-  model.self ? { host: new URL('models/', document.baseURI).href, path: '{model}/' } : { host: 'https://huggingface.co/', path: '{model}/resolve/{revision}/' };
+const modelHost = (_model: ModelChoice) =>
+  ({ host: new URL('/models/', document.baseURI).href, path: '{model}/' });
 const modelFor = (lang: string) => MODEL_FOR[lang] ?? BASE;
 /** About how many MB the first use of the in-page recogniser downloads for this language. */
 export const modelSizeMb = (lang: string) => modelFor(lang).mb;
@@ -104,6 +106,7 @@ export function loadWhisper(lang: string, onProgress?: Progress): Promise<Asr> {
   if (hit) return hit;
   const p = (async () => {
     const { pipeline, env } = await import('@huggingface/transformers');
+    if(env.backends.onnx.wasm) env.backends.onnx.wasm.wasmPaths={wasm:new URL(wasmUrl,location.href).href,mjs:new URL(runtimeUrl,location.href).href};
     env.allowLocalModels = false;
     const { host, path } = modelHost(model);
     env.remoteHost = host;

@@ -75,7 +75,11 @@ export function DocumentScreen(props: {
   const report = useMemo(() => atRevision(props.report, rev), [props.report, rev]);
   const transcript = !rev || rev.rev === 1;
   // Version 2+ omits the voice transcript: it still holds the old facts in the person's own words.
-  const complaint = useMemo(() => buildComplaintText(report, { includeTranscript: transcript }), [report, transcript]);
+  const [reporter,setReporter]=useState(report.reporter);
+  const labels={name:'Name',phone:'Phone',city:'City',state:'State',bank:'Primary bank'};
+  const personal=reporter ? (Object.keys(labels) as (keyof typeof labels)[]).filter(k=>reporter[k].trim()).map(k=>labels[k]+': '+reporter[k].trim()).join('\n') : '';
+  const incident = useMemo(() => buildComplaintText(report, { includeTranscript: transcript }), [report, transcript]);
+  const complaint=incident+(personal?"\n\nCOMPLAINANT DETAILS\n"+personal:"");
   const description = useMemo(() => buildPortalDescription(report), [report]);
   const bank = useMemo(() => buildBankMessage(report), [report]);
   const family = useMemo(() => buildFamilyMessage(report, ui.lang), [report, ui.lang]);
@@ -142,6 +146,10 @@ export function DocumentScreen(props: {
           ) : null}
         </section>
 
+        {reporter && <fieldset className="reporter form"><legend>Your details in this complaint</legend>
+          <p className="hint">Edit or clear any detail before copying.</p>
+          {(Object.keys(labels) as (keyof typeof labels)[]).map(k=><label key={k}>{labels[k]}<input value={reporter[k]} maxLength={80} onChange={e=>setReporter({...reporter,[k]:e.target.value})}/></label>)}
+        </fieldset>}
         <section className="mt-6 bg-sand px-5 py-7" data-testid="complaint">
           <Typeset text={complaint} />
         </section>

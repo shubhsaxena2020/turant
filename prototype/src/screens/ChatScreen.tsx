@@ -6,7 +6,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { extractFields, type Extraction, type FieldKey } from '../lib/extract';
 import { mergeExtraction, REQUIRED, type Report } from '../lib/report';
-import { askBrain, siteName, type BrainError, type ChatMsg } from '../lib/brain';
+import { siteName, type BrainError, type ChatMsg } from '../lib/brain';
+import { localReply } from '../lib/localConversation';
 import { notesToExtraction } from '../lib/agent';
 import { displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
@@ -103,7 +104,7 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     let turn;
     try {
       // the opening greeting is the app's, not the model's: leave it out of what the model sees
-      turn = await askBrain(history.slice(1), ui.speakLang, rep.current.fields);
+      turn = localReply(history.slice(1), rep.current.fields);
     } catch (e) {
       if (!live.current) return;
       setThinking(false);
@@ -118,7 +119,7 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     const ready = REQUIRED.every((k) => rep.current.fields[k]);
     if (!ui.quiet) {
       setSpeaking(true);
-      await speech.speak(turn.reply.content, ui.speakLang);
+      await ui.say(()=>turn.reply.content);
       if (!live.current) return;
       setSpeaking(false);
     }

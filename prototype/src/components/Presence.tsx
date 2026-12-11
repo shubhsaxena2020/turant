@@ -37,6 +37,7 @@ export function Presence(props: {
         aria-pressed={state === 'listening'}
         data-testid={props.testId ?? 'presence'}
         data-state={state}
+        style={{scale:state==="listening" ? String(1+Math.max(...bars)*.035) : undefined}}
         className="flow"
       >
         {state === 'idle' ? (

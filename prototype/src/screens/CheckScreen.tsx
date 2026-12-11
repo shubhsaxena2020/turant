@@ -42,7 +42,7 @@ export function CheckScreen(props: { ui: UI; report: Report; onChange: (r: Repor
   const row = (k: FieldKey, label?: string) => {
     const value = displayValue(k, report.fields, ui.lang);
     return (
-      <div key={k} className="flex items-start gap-4 py-5" data-testid={`row-${k}`}>
+      <div key={k} className="fact-row flex items-start gap-4 py-5" data-filled={!!value} data-testid={`row-${k}`}>
         <div className="flex-1 min-w-0">
           <p className="text-label text-muted">{label ?? t(`f_${k}` as StrKey)}</p>
           {value ? (

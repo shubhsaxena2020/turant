@@ -10,7 +10,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'models', 'turant');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'models');
 const SOURCE = process.env.TURANT_MODELS_URL ?? 'https://turant-voice.vercel.app/models/turant';
 const MODELS = ['whisper-telugu-base-onnx', 'whisper-kannada-base-onnx', 'whisper-tamil-small-onnx'];
 const FILES = [
@@ -40,11 +40,13 @@ async function download(url, dest) {
   }
 }
 
-for (const m of MODELS) {
+const hosted = MODELS.map(m => ({ id: 'turant/' + m, source: SOURCE + '/' + m }));
+const upstream = ['Hirecentive-D3l/Whisper-Hindi2Hinglish-Swift-ONNX','shamim1122/whisper-small-bangla-onnx','onnx-community/whisper-base'].map(id => ({ id, source: 'https://huggingface.co/' + id + '/resolve/main' }));
+for (const {id:m,source} of [...upstream,...hosted]) {
   try {
     // a decoder split into external-data chunks (harness/split_onnx.py) lists them in config.json
     const cfgPath = join(ROOT, m, 'config.json');
-    await download(`${SOURCE}/${m}/config.json`, cfgPath);
+    if (!existsSync(cfgPath)) await download(`${source}/config.json`, cfgPath);
     const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
     const chunks = Object.entries(cfg['transformers.js_config']?.use_external_data_format ?? {}).flatMap(([f, n]) =>
       Array.from({ length: Number(n) }, (_, i) => `onnx/${f}_data${i ? '_' + i : ''}`),
@@ -52,11 +54,12 @@ for (const m of MODELS) {
     for (const f of [...FILES, ...chunks]) {
       const dest = join(ROOT, m, f);
       if (existsSync(dest)) continue;
-      await download(`${SOURCE}/${m}/${f}`, dest);
+      if (['special_tokens_map.json','added_tokens.json','normalizer.json','vocab.json','merges.txt'].includes(f) && !m.startsWith('turant/')) continue;
+      await download(`${source}/${f}`, dest);
     }
     console.log(`models: ${m} ready`);
   } catch (e) {
-    rmSync(join(ROOT, m), { recursive: true, force: true });
+    process.exitCode = 1;
     console.log(`models: ${m} not fetched (${e.message}); the app will use whisper-base for it`);
   }
 }

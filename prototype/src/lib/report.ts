@@ -33,6 +33,7 @@ export interface Report {
   fields: Fields;
   skipped: QuestionKey[];
   conflicts: Conflict[];
+  reporter?: {name:string;phone:string;city:string;state:string;bank:string};
   sample?: boolean;
   ack?: string;
   checks?: boolean[];

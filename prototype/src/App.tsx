@@ -1,3 +1,4 @@
+import { headState } from './head/activity';
 // Turant v2: "a calm phone call with a helper who writes your complaint while you talk".
 // Home is the AI agent (chat) whenever it answers; otherwise (Docker build, no keys, offline, brain down) the guided
 // flow: talk → check → done → written complaint. `?mode=guided` forces the guided home. See research/DESIGN_SPEC.md.
@@ -19,7 +20,7 @@ import { ChatScreen } from './screens/ChatScreen';
 import { CallScreen } from './screens/CallScreen';
 import { navigate } from './router';
 import { Missing } from './pages/Journey';
-import { brainAvailable } from './lib/brain';
+import { currentProfile } from './lib/account';
 import { LanguageSheet } from './screens/LanguageSheet';
 import type { UI } from './ui';
 import { currentRevision, revision, type CaseRecord } from './lib/case';
@@ -36,26 +37,8 @@ const UI_LANG: LangCode = 'en-IN';
 
 /** The language the person will *speak* (only the recogniser uses it). Default English (India), which also hears Hinglish. */
 function guessSpeakLang(): LangCode {
-  const saved = loadLang();
+  const saved = currentProfile()?.speech_lang ?? loadLang();
   return saved && LANGS.some((l) => l.code === saved) ? saved : 'en-IN';
-}
-
-/** `?mode=guided` keeps the step-by-step flow as home even when the agent is up (tests, demos, preference). */
-function forcedGuided(): boolean {
-  try {
-    return new URLSearchParams(location.search).get('mode') === 'guided';
-  } catch {
-    return false;
-  }
-}
-
-/** `?mode=call` opens the voice call when the agent is up (demos, the end-to-end test). */
-function wantsCall(): boolean {
-  try {
-    return new URLSearchParams(location.search).get('mode') === 'call';
-  } catch {
-    return false;
-  }
 }
 
 /** `?case=<id>&rev=<n>` opens one confirmed version of a saved case, pinned: it never refreshes, like a tab left open. */
@@ -107,18 +90,26 @@ export function useOnline() {
   return online;
 }
 
+function startReport(lang:LangCode, opts:{sample?:boolean}={}) {
+  const report=newReport(lang,opts), p=currentProfile();
+  if(p && !opts.sample)report.reporter={name:p.name,phone:p.phone,city:p.city,state:p.state,bank:p.bank};
+  return report;
+}
 export default function App({ casesPage = false, caseId }: { casesPage?: boolean; caseId?: string }) {
   const [missing,setMissing]=useState(false);
+  const [opening,setOpening]=useState(!!caseId || !!pinnedLink());
   const lang = UI_LANG;
   const [speakLang, setSpeakLang] = useState<LangCode>(guessSpeakLang);
-  const [stage, setStage] = useState<Stage>(casesPage ? 'history' : 'talk');
-  const [home, setHome] = useState<'talk' | 'chat'>('talk');
-  const [report, setReport] = useState<Report>(() => newReport(guessSpeakLang()));
+  const [stage, setStage] = useState<Stage>(casesPage ? 'history' : new URLSearchParams(location.search).get('mode') === 'call' ? 'call' : new URLSearchParams(location.search).get('mode') === 'chat' ? 'chat' : 'talk');
+  const home: 'talk' | 'chat' = new URLSearchParams(location.search).get('mode') === 'chat' ? 'chat' : 'talk';
+  const [report, setReport] = useState<Report>(() => startReport(guessSpeakLang()));
   const [sample, setSample] = useState<string | null>(null);
   const [draft, setDraft] = useState<Report | null>(null);
   const [quiet, setQuietState] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [scale, setScale] = useState(loadScale);
+  const [listening,setListening]=useState(false);
+  useEffect(()=>{const change=()=>setListening(headState.busy);window.addEventListener("turant-mic",change);return ()=>window.removeEventListener("turant-mic",change);},[]);
   const [langSheet, setLangSheet] = useState(false);
   const [caseRec, setCaseRec] = useState<CaseRecord | null>(null);
   const [pinned, setPinned] = useState<number | undefined>(undefined);
@@ -142,6 +133,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     let active=true;
     void Promise.all([loadReports(), loadCase(id)]).then(([list, c]) => {
       if (!active) return;
+      setOpening(false);
       const r = list.find((x) => x.id === id);
       if (!r) { setMissing(true); return; }
       if (!c) { if (link) setMissing(true); else open(r); return; }
@@ -153,7 +145,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
       setPinned(known ? requested : undefined);
       baseRev.current = known ? requested : c.currentRev;
       if (!known) clearPinLink();
-      setDecided(true);
+
       setStage('doc');
     });
     return () => { active=false; };
@@ -186,31 +178,11 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     [],
   );
   const online = useOnline();
-  // Conversation mode needs the team's AI server; offered only while it answers (never in the Docker build).
-  const [canChat, setCanChat] = useState(false);
-  useEffect(() => {
-    if (online) void brainAvailable().then(setCanChat);
-  }, [online, stage]);
-  // On opening: if the agent answers within 2.5 s it becomes home; otherwise the guided flow is home, as before.
-  const untouched = useRef(true);
-  untouched.current = untouched.current && report.turns.length === 0 && stage === 'talk';
-  const [decided, setDecided] = useState(() => forcedGuided() || (typeof navigator !== 'undefined' && !navigator.onLine));
-  useEffect(() => {
-    if (decided) return;
-    const timer = setTimeout(() => setDecided(true), 2500);
-    // a slow (cold) answer still makes the agent home, as long as the person has not started on the guided flow
-    void brainAvailable().then((ok) => {
-      clearTimeout(timer);
-      if (ok && untouched.current) {
-        setHome('chat');
-        setStage((s) => (s === 'talk' ? (wantsCall() ? 'call' : 'chat') : s));
-      }
-      setDecided(true);
-    });
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+  useEffect(()=>{
+    const mode=stage==='check'||stage==='history'?2:stage==='doc'||stage==='done'?3:0;
+    dispatchEvent(new CustomEvent('turant-stage',{detail:mode}));
+    return ()=>speech.cancelSpeech();
+  },[stage]);
   useEffect(() => {
     document.documentElement.style.setProperty('--scale', String(scale));
     try {
@@ -246,7 +218,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
 
   const say = useCallback(
     async (build: (l: LangCode) => string) => {
-      if (quiet || !speech.canSpeak) return;
+      if (quiet || currentProfile()?.voice_on===false || !speech.canSpeak) return;
       const text = build(voiceLang(lang)).trim();
       if (!text) return;
       const id = ++speakCount.current;
@@ -287,7 +259,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   };
 
   const fresh = (opts: { sample?: boolean } = {}) => {
-    const r = newReport(speakLang, opts);
+    const r = startReport(speakLang, opts);
     setReport(r);
     setCaseRec(null);
     setPinned(undefined);
@@ -296,7 +268,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     clearPinLink();
     setSample(opts.sample ? SAMPLE_STORIES[UI_LANG] : null);
     refreshDraft();
-    go(home === 'chat' && canChat ? 'chat' : 'talk');
+    go(home === 'chat' ? 'chat' : 'talk');
   };
 
   const open = (r: Report) => {
@@ -331,8 +303,8 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   };
 
   const back: Partial<Record<Stage, () => void>> = {
-    talk: home === 'chat' && canChat ? () => go('chat') : report.turns.length ? () => fresh() : undefined,
-    check: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
+    talk: home === 'chat' ? () => go('chat') : report.turns.length ? () => fresh() : undefined,
+    check: () => go(home === 'chat' ? 'chat' : 'talk'),
     done: () => go('check'),
     // A pinned old version is read-only: Back leaves it for the current version instead of editing old facts.
     doc: pinned !== undefined ? () => leavePin() : () => go('done'),
@@ -341,11 +313,12 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     call: () => go('chat'),
   };
 
+  if (opening) return <p className="page" role="status">Opening local report…</p>;
   if (missing) return <Missing local/>;
   const bg = PAPER;
 
   return (
-    <div className={`min-h-[100dvh] overflow-x-clip ${bg.cls}`}>
+    <div data-stage={stage} className={`flow-page min-h-[100dvh] overflow-x-clip ${bg.cls}`}>
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-[560px] flex-col" lang="en">
         <TopBar
           ui={ui}
@@ -353,10 +326,11 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
           onBack={back[stage]}
           onScale={() => setScale((s) => SCALES[(SCALES.indexOf(s) + 1) % SCALES.length])}
         />
+        {stage!=='history' && <ol className="steps" aria-label="Report progress">{['Speak','Listen','Check','Report'].map((name,i)=><li key={name} aria-current={i===(listening?1:stage==='check'?2:stage==='doc'||stage==='done'?3:0)?'step':undefined}>{name}</li>)}</ol>}
+        {report.sample && <p className="demo-note">DEMO · Fictional report</p>}
         {!online ? <p className="mx-5 mt-2 notice">{ui.t('offlineNote')}</p> : null}
 
-        {!decided ? <main className="flex-1" aria-busy="true" /> : null}
-        {decided && stage === 'talk' ? (
+        {stage === 'talk' ? (
           <TalkScreen
             key={report.id}
             ui={ui}
@@ -368,7 +342,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
             onSample={() => fresh({ sample: true })}
             onDraft={() => draft && open(draft)}
             onHistory={() => navigate('/cases')}
-            onChat={canChat ? () => go('chat') : undefined}
+            onChat={() => go('chat')}
           />
         ) : null}
         {stage === 'check' ? (

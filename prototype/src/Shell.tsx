@@ -3,6 +3,7 @@ import ReportFlow, { useOnline } from './App';
 import { Credentials, ProfilePage } from './pages/AccountPages';
 import { Home, Welcome, Missing, INTRO } from './pages/Journey';
 import { restore, signout, useAccount } from './lib/account';
+import { headState } from './head/activity';
 import { Head } from './head/Head';
 import { Link, navigate, useUrl } from './router';
 import './shell.css';
@@ -14,6 +15,13 @@ export default function Shell() {
   const report = path === '/report' || path === '/' && new URLSearchParams(location.search).has('case');
   const {profile,checked}=useAccount();
   const online=useOnline();
+  const [stageMode,setStageMode]=useState(0),[mic,setMic]=useState(false);
+  useEffect(()=>{
+    const stage=(e:Event)=>setStageMode((e as CustomEvent<number>).detail);
+    const activity=()=>setMic(headState.busy);
+    window.addEventListener('turant-stage',stage);window.addEventListener('turant-mic',activity);
+    return ()=>{window.removeEventListener('turant-stage',stage);window.removeEventListener('turant-mic',activity);};
+  },[]);
   const [error,setError]=useState('');
   const secure=path==='/profile' || path==='/home';
   const credentials=path==='/signup' || path==='/signin';
@@ -39,7 +47,7 @@ export default function Shell() {
     <a className="pill" href="tel:1930" data-testid="call-1930-top">Call 1930</a>
     <button className="pill menu-button" ref={toggle} aria-controls="navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu <span aria-hidden>☰</span></button>
     {menu && <nav className="drawer" id="navigation" aria-label="Main navigation">{[profile?['/home','Home']:['/','Welcome'],['/report','Report'],['/cases','My cases'],profile?['/profile','Profile']:['/signin','Sign in']].map(([to,label])=><Link key={to} href={to} aria-current={path === to ? 'page' : undefined}>{label}</Link>)}<a href={INTRO + '#how'}>How it works ↗</a>{profile && <button disabled={!online} onClick={()=>void signout().then(()=>navigate('/')).catch(()=>setError('Could not sign out. Please try again.'))}>Sign out</button>}{error && <p role="alert">{error}</p>}</nav>}
-  </header><div className="layout"><Head path={path} mode={0}/><div className="content" key={url}>
+  </header><div className="layout"><Head path={path} mode={report || caseId ? mic ? 1 : stageMode : path==='/cases' || path==='/profile' ? 2 : 0}/><div className="content" key={url}>
      {!online && secure && <p className="offline" role="status">You're offline. Changes will save when you're back online.</p>}
     {report || path==='/cases' || caseId ? <ReportFlow casesPage={path==='/cases'} caseId={caseId}/>
       : path==='/' ? <Welcome profile={profile}/>

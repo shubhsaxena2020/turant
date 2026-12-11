@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SceneControl } from './scene';
 
-export const headState = { mode: 0, level: 0, busy: false };
+import { headState } from './activity';
 export function Head({ path, mode }: { path: string; mode: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<SceneControl>();

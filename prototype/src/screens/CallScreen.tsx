@@ -9,8 +9,8 @@ import { siteName } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
 import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
-import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, type CallError, type CallEvent } from '../lib/call';
-import { neuralVoice } from '../lib/voice';
+import { BargeIn, SentenceVoice, ackFor, fillerFor, type CallError, type CallEvent } from '../lib/call';
+import { localReply } from '../lib/localConversation';
 import { Presence, type PresenceState } from '../components/Presence';
 import { CopyButton } from '../components/CopyButton';
 import type { UI } from '../ui';
@@ -20,7 +20,7 @@ const MISSING_NAME: Record<string, string> = { amount: 'amount', time: 'when', s
 const TOOL_STATUS: Record<string, string> = { web_search: 'Searching the web', deep_research: 'Researching', bank_helpline: "Checking the bank's website" };
 const GREETING: Record<string, string> = {
   'hi-IN': 'Namaste, main Turant hoon. Bataiye, kya hua? Ya kuch bhi poochiye.',
-  'en-IN': "Hi, this is Turant. Tell me what happened, or ask me anything.",
+  'en-IN': "Hi, this is Turant. Tell me what happened.",
 };
 
 interface Line {
@@ -148,7 +148,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     // a short "Okay." as soon as the turn ends, so the person knows they were heard (audio fetched at call start); the
     // answer follows it. (It used to wait 1.2 s for an answer first; almost none came that fast.)
     metric.acked = true; // a tool filler may still follow ("Okay. One moment, let me check.")
-    v.add(ackFor(ui.speakLang));
+    v.add(ackFor(ui.lang));
     // barge-in arms on the same schedule as before: 1.2 s in if nothing else has been said yet
     const ack = setTimeout(() => {
       if (!saidAnything && !interrupted.current && call.current) barge.current?.arm(); // from here on, talking (even in the pause before the answer) interrupts
@@ -206,7 +206,9 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       }
     };
     try {
-      await streamCall(history.current.slice(0, -1).concat({ role: 'user', content: said }), ui.speakLang, rep.current.fields, onEvent, ctl.signal);
+      const answer=localReply(history.current,rep.current.fields);
+      onEvent({t:'say',text:answer.reply.content});
+      onEvent({t:'done',reply:answer.reply.content,notes:[],tools:[],sources:[],guarded:false,action:answer.action});
     } catch (err) {
       if (!call.current || !live.current || !mine()) return;
       const code = err as CallError;
@@ -262,13 +264,13 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     quietTurns.current = 0;
     history.current = [];
     voice.current?.stop();
-    const v = new SentenceVoice(ui.speakLang);
+    const v = new SentenceVoice(ui.lang);
     v.onSpeaking = (s) => live.current && call.current && setStatus((st) => (s ? 'speaking' : st === 'speaking' ? 'thinking' : st));
     voice.current = v;
     barge.current = new BargeIn(() => interrupt());
     await barge.current.open();
-    neuralVoice.prefetch(ackFor(ui.speakLang), ui.speakLang);
-    const hello = GREETING[ui.speakLang] ?? GREETING['en-IN'];
+
+    const hello = GREETING['en-IN'];
     setLines([{ who: 'turant', text: hello }]);
     history.current = [];
     v.add(hello);
@@ -294,8 +296,8 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
 
   /** The shareable summary card (what was noted, the 1930 script, next steps), built on the phone from the report. */
   function showSummary() {
-    const title = ui.speakLang === 'hi-IN' ? 'कॉल का सार' : 'Call summary';
-    const text = buildCallSummary(props.report, ui.speakLang, new Date());
+    const title = 'Call summary';
+    const text = buildCallSummary(props.report, ui.lang, new Date());
     setCards((c) => [...c.filter((x) => x.title !== title), { title, text }]);
   }
 

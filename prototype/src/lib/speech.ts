@@ -2,7 +2,7 @@
 // Today it is backed by the browser Web Speech API; it can be swapped for
 // Bhashini or another Indic ASR/TTS without touching the screens.
 
-import { neuralVoice } from './voice';
+
 
 export type SpeechErrorCode = 'not-allowed' | 'network' | 'no-speech' | 'unsupported' | 'audio-capture' | 'aborted' | 'other';
 
@@ -105,12 +105,12 @@ export class WebSpeechService implements SpeechService {
   private hasSynth: boolean;
 
   constructor() {
-    this.canListen = !!getRecognitionCtor();
+    this.canListen = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
     this.hasSynth = typeof window !== 'undefined' && 'speechSynthesis' in window;
-    this.canSpeak = this.hasSynth || neuralVoice.usable();
+    this.canSpeak = this.hasSynth;
     if (this.hasSynth) {
       const load = () => {
-        this.voices = window.speechSynthesis.getVoices();
+        this.voices = window.speechSynthesis.getVoices().filter(v=>v.localService);
         if (this.voices.length) this.voicesKnown = true;
       };
       load();
@@ -130,6 +130,10 @@ export class WebSpeechService implements SpeechService {
     const silenceMs = opts.silenceMs ?? 2500;
     const initialMs = opts.initialSilenceMs ?? 8000;
     const rec = new Ctor();
+    if (!('processLocally' in rec)) {
+      cb.onError('unsupported'); cb.onEnd(); return {stop(){},abort(){}};
+    }
+    rec.processLocally=true;
     rec.lang = lang;
     rec.continuous = true;
     rec.interimResults = true;
@@ -237,21 +241,13 @@ export class WebSpeechService implements SpeechService {
   }
 
   hasVoice(lang: string): boolean | undefined {
-    if (neuralVoice.usable()) return true;
     if (!this.hasSynth) return false;
     if (!this.voicesKnown) return undefined;
     return !!this.pickVoice(lang);
   }
 
-  private speakId = 0;
-
-  /** Turant's neural voice first (natural Indian voices); the phone's own voice if that is unavailable. */
   async speak(text: string, lang: string): Promise<void> {
-    if (!text) return;
-    const id = ++this.speakId;
-    if (neuralVoice.usable() && (await neuralVoice.play(text, lang, () => id !== this.speakId))) return;
-    if (id !== this.speakId) return;
-    return this.deviceSpeak(text, lang);
+    if (text) await this.deviceSpeak(text, lang);
   }
 
   private deviceSpeak(text: string, lang: string): Promise<void> {
@@ -262,7 +258,8 @@ export class WebSpeechService implements SpeechService {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
       const v = this.pickVoice(lang);
-      if (v) u.voice = v;
+      if (!v) return resolve();
+      u.voice = v;
       u.rate = 0.95;
       let done = false;
       const finish = () => {
@@ -285,8 +282,7 @@ export class WebSpeechService implements SpeechService {
   }
 
   cancelSpeech(): void {
-    this.speakId++;
-    neuralVoice.stop();
+
     if (this.hasSynth) window.speechSynthesis.cancel();
   }
 }
