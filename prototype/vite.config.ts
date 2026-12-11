@@ -22,7 +22,7 @@ function serviceWorker(): Plugin {
       const template = readFileSync(fileURLToPath(new URL('./src/sw-template.js', import.meta.url)), 'utf8');
       // self-hosted fonts live in public/fonts, outside the bundle
       const fonts = readdirSync(fileURLToPath(new URL('./public/fonts', import.meta.url))).filter((f) => f.endsWith('.woff2'));
-      const precache = ['./', ...files.map((f) => './' + f), ...fonts.map((f) => './fonts/' + f), ...['mode-0.webp','mode-1.webp','mode-2.webp','mode-3.webp','grain.png','mark.svg'].map(f => './head/' + f), './manifest.webmanifest', './icon.svg'];
+      const precache = ['./', ...files.map((f) => './' + f), ...fonts.map((f) => './fonts/' + f), ...['mode-0.webp','mode-1.webp','mode-2.webp','mode-3.webp','grain.png','mark.svg','listener.glb'].map(f => './head/' + f), './manifest.webmanifest', './icon.svg'];
       const source = template
         .replace('__CACHE_NAME__', 'turant-' + Date.now().toString(36))
         .replace('__PRECACHE__', JSON.stringify(precache));

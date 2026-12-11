@@ -74,7 +74,8 @@ const BARS = 28;
  *  (machines where Chrome's recogniser misbehaves, and demo recordings that feed a voice clip as the microphone). */
 const whisperOnly = () => {
   try {
-    const Ctor=(window as unknown as {SpeechRecognition?:{prototype:object};webkitSpeechRecognition?:{prototype:object}}).SpeechRecognition ?? (window as unknown as {webkitSpeechRecognition?:{prototype:object}}).webkitSpeechRecognition;
+    const browser = window as Window & { SpeechRecognition?: {prototype:object}; webkitSpeechRecognition?: {prototype:object} };
+    const Ctor = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
     return new URLSearchParams(location.search).get('speech') === 'whisper' || !Ctor || !('processLocally' in Ctor.prototype);
   } catch {
     return false;
@@ -82,7 +83,7 @@ const whisperOnly = () => {
 };
 const quietBars = () => Array.from({ length: BARS }, () => 0.06);
 
-/** Phones: Chrome on Android can starve the speech service if we also hold the mic, so we only meter on desktop. */
+/** The same capture stream feeds the level meter and on-device transcription. */
 const canMeter = () =>
   typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
@@ -293,10 +294,8 @@ export function useListen() {
       const solid = (r: { text: string; conf: number }) => r.text.split(/\s+/).filter(Boolean).length >= 3 && (r.conf === 0 || r.conf >= 0.6);
       // Trust the browser's words when they look solid, or when we have no recording to fall back on.
       if (result && (solid(result) || !recording || !spoke)) {
-        if (!req.simulate) console.info('[turant] browser recogniser heard:', result.text, result.conf);
         return req.onOutcome({ kind: 'heard', text: result.text, confidence: result.conf, simulated: !!req.simulate });
       }
-      if (result) console.info('[turant] speech service gave a weak result, reading the recording instead:', result.text);
       // The browser's speech service gave nothing (or failed) although the person spoke: read the recording ourselves.
       if (error) console.info('[turant] speech service error:', error);
       if (m) console.info('[turant] meter peak', m.peak.toFixed(4), 'floor', m.floor.toFixed(4), 'recording', recording?.size ?? 0);
@@ -311,7 +310,6 @@ export function useListen() {
             text = await transcribe(recording, req.lang, (f) => alive.current && setModelProgress(f < 1 ? f : undefined));
           }
           if (!alive.current || cancelled.current) return;
-          console.info('[turant] in-page Whisper heard:', text);
           if (text) return req.onOutcome({ kind: 'heard', text, confidence: 0, simulated: false });
         } catch (e) {
           console.warn('[turant] in-page Whisper failed', e); // model could not load (offline?): fall through to the message

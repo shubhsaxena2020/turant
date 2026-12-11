@@ -8,7 +8,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "models:fetch": "node scripts/fetch-models.mjs",
+    "prebuild": "npm run models:fetch",
+    "test:e2e": "python e2e/journey.py"
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",

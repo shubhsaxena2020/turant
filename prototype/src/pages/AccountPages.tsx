@@ -6,51 +6,220 @@ import { Link, navigate } from '../router';
 import { LANGS } from '../i18n/strings';
 import { TOP_BANKS } from '../lib/choices';
 import { PRIVACY, Title } from './Journey';
-function useAction(){
-  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
-  async function run(job:()=>Promise<void>){
-    if(busy)return; setBusy(true);setMessage('');
-    try{await job();}catch(e){setMessage(e instanceof Error?e.message:'Please try again.');}finally{setBusy(false);}
+function useAction() {
+  const [busy, setBusy] = useState(false),
+    [message, setMessage] = useState('');
+  async function run(job: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      await job();
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Please try again.');
+    } finally {
+      setBusy(false);
+    }
   }
-  return {busy,message,setMessage,run};
+  return { busy, message, setMessage, run };
 }
-export function Credentials({signup,online}:{signup:boolean;online:boolean}){
-  const op=useAction(),[password,setPassword]=useState('');
-  function submit(e:FormEvent<HTMLFormElement>){
-    e.preventDefault();const data=new FormData(e.currentTarget);
-    void op.run(async()=>{await authenticate(signup?'signup':'signin',{email:String(data.get('email')),password,...(signup?{name:String(data.get('name'))}:{})});
-      navigate(signup?'/profile?welcome=1':'/home',true);});
+export function Credentials({ signup, online }: { signup: boolean; online: boolean }) {
+  const op = useAction(),
+    [password, setPassword] = useState('');
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    void op.run(async () => {
+      await authenticate(signup ? 'signup' : 'signin', {
+        email: String(data.get('email')),
+        password,
+        ...(signup ? { name: String(data.get('name')) } : {}),
+      });
+      navigate(signup ? '/profile?welcome=1' : '/home', true);
+    });
   }
-  return <main className="page light"><p className="kicker"><i/> Turant account</p><Title lead={signup?'Create an':'Welcome'} accent={signup?'account.':'back.'}/>
-    <form onSubmit={submit} className="form"><fieldset disabled={op.busy || !online}>
-    {signup && <label>Name<input name="name" autoComplete="name" required maxLength={80}/></label>}
-    <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
-    <label>Password<input name="password" type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={signup?'new-password':'current-password'} minLength={signup?10:1} maxLength={256} required aria-describedby={signup?'strength':undefined}/></label>
-    {signup && <p className="hint" id="strength">{password.length>=10?'Length requirement met.':'Use at least 10 characters.'} A few unrelated words make a stronger password.</p>}
-    {signup && <p className="privacy">{PRIVACY}</p>}
-    <button className="action">{signup?'Create account':'Sign in'} <span aria-hidden>→</span></button></fieldset></form>
-    <p role="status">{op.message || (!online?'Connect to the internet to use your account.':'')}</p>
-    {signup?<Link className="under" href="/signin">Already have an account? Sign in</Link>:<><p className="hint">Password reset and account support are unavailable.</p><Link className="under" href="/signup">Create a new account</Link></>}
-  </main>;
+  return (
+    <main className="page light">
+      <p className="kicker">
+        <i /> Turant account
+      </p>
+      <Title lead={signup ? 'Create an' : 'Welcome'} accent={signup ? 'account.' : 'back.'} />
+      <form onSubmit={submit} className="form">
+        <fieldset disabled={op.busy || !online}>
+          {signup && (
+            <label>
+              Name
+              <input name="name" autoComplete="name" required maxLength={80} />
+            </label>
+          )}
+          <label>
+            Email
+            <input name="email" type="email" autoComplete="email" required maxLength={254} />
+          </label>
+          <label>
+            Password
+            <input
+              name="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={signup ? 'new-password' : 'current-password'}
+              minLength={signup ? 10 : 1}
+              maxLength={256}
+              required
+              aria-describedby={signup ? 'strength' : undefined}
+            />
+          </label>
+          {signup && (
+            <p className="hint" id="strength">
+              {password.length >= 10 ? 'Length requirement met.' : 'Use at least 10 characters.'} A few unrelated
+              words make a stronger password.
+            </p>
+          )}
+          {signup && <p className="privacy">{PRIVACY}</p>}
+          <button className="action">
+            {signup ? 'Create account' : 'Sign in'} <span aria-hidden>→</span>
+          </button>
+        </fieldset>
+      </form>
+      <p role="status">{op.message || (!online ? 'Connect to the internet to use your account.' : '')}</p>
+      {signup ? (
+        <Link className="under" href="/signin">
+          Already have an account? Sign in
+        </Link>
+      ) : (
+        <>
+          <p className="hint">Password reset and account support are unavailable.</p>
+          <Link className="under" href="/signup">
+            Create a new account
+          </Link>
+        </>
+      )}
+    </main>
+  );
 }
-export function ProfilePage({profile,online}:{profile:Profile;online:boolean}){
-  const [p,set]=useState(profile),[confirm,setConfirm]=useState(''),[removeReports,setRemoveReports]=useState(false),op=useAction();
-  const welcome=new URLSearchParams(location.search).get('welcome')==='1';
-  const update=<K extends keyof Profile>(key:K,value:Profile[K])=>set(old=>({...old,[key]:value}));
-  function exit(all=false){void op.run(async()=>{await signout(all);navigate('/',true);});}
-  return <main className="page light"><p className="kicker"><i/> {profile.email}</p><Title lead="Your" accent="profile."/>
-    <p className="lead">{welcome?'Add the details you want in your complaint. You can skip this step.':PRIVACY}</p>
-    {welcome && <Link className="under" href="/home">Skip for now →</Link>}
-    <form className="form" onSubmit={e=>{e.preventDefault();void op.run(async()=>{await saveProfile(p);navigate('/home');});}}><fieldset disabled={!online||op.busy}>
-    {([['name','Name','name'],['phone','Mobile number (optional)','tel'],['state','State (optional)','address-level1'],['city','City (optional)','address-level2']] as const).map(([key,label,auto])=><label key={key}>{label}<input value={p[key]} onChange={e=>update(key,e.target.value)} autoComplete={auto} required={key==='name'} maxLength={key==='phone'?13:80} type={key==='phone'?'tel':'text'} pattern={key==='phone'?'(\\+91)?[6-9][0-9]{9}':undefined}/></label>)}
-    <label>Primary bank (optional)<select value={p.bank} onChange={e=>update('bank',e.target.value)}><option value="">Choose a bank</option>{TOP_BANKS.map(b=><option key={b}>{b}</option>)}</select></label>
-    <label>Preferred speech language<select value={p.speech_lang} onChange={e=>update('speech_lang',e.target.value as Profile['speech_lang'])}>{LANGS.map(l=><option key={l.code} value={l.code}>{l.code==='en-IN'?'English (India)':l.english}</option>)}</select></label>
-    <label className="check"><input type="checkbox" checked={p.voice_on} onChange={e=>update('voice_on',e.target.checked)}/>Voice replies</label><button className="action">Save profile <span aria-hidden>→</span></button></fieldset></form>
-    <p role="status">{op.message}</p><fieldset className="group tools" disabled={!online||op.busy}><legend>Account settings</legend>
-    <button onClick={()=>void op.run(exportProfile)}>Download my data (JSON)</button><button onClick={()=>exit()}>Sign out</button><button onClick={()=>exit(true)}>Sign out of all devices</button>
-    <details><summary>Delete account</summary><p>Your profile will be permanently deleted. You can keep the reports on this phone.</p>
-    <label>Type DELETE to confirm<input value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>
-    <label className="check"><input type="checkbox" checked={removeReports} onChange={e=>setRemoveReports(e.target.checked)}/>Delete my reports on this phone</label>
-    <button className="danger" disabled={confirm!=='DELETE'} onClick={()=>void op.run(async()=>{await removeAccount(confirm);if(removeReports)await Promise.all([deleteAllReports(),deleteAllCases()]);navigate('/',true);})}>Permanently delete account</button></details></fieldset>
-  </main>;
+export function ProfilePage({ profile, online }: { profile: Profile; online: boolean }) {
+  const [p, set] = useState(profile),
+    [confirm, setConfirm] = useState(''),
+    [removeReports, setRemoveReports] = useState(false),
+    op = useAction();
+  const welcome = new URLSearchParams(location.search).get('welcome') === '1';
+  const update = <K extends keyof Profile>(key: K, value: Profile[K]) => set((old) => ({ ...old, [key]: value }));
+  function exit(all = false) {
+    void op.run(async () => {
+      await signout(all);
+      navigate('/', true);
+    });
+  }
+  return (
+    <main className="page light">
+      <p className="kicker">
+        <i /> {profile.email}
+      </p>
+      <Title lead="Your" accent="profile." />
+      <p className="lead">
+        {welcome ? 'Add the details you want in your complaint. You can skip this step.' : PRIVACY}
+      </p>
+      {welcome && (
+        <Link className="under" href="/home">
+          Skip for now →
+        </Link>
+      )}
+      <form
+        className="form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void op.run(async () => {
+            await saveProfile(p);
+            navigate('/home');
+          });
+        }}
+      >
+        <fieldset disabled={!online || op.busy}>
+          {(
+            [
+              ['name', 'Name', 'name'],
+              ['phone', 'Mobile number (optional)', 'tel'],
+              ['state', 'State (optional)', 'address-level1'],
+              ['city', 'City (optional)', 'address-level2'],
+            ] as const
+          ).map(([key, label, auto]) => (
+            <label key={key}>
+              {label}
+              <input
+                value={p[key]}
+                onChange={(e) => update(key, e.target.value)}
+                autoComplete={auto}
+                required={key === 'name'}
+                maxLength={key === 'phone' ? 13 : 80}
+                type={key === 'phone' ? 'tel' : 'text'}
+                pattern={key === 'phone' ? '(\\+91)?[6-9][0-9]{9}' : undefined}
+              />
+            </label>
+          ))}
+          <label>
+            Primary bank (optional)
+            <select value={p.bank} onChange={(e) => update('bank', e.target.value)}>
+              <option value="">Choose a bank</option>
+              {TOP_BANKS.map((b) => (
+                <option key={b}>{b}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Preferred speech language
+            <select
+              value={p.speech_lang}
+              onChange={(e) => update('speech_lang', e.target.value as Profile['speech_lang'])}
+            >
+              {LANGS.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.code === 'en-IN' ? 'English (India)' : l.english}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={p.voice_on} onChange={(e) => update('voice_on', e.target.checked)} />
+            Voice replies
+          </label>
+          <button className="action">
+            Save profile <span aria-hidden>→</span>
+          </button>
+        </fieldset>
+      </form>
+      <p role="status">{op.message}</p>
+      <fieldset className="group tools" disabled={!online || op.busy}>
+        <legend>Account settings</legend>
+        <button onClick={() => void op.run(exportProfile)}>Download my data (JSON)</button>
+        <button onClick={() => exit()}>Sign out</button>
+        <button onClick={() => exit(true)}>Sign out of all devices</button>
+        <details>
+          <summary>Delete account</summary>
+          <p>Your profile will be permanently deleted. You can keep the reports on this phone.</p>
+          <label>
+            Type DELETE to confirm
+            <input value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={removeReports} onChange={(e) => setRemoveReports(e.target.checked)} />
+            Delete my reports on this phone
+          </label>
+          <button
+            className="danger"
+            disabled={confirm !== 'DELETE'}
+            onClick={() =>
+              void op.run(async () => {
+                await removeAccount(confirm);
+                if (removeReports) await Promise.all([deleteAllReports(), deleteAllCases()]);
+                navigate('/', true);
+              })
+            }
+          >
+            Permanently delete account
+          </button>
+        </details>
+      </fieldset>
+    </main>
+  );
 }

@@ -4,7 +4,7 @@ import { deleteAllReports, loadReports } from '../lib/storage';
 import { displayValue } from '../lib/outputs';
 import { formatDateTime } from '../lib/format';
 import type { UI } from '../ui';
-import { nextAction, type CaseRecord } from '../lib/case';
+import { currentRevision, nextAction, type CaseRecord } from '../lib/case';
 import { deleteAllCases, loadCase } from '../lib/caseStore';
 
 /** Past complaints: a plain list with hairlines. */
@@ -35,7 +35,7 @@ export function HistoryScreen(props: { ui: UI; onOpen: (r: Report) => void; onDe
         {(list ?? []).map((r) => (
           <button key={r.id} className="flex w-full items-center gap-4 py-5 text-left" onClick={() => props.onOpen(r)}>
             <span className="flex-1 min-w-0">
-              <span className="block text-title font-display tabular-nums">{r.sample && 'DEMO · Fictional · '}{displayValue('amount', r.fields, ui.lang) ?? '—'}</span>
+              <span className="block text-title font-display tabular-nums">{r.sample && 'DEMO · Fictional · '}{displayValue('amount', cases[r.id] ? currentRevision(cases[r.id]).fields : r.fields, ui.lang) ?? '—'}</span>
               <span className="block text-label text-muted">{formatDateTime(r.updatedAt, ui.lang)}</span>
               {cases[r.id] ? (
                 <span className="mt-1 block text-label text-body" data-testid={`history-case-${r.id}`}>

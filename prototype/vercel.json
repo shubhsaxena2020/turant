@@ -33,5 +33,6 @@
       "source": "/((?!api/|assets/|fonts/|head/|models/|.*\\.[^/]+$).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "buildCommand": "python3 scripts/hosted-build.py"
 }

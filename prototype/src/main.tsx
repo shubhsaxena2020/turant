@@ -3,6 +3,9 @@ import App from './Shell';
 import './fonts.css';
 import './index.css';
 
+if (location.pathname==='/' && new URLSearchParams(location.search).has('case')) {
+  history.replaceState(null,'','/report'+location.search+location.hash);
+}
 createRoot(document.getElementById('root')!).render(<App />);
 
 // Offline shell: cache app, translations and extraction rules.

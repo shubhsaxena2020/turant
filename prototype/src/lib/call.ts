@@ -169,13 +169,14 @@ export class SentenceVoice {
   onStart?: () => void;
   onSpeaking?: (speaking: boolean) => void;
 
-  constructor(private lang: string) {}
+  constructor(private lang: string, private enabled = true) {}
 
   get speaking(): boolean {
     return this.running;
   }
 
   add(text: string): void {
+    if (!this.enabled) return;
     const t = text.trim();
     if (!t) return;
 

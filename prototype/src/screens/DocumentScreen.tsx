@@ -9,6 +9,7 @@ import { CasePanel } from '../components/CasePanel';
 import { CheckIcon, ExternalIcon, SpeakerIcon, WhatsAppIcon } from '../components/icons';
 import { FIELD_LABEL, markStep, recordCall, revision, type CaseRecord, type CaseRevision } from '../lib/case';
 import { changeCase, handOffIfCurrent, type GuardedCopy } from '../lib/caseStore';
+import { urlFor } from '../router';
 import type { UI } from '../ui';
 
 const CHECKS: StrKey[] = ['check_block', 'check_pin', 'check_otp', 'check_screens', 'check_ack'];
@@ -119,7 +120,7 @@ export function DocumentScreen(props: {
   return (
     <div className="flex flex-1 flex-col">
       <main className="flex-1 page-in">
-        <section className="px-5 pt-4">
+        <section className="doc-intro px-5 pt-4">
           <div className="flex items-baseline justify-between gap-3">
             <h1 className="text-display font-display">{t('docTitle')}</h1>
           </div>
@@ -134,13 +135,14 @@ export function DocumentScreen(props: {
           <button className="link" onClick={() => void ui.say((l) => buildSpokenSummary(report, l))}>
             <SpeakerIcon className="w-5 h-5" /> {t('hearSummary')}
           </button>
+          {props.pinned && <button className="link" onClick={props.onOpenCurrent}>View current case</button>}
           {!props.pinned && props.onCorrect ? (
             <button className="link" onClick={props.onCorrect} data-testid="correct-detail">
               Correct a detail
             </button>
           ) : null}
           {rev && !props.pinned ? (
-            <a className="link" href={`?mode=guided&case=${encodeURIComponent(caseId)}&rev=${rev.rev}`} target="_blank" rel="noopener" data-testid="open-version-tab">
+            <a className="link" href={urlFor(`/report?case=${encodeURIComponent(caseId)}&rev=${rev.rev}`)} target="_blank" rel="noopener" data-testid="open-version-tab">
               <ExternalIcon className="w-5 h-5" /> Open version {rev.rev} in a new tab
             </a>
           ) : null}

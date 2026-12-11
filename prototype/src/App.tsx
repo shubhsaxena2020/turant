@@ -1,7 +1,5 @@
 import { headState } from './head/activity';
-// Turant v2: "a calm phone call with a helper who writes your complaint while you talk".
-// Home is the AI agent (chat) whenever it answers; otherwise (Docker build, no keys, offline, brain down) the guided
-// flow: talk → check → done → written complaint. `?mode=guided` forces the guided home. See research/DESIGN_SPEC.md.
+// The local report flow is available to guests and account holders.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LangCode } from './lib/extract';
 import { newReport, pendingQuestions, type Report } from './lib/report';
@@ -45,7 +43,7 @@ function guessSpeakLang(): LangCode {
 function pinnedLink(): { id: string; rev: number } | null {
   try {
     const q = new URLSearchParams(location.search);
-    const id = q.get('case');
+    const id = q.get('case') ?? /^\/cases\/([^/]+)$/.exec(location.pathname)?.[1];
     const rev = Number(q.get('rev'));
     return id && Number.isInteger(rev) && rev > 0 ? { id, rev } : null;
   } catch {
@@ -138,6 +136,11 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
       if (!r) { setMissing(true); return; }
       if (!c) { if (link) setMissing(true); else open(r); return; }
       const requested=link?.rev ?? c.currentRev;
+      if (caseId && !link) {
+        const url=new URL(location.href);
+        url.searchParams.set('rev',String(requested));
+        history.replaceState(null,'',url.pathname+url.search);
+      }
       const known = revision(c, requested);
       setReport(r);
       setCaseRec(c);

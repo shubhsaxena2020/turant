@@ -8,51 +8,147 @@ import { Head } from './head/Head';
 import { Link, navigate, useUrl } from './router';
 import './shell.css';
 
-
 export default function Shell() {
   const url = useUrl();
   const path = location.pathname;
-  const report = path === '/report' || path === '/' && new URLSearchParams(location.search).has('case');
-  const {profile,checked}=useAccount();
-  const online=useOnline();
-  const [stageMode,setStageMode]=useState(0),[mic,setMic]=useState(false);
-  useEffect(()=>{
-    const stage=(e:Event)=>setStageMode((e as CustomEvent<number>).detail);
-    const activity=()=>setMic(headState.busy);
-    window.addEventListener('turant-stage',stage);window.addEventListener('turant-mic',activity);
-    return ()=>{window.removeEventListener('turant-stage',stage);window.removeEventListener('turant-mic',activity);};
-  },[]);
-  const [error,setError]=useState('');
-  const secure=path==='/profile' || path==='/home';
-  const credentials=path==='/signup' || path==='/signin';
-  const caseId=/^\/cases\/([^/]+)$/.exec(path)?.[1];
-  useEffect(()=>{void restore();},[]);
-  useEffect(()=>{
-    if (checked && secure && !profile) navigate('/signin',true);
-    else if (checked && credentials && profile) navigate('/home',true);
-  },[checked,secure,credentials,profile]);
+  const report = path === '/report' || (path === '/' && new URLSearchParams(location.search).has('case'));
+  const { profile, checked } = useAccount();
+  const online = useOnline();
+  const [stageMode, setStageMode] = useState(0),
+    [mic, setMic] = useState(false);
+  useEffect(() => {
+    const stage = (e: Event) => setStageMode((e as CustomEvent<number>).detail);
+    const activity = () => setMic(headState.busy);
+    window.addEventListener('turant-stage', stage);
+    window.addEventListener('turant-mic', activity);
+    return () => {
+      window.removeEventListener('turant-stage', stage);
+      window.removeEventListener('turant-mic', activity);
+    };
+  }, []);
+  const [error, setError] = useState('');
+  const secure = path === '/profile' || path === '/home';
+  const credentials = path === '/signup' || path === '/signin';
+  const caseId = /^\/cases\/([^/]+)$/.exec(path)?.[1];
+  useEffect(() => {
+    if (secure || credentials && profile) void restore();
+  }, [secure, credentials, online]);
+  useEffect(() => {
+    if (location.pathname !== path) return;
+    if (checked && secure && !profile) navigate('/signin', true);
+    else if (checked && credentials && profile)
+      navigate(path === '/signup' ? '/profile?welcome=1' : '/home', true);
+  }, [checked, path, secure, credentials, profile]);
   const [menu, setMenu] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const nav = useRef<HTMLElement>(null);
-  useEffect(() => { setMenu(false); setError(''); document.title=(path==='/'?'Welcome':path.slice(1).split('/')[0])+' · Turant'; }, [url]);
+  useEffect(() => {
+    setMenu(false);
+    setError('');
+    document.title = (path === '/' ? 'Welcome' : path.slice(1).split('/')[0]) + ' · Turant';
+  }, [url]);
   useEffect(() => {
     if (!menu) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenu(false); toggle.current?.focus(); } };
-    const outside = (e: PointerEvent) => { if (!nav.current?.contains(e.target as Node)) setMenu(false); };
-    document.addEventListener('keydown',key); document.addEventListener('pointerdown',outside);
-    return () => { document.removeEventListener('keydown',key); document.removeEventListener('pointerdown',outside); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenu(false);
+        toggle.current?.focus();
+      }
+    };
+    const outside = (e: PointerEvent) => {
+      if (!nav.current?.contains(e.target as Node)) setMenu(false);
+    };
+    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('pointerdown', outside);
+    };
   }, [menu]);
-  return <div className="shell"><header className="mast" ref={nav}>
-    <Link className="brand" href="/"><img src="/head/mark.svg" alt=""/>TURANT</Link>
-    <a className="pill" href="tel:1930" data-testid="call-1930-top">Call 1930</a>
-    <button className="pill menu-button" ref={toggle} aria-controls="navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu <span aria-hidden>☰</span></button>
-    {menu && <nav className="drawer" id="navigation" aria-label="Main navigation">{[profile?['/home','Home']:['/','Welcome'],['/report','Report'],['/cases','My cases'],profile?['/profile','Profile']:['/signin','Sign in']].map(([to,label])=><Link key={to} href={to} aria-current={path === to ? 'page' : undefined}>{label}</Link>)}<a href={INTRO + '#how'}>How it works ↗</a>{profile && <button disabled={!online} onClick={()=>void signout().then(()=>navigate('/')).catch(()=>setError('Could not sign out. Please try again.'))}>Sign out</button>}{error && <p role="alert">{error}</p>}</nav>}
-  </header><div className="layout"><Head path={path} mode={report || caseId ? mic ? 1 : stageMode : path==='/cases' || path==='/profile' ? 2 : 0}/><div className="content" key={url}>
-     {!online && secure && <p className="offline" role="status">You're offline. Changes will save when you're back online.</p>}
-    {report || path==='/cases' || caseId ? <ReportFlow casesPage={path==='/cases'} caseId={caseId}/>
-      : path==='/' ? <Welcome profile={profile}/>
-      : credentials ? <Credentials signup={path==='/signup'} online={online}/>
-      : secure ? profile ? path==='/home' ? <Home profile={profile}/> : <ProfilePage key={profile.id} profile={profile} online={online}/> : <p role="status">Opening account…</p>
-      : <Missing/>}
-  </div></div></div>;
+  return (
+    <div className="shell">
+      <header className="mast" ref={nav}>
+        <Link className="brand" href="/">
+          <img src="/head/mark.svg" alt="" />
+          TURANT
+        </Link>
+        <a className="pill" href="tel:1930" data-testid="call-1930-top">
+          Call 1930
+        </a>
+        <button
+          className="pill menu-button"
+          ref={toggle}
+          aria-controls="navigation"
+          aria-expanded={menu}
+          onClick={() => setMenu(!menu)}
+        >
+          Menu <span aria-hidden>☰</span>
+        </button>
+        {menu && (
+          <nav className="drawer" id="navigation" aria-label="Main navigation">
+            {[
+              profile ? ['/home', 'Home'] : ['/', 'Welcome'],
+              ['/report', 'Report'],
+              ['/cases', 'My cases'],
+              profile ? ['/profile', 'Profile'] : ['/signin', 'Sign in'],
+            ].map(([to, label]) => (
+              <Link
+                key={to}
+                href={to}
+                aria-current={path === to || (caseId && to === '/cases') ? 'page' : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+            <a href={INTRO + '#how'}>How it works ↗</a>
+            {profile && (
+              <button
+                disabled={!online}
+                onClick={() =>
+                  void signout()
+                    .then(() => navigate('/'))
+                    .catch(() => setError('Could not sign out. Please try again.'))
+                }
+              >
+                Sign out
+              </button>
+            )}
+            {error && <p role="alert">{error}</p>}
+          </nav>
+        )}
+      </header>
+      <div className="layout">
+        <Head
+          path={path}
+          mode={report || caseId ? (mic ? 1 : stageMode) : path === '/cases' || path === '/profile' ? 2 : 0}
+        />
+        <div className="content" key={path}>
+          {!online && secure && (
+            <p className="offline" role="status">
+              You're offline. Changes will save when you're back online.
+            </p>
+          )}
+          {report || path === '/cases' || caseId ? (
+            <ReportFlow casesPage={path === '/cases'} caseId={caseId} />
+          ) : path === '/' ? (
+            <Welcome profile={profile} />
+          ) : credentials ? (
+            <Credentials signup={path === '/signup'} online={online} />
+          ) : secure ? (
+            profile && (checked || !online) ? (
+              path === '/home' ? (
+                <Home profile={profile} />
+              ) : (
+                <ProfilePage key={profile.id} profile={profile} online={online} />
+              )
+            ) : (
+              <p role="status">Opening account…</p>
+            )
+          ) : (
+            <Missing />
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }

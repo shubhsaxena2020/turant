@@ -10,6 +10,7 @@ import { notesToExtraction } from '../lib/agent';
 import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { BargeIn, SentenceVoice, ackFor, fillerFor, type CallError, type CallEvent } from '../lib/call';
+import { currentProfile } from '../lib/account';
 import { localReply } from '../lib/localConversation';
 import { Presence, type PresenceState } from '../components/Presence';
 import { CopyButton } from '../components/CopyButton';
@@ -19,7 +20,6 @@ const CARD: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'u
 const MISSING_NAME: Record<string, string> = { amount: 'amount', time: 'when', scamType: 'type of scam', bank: 'bank' };
 const TOOL_STATUS: Record<string, string> = { web_search: 'Searching the web', deep_research: 'Researching', bank_helpline: "Checking the bank's website" };
 const GREETING: Record<string, string> = {
-  'hi-IN': 'Namaste, main Turant hoon. Bataiye, kya hua? Ya kuch bhi poochiye.',
   'en-IN': "Hi, this is Turant. Tell me what happened.",
 };
 
@@ -212,12 +212,10 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     } catch (err) {
       if (!call.current || !live.current || !mine()) return;
       const code = err as CallError;
-      // the call keeps listening after this, so a dropped request (about 1 in 20 between Vercel and the brain) asks them to repeat
-      const hi = ui.speakLang === 'hi-IN';
       const msg =
         code === 'busy'
-          ? hi ? 'Turant abhi vyast hai. Kuch second ruk kar phir boliye.' : 'Turant is busy. Please wait a few seconds and talk again.'
-          : hi ? 'Maaf kijiye, line ek pal ke liye kat gayi. Kya aap phir se bol sakte hain?' : 'Sorry, I lost you for a moment. Could you say that again?';
+          ? 'Turant is busy. Please wait a few seconds and talk again.'
+          : 'Sorry, I lost you for a moment. Could you say that again?';
       setProblem(msg);
       setTurantLine({ text: msg });
       v.add(msg);
@@ -264,7 +262,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     quietTurns.current = 0;
     history.current = [];
     voice.current?.stop();
-    const v = new SentenceVoice(ui.lang);
+    const v = new SentenceVoice(ui.lang, currentProfile()?.voice_on !== false);
     v.onSpeaking = (s) => live.current && call.current && setStatus((st) => (s ? 'speaking' : st === 'speaking' ? 'thinking' : st));
     voice.current = v;
     barge.current = new BargeIn(() => interrupt());
