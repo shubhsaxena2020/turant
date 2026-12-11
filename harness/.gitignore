@@ -1,4 +1,5 @@
 audio/
+!scenarios/audio/
 reports/audio/
 reports/voice_before.*
 reports/voice_after.*

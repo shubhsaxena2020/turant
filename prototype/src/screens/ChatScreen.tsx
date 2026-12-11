@@ -32,6 +32,10 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
   const rep = useRef(props.report);
   rep.current = props.report;
   const live = useRef(true);
+  // A hands-free listen starts at the end of the preceding async reply. Deliver its result to
+  // the current render, which has that reply in history and the current thinking/typing state.
+  const latestOutcome = useRef(onOutcome);
+  latestOutcome.current = onOutcome;
 
   useEffect(() => {
     live.current = true;
@@ -52,7 +56,7 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     setProblem(null);
     speech.cancelSpeech();
     setSpeaking(false);
-    mic.start({ lang: ui.speakLang, silenceMs: 1600, onOutcome });
+    mic.start({ lang: ui.speakLang, silenceMs: 1600, onOutcome: o => latestOutcome.current(o) });
   };
 
   function onOutcome(o: Outcome) {

@@ -20,7 +20,7 @@ import type { UI } from '../ui';
 
 const CARD: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'utr', 'suspectUpi', 'suspectPhone'];
 const MISSING_NAME: Record<string, string> = { amount: 'amount', time: 'when', scamType: 'type of scam', bank: 'bank' };
-const TOOL_STATUS: Record<string, string> = { web_search: 'Searching the web', deep_research: 'Researching', bank_helpline: "Checking the bank's website" };
+const TOOL_STATUS: Record<string, string> = { web_search: 'Searching the web', deep_research: 'Researching', bank_helpline: 'Bank contact guidance' };
 const GREETING: Record<string, string> = {
   'hi-IN': 'Namaste, main Turant hoon. Bataiye, kya hua? Ya kuch bhi poochiye.',
   'en-IN': "Hi, this is Turant. Tell me what happened, or ask me anything.",
@@ -279,7 +279,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     const hello = GREETING['en-IN'];
     setLines([{ who: 'turant', text: hello }]);
     history.current = [];
-    v.add(hello);
+    v.add(GREETING[ui.speakLang] ?? hello);
     setStatus('speaking');
     await v.idle();
     listen();

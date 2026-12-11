@@ -1,0 +1,167 @@
+{
+  "model": "Hirecentive-D3l/Whisper-Hindi2Hinglish-Swift-ONNX",
+  "revision": "5f3742e111fdb0ee9f6d5356e325a47bd7783b98",
+  "runtime": "Chrome WASM q8, one thread",
+  "results": [
+    {
+      "version": "before",
+      "id": "en-491007c1b6c6",
+      "source": "synthetic",
+      "lang": "en",
+      "reference": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago.",
+      "loadMs": 4288,
+      "text": "Acolon said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+      "ms": 6644
+    },
+    {
+      "version": "before",
+      "id": "en-f3bb0fd939fe",
+      "source": "synthetic",
+      "lang": "en",
+      "reference": "Someone wanted my old sofa and asked me to scan a QR code. I lost 8200 rupees from HDFC Bank twenty minutes ago. The UTR is 810000000012.",
+      "loadMs": 4288,
+      "text": "Someone wanted my old sofa and asked me to uske nae QR code. I lost 80 200 rupees from HDFC bank 20 minutes ago. The UTR is 81000 crores and 12.",
+      "ms": 6722
+    },
+    {
+      "version": "before",
+      "id": "hi-a82988c84455",
+      "source": "synthetic",
+      "lang": "hi",
+      "reference": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।",
+      "loadMs": 4288,
+      "text": "Ek aadmi ne KYC update karne ko kaha. Das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+      "ms": 6563
+    },
+    {
+      "version": "before",
+      "id": "hi-1393988edd9d",
+      "source": "synthetic",
+      "lang": "hi",
+      "reference": "मैंने मेज़ बेचने के लिए क्यूआर कोड स्कैन किया। बीस मिनट पहले एचडीएफसी से आठ हज़ार रुपये कट गए। यूटीआर 810000000012 है।",
+      "loadMs": 4288,
+      "text": "Mainne mein is bechane ke lie QR code scan kiya. Bis minute pahle HDFC se aath hazaar rupe cut gae. UTR aath kharaab das saalab baarah hai.",
+      "ms": 7195
+    },
+    {
+      "version": "before",
+      "id": "hinglish-bcc47e016f28",
+      "source": "synthetic",
+      "lang": "hinglish",
+      "reference": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye.",
+      "loadMs": 4288,
+      "text": "Keyway se update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+      "ms": 6443
+    },
+    {
+      "version": "before",
+      "id": "hinglish-36a52125aebe",
+      "source": "synthetic",
+      "lang": "hinglish",
+      "reference": "Buyer ne QR code scan karaya, payment receive nahi hui. Bees minute pehle HDFC se aath hazaar rupaye gaye. UTR 810000000012 hai.",
+      "loadMs": 4288,
+      "text": "Bahar ne QR codes scan karaaya payment receive nahin hui. Bis minute pahle HDFC se aath hazaar rupe gae. UTR aath kharaab das arab baarah hain.",
+      "ms": 6941
+    },
+    {
+      "version": "before",
+      "id": "fleurs-en-1003119935936341070",
+      "source": "human",
+      "lang": "en",
+      "reference": "However, due to the slow communication channels, styles in the west could lag behind by 25 to 30 year.",
+      "loadMs": 4288,
+      "text": "However, due to the slow communication channels, styles in the West could lag behind by twentyfive to thirty years.",
+      "ms": 6026
+    },
+    {
+      "version": "before",
+      "id": "fleurs-hi-10011266027513218401",
+      "source": "human",
+      "lang": "hi",
+      "reference": "कुछ अणुओं में अस्थिर केंद्रक होता है, जिसका मतलब यह है कि उनमें थोड़े या बिना किसी झटके से टूटने की प्रवृत्ति होती है,",
+      "loadMs": 4288,
+      "text": "Kuchh angoo mein aaj kendr hota hai jiska matlab yahaan ki unmen thode ya bina kisi jhatke se tootne ki pravatt ki hoti hai.",
+      "ms": 6860
+    },
+    {
+      "version": "after",
+      "id": "en-491007c1b6c6",
+      "source": "synthetic",
+      "lang": "en",
+      "reference": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago.",
+      "loadMs": 3944,
+      "text": "Acolon said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+      "ms": 6563
+    },
+    {
+      "version": "after",
+      "id": "en-f3bb0fd939fe",
+      "source": "synthetic",
+      "lang": "en",
+      "reference": "Someone wanted my old sofa and asked me to scan a QR code. I lost 8200 rupees from HDFC Bank twenty minutes ago. The UTR is 810000000012.",
+      "loadMs": 3944,
+      "text": "Someone wanted my old sofa and asked me to uske nae QR code. I lost 80 200 rupees from HDFC bank 20 minutes ago. The UTR is 81000 crores and 12.",
+      "ms": 6650
+    },
+    {
+      "version": "after",
+      "id": "hi-a82988c84455",
+      "source": "synthetic",
+      "lang": "hi",
+      "reference": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।",
+      "loadMs": 3944,
+      "text": "Ek aadmi ne KYC update karne ko kaha. Das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+      "ms": 6674
+    },
+    {
+      "version": "after",
+      "id": "hi-1393988edd9d",
+      "source": "synthetic",
+      "lang": "hi",
+      "reference": "मैंने मेज़ बेचने के लिए क्यूआर कोड स्कैन किया। बीस मिनट पहले एचडीएफसी से आठ हज़ार रुपये कट गए। यूटीआर 810000000012 है।",
+      "loadMs": 3944,
+      "text": "Mainne mein is bechane ke lie QR code scan kiya. Bis minute pahle HDFC se aath hazaar rupe cut gae. UTR aath kharaab das saalab baarah hai.",
+      "ms": 7008
+    },
+    {
+      "version": "after",
+      "id": "hinglish-bcc47e016f28",
+      "source": "synthetic",
+      "lang": "hinglish",
+      "reference": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye.",
+      "loadMs": 3944,
+      "text": "Keyway se update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+      "ms": 6335
+    },
+    {
+      "version": "after",
+      "id": "hinglish-36a52125aebe",
+      "source": "synthetic",
+      "lang": "hinglish",
+      "reference": "Buyer ne QR code scan karaya, payment receive nahi hui. Bees minute pehle HDFC se aath hazaar rupaye gaye. UTR 810000000012 hai.",
+      "loadMs": 3944,
+      "text": "Bahar ne QR codes scan karaaya payment receive nahin hui. Bis minute pahle HDFC se aath hazaar rupe gae. UTR aath kharaab das arab baarah hain.",
+      "ms": 7072
+    },
+    {
+      "version": "after",
+      "id": "fleurs-en-1003119935936341070",
+      "source": "human",
+      "lang": "en",
+      "reference": "However, due to the slow communication channels, styles in the west could lag behind by 25 to 30 year.",
+      "loadMs": 3944,
+      "text": "However, due to the slow communication channels, styles in the West could lag behind by twentyfive to thirty years.",
+      "ms": 6276
+    },
+    {
+      "version": "after",
+      "id": "fleurs-hi-10011266027513218401",
+      "source": "human",
+      "lang": "hi",
+      "reference": "कुछ अणुओं में अस्थिर केंद्रक होता है, जिसका मतलब यह है कि उनमें थोड़े या बिना किसी झटके से टूटने की प्रवृत्ति होती है,",
+      "loadMs": 3944,
+      "text": "Kuchh angoo mein aaj kendr hota hai jiska matlab yahaan ki unmen thode ya bina kisi jhatke se tootne ki pravatt ki hoti hai.",
+      "ms": 6907
+    }
+  ]
+}

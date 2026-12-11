@@ -152,7 +152,7 @@ export function ackFor(lang: string): string {
 export function fillerFor(tool: string, lang: string): string {
   const hi = lang === 'hi-IN';
   if (tool === 'deep_research') return hi ? 'Main ise theek se dekh leti hoon, ek pal.' : 'Let me look into that properly, one moment.';
-  if (tool === 'bank_helpline') return hi ? 'Main bank ki official website dekh leti hoon.' : "Let me check the bank's official website.";
+  if (tool === 'bank_helpline') return hi ? "Use your bank's official app or the number on your card." : "You can reach your bank through its official website or the number on your card.";
   return hi ? 'Ek second, main check karti hoon.' : 'One moment, let me check.';
 }
 

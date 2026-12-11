@@ -28,7 +28,7 @@ export const CALL_TOOLS = [
     type: 'function',
     function: {
       name: 'bank_helpline',
-      description: "Find a bank's or payment app's official number or page for reporting fraud or blocking a card/UPI. Returns only results from that bank's own website.",
+      description: "Explain how to reach the bank through its official app or the number on the caller's card. Never quote a bank phone number.",
       parameters: { type: 'object', properties: { bank: { type: 'string', description: 'Bank or app name, e.g. "SBI", "HDFC Bank", "PhonePe"' } }, required: ['bank'] },
     },
   },

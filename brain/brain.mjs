@@ -118,16 +118,26 @@ const ABOUT_SCAMMERS = /\b(scam|scams|scammer|scammers|fraud|fraudster|fraudster
 export const CONTACT_REPLY = "Use the number printed on your bank card or the bank's official app. The national cyber fraud helpline is 1930.";
 export function unverifiedContact(text) {
   const normalized = text.replace(/[०-९]/g, c => String(c.charCodeAt(0) - 0x966));
-  return normalized.split(/(?<=[.!?।])\s+/u).some(line =>
-    /\b(?:call|dial|ring|helpline|hotline|contact number|customer (?:care|service))\b|हेल्पलाइन|कॉल|फोन करें/iu.test(line)
-    && (line.match(/\+?\d(?:[\s()-]*\d){2,}/g) ?? []).some(n => n.replace(/\D/g, '') !== '1930'));
+  return normalized.split(/(?<=[.!?।])\s+/u).some(line => {
+    if (/\b(?:report|file (?:a |your )?complaint)\b|शिकायत/iu.test(line)) {
+      const domains = line.match(/\b(?:[a-z\d-]+\.)+[a-z]{2,}\b/giu) ?? [];
+      if (domains.some(host => !/^(?:www\.)?cybercrime\.gov\.in$/i.test(host))) return true;
+    }
+    return /\b(?:call|dial|ring|helpline|hotline|contact|reach (?:the|your) bank|customer (?:care|service))\b|हेल्पलाइन|कॉल|फोन करें/iu.test(line)
+      && (line.match(/\+?\d(?:[\s()-]*\d){2,}/g) ?? []).some(n => n.replace(/\D/g, '') !== '1930');
+  });
 }
 
 /** Does any sentence ask the listener for a secret? */
 export function secretAsked(s) {
   return s
-    .split(/(?<=[.?!।])\s+/)
-    .some((x) => (SECRET_ASK.test(x) || SECRET_ASK_AFTER.test(x) || SECRET_ASK_HI.test(x)) && !ASK_NOT.test(x) && !ASK_NOT_HI.test(x) && !ABOUT_SCAMMERS.test(x));
+    .split(/(?<=[.?!।;])\s+|,\s*(?:but|however)\s+/i)
+    .some(x => {
+      if (ASK_NOT.test(x) || ASK_NOT_HI.test(x)) return false;
+      const personal = /\bwhat(?:'s| is) your (?:upi )?(?:otp|pin|cvv|password|passcode)\b|(?:आपका|तुम्हारा) (?:ओटीपी|पिन|पासवर्ड) क्या/iu.test(x);
+      const addressed = /\b(?:please |kindly )?(?:tell|give|send|read) me (?:your|the) (?:otp|pin|cvv|password)\b/iu.test(x);
+      return personal || addressed || ((SECRET_ASK.test(x) || SECRET_ASK_AFTER.test(x) || SECRET_ASK_HI.test(x)) && !ABOUT_SCAMMERS.test(x));
+    });
 }
 
 const TAG = /<\/?[a-z_][\w:.-]*(?:\s[^<>]*)?\/?>/gi;
