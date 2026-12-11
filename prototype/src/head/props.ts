@@ -34,14 +34,19 @@ export function stageProps(renderer:T.WebGLRenderer, studio:T.Scene, rig:T.Group
   return {
     update(time:number,still:boolean) {
       for(const name of visibleModels.values()) get(name);
-      const next=visibleModels.values().next().value as ModelName | undefined;
+      // Multiple rail items can enter in one observer batch. Use their reading order.
+      let first:HTMLElement | undefined;
+      for (const el of visibleModels.keys()) {
+        if (!first || el.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) first=el;
+      }
+      const next=first && visibleModels.get(first);
       if(next!==shown) {
         dock.clear(); shown=next;
         if(next) {
           dock.add(get(next));gsap.fromTo(dock.rotation,{y:still?-.28:-1.35},{y:-.28,duration:still?0:.6,ease:'back.out(1.4)',overwrite:true});
         }
       }
-      dock.position.set(1.1,-.73+Math.sin(time*1.25)*.04,.9);
+      dock.position.set(1.42,-.78+Math.sin(time*1.25)*.04,.9);
       dock.rotation.x=.12;dock.rotation.z=-.08+Math.sin(time*.7)*.045;dock.scale.setScalar(.78);
     },
     dispose() {

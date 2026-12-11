@@ -10,7 +10,7 @@ import { stageProps } from './props';
 import type { Reaction } from './activity';
 import { screenShader } from './display';
 
-export async function mountScene(canvas: HTMLCanvasElement, activity: { level: number; busy: boolean; speaking: boolean; thinking: boolean }) {
+export async function mountScene(canvas: HTMLCanvasElement, activity: { level: number; busy: boolean; speaking: boolean; thinking: boolean; searching:boolean }) {
   const frame = canvas.parentElement!;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
   const constrained = navigator.hardwareConcurrency <= 4 || (memory !== undefined && memory <= 4);
@@ -189,7 +189,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     uniforms.uCover.value=covered ? 1 : 0;
     uniforms.uThink.value=activity.thinking ? 1 : 0;
     uniforms.uSpeech.value=activity.speaking ? 1 : 0;
-    pivot.rotation.set(pose.tilt+y*.28+(covered?.18:0), pose.yaw+x*.52+travel.turn+Math.sin(time*.7)*(searching?.48:.065), pose.roll+travel.shake);
+    pivot.rotation.set(pose.tilt+y*.28+(covered?.18:0), pose.yaw+x*.52+travel.turn+Math.sin(time*.7)*(searching || activity.searching ? .48 : .065), pose.roll+travel.shake);
     pivot.scale.set(travel.zoom/travel.squash,travel.zoom*travel.squash,travel.zoom);
     rig.position.set(travel.x,travel.y+Math.sin(time)*.016,0);
     halo.visible=activity.busy;
@@ -223,7 +223,10 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     last = 0;
     renderer.setAnimationLoop(visible && !document.hidden ? render : null);
   }
-  const resize = new ResizeObserver(size);
+  let resizeFrame=0;
+  const resize = new ResizeObserver(() => {
+    cancelAnimationFrame(resizeFrame); resizeFrame=requestAnimationFrame(size);
+  });
   resize.observe(frame);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -269,7 +272,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
       window.removeEventListener('turant-reaction',reaction);
       props.dispose();
       dust.dispose(); specks.material.dispose();
-      resize.disconnect();
+      resize.disconnect(); cancelAnimationFrame(resizeFrame);
       observer.disconnect();
       document.removeEventListener('visibilitychange', sync);
       scene.traverse((o) => {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { previewFace } from '../head/activity';
+import { headState, previewFace } from '../head/activity';
 import { Link } from '../router';
 import { loadReports } from '../lib/storage';
 import { loadCase, onCaseChange } from '../lib/caseStore';
@@ -167,6 +167,10 @@ export function Home({ profile: p }: { profile: Profile }) {
   );
 }
 export function Missing({ local = false }: { local?: boolean }) {
+  useEffect(() => {
+    headState.searching=true;
+    return () => {headState.searching=false;};
+  },[]);
   return (
     <main className="page missing">
       <p className="kicker">404</p>

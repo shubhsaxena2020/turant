@@ -10,10 +10,12 @@ export function Motion() {
     const el = ring.current!;
     let current: HTMLElement | null = null;
     let scroll: Lenis | undefined;
+    let resizeFrame=0;
     const scrollSync = () => {
       const enabled = !reduced.matches && document.documentElement.scrollHeight > innerHeight + 120;
-      if (enabled && !scroll) scroll = new Lenis({ autoRaf: true, anchors: true, allowNestedScroll: true,
+      if (enabled && !scroll) scroll = new Lenis({ autoRaf: true, autoResize:false, anchors: true, allowNestedScroll: true,
         prevent: node => !!node.closest('[role="dialog"], input, textarea, select') });
+      if (enabled) scroll?.resize();
       if (!enabled) { scroll?.destroy(); scroll = undefined; }
     };
     const reset = () => {
@@ -39,14 +41,17 @@ export function Motion() {
     const parallax = () => {
       document.documentElement.style.setProperty('--drift', reduced.matches ? '0px' : Math.min(scrollY*.08,36)+'px');
     };
-    const resize = new ResizeObserver(scrollSync);
+    const resize = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame=requestAnimationFrame(scrollSync);
+    });
     resize.observe(document.body);
     reduced.addEventListener('change',scrollSync);
     document.addEventListener('pointermove',move,{passive:true});
     document.addEventListener('pointerleave',leave);
     window.addEventListener('scroll',parallax,{passive:true});
     return () => {
-      reset(); resize.disconnect(); scroll?.destroy();
+      reset(); cancelAnimationFrame(resizeFrame); resize.disconnect(); scroll?.destroy();
       reduced.removeEventListener('change',scrollSync);
       document.removeEventListener('pointermove',move);
       document.removeEventListener('pointerleave',leave);

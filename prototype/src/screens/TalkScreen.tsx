@@ -305,7 +305,7 @@ export function TalkScreen(props: {
 
   return (
     <div className="flex flex-1 flex-col">
-      <main className="flex-1 px-5 pb-2">
+      <main className="talk-content flex-1 px-5 pb-2">
         {storyMode && !mic.listening && !thinking && !mic.transcribing ? (
           <section className="pt-9 fade-in" data-testid="greeting">
             <p className="eyebrow">{t('greetHello')}</p>
@@ -404,14 +404,6 @@ export function TalkScreen(props: {
           </section>
         ) : null}
 
-        <ul className="fact-rail" aria-label="Report details">
-          {(Object.keys(icons) as (keyof typeof icons)[]).map(k=>{
-            const value=displayValue(k,facts,ui.lang);
-            return <li key={k} data-filled={!!value}><ModelIcon name={icons[k]}/>
-              <span><small>{t(('f_'+k) as StrKey)}</small>{value && <strong key={value}>{value}</strong>}</span>
-            </li>;
-          })}
-        </ul>
         {!storyMode ? (
           <section className="mt-8">
             <p className="eyebrow">{fresh.length ? t('gotIt')+' · ' : ''}{t('letterTitle')}</p>
@@ -421,6 +413,14 @@ export function TalkScreen(props: {
           </section>
         ) : null}
       </main>
+      <ul className="fact-rail" aria-label="Report details">
+          {(Object.keys(icons) as (keyof typeof icons)[]).map(k=>{
+            const value=displayValue(k,facts,ui.lang);
+            return <li key={k} data-filled={!!value}><ModelIcon name={icons[k]}/>
+              <span><small>{t(('f_'+k) as StrKey)}</small>{value && <strong key={value}>{value}</strong>}</span>
+            </li>;
+          })}
+      </ul>
 
       <div className="action-zone flex flex-col items-center gap-2" data-testid="talk-actions">
         {confirm ? (

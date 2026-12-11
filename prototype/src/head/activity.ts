@@ -1,4 +1,4 @@
-export const headState = { busy: false, level: 0, speaking: false, thinking: false };
+export const headState = { busy: false, level: 0, speaking: false, thinking: false, searching: false };
 export function micActivity(busy: boolean, level: number) {
   headState.level = level;
   if (headState.busy === busy) return;
@@ -12,7 +12,4 @@ export function reactHead(detail: Reaction) {
 }
 export function previewFace(detail: number) {
   window.dispatchEvent(new CustomEvent('turant-face', { detail }));
-}
-export function haptic() {
-  navigator.vibrate?.(14);
 }
