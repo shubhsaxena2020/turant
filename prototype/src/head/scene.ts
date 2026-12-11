@@ -172,11 +172,12 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     slowTime = 0,
     visible = true,
     searching = false;
+  let recordingResolution = activity.busy;
   function size() {
     const w = frame.clientWidth,
       h = frame.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 761 ? 1.5 : 1.75, [0.85, 1.3, 1.75][tier]));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, recordingResolution ? 1 : innerWidth < 761 ? 1.5 : 1.75, [0.85, 1.3, 1.75][tier]));
     renderer.setSize(w, h, false);
     camera.left = -w / h;
     camera.right = w / h;
@@ -187,6 +188,10 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     const ms = now - last;
     if (last && (activity.busy || tier === 0) && ms < 1000 / 30) return;
     last = now;
+    if (recordingResolution !== activity.busy) {
+      recordingResolution = activity.busy;
+      size();
+    }
     const time = motion.matches ? 0 : now / 1000;
     gaze.lerp(target,1-Math.exp(-Math.min(ms,100)*.009));
     const still=motion.matches, x=still ? 0 : gaze.x, y=still ? 0 : gaze.y;

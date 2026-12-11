@@ -18,6 +18,7 @@ import { Keypad } from '../components/Keypad';
 import { Row, Sheet } from '../components/Sheet';
 import { CheckIcon } from '../components/icons';
 import type { UI } from '../ui';
+import { useFactPreview } from '../head/useFactPreview';
 import { ModelIcon } from '../head/ModelIcon';
 import { reactHead } from '../head/activity';
 import { modelSizeMb } from '../lib/whisper';
@@ -297,8 +298,7 @@ export function TalkScreen(props: {
   const question = q ? (misses[q] ? t(`rq_${q}` as StrKey) : t(`q_${q}` as StrKey)) : null;
   const kpField = q ? keypadField(q) : null;
   // Interim recognition previews stay local to this rail. Only accepted answers enter the report.
-  const preview = useMemo(() => mic.listening && mic.live ? mergeExtraction({}, extractFields(mic.live, {lang:ui.speakLang,now:new Date()}),
-    {source:'voice',mode:'story'}).fields : {}, [mic.listening,mic.live,ui.speakLang]);
+  const preview = useFactPreview(mic.listening, mic.live, ui.speakLang);
   const facts = {...preview,...report.fields};
   const icons = {amount:'coin',bank:'bank',time:'clock',scamType:'document'} as const;
   const speakName: Record<string, string> = { 'en-IN': 'English', 'hi-IN': 'Hindi', 'bn-IN': 'Bengali', 'ta-IN': 'Tamil', 'te-IN': 'Telugu', 'mr-IN': 'Marathi', 'kn-IN': 'Kannada' };
