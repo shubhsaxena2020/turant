@@ -3,8 +3,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { gsap } from 'gsap';
 export interface SceneControl {
   pose(path: string, mode: number): void;
+  look(x: number, y: number): void;
   dispose(): void;
 }
+import type { Reaction } from './activity';
 import { screenShader } from './display';
 
 export async function mountScene(canvas: HTMLCanvasElement, activity: { level: number; busy: boolean; speaking: boolean }) {
@@ -72,6 +74,8 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     uNew: { value: 0 },
     uMix: { value: 0 },
     uGlow: { value: 1 },
+    uCover: { value: 0 },
+    uSpeech: { value: 0 },
   };
   let lamp: T.MeshStandardMaterial | undefined;
   gltf.scene.traverse((obj) => {
@@ -110,8 +114,50 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
   base.add(band);
   rig.add(base);
 
+  const halo = new T.Group();
+  rig.add(halo);
+  for (let i=0; i<2; i++) {
+    const ring = new T.Mesh(new T.TorusGeometry(1.55+i*.13,.012,5,64),
+      new T.MeshBasicMaterial({color:i ? '#ba8cff' : '#89f6d1',transparent:true,opacity:.6}));
+    ring.rotation.x = 1.1+i*.14;
+    halo.add(ring);
+  }
+  const dots = new Float32Array(32*3);
+  for (let i=0;i<32;i++) {
+    const a = i*Math.PI/16, radius=1.72+.12*Math.cos(i*5);
+    dots.set([Math.cos(a)*radius,Math.sin(a)*radius*.5,Math.sin(a)*.5],i*3);
+  }
+  const dust = new T.BufferGeometry();
+  dust.setAttribute('position',new T.BufferAttribute(dots,3));
+  const specks=new T.Points(dust,new T.PointsMaterial({color:'#e8c9ff',size:.028}));
+  halo.add(specks);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const pose = { yaw: -0.3, tilt: 0.11, roll: 0, dock: 1, mix: 1 };
+  const travel = { x:0, y:0, zoom:1, squash:1, turn:0, shake:0 };
+  const gaze = new T.Vector2(), target = new T.Vector2();
+  function look(x:number,y:number) { target.set(T.MathUtils.clamp(x,-1,1),T.MathUtils.clamp(y,-1,1)); }
+  function follow(e: PointerEvent | FocusEvent) {
+    if (!(e.target instanceof Element)) return;
+    const hit = e.target.closest('button:not(.head-hit),a,input,textarea,select,summary');
+    const box = hit?.getBoundingClientRect();
+    const x = box ? box.left+box.width/2 : 'clientX' in e ? e.clientX : innerWidth/2;
+    const y = box ? box.top+box.height/2 : 'clientY' in e ? e.clientY : innerHeight/2;
+    const center = frame.getBoundingClientRect();
+    look((x-center.left-center.width/2)/(innerWidth*.48),(y-center.top-center.height/2)/(innerHeight*.48));
+  }
+  const relax = () => look(0,0);
+  const reaction = (e:Event) => {
+    if (motion.matches) return;
+    if ((e as CustomEvent<Reaction>).detail === 'success') {
+      gsap.fromTo(travel,{y:.14},{y:0,duration:.58,ease:'bounce.out',overwrite:'auto'});
+    } else {
+      gsap.fromTo(travel,{shake:-.12},{keyframes:[{shake:.12},{shake:-.075},{shake:.04},{shake:0}],duration:.42,overwrite:'auto'});
+    }
+  };
+  document.addEventListener('pointermove',follow,{passive:true});
+  document.addEventListener('focusin',follow);
+  document.addEventListener('pointerleave',relax);
+  window.addEventListener('turant-reaction',reaction);
   let variant = 0,
     last = 0,
     samples = 0,
@@ -134,8 +180,18 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     if (last && (activity.busy || tier === 0) && ms < 1000 / 30) return;
     last = now;
     const time = motion.matches ? 0 : now / 1000;
-    pivot.rotation.set(pose.tilt, pose.yaw + Math.sin(time * 0.7) * (searching ? 0.33 : 0.035), pose.roll);
-    rig.position.y = Math.sin(time) * 0.016;
+    gaze.lerp(target,1-Math.exp(-Math.min(ms,100)*.009));
+    const still=motion.matches, x=still ? 0 : gaze.x, y=still ? 0 : gaze.y;
+    const covered=document.activeElement instanceof HTMLInputElement && document.activeElement.type==='password';
+    uniforms.uCover.value=covered ? 1 : 0;
+    uniforms.uSpeech.value=activity.speaking ? 1 : 0;
+    pivot.rotation.set(pose.tilt+y*.28+(covered?.18:0), pose.yaw+x*.52+travel.turn+Math.sin(time*.7)*(searching?.48:.065), pose.roll+travel.shake);
+    pivot.scale.set(travel.zoom/travel.squash,travel.zoom*travel.squash,travel.zoom);
+    rig.position.set(travel.x,travel.y+Math.sin(time)*.016,0);
+    halo.visible=activity.busy;
+    halo.scale.setScalar(still ? 1 : 1+activity.level*.18+Math.sin(time*3)*.03);
+    halo.rotation.z=still ? 0 : Math.sin(time*.6)*.11;
+    specks.rotation.z=time*.19;
     base.position.y = -1.18;
     base.rotation.x = 0.26;
     base.scale.setScalar(Math.max(0.001, pose.dock));
@@ -175,6 +231,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
   render(performance.now());
   sync();
   return {
+    look,
     pose(path: string, next: number) {
       searching =
         !['/', '/report', '/signin', '/signup', '/profile', '/home', '/cases'].includes(path) &&
@@ -185,6 +242,8 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
       pose.mix = 0;
       const pageYaw: Record<string, number> = {'/': -0.3, '/signup': -.36, '/signin': .2, '/home': -.18, '/profile': .15, '/cases': -.24};
       const yaw = pageYaw[path] ?? [-0.46, 0.12, 0.34, -0.18][next];
+      gsap.fromTo(travel,{x:motion.matches?0:.10,turn:motion.matches?0:-.32,squash:motion.matches?1:.90},
+        {x:0,turn:0,squash:1,zoom:activity.busy?1.13:path==='/'?1:.94,duration:motion.matches?0:.64,ease:'back.out(1.35)',overwrite:'auto'});
       gsap.to(pose, {
         yaw,
         tilt: path === '/' ? 0.11 : 0.16,
@@ -198,7 +257,12 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     },
     dispose() {
       renderer.setAnimationLoop(null);
-      gsap.killTweensOf(pose);
+      gsap.killTweensOf([pose,travel]);
+      document.removeEventListener('pointermove',follow);
+      document.removeEventListener('focusin',follow);
+      document.removeEventListener('pointerleave',relax);
+      window.removeEventListener('turant-reaction',reaction);
+      dust.dispose(); specks.material.dispose();
       resize.disconnect();
       observer.disconnect();
       document.removeEventListener('visibilitychange', sync);

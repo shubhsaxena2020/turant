@@ -6,6 +6,7 @@ import { restore, signout, useAccount } from './lib/account';
 import { headState } from './head/activity';
 import { Head } from './head/Head';
 import { Link, navigate, useUrl } from './router';
+import { Motion } from './Motion';
 import './shell.css';
 
 export default function Shell() {
@@ -67,22 +68,36 @@ export default function Shell() {
   }, [menu]);
   return (
     <div className="shell">
+      <Motion />
       <header className="mast" ref={nav}>
         <Link className="brand" href="/">
           <img src="/head/mark.svg" alt="" />
           TURANT
         </Link>
-        <a className="pill" href="tel:1930" data-testid="call-1930-top">
+        {profile ? (
+          <Link className="pill account-pill" href="/profile" aria-label={'Profile of ' + profile.name}>
+            <span className="avatar" aria-hidden>{profile.name.trim().slice(0, 1)}</span>
+            <span>{profile.name.trim().split(/\s+/)[0]}</span>
+          </Link>
+        ) : <>
+          <Link className="pill signin-pill" href="/signin">
+            <svg viewBox="0 0 24 24" width="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden><circle cx="12" cy="8" r="3.3"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            Sign in
+          </Link>
+          <Link className="pill signup-pill" href="/signup">Create account</Link>
+        </>}
+        <a className="pill call-pill" href="tel:1930" data-testid="call-1930-top">
           Call 1930
         </a>
         <button
           className="pill menu-button"
           ref={toggle}
+          aria-label="Menu"
           aria-controls="navigation"
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
         >
-          Menu <span aria-hidden>☰</span>
+          <span className="menu-label">Menu</span><span aria-hidden>☰</span>
         </button>
         {menu && (
           <nav className="drawer" id="navigation" aria-label="Main navigation">
@@ -100,6 +115,7 @@ export default function Shell() {
                 {label}
               </Link>
             ))}
+            {!profile && <Link href="/signup">Create account</Link>}
             <a href={INTRO + '#how'}>How it works ↗</a>
             {profile && (
               <button
