@@ -18,10 +18,15 @@ function idb() {
 
 const CHANNEL = 'turant-case';
 
+function lockManager(): LockManager | undefined {
+  const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
+  return locks?.request ? locks : undefined;
+}
+
 /** Run `fn` while holding the case lock (Web Locks when the browser has them; same-origin tabs share it). */
 async function withLock<T>(id: string, fn: () => Promise<T>): Promise<T> {
-  const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
-  if (locks?.request) return locks.request(`turant-case:${id}`, fn) as Promise<T>;
+  const locks = lockManager();
+  if (locks) return locks.request(`turant-case:${id}`, fn) as Promise<T>;
   return fn();
 }
 
@@ -52,6 +57,13 @@ export class StorageUnavailable extends Error {
   }
 }
 
+/** The facts were edited from an older version than the saved one; nothing was saved. */
+export class CaseConflict extends Error {
+  constructor(public readonly record: CaseRecord) {
+    super(`Version ${record.currentRev} was confirmed elsewhere.`);
+  }
+}
+
 export async function loadCase(id: string): Promise<CaseRecord | null> {
   const s = idb();
   if (!s) return null;
@@ -73,18 +85,27 @@ export async function deleteAllCases(): Promise<void> {
   }
 }
 
-/** Confirm the facts as the next version (or no-op when unchanged). Throws StorageUnavailable if it cannot be saved. */
-export async function publishCase(id: string, fields: Fields, now: Date = new Date()): Promise<{ record: CaseRecord; created: boolean }> {
+/**
+ * Confirm the facts as the next version (or no-op when unchanged). `baseRev` is the version the editor started from
+ * (null when it knew of no saved case). Throws CaseConflict when a newer version was saved meanwhile, and
+ * StorageUnavailable if it cannot be saved.
+ */
+export async function publishCase(
+  id: string,
+  fields: Fields,
+  baseRev: number | null,
+  now: Date = new Date(),
+): Promise<{ record: CaseRecord; created: boolean }> {
   const s = idb();
   if (!s) throw new StorageUnavailable();
   return withLock(id, async () => {
-    let out: { record: CaseRecord; created: boolean } | null = null;
+    let out: { record: CaseRecord; created: boolean; conflict?: boolean } | null = null;
     try {
       await update<CaseRecord>(
         id,
         (old) => {
-          const r = publish(old ?? null, id, fields, now);
-          out = { record: r.record, created: r.created };
+          const r = publish(old ?? null, id, fields, now, { baseRev });
+          out = { record: r.record, created: r.created, conflict: r.conflict };
           return r.record;
         },
         s,
@@ -92,8 +113,9 @@ export async function publishCase(id: string, fields: Fields, now: Date = new Da
     } catch {
       throw new StorageUnavailable();
     }
-    const res = out as { record: CaseRecord; created: boolean } | null;
+    const res = out as { record: CaseRecord; created: boolean; conflict?: boolean } | null;
     if (!res) throw new StorageUnavailable();
+    if (res.conflict) throw new CaseConflict(res.record);
     if (res.created) announce(id, res.record.currentRev);
     return res;
   });
@@ -149,19 +171,23 @@ async function writeClipboard(text: string): Promise<boolean> {
 
 export type GuardedCopy =
   | { status: 'copied' }
-  | { status: 'refused'; current: CaseRevision; viewed: number }
+  | { status: 'refused'; current: CaseRevision | null; viewed: number }
   | { status: 'copy_failed' }
   | { status: 'storage_unavailable' };
 
 /**
- * Copy a draft only if the version it was built from is still the current one. The check re-reads the saved case
- * at click time (a tab that has not refreshed cannot rely on what it showed), and success is reported only after the
- * clipboard write succeeds.
+ * Under the case lock, check that a view of version `rev` (undefined: the view knows of no saved case) may still be
+ * used, then run `use`. Fails closed: no lock or an unreadable store means the draft is not used.
  */
-export async function guardedCopy(id: string, rev: number | undefined, text: string): Promise<GuardedCopy> {
-  if (rev === undefined) return (await writeClipboard(text)) ? { status: 'copied' } : { status: 'copy_failed' };
+async function useIfCurrent(
+  id: string,
+  rev: number | undefined,
+  use: () => Promise<GuardedCopy>,
+): Promise<GuardedCopy> {
   const s = idb();
-  if (!s) return { status: 'storage_unavailable' };
+  if (!s) return rev === undefined ? use() : { status: 'storage_unavailable' };
+  // Without Web Locks another tab could publish between this check and the use, so a numbered version is not used.
+  if (!lockManager() && rev !== undefined) return { status: 'storage_unavailable' };
   return withLock(id, async (): Promise<GuardedCopy> => {
     let c: CaseRecord | null;
     try {
@@ -171,13 +197,30 @@ export async function guardedCopy(id: string, rev: number | undefined, text: str
     }
     const check = checkUse(c, rev);
     if (!check.ok) {
-      try {
-        await update<CaseRecord>(id, (old) => (old ? withEvent(old, 'refused', `Blocked a copy of version ${rev}; version ${check.current.rev} is current`) : old!), s);
-      } catch {
-        /* the refusal still stands */
+      if (c && check.current) {
+        const text = `Blocked use of ${check.viewed ? `version ${check.viewed}` : 'an unversioned view'}; version ${check.current.rev} is current`;
+        try {
+          await update<CaseRecord>(id, (old) => (old ? withEvent(old, 'refused', text) : old!), s);
+        } catch {
+          /* the refusal still stands */
+        }
       }
       return { status: 'refused', current: check.current, viewed: check.viewed };
     }
-    return (await writeClipboard(text)) ? { status: 'copied' } : { status: 'copy_failed' };
+    return use();
   });
+}
+
+/** Is the version this view shows still the one to use? Same check as a copy, for actions that leave the page. */
+export function checkCurrent(id: string, rev: number | undefined): Promise<GuardedCopy> {
+  return useIfCurrent(id, rev, async () => ({ status: 'copied' }));
+}
+
+/**
+ * Copy a draft only if the version it was built from is still the current one. The check re-reads the saved case
+ * at click time (a tab that has not refreshed cannot rely on what it showed), and success is reported only after the
+ * clipboard write succeeds.
+ */
+export function guardedCopy(id: string, rev: number | undefined, text: string): Promise<GuardedCopy> {
+  return useIfCurrent(id, rev, async () => ((await writeClipboard(text)) ? { status: 'copied' } : { status: 'copy_failed' }));
 }

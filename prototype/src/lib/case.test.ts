@@ -54,13 +54,19 @@ describe('checkUse', () => {
     const old = checkUse(b, 1);
     expect(old.ok).toBe(false);
     if (!old.ok) {
-      expect(old.current.rev).toBe(2);
-      expect(old.current.fields.amount?.value).toBe(250000);
+      expect(old.current?.rev).toBe(2);
+      expect(old.current?.fields.amount?.value).toBe(250000);
     }
   });
 
-  it('allows use when there is no case yet', () => {
-    expect(checkUse(null, 1)).toEqual({ ok: true });
+  it('allows an unversioned view only when there is no case', () => {
+    expect(checkUse(null, undefined)).toEqual({ ok: true });
+    const a = publish(null, 'r1', v1, T0).record;
+    expect(checkUse(a, undefined)).toMatchObject({ ok: false, viewed: 0, current: { rev: 1 } });
+  });
+
+  it('refuses a numbered version whose case is gone', () => {
+    expect(checkUse(null, 1)).toEqual({ ok: false, current: null, viewed: 1 });
   });
 });
 
@@ -85,8 +91,7 @@ describe('steps', () => {
     const a = recordCall(publish(null, 'r1', v1, T0).record, 'DEMO-1930-01', T1);
     const b = publish(a, 'r1', v2, T1).record;
     expect(b.steps.find((x) => x.key === 'call1930')!.ref).toBe('DEMO-1930-01');
-    expect(b.followUp).toContain('version 1');
-    expect(b.followUp).toContain('Report on 1930');
+    expect(b.followUp).toBe('You reported version 1. Call 1930 again and give the corrected amount.');
   });
 
   it('no follow-up when the correction comes before any step', () => {
@@ -100,6 +105,44 @@ describe('steps', () => {
     c = markStep(c, 'portal', true, T1);
     expect(nextAction(c)).toBeNull();
     expect(markStep(c, 'bank', false, T1).steps.find((x) => x.key === 'bank')!.status).toBe('todo');
+  });
+});
+
+describe('stale confirmation', () => {
+  it('refuses facts edited from an older version than the saved one', () => {
+    const a = publish(null, 'r1', v1, T0).record;
+    const b = publish(a, 'r1', v2, T1, { baseRev: 1 }).record;
+    const stale = publish(b, 'r1', v1, T1, { baseRev: 1 });
+    expect(stale.conflict).toBe(true);
+    expect(stale.created).toBe(false);
+    expect(stale.record).toBe(b);
+    expect(currentRevision(stale.record).fields.amount?.value).toBe(250000);
+  });
+
+  it('refuses when the editor knew of no case but one exists', () => {
+    const a = publish(null, 'r1', v1, T0).record;
+    expect(publish(a, 'r1', v2, T1, { baseRev: null }).conflict).toBe(true);
+  });
+
+  it('same facts from a stale editor are a harmless no-op, not a conflict', () => {
+    const b = publish(publish(null, 'r1', v1, T0).record, 'r1', v2, T1).record;
+    const r = publish(b, 'r1', v2, T1, { baseRev: 1 });
+    expect(r.conflict).toBeUndefined();
+    expect(r.created).toBe(false);
+  });
+});
+
+describe('1930 reference across tabs and versions', () => {
+  it('a reference added to a pending call keeps the version the call used', () => {
+    const a = recordCall(publish(null, 'r1', v1, T0).record, '', T1);
+    const b = publish(a, 'r1', v2, T1).record;
+    const c = recordCall(b, 'DEMO-1930-01', T1);
+    expect(c.steps.find((x) => x.key === 'call1930')).toMatchObject({ status: 'reference_recorded', usedRev: 1 });
+  });
+
+  it('a blank save from another tab does not wipe a recorded reference', () => {
+    const a = recordCall(publish(null, 'r1', v1, T0).record, 'DEMO-1930-01', T1);
+    expect(recordCall(a, '  ', T1)).toBe(a);
   });
 });
 

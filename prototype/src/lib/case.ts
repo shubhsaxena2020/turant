@@ -98,10 +98,22 @@ export interface PublishResult {
   /** False when the facts equal the current version: confirming twice makes no new version. */
   created: boolean;
   changed: FieldKey[];
+  /** True when the facts were edited from an older version than the saved one: nothing was saved. */
+  conflict?: boolean;
 }
 
-/** Confirm the person's facts as a new version, or return the case unchanged when nothing differs. */
-export function publish(existing: CaseRecord | null | undefined, id: string, fields: Fields, now: Date = new Date()): PublishResult {
+/**
+ * Confirm the person's facts as a new version, or return the case unchanged when nothing differs.
+ * With `opts.baseRev` (the version the editor started from; null = it knew of no case), facts edited from an older
+ * version than the saved one are refused, so a stale tab cannot make an old amount current again.
+ */
+export function publish(
+  existing: CaseRecord | null | undefined,
+  id: string,
+  fields: Fields,
+  now: Date = new Date(),
+  opts?: { baseRev: number | null },
+): PublishResult {
   const at = now.toISOString();
   if (!existing) {
     const record: CaseRecord = {
@@ -116,6 +128,7 @@ export function publish(existing: CaseRecord | null | undefined, id: string, fie
   const cur = currentRevision(existing);
   const changed = changedFields(cur.fields, fields);
   if (!changed.length) return { record: existing, created: false, changed };
+  if (opts && opts.baseRev !== existing.currentRev) return { record: existing, created: false, changed, conflict: true };
   const rev = existing.currentRev + 1;
   const names = changed.map((k) => FIELD_LABEL[k] ?? k).join(', ');
   const usedOld = existing.steps.filter((s) => s.usedRev !== undefined && s.usedRev < rev && s.status !== 'todo');
@@ -125,17 +138,28 @@ export function publish(existing: CaseRecord | null | undefined, id: string, fie
     revisions: [...existing.revisions, { rev, at, fields: snapshot(fields), changed }],
     events: [...existing.events, { at, kind: 'published', text: `Version ${rev} confirmed (changed: ${names})` }],
     followUp: usedOld.length
-      ? `You reported version ${Math.max(...usedOld.map((s) => s.usedRev ?? 0))}. Tell ${usedOld.map((s) => STEP_LABEL[s.key]).join(' and ')} about the corrected ${names.toLowerCase()}.`
+      ? `You reported version ${Math.max(...usedOld.map((s) => s.usedRev ?? 0))}. ${usedOld.map((s) => FOLLOW_UP[s.key](names.toLowerCase())).join(' ')}`
       : existing.followUp,
   };
   return { record, created: true, changed };
 }
 
-export type UseCheck = { ok: true } | { ok: false; current: CaseRevision; viewed: number };
+const FOLLOW_UP: Record<StepKey, (what: string) => string> = {
+  call1930: (what) => `Call 1930 again and give the corrected ${what}.`,
+  bank: (what) => `Tell your bank the corrected ${what}.`,
+  portal: (what) => `Update your cybercrime.gov.in complaint with the corrected ${what}.`,
+};
 
-/** Can a draft of version `rev` be used (copied, shared)? Only the current version can. */
-export function checkUse(c: CaseRecord | null | undefined, rev: number): UseCheck {
-  if (!c) return { ok: true };
+/** `current` is null when the saved case is gone (deleted on this device). */
+export type UseCheck = { ok: true } | { ok: false; current: CaseRevision | null; viewed: number };
+
+/**
+ * Can a draft be used (copied, shared)? `rev` is the version the view shows, or undefined when the view knows of no
+ * saved case. Only the current version can be used; a view that knows of no case can be used only if none exists.
+ */
+export function checkUse(c: CaseRecord | null | undefined, rev: number | undefined): UseCheck {
+  if (rev === undefined) return c ? { ok: false, current: currentRevision(c), viewed: 0 } : { ok: true };
+  if (!c) return { ok: false, current: null, viewed: rev };
   if (rev === c.currentRev) return { ok: true };
   return { ok: false, current: currentRevision(c), viewed: rev };
 }
@@ -148,17 +172,22 @@ export function withEvent(c: CaseRecord, kind: EventKind, text: string, now: Dat
 export function recordCall(c: CaseRecord, ref: string, now: Date = new Date()): CaseRecord {
   const clean = ref.trim().replace(/\s+/g, ' ').slice(0, 40);
   const at = now.toISOString();
+  const prev = c.steps.find((s) => s.key === 'call1930');
+  // A blank save never wipes a recorded reference (another tab may still show the pending form).
+  if (!clean && prev?.status === 'reference_recorded') return c;
+  // The call was made with the version current at the time; adding its reference later keeps that version.
+  const usedRev = prev?.status === 'called_pending' && prev.usedRev !== undefined ? prev.usedRev : c.currentRev;
   const steps = c.steps.map((s): CaseStep =>
     s.key !== 'call1930'
       ? s
       : clean
-        ? { key: s.key, status: 'reference_recorded', ref: clean, refSource: 'self-reported', at, usedRev: c.currentRev }
-        : { key: s.key, status: 'called_pending', at, usedRev: c.currentRev },
+        ? { key: s.key, status: 'reference_recorded', ref: clean, refSource: 'self-reported', at, usedRev }
+        : { key: s.key, status: 'called_pending', at, usedRev },
   );
   return withEvent(
     { ...c, steps },
     clean ? 'reference' : 'called',
-    clean ? `1930 reference recorded: ${clean} (self-reported, version ${c.currentRev})` : `Called 1930, reference pending (version ${c.currentRev})`,
+    clean ? `1930 reference recorded: ${clean} (self-reported, version ${usedRev})` : `Called 1930, reference pending (version ${usedRev})`,
     now,
   );
 }

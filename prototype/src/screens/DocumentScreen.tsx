@@ -1,14 +1,14 @@
 // The complaint is a document, not a textarea: typeset serif text on a sand band,
 // one sticky "copy all" that confirms in place, then the bank message and checklist.
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Report } from '../lib/report';
 import { buildBankMessage, buildComplaintText, buildFamilyMessage, buildPortalDescription, buildSpokenSummary, whatsappLink } from '../lib/outputs';
 import type { StrKey } from '../i18n/strings';
-import { GuardedCopyButton } from '../components/GuardedCopyButton';
+import { CopyProblem, GuardedCopyButton } from '../components/GuardedCopyButton';
 import { CasePanel } from '../components/CasePanel';
 import { CheckIcon, ExternalIcon, SpeakerIcon, WhatsAppIcon } from '../components/icons';
 import { FIELD_LABEL, markStep, recordCall, revision, type CaseRecord, type CaseRevision } from '../lib/case';
-import { changeCase } from '../lib/caseStore';
+import { changeCase, checkCurrent, type GuardedCopy } from '../lib/caseStore';
 import type { UI } from '../ui';
 
 const CHECKS: StrKey[] = ['check_block', 'check_pin', 'check_otp', 'check_screens', 'check_ack'];
@@ -67,15 +67,15 @@ export function DocumentScreen(props: {
   onOpenCurrent?: () => void;
   onCase?: (c: CaseRecord) => void;
 }) {
-  const { ui, record } = props;
+  const { ui } = props;
   const { t } = ui;
+  // A record for some other case (a late async result) is never shown or used here.
+  const record = props.record && props.record.id === props.report.id ? props.record : null;
   const rev = record ? revision(record, props.viewRev ?? record.currentRev) : undefined;
   const report = useMemo(() => atRevision(props.report, rev), [props.report, rev]);
   const transcript = !rev || rev.rev === 1;
-  const complaint = useMemo(() => {
-    const full = buildComplaintText(report);
-    return transcript ? full : full.split(/\n\n5\. VICTIM'S OWN WORDS/)[0];
-  }, [report, transcript]);
+  // Version 2+ omits the voice transcript: it still holds the old facts in the person's own words.
+  const complaint = useMemo(() => buildComplaintText(report, { includeTranscript: transcript }), [report, transcript]);
   const description = useMemo(() => buildPortalDescription(report), [report]);
   const bank = useMemo(() => buildBankMessage(report), [report]);
   const family = useMemo(() => buildFamilyMessage(report, ui.lang), [report, ui.lang]);
@@ -83,6 +83,26 @@ export function DocumentScreen(props: {
   const caseId = props.report.id;
   const copyRev = rev?.rev;
   const isCurrent = !record || !rev || rev.rev === record.currentRev;
+
+  const [shareRes, setShareRes] = useState<GuardedCopy | null>(null);
+  useEffect(() => setShareRes(null), [caseId, copyRev]);
+  // A link cannot re-check the version, so share opens a blank tab on the click (no popup block), checks the saved
+  // case, then sends the tab to WhatsApp or closes it.
+  const onShare = async () => {
+    setShareRes(null);
+    const w = window.open('', '_blank');
+    const r = await checkCurrent(caseId, copyRev);
+    if (r.status !== 'copied') {
+      w?.close();
+      setShareRes(r);
+      return;
+    }
+    const url = whatsappLink(family);
+    if (w) {
+      w.opener = null;
+      w.location.href = url;
+    } else window.open(url, '_blank', 'noopener');
+  };
 
   const onCall = async (ref: string) => props.onCase?.(await changeCase(caseId, (c) => recordCall(c, ref)));
   const onMark = async (key: 'bank' | 'portal', done: boolean) => props.onCase?.(await changeCase(caseId, (c) => markStep(c, key, done)));
@@ -129,12 +149,12 @@ export function DocumentScreen(props: {
           <a className="link" href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">
             <ExternalIcon className="w-5 h-5" /> {t('openPortal')}
           </a>
-          {/* A link cannot re-check the version at click time, so only an up-to-date view offers it. */}
-          {!props.pinned ? (
-            <a className="link" href={whatsappLink(family)} target="_blank" rel="noopener noreferrer">
-              <WhatsAppIcon className="w-5 h-5" /> {t('whatsappFamily')}
-            </a>
+          {shareRes && shareRes.status !== 'copied' ? (
+            <CopyProblem res={shareRes} lang={ui.lang} onOpenCurrent={props.onOpenCurrent} verb="shared" />
           ) : null}
+          <button className="link" onClick={() => void onShare()} data-testid="share-whatsapp">
+            <WhatsAppIcon className="w-5 h-5" /> {t('whatsappFamily')}
+          </button>
         </nav>
 
         <section className="px-5 mt-14">

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckIcon, CopyIcon } from './icons';
 import { cue } from '../lib/cues';
 import { guardedCopy, type GuardedCopy } from '../lib/caseStore';
@@ -23,9 +23,12 @@ export function GuardedCopyButton(props: {
 }) {
   const [res, setRes] = useState<GuardedCopy | null>(null);
   const [busy, setBusy] = useState(false);
+  // An outcome belongs to the draft that was clicked: a new version on screen clears "Copied" and any refusal.
+  useEffect(() => setRes(null), [props.caseId, props.rev, props.text]);
   const onClick = async () => {
     if (busy) return;
     setBusy(true);
+    setRes(null);
     try {
       const r = await guardedCopy(props.caseId, props.rev, props.text);
       setRes(r);
@@ -55,21 +58,31 @@ export function GuardedCopyButton(props: {
   );
 }
 
-function CopyProblem(props: { res: Exclude<GuardedCopy, { status: 'copied' }>; lang: LangCode; onOpenCurrent?: () => void }) {
+export function CopyProblem(props: { res: Exclude<GuardedCopy, { status: 'copied' }>; lang: LangCode; onOpenCurrent?: () => void; verb?: string }) {
   const { res } = props;
+  const verb = props.verb ?? 'copied';
   if (res.status === 'refused') {
-    const changed = res.current.changed
-      .map((k) => `${FIELD_LABEL[k] ?? k} is now ${displayValue(k, res.current.fields, props.lang) ?? 'removed'}`)
-      .join('; ');
+    const cur = res.current;
+    if (!cur) {
+      return (
+        <div className="mb-3 rounded-[16px] border-2 border-stop bg-paper px-4 py-3 text-left" role="alert" data-testid="copy-refused">
+          <p className="text-lg font-bold text-stop">Not {verb}. This case is no longer saved on this device.</p>
+          <p className="mt-1 text-base text-ink">Start a new report to make a fresh draft.</p>
+        </div>
+      );
+    }
+    const changed = cur.changed.map((k) => `${FIELD_LABEL[k] ?? k} is now ${displayValue(k, cur.fields, props.lang) ?? 'removed'}`).join('; ');
     return (
       <div className="mb-3 rounded-[16px] border-2 border-stop bg-paper px-4 py-3 text-left" role="alert" data-testid="copy-refused">
-        <p className="text-lg font-bold text-stop">Not copied. This is an old version.</p>
+        <p className="text-lg font-bold text-stop">Not {verb}. This is an old version.</p>
         <p className="mt-1 text-base text-ink">
-          You are looking at version {res.viewed}. Version {res.current.rev} replaced it{changed ? `: ${changed}` : ''}.
+          {res.viewed ? `You are looking at version ${res.viewed}. ` : 'This page had not loaded the saved case yet. '}
+          Version {cur.rev} {res.viewed ? 'replaced it' : 'is the current one'}
+          {changed ? `: ${changed}` : ''}.
         </p>
         {props.onOpenCurrent ? (
           <button className="link !mt-1" onClick={props.onOpenCurrent} data-testid="open-current">
-            Open version {res.current.rev}
+            Open version {cur.rev}
           </button>
         ) : null}
       </div>
@@ -78,7 +91,7 @@ function CopyProblem(props: { res: Exclude<GuardedCopy, { status: 'copied' }>; l
   return (
     <p className="mb-3 notice font-semibold" role="alert" data-testid="copy-failed">
       {res.status === 'storage_unavailable'
-        ? 'Not copied. Turant could not check the saved case on this browser, so it will not copy a draft that might be old.'
+        ? `Not ${verb}. Turant could not check the saved case on this browser, so it will not use a draft that might be old.`
         : 'Not copied. The browser did not allow copying. Select the text and copy it by hand.'}
     </p>
   );
