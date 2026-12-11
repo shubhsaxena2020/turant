@@ -4,8 +4,11 @@ import { useMemo } from 'react';
 import type { Report } from '../lib/report';
 import { buildBankMessage, buildComplaintText, buildFamilyMessage, buildPortalDescription, buildSpokenSummary, whatsappLink } from '../lib/outputs';
 import type { StrKey } from '../i18n/strings';
-import { CopyButton } from '../components/CopyButton';
+import { GuardedCopyButton } from '../components/GuardedCopyButton';
+import { CasePanel } from '../components/CasePanel';
 import { CheckIcon, ExternalIcon, SpeakerIcon, WhatsAppIcon } from '../components/icons';
+import { FIELD_LABEL, markStep, recordCall, revision, type CaseRecord, type CaseRevision } from '../lib/case';
+import { changeCase } from '../lib/caseStore';
 import type { UI } from '../ui';
 
 const CHECKS: StrKey[] = ['check_block', 'check_pin', 'check_otp', 'check_screens', 'check_ack'];
@@ -44,14 +47,45 @@ function Typeset({ text }: { text: string }) {
   );
 }
 
-export function DocumentScreen(props: { ui: UI; report: Report; onChange: (r: Report) => void; onNew: () => void }) {
-  const { ui, report } = props;
+/** The report as it was at a confirmed version. Later versions leave out the raw transcript, which still holds the old words. */
+function atRevision(report: Report, rev: CaseRevision | undefined): Report {
+  if (!rev) return report;
+  return { ...report, fields: rev.fields };
+}
+
+export function DocumentScreen(props: {
+  ui: UI;
+  report: Report;
+  onChange: (r: Report) => void;
+  onNew: () => void;
+  /** The saved case, when the report has been confirmed. */
+  record?: CaseRecord | null;
+  /** The version this view shows. A pinned view (opened from a link) never refreshes, like a tab left open. */
+  viewRev?: number;
+  pinned?: boolean;
+  onCorrect?: () => void;
+  onOpenCurrent?: () => void;
+  onCase?: (c: CaseRecord) => void;
+}) {
+  const { ui, record } = props;
   const { t } = ui;
-  const complaint = useMemo(() => buildComplaintText(report), [report]);
+  const rev = record ? revision(record, props.viewRev ?? record.currentRev) : undefined;
+  const report = useMemo(() => atRevision(props.report, rev), [props.report, rev]);
+  const transcript = !rev || rev.rev === 1;
+  const complaint = useMemo(() => {
+    const full = buildComplaintText(report);
+    return transcript ? full : full.split(/\n\n5\. VICTIM'S OWN WORDS/)[0];
+  }, [report, transcript]);
   const description = useMemo(() => buildPortalDescription(report), [report]);
   const bank = useMemo(() => buildBankMessage(report), [report]);
   const family = useMemo(() => buildFamilyMessage(report, ui.lang), [report, ui.lang]);
-  const checks = report.checks ?? CHECKS.map(() => false);
+  const checks = props.report.checks ?? CHECKS.map(() => false);
+  const caseId = props.report.id;
+  const copyRev = rev?.rev;
+  const isCurrent = !record || !rev || rev.rev === record.currentRev;
+
+  const onCall = async (ref: string) => props.onCase?.(await changeCase(caseId, (c) => recordCall(c, ref)));
+  const onMark = async (key: 'bank' | 'portal', done: boolean) => props.onCase?.(await changeCase(caseId, (c) => markStep(c, key, done)));
 
   return (
     <div className="flex flex-1 flex-col">
@@ -60,10 +94,27 @@ export function DocumentScreen(props: { ui: UI; report: Report; onChange: (r: Re
           <div className="flex items-baseline justify-between gap-3">
             <h1 className="text-display font-display">{t('docTitle')}</h1>
           </div>
+          {rev ? (
+            <p className={`mt-2 inline-block rounded-full px-3 py-1 text-label font-semibold ${isCurrent && !props.pinned ? 'bg-ok-field text-ok' : 'bg-amber-field text-amber'}`} data-testid="version-badge">
+              Version {rev.rev}
+              {props.pinned ? ' · opened from a link' : isCurrent ? ' · current' : ''}
+              {rev.changed.length ? ` · changed: ${rev.changed.map((k) => FIELD_LABEL[k] ?? k).join(', ')}` : ''}
+            </p>
+          ) : null}
           <p className="mt-2 text-lg text-ink/70">{t('docSub')}</p>
           <button className="link" onClick={() => void ui.say((l) => buildSpokenSummary(report, l))}>
             <SpeakerIcon className="w-5 h-5" /> {t('hearSummary')}
           </button>
+          {!props.pinned && props.onCorrect ? (
+            <button className="link" onClick={props.onCorrect} data-testid="correct-detail">
+              Correct a detail
+            </button>
+          ) : null}
+          {rev && !props.pinned ? (
+            <a className="link" href={`?mode=guided&case=${encodeURIComponent(caseId)}&rev=${rev.rev}`} target="_blank" rel="noopener" data-testid="open-version-tab">
+              <ExternalIcon className="w-5 h-5" /> Open version {rev.rev} in a new tab
+            </a>
+          ) : null}
         </section>
 
         <section className="mt-6 bg-sand px-5 py-7" data-testid="complaint">
@@ -74,13 +125,16 @@ export function DocumentScreen(props: { ui: UI; report: Report; onChange: (r: Re
         </p>
 
         <nav className="px-5 flex flex-col items-start">
-          <CopyButton text={description} label={t('copyDesc')} doneLabel={t('copiedAll')} variant="link" testId="copy-desc" />
+          <GuardedCopyButton caseId={caseId} rev={copyRev} lang={ui.lang} text={description} label={t('copyDesc')} doneLabel={t('copiedAll')} variant="link" testId="copy-desc" onOpenCurrent={props.onOpenCurrent} />
           <a className="link" href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">
             <ExternalIcon className="w-5 h-5" /> {t('openPortal')}
           </a>
-          <a className="link" href={whatsappLink(family)} target="_blank" rel="noopener noreferrer">
-            <WhatsAppIcon className="w-5 h-5" /> {t('whatsappFamily')}
-          </a>
+          {/* A link cannot re-check the version at click time, so only an up-to-date view offers it. */}
+          {!props.pinned ? (
+            <a className="link" href={whatsappLink(family)} target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon className="w-5 h-5" /> {t('whatsappFamily')}
+            </a>
+          ) : null}
         </nav>
 
         <section className="px-5 mt-14">
@@ -88,8 +142,10 @@ export function DocumentScreen(props: { ui: UI; report: Report; onChange: (r: Re
           <div className="mt-3 font-serif text-base leading-[1.8] text-ink whitespace-pre-line" lang="en">
             {bank}
           </div>
-          <CopyButton text={bank} label={t('copy')} doneLabel={t('copiedAll')} variant="link" testId="copy-bank" />
+          <GuardedCopyButton caseId={caseId} rev={copyRev} lang={ui.lang} text={bank} label={t('copy')} doneLabel={t('copiedAll')} variant="link" testId="copy-bank" onOpenCurrent={props.onOpenCurrent} />
         </section>
+
+        {record && !props.pinned ? <CasePanel record={record} lang={ui.lang} onCall={onCall} onMark={onMark} /> : null}
 
         <section className="px-5 mt-14">
           <h2 className="text-title font-display">{t('checklistTitle')}</h2>
@@ -100,7 +156,7 @@ export function DocumentScreen(props: { ui: UI; report: Report; onChange: (r: Re
                 role="checkbox"
                 aria-checked={checks[i]}
                 className="flex w-full items-start gap-4 py-4 text-left"
-                onClick={() => props.onChange({ ...report, checks: checks.map((c, j) => (j === i ? !c : c)) })}
+                onClick={() => props.onChange({ ...props.report, checks: checks.map((c, j) => (j === i ? !c : c)) })}
               >
                 <span className={`mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 ${checks[i] ? 'border-ok bg-ok text-white' : 'border-muted'}`}>
                   {checks[i] ? <CheckIcon className="w-4 h-4" /> : null}
@@ -109,16 +165,21 @@ export function DocumentScreen(props: { ui: UI; report: Report; onChange: (r: Re
               </button>
             ))}
           </div>
-          <label className="mt-6 block text-label text-muted" htmlFor="ack">
-            {t('ackLabel')}
-          </label>
-          <input
-            id="ack"
-            className="line-input font-display tabular-nums"
-            value={report.ack ?? ''}
-            placeholder={t('ackPlaceholder')}
-            onChange={(e) => props.onChange({ ...report, ack: e.target.value })}
-          />
+          {/* Without a saved case (older reports) keep the plain acknowledgement field. */}
+          {!record ? (
+            <>
+              <label className="mt-6 block text-label text-muted" htmlFor="ack">
+                {t('ackLabel')}
+              </label>
+              <input
+                id="ack"
+                className="line-input font-display tabular-nums"
+                value={props.report.ack ?? ''}
+                placeholder={t('ackPlaceholder')}
+                onChange={(e) => props.onChange({ ...props.report, ack: e.target.value })}
+              />
+            </>
+          ) : null}
         </section>
 
         <section className="px-5 mt-12 mb-4">
@@ -130,7 +191,7 @@ export function DocumentScreen(props: { ui: UI; report: Report; onChange: (r: Re
       </main>
 
       <div className="action-zone">
-        <CopyButton text={complaint} label={t('copyAll')} doneLabel={t('copiedAll')} variant="main" testId="copy-all" />
+        <GuardedCopyButton caseId={caseId} rev={copyRev} lang={ui.lang} text={complaint} label={t('copyAll')} doneLabel={t('copiedAll')} variant="main" testId="copy-all" onOpenCurrent={props.onOpenCurrent} />
       </div>
     </div>
   );

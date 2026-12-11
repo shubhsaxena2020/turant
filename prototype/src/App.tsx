@@ -20,6 +20,8 @@ import { CallScreen } from './screens/CallScreen';
 import { brainAvailable } from './lib/brain';
 import { LanguageSheet } from './screens/LanguageSheet';
 import type { UI } from './ui';
+import type { CaseRecord } from './lib/case';
+import { loadCase, onCaseChange, publishCase } from './lib/caseStore';
 
 type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call';
 
@@ -51,6 +53,18 @@ function wantsCall(): boolean {
     return new URLSearchParams(location.search).get('mode') === 'call';
   } catch {
     return false;
+  }
+}
+
+/** `?case=<id>&rev=<n>` opens one confirmed version of a saved case, pinned: it never refreshes, like a tab left open. */
+function pinnedLink(): { id: string; rev: number } | null {
+  try {
+    const q = new URLSearchParams(location.search);
+    const id = q.get('case');
+    const rev = Number(q.get('rev'));
+    return id && Number.isInteger(rev) && rev > 0 ? { id, rev } : null;
+  } catch {
+    return null;
   }
 }
 
@@ -90,7 +104,38 @@ export default function App() {
   const [speaking, setSpeaking] = useState(false);
   const [scale, setScale] = useState(loadScale);
   const [langSheet, setLangSheet] = useState(false);
+  const [caseRec, setCaseRec] = useState<CaseRecord | null>(null);
+  const [pinned, setPinned] = useState<number | undefined>(undefined);
   const speakCount = useRef(0);
+  const pinnedRef = useRef(pinned);
+  pinnedRef.current = pinned;
+  const reportId = useRef(report.id);
+  reportId.current = report.id;
+
+  // Opened from a version link: show that version and never refresh it.
+  useEffect(() => {
+    const link = pinnedLink();
+    if (!link) return;
+    void Promise.all([loadReports(), loadCase(link.id)]).then(([list, c]) => {
+      const r = list.find((x) => x.id === link.id);
+      if (!r || !c) return;
+      setReport(r);
+      setCaseRec(c);
+      setPinned(link.rev);
+      setDecided(true);
+      setStage('doc');
+    });
+  }, []);
+
+  // Another tab confirmed a new version or a step: refresh this view, unless it is a pinned old version.
+  useEffect(
+    () =>
+      onCaseChange((id) => {
+        if (pinnedRef.current !== undefined || id !== reportId.current) return;
+        void loadCase(id).then((c) => c && setCaseRec(c));
+      }),
+    [],
+  );
   const online = useOnline();
   // Conversation mode needs the team's AI server; offered only while it answers (never in the Docker build).
   const [canChat, setCanChat] = useState(false);
@@ -195,6 +240,8 @@ export default function App() {
   const fresh = (opts: { sample?: boolean } = {}) => {
     const r = newReport(speakLang, opts);
     setReport(r);
+    setCaseRec(null);
+    setPinned(undefined);
     setSample(opts.sample ? SAMPLE_STORIES[UI_LANG] : null);
     refreshDraft();
     go(home === 'chat' && canChat ? 'chat' : 'talk');
@@ -203,6 +250,9 @@ export default function App() {
   const open = (r: Report) => {
     setReport(r);
     setSample(null);
+    setPinned(undefined);
+    setCaseRec(null);
+    void loadCase(r.id).then(setCaseRec);
     if (r.status === 'ready') return go('doc');
     go(pendingQuestions(r.fields, r.skipped).length ? 'talk' : 'check');
   };
@@ -258,14 +308,48 @@ export default function App() {
             ui={ui}
             report={report}
             onChange={persist}
-            onConfirm={() => {
+            onConfirm={async () => {
               persist({ ...report, status: 'ready', updatedAt: new Date().toISOString() });
-              go('done');
+              // Confirming makes a version; the same facts twice make none. A correction after version 1 goes
+              // straight back to the documents, now at the new version.
+              try {
+                const { record } = await publishCase(report.id, report.fields);
+                setCaseRec(record);
+                setPinned(undefined);
+                go(record.currentRev > 1 ? 'doc' : 'done');
+              } catch {
+                setCaseRec(null);
+                go('done');
+              }
             }}
           />
         ) : null}
         {stage === 'done' ? <DoneScreen ui={ui} report={report} onWritten={() => go('doc')} /> : null}
-        {stage === 'doc' ? <DocumentScreen ui={ui} report={report} onChange={persist} onNew={() => fresh()} /> : null}
+        {stage === 'doc' ? (
+          <DocumentScreen
+            key={`${report.id}:${pinned ?? 'live'}`}
+            ui={ui}
+            report={report}
+            onChange={persist}
+            onNew={() => fresh()}
+            record={caseRec}
+            viewRev={pinned}
+            pinned={pinned !== undefined}
+            onCorrect={() => go('check')}
+            onOpenCurrent={() => {
+              // leave the pinned view: show the live case at its current version
+              setPinned(undefined);
+              void loadCase(report.id).then((c) => c && setCaseRec(c));
+              try {
+                history.replaceState(null, '', '?mode=guided');
+              } catch {
+                /* ignore */
+              }
+              window.scrollTo(0, 0);
+            }}
+            onCase={setCaseRec}
+          />
+        ) : null}
         {stage === 'chat' ? (
           <ChatScreen
             key={report.id}
