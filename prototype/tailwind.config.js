@@ -8,7 +8,7 @@ export default {
       // dawn lilac, fathom teal, chord purple. Class names kept so components didn't change.
       colors: {
         paper: '#FFFFEB', // Wispr Flow page cream (wisprflow.ai body)
-        ink: '#1A1A1A', // vast-950
+        cream: '#FFFFEB', lilac: '#F0D7FF', violet: '#B48CFF', ember: '#FF5A36', ink: '#0E0C12', // vast-950
         body: '#464544', // vast-800
         muted: '#71716E', // vast-600 (4.6:1 on paper)
         hair: '#E4E3CC', // ink at ~12% on cream
@@ -27,7 +27,7 @@ export default {
         stop: '#A1271B',
       },
       fontFamily: {
-        sans: ['Figtree', '"Noto Sans"', '"Noto Sans Devanagari"', '"Noto Sans Tamil"', '"Noto Sans Bengali"', '"Noto Sans Telugu"', '"Noto Sans Kannada"', '"Nirmala UI"', 'system-ui', 'sans-serif'],
+        mono: ['Jet', 'monospace'], sans: ['Archivo', '"Noto Sans"', '"Noto Sans Devanagari"', '"Noto Sans Tamil"', '"Noto Sans Bengali"', '"Noto Sans Telugu"', '"Noto Sans Kannada"', '"Nirmala UI"', 'system-ui', 'sans-serif'],
         // Headings and big numbers: EB Garamond, like wisprflow.ai ("Don't type, just speak.", "220 wpm").
         display: ['"EB Garamond"', 'Georgia', 'serif'],
         accent: ['"EB Garamond"', '"Tiro Devanagari Hindi"', '"Noto Serif Devanagari"', 'Georgia', 'serif'],

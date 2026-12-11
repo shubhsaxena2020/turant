@@ -20,7 +20,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   // self-hosted speech models (about 100 MB each): transformers.js keeps them in its own cache
   if (url.pathname.includes('/models/')) return;
 

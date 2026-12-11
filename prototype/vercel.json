@@ -27,5 +27,11 @@
   },
   "regions": [
     "bom1"
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|fonts/|head/|models/|.*\\.[^/]+$).*)",
+      "destination": "/index.html"
+    }
   ]
 }
