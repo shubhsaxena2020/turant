@@ -33,7 +33,8 @@ async function main() {
         if (!existsSync(dest) || process.argv.includes('--refresh')) {
           const tmp = new URL(id+'.part.mp3',dir);
           try {
-            const bytes = await synthesize(group[id],voice.id);
+            const stream = await synthesize(group[id],voice.id);
+            const bytes = Buffer.from(await new Response(stream).arrayBuffer());
             await writeFile(tmp,bytes);
             if (!(probe(tmp) > 0.15)) throw new Error('Invalid audio: '+voice.id+' '+id);
             await rename(tmp,dest);

@@ -1,37 +1,46 @@
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 
-// Reuse only an idle socket for the same voice. Concurrent requests lease
-// separate clients so one cancelled or failed synthesis cannot truncate another.
+// A leased socket belongs to one utterance until upstream reaches its end.
 const idle = new Map<string, { client: MsEdgeTTS; timer: ReturnType<typeof setTimeout> }>();
 
-export async function synthesize(text: string, voice: string): Promise<Buffer> {
+export async function synthesize(text: string, voice: string): Promise<ReadableStream<Uint8Array>> {
   const cached = idle.get(voice);
   idle.delete(voice);
   clearTimeout(cached?.timer);
   const client = cached?.client ?? new MsEdgeTTS();
-  let guard: ReturnType<typeof setTimeout> | undefined;
-  try {
-    const render = async () => {
-      await client.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-      const { audioStream } = client.toStream(text, { rate: '-4%' });
-      const chunks: Buffer[] = [];
-      for await (const chunk of audioStream) chunks.push(Buffer.from(chunk));
-      const bytes = Buffer.concat(chunks);
-      if (bytes.length < 500) throw new Error('Empty speech');
-      return bytes;
-    };
-    const bytes = await Promise.race([render(), new Promise<never>((_, reject) => {
-      guard = setTimeout(() => reject(new Error('Speech timeout')), 9000);
-    })]);
-    if (idle.has(voice)) client.close();
+  let guard: ReturnType<typeof setTimeout>;
+  let released = false;
+  const release = (complete: boolean) => {
+    if (released) return;
+    released = true;
+    clearTimeout(guard);
+    if (!complete || idle.has(voice)) client.close();
     else {
       const timer = setTimeout(() => { idle.delete(voice); client.close(); }, 30_000);
       timer.unref();
       idle.set(voice, { client, timer });
     }
-    return bytes;
-  } catch (error) {
-    client.close();
-    throw error;
-  } finally { clearTimeout(guard); }
+  };
+  const deadline = new Promise<never>((_, reject) => {
+    guard = setTimeout(() => { reject(new Error('Speech timeout')); release(false); }, 9000);
+  });
+  try {
+    await Promise.race([client.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3), deadline]);
+    const { audioStream } = client.toStream(text, { rate: '-4%' });
+    const packets = audioStream[Symbol.asyncIterator]();
+    // Wait for actual audio so an upstream failure can still return HTTP 502.
+    const first = await Promise.race([packets.next(), deadline]);
+    if (first.done || !first.value.length) throw new Error('Empty speech');
+    return new ReadableStream<Uint8Array>({
+      start(controller) { controller.enqueue(first.value); },
+      async pull(controller) {
+        try {
+          const packet = await Promise.race([packets.next(), deadline]);
+          if (packet.done) { release(true); controller.close(); }
+          else controller.enqueue(packet.value);
+        } catch (error) { release(false); controller.error(error); }
+      },
+      cancel() { release(false); audioStream.destroy(); },
+    });
+  } catch (error) { release(false); throw error; }
 }

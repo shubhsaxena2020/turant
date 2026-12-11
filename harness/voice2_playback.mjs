@@ -1,5 +1,6 @@
 // Loopback only. Serve the actual call queue and TTS handler for a paired replay.
 import http from 'node:http';
+import { Readable } from 'node:stream';
 import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -32,7 +33,8 @@ const server = http.createServer(async (req,res) => {
   } else if (url.pathname === '/api/tts') {
     const r = await GET(new Request(url,{headers:req.headers}));
     res.writeHead(r.status,Object.fromEntries(r.headers));
-    res.end(Buffer.from(await r.arrayBuffer()));
+    if (r.body) Readable.fromWeb(r.body).on('error',()=>res.destroy()).pipe(res);
+    else res.end();
   } else if (/^\/voices\/[a-zA-Z0-9_-]+\/[a-z0-9-]+\.mp3$/.test(url.pathname) && existsSync(path.join(app,'public',url.pathname))) {
     res.writeHead(200,{'content-type':'audio/mpeg'}); res.end(readFileSync(path.join(app,'public',url.pathname)));
   } else if (url.pathname === '/') {
