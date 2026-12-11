@@ -143,9 +143,9 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     window.__turantCall?.turns.push(metric);
     const v = voice.current!;
     // time to the first audible word: the audio element (or device voice) actually starting, not the text arriving
-    const onVoiceStart = () => {
+    const onVoiceStart = (event: Event) => {
       // profiling: the first sentence of the answer itself starting to play (after the "Okay." if one was said)
-      if (saidAnything && metric.answerAudioMs == null) metric.answerAudioMs = Math.round(performance.now() - t0);
+      if ((event as CustomEvent<string>).detail !== ackFor(ui.speakLang) && metric.answerAudioMs == null) metric.answerAudioMs = Math.round(performance.now() - t0);
       if (metric.firstWordMs === null) {
         metric.firstWordMs = Math.round(performance.now() - t0);
         console.info('[turant-call] first word ms', metric.firstWordMs);
@@ -233,7 +233,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       v.add(msg);
     }
     clearTimeout(ack);
-    window.removeEventListener('turant-voice-start', onVoiceStart);
+    void v.idle().then(() => window.removeEventListener('turant-voice-start', onVoiceStart));
     metric.totalMs = Math.round(performance.now() - t0);
     if (!mine()) return; // the person already moved on
     inflight.current = null;
@@ -278,7 +278,9 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     v.onSpeaking = (s) => live.current && call.current && setStatus((st) => (s ? 'speaking' : st === 'speaking' ? 'thinking' : st));
     voice.current = v;
     barge.current = new BargeIn(() => interrupt());
+    void neuralVoice.unlock();
     await barge.current.open();
+    if (!call.current || !live.current || voice.current !== v) return;
     neuralVoice.prefetch(ackFor(ui.speakLang), ui.speakLang);
     const hello = GREETING['en-IN'];
     setLines([{ who: 'turant', text: hello }]);

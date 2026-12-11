@@ -3,7 +3,7 @@
 // Bhashini or another Indic ASR/TTS without touching the screens.
 
 import { addSpeechHints, type RecognitionHints } from './speechHints';
-import { neuralVoice } from './voice';
+import { neuralVoice, PlaybackQueue } from './voice';
 
 export type SpeechErrorCode = 'not-allowed' | 'network' | 'no-speech' | 'unsupported' | 'audio-capture' | 'aborted' | 'other';
 
@@ -285,38 +285,37 @@ export class WebSpeechService implements SpeechService {
     return !!this.pickVoice(lang);
   }
 
-  private speakId = 0;
+  private finishDevice?: () => void;
   slowDown() { neuralVoice.rate = 0.8; }
 
-  /** Turant's neural voice first (natural Indian voices); the phone's own voice if that is unavailable. */
-  async speak(text: string, lang: string): Promise<void> {
-    if (!text) return;
-    const id = ++this.speakId;
-    if (neuralVoice.usable() && (await neuralVoice.play(text, lang, () => id !== this.speakId))) return;
-    if (id !== this.speakId) return;
-    return this.deviceSpeak(text, lang);
+  speak(text: string, lang: string): Promise<void> {
+    const queue = new PlaybackQueue(lang, t => this.deviceSpeak(t, lang), () => this.cancelDevice());
+    queue.add(text);
+    return queue.idle();
   }
 
-  private deviceSpeak(text: string, lang: string): Promise<void> {
+  deviceSpeak(text: string, lang: string): Promise<void> {
     if (!this.hasSynth) return Promise.resolve();
     return new Promise((resolve) => {
       const synth = window.speechSynthesis;
-      synth.cancel();
+      this.cancelDevice();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
       const v = this.pickVoice(lang);
       if (v) u.voice = v;
-    u.rate = 0.95 * neuralVoice.rate;
+      u.rate = 0.95 * neuralVoice.rate;
       let done = false;
       const finish = () => {
         if (done) return;
         done = true;
         clearTimeout(guard);
+        this.finishDevice = undefined;
         resolve();
       };
       // Some devices never fire onend (or have no voice): never block the flow.
       const guard = setTimeout(finish, Math.min(30000, 2500 + text.length * 90));
-      u.onstart = () => window.dispatchEvent(new Event('turant-voice-start'));
+      this.finishDevice = finish;
+      u.onstart = () => window.dispatchEvent(new CustomEvent('turant-voice-start', { detail: text }));
       u.onend = finish;
       u.onerror = finish;
       try {
@@ -328,8 +327,12 @@ export class WebSpeechService implements SpeechService {
   }
 
   cancelSpeech(): void {
-    this.speakId++;
     neuralVoice.stop();
+    this.cancelDevice();
+  }
+
+  cancelDevice(): void {
+    this.finishDevice?.();
     if (this.hasSynth) window.speechSynthesis.cancel();
   }
 }

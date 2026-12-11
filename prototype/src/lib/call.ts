@@ -5,7 +5,7 @@ import type { Fields } from './report';
 import { reportSummary } from './brain';
 import { speech } from './speech';
 import { micConstraints } from './micLevel';
-import { neuralVoice } from './voice';
+import { PlaybackQueue } from './voice';
 
 export type CallEvent =
   | { t: 'say'; text: string }
@@ -161,62 +161,9 @@ export function fillerFor(tool: string, lang: string): string {
  * Speaks sentences in order as they are added. Each sentence's audio starts downloading when it is added, so the
  * next one is ready when the current one ends. stop() silences it at once and drops what is queued.
  */
-export class SentenceVoice {
-  private queue: string[] = [];
-  private running = false;
-  private gen = 0;
-  private idleWaiters: (() => void)[] = [];
-  /** Called when the first sentence of the current run starts playing (for time-to-first-word). */
-  onStart?: () => void;
-  onSpeaking?: (speaking: boolean) => void;
-
-  constructor(private lang: string) {}
-
-  get speaking(): boolean {
-    return this.running;
-  }
-
-  add(text: string): void {
-    const t = text.trim();
-    if (!t) return;
-    neuralVoice.prefetch(t, this.lang);
-    this.queue.push(t);
-    if (!this.running) void this.run();
-  }
-
-  private async run(): Promise<void> {
-    this.running = true;
-    this.onSpeaking?.(true);
-    const g = this.gen;
-    let first = true;
-    while (this.queue.length && g === this.gen) {
-      const t = this.queue.shift()!;
-      if (first) {
-        first = false;
-        this.onStart?.();
-      }
-      await speech.speak(t, this.lang);
-    }
-    if (g !== this.gen) return;
-    this.running = false;
-    this.onSpeaking?.(false);
-    for (const w of this.idleWaiters.splice(0)) w();
-  }
-
-  /** Resolves when everything queued has been spoken (or stopped). */
-  idle(): Promise<void> {
-    return this.running || this.queue.length ? new Promise((ok) => this.idleWaiters.push(ok)) : Promise.resolve();
-  }
-
-  stop(): void {
-    this.gen++;
-    this.queue = [];
-    speech.cancelSpeech();
-    if (this.running) {
-      this.running = false;
-      this.onSpeaking?.(false);
-    }
-    for (const w of this.idleWaiters.splice(0)) w();
+export class SentenceVoice extends PlaybackQueue {
+  constructor(lang: string) {
+    super(lang, text => speech.deviceSpeak(text, lang), () => speech.cancelDevice());
   }
 }
 

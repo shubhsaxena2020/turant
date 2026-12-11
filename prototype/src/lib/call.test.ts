@@ -6,15 +6,14 @@ vi.mock('./speech', () => {
   return {
     speech: {
       spoken,
-      speak: vi.fn(async (t: string) => {
+      deviceSpeak: vi.fn(async (t: string) => {
         spoken.push(t);
         await new Promise((ok) => setTimeout(ok, 5));
       }),
-      cancelSpeech: vi.fn(),
+      cancelDevice: vi.fn(),
     },
   };
 });
-vi.mock('./voice', () => ({ neuralVoice: { prefetch: vi.fn() } }));
 
 const { parseEvent, fillerFor, SentenceVoice, streamCall } = await import('./call');
 const { speech } = (await import('./speech')) as unknown as { speech: { spoken: string[] } };
