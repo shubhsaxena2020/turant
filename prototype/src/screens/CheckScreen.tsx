@@ -9,6 +9,8 @@ import { cue } from '../lib/cues';
 import type { StrKey } from '../i18n/strings';
 import { EditSheet, fieldQuestion, FixSheet } from './EditSheet';
 import { CheckIcon, MicIcon } from '../components/icons';
+import { Amount } from '../components/Amount';
+import { ModelIcon } from '../head/ModelIcon';
 import type { UI } from '../ui';
 
 const MAIN: FieldKey[] = ['time', 'scamType', 'bank', 'utr'];
@@ -76,10 +78,10 @@ export function CheckScreen(props: { ui: UI; report: Report; onChange: (r: Repor
         <p className="mt-2 text-lg text-ink/70">{t('checkSub')}</p>
 
         <section className="mt-8" data-testid="row-amount">
-          <p className="text-label text-muted">{t('f_amount')}</p>
+          <ModelIcon name="coin"/><p className="text-label text-muted">{t('f_amount')}</p>
           <div className="flex items-end gap-4">
             {amount ? (
-              <p className="flex-1 text-hero font-display tabular-nums">{amount}</p>
+              <p className="flex-1 text-hero font-display tabular-nums"><Amount value={Number(report.fields.amount!.value)} currency={report.fields.amount!.currency}/></p>
             ) : (
               <p className="flex-1 text-title text-amber">{t('notKnownYet')}</p>
             )}

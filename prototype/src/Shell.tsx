@@ -15,10 +15,10 @@ export default function Shell() {
   const report = path === '/report' || (path === '/' && new URLSearchParams(location.search).has('case'));
   const { profile, checked } = useAccount();
   const online = useOnline();
-  const [stageMode, setStageMode] = useState(0),
+  const [step, setStep] = useState({mode:0,stage:'talk'}),
     [mic, setMic] = useState(false);
   useEffect(() => {
-    const stage = (e: Event) => setStageMode((e as CustomEvent<number>).detail);
+    const stage = (e: Event) => setStep((e as CustomEvent<typeof step>).detail);
     const activity = () => setMic(headState.busy);
     window.addEventListener('turant-stage', stage);
     window.addEventListener('turant-mic', activity);
@@ -136,7 +136,8 @@ export default function Shell() {
       <div className="layout">
         <Head
           path={path}
-          mode={report || caseId ? (mic ? 1 : stageMode) : path === '/cases' || path === '/profile' ? 2 : 0}
+          step={report || caseId ? step.stage : ''}
+          mode={report || caseId ? (mic ? 1 : step.mode) : path === '/cases' || path === '/profile' ? 2 : 0}
         />
         <div className="content" key={path}>
           {!online && secure && (

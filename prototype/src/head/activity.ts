@@ -1,4 +1,4 @@
-export const headState = { busy: false, level: 0, speaking: false };
+export const headState = { busy: false, level: 0, speaking: false, thinking: false };
 export function micActivity(busy: boolean, level: number) {
   headState.level = level;
   if (headState.busy === busy) return;

@@ -10,6 +10,8 @@ import { CheckIcon, ExternalIcon, SpeakerIcon, WhatsAppIcon } from '../component
 import { FIELD_LABEL, markStep, recordCall, revision, type CaseRecord, type CaseRevision } from '../lib/case';
 import { changeCase, handOffIfCurrent, type GuardedCopy } from '../lib/caseStore';
 import { urlFor } from '../router';
+import { ModelIcon } from '../head/ModelIcon';
+import { reactHead } from '../head/activity';
 import type { UI } from '../ui';
 
 const CHECKS: StrKey[] = ['check_block', 'check_pin', 'check_otp', 'check_screens', 'check_ack'];
@@ -109,7 +111,10 @@ export function DocumentScreen(props: {
         w.location.href = url;
       } else window.open(url, '_blank', 'noopener');
     });
-    if (r.status === 'copied') return;
+    if (r.status === 'copied') {
+      if (token === shareToken.current) {setShareRes(r); reactHead('success');}
+      return;
+    }
     w?.close();
     if (token === shareToken.current) setShareRes(r);
   };
@@ -121,6 +126,7 @@ export function DocumentScreen(props: {
     <div className="flex flex-1 flex-col">
       <main className="flex-1 page-in">
         <section className="doc-intro px-5 pt-4">
+          <ModelIcon name="document"/>
           <div className="flex items-baseline justify-between gap-3">
             <h1 className="text-display font-display">{t('docTitle')}</h1>
           </div>
@@ -167,6 +173,7 @@ export function DocumentScreen(props: {
           {shareRes && shareRes.status !== 'copied' ? (
             <CopyProblem res={shareRes} lang={ui.lang} onOpenCurrent={props.onOpenCurrent} verb="shared" />
           ) : null}
+          {shareRes?.status === 'copied' && <p role="status">WhatsApp opened</p>}
           <button className="link" onClick={() => void onShare()} data-testid="share-whatsapp">
             <WhatsAppIcon className="w-5 h-5" /> {t('whatsappFamily')}
           </button>

@@ -29,7 +29,7 @@ type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call';
 
 const SCALES = [1, 1.125, 1.25];
 // Wispr Flow cream on every screen.
-const PAPER = { cls: 'bg-paper text-ink', hex: '#FFFFEB', tone: 'paper' as const };
+const PAPER = { cls: 'report-stage', hex: '#100d15', tone: 'paper' as const };
 
 /** Everything on screen and everything Turant says is in English. */
 const UI_LANG: LangCode = 'en-IN';
@@ -214,7 +214,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
 
   useEffect(()=>{
     const mode=stage==='check'||stage==='history'?2:stage==='doc'||stage==='done'?3:0;
-    dispatchEvent(new CustomEvent('turant-stage',{detail:mode}));
+    dispatchEvent(new CustomEvent('turant-stage',{detail:{mode,stage}}));
     return ()=>speech.cancelSpeech();
   },[stage]);
   useEffect(() => {

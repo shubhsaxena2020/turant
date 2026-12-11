@@ -1,7 +1,7 @@
 // Coordinates follow the curved front surface authored in Blender.
 export const screenShader = `
 varying vec2 panelUv;
-uniform float uTime, uOld, uNew, uMix, uGlow, uCover, uSpeech;
+uniform float uTime, uOld, uNew, uMix, uGlow, uCover, uSpeech, uThink;
 float segment(vec2 p, vec2 a, vec2 b, float r){
   vec2 ab=b-a;
   return 1.-smoothstep(r-.006,r+.006,length(p-a-ab*clamp(dot(p-a,ab)/dot(ab,ab),0.,1.)));
@@ -14,6 +14,8 @@ vec3 displayMode(float mode, vec2 uv) {
     // The two lilac shutters slide over the eye positions on password focus.
     vec2 shutter=abs(vec2(abs(p.x)-.29,p.y));
     intensity=(1.-smoothstep(.14,.15,shutter.x))*(1.-smoothstep(.085,.10,shutter.y))*(.5+.35*cos(p.y*90.));
+  }else if(uThink>.5){
+    intensity=exp(-abs(p.y-sin(uTime*2.4)*.22)*46.)*step(abs(p.x),.48);
   }else if(mode<.5 && uSpeech<.5){
     // Two soft capsule eyes are made from the individual emitters below.
     vec2 q=vec2(abs(p.x)-.31,p.y-.035);

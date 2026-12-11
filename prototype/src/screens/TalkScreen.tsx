@@ -18,6 +18,8 @@ import { Keypad } from '../components/Keypad';
 import { Row, Sheet } from '../components/Sheet';
 import { CheckIcon } from '../components/icons';
 import type { UI } from '../ui';
+import { ModelIcon } from '../head/ModelIcon';
+import { reactHead } from '../head/activity';
 import { modelSizeMb } from '../lib/whisper';
 
 interface Pending {
@@ -104,6 +106,7 @@ export function TalkScreen(props: {
   /** Every failure says what happened and what to do; typing is always offered, so it is never a dead end. */
   const handleError = (o: Outcome) => {
     if (o.kind !== 'error') return;
+    reactHead('error');
     if (o.code === 'not-allowed' || o.code === 'audio-capture') {
       setDenied(true);
       setTyping(true);
@@ -120,8 +123,9 @@ export function TalkScreen(props: {
   function onStory(o: Outcome) {
     if (o.kind === 'error') return handleError(o);
     if (o.kind === 'nothing') {
-      setLine(t('stillListening'));
-      void ui.say((l) => tr(l, 'stillListening'));
+      reactHead('error');
+      setLine(t('reprompt'));
+      void ui.say((l) => tr(l, 'reprompt'));
       return;
     }
     acceptStory(o.text, o.confidence, o.simulated ? 'sample' : 'voice');
@@ -292,6 +296,11 @@ export function TalkScreen(props: {
   const label = mic.listening ? t('state_listening') : mic.transcribing ? t('state_transcribing') : thinking ? t('state_thinking') : ui.speaking ? t('state_speaking') : micReady ? t('state_idle') : t('state_off');
   const question = q ? (misses[q] ? t(`rq_${q}` as StrKey) : t(`q_${q}` as StrKey)) : null;
   const kpField = q ? keypadField(q) : null;
+  // Interim recognition previews stay local to this rail. Only accepted answers enter the report.
+  const preview = useMemo(() => mic.listening && mic.live ? mergeExtraction({}, extractFields(mic.live, {lang:ui.speakLang,now:new Date()}),
+    {source:'voice',mode:'story'}).fields : {}, [mic.listening,mic.live,ui.speakLang]);
+  const facts = {...preview,...report.fields};
+  const icons = {amount:'coin',bank:'bank',time:'clock',scamType:'document'} as const;
   const speakName: Record<string, string> = { 'en-IN': 'English', 'hi-IN': 'Hindi', 'bn-IN': 'Bengali', 'ta-IN': 'Tamil', 'te-IN': 'Telugu', 'mr-IN': 'Marathi', 'kn-IN': 'Kannada' };
 
   return (
@@ -382,7 +391,7 @@ export function TalkScreen(props: {
           <section className="pt-9">
             <p className="eyebrow">{mic.listening ? t('state_listening') : mic.transcribing ? t('state_transcribing') : t('state_thinking')}</p>
             <p className="mt-3 text-[1.55rem] leading-[1.45] font-medium min-h-[6rem] break-words" data-testid="live" aria-live="polite">
-              {mic.live || <span className="text-ink/45">{mic.listening ? t('listenHint') : ''}</span>}
+              {mic.live ? mic.live.trim().split(/\s+/).map((word,i)=><span className="live-word" key={i+'-'+word}>{word}{' '}</span>) : <span className="text-ink/45">{mic.listening ? t('listenHint') : ''}</span>}
             </p>
             {mic.modelProgress !== undefined ? (
               <div className="mt-2" data-testid="model-progress">
@@ -395,9 +404,17 @@ export function TalkScreen(props: {
           </section>
         ) : null}
 
+        <ul className="fact-rail" aria-label="Report details">
+          {(Object.keys(icons) as (keyof typeof icons)[]).map(k=>{
+            const value=displayValue(k,facts,ui.lang);
+            return <li key={k} data-filled={!!value}><ModelIcon name={icons[k]}/>
+              <span><small>{t(('f_'+k) as StrKey)}</small>{value && <strong key={value}>{value}</strong>}</span>
+            </li>;
+          })}
+        </ul>
         {!storyMode ? (
           <section className="mt-8">
-            <p className="eyebrow">{t('letterTitle')}</p>
+            <p className="eyebrow">{fresh.length ? t('gotIt')+' · ' : ''}{t('letterTitle')}</p>
             <div className="panel mt-3 px-4 py-4">
               <LetterView sentences={letter} fresh={fresh} asking={q} gapLabel={t('notKnownYet')} className="text-lg text-ink" />
             </div>

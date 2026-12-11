@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckIcon, CopyIcon } from './icons';
+import { reactHead } from '../head/activity';
 import { cue } from '../lib/cues';
 import { guardedCopy, type GuardedCopy } from '../lib/caseStore';
 import { displayValue } from '../lib/outputs';
@@ -39,6 +40,7 @@ export function GuardedCopyButton(props: {
       const r = await guardedCopy(props.caseId, props.rev, props.text);
       if (mine !== token.current) return;
       setRes(r);
+      reactHead(r.status === 'copied' ? 'success' : 'error');
       if (r.status === 'copied') cue('captured');
     } finally {
       setBusy(false);

@@ -6,10 +6,11 @@ export interface SceneControl {
   look(x: number, y: number): void;
   dispose(): void;
 }
+import { stageProps } from './props';
 import type { Reaction } from './activity';
 import { screenShader } from './display';
 
-export async function mountScene(canvas: HTMLCanvasElement, activity: { level: number; busy: boolean; speaking: boolean }) {
+export async function mountScene(canvas: HTMLCanvasElement, activity: { level: number; busy: boolean; speaking: boolean; thinking: boolean }) {
   const frame = canvas.parentElement!;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
   const constrained = navigator.hardwareConcurrency <= 4 || (memory !== undefined && memory <= 4);
@@ -76,6 +77,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     uGlow: { value: 1 },
     uCover: { value: 0 },
     uSpeech: { value: 0 },
+    uThink: { value: 0 },
   };
   let lamp: T.MeshStandardMaterial | undefined;
   gltf.scene.traverse((obj) => {
@@ -131,6 +133,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
   dust.setAttribute('position',new T.BufferAttribute(dots,3));
   const specks=new T.Points(dust,new T.PointsMaterial({color:'#e8c9ff',size:.028}));
   halo.add(specks);
+  const props = stageProps(renderer,scene,rig);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const pose = { yaw: -0.3, tilt: 0.11, roll: 0, dock: 1, mix: 1 };
   const travel = { x:0, y:0, zoom:1, squash:1, turn:0, shake:0 };
@@ -184,6 +187,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     const still=motion.matches, x=still ? 0 : gaze.x, y=still ? 0 : gaze.y;
     const covered=document.activeElement instanceof HTMLInputElement && document.activeElement.type==='password';
     uniforms.uCover.value=covered ? 1 : 0;
+    uniforms.uThink.value=activity.thinking ? 1 : 0;
     uniforms.uSpeech.value=activity.speaking ? 1 : 0;
     pivot.rotation.set(pose.tilt+y*.28+(covered?.18:0), pose.yaw+x*.52+travel.turn+Math.sin(time*.7)*(searching?.48:.065), pose.roll+travel.shake);
     pivot.scale.set(travel.zoom/travel.squash,travel.zoom*travel.squash,travel.zoom);
@@ -200,6 +204,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     const level = activity.speaking ? 0.35 : activity.level;
     uniforms.uGlow.value = motion.matches ? 1 : 1 + level * 0.6;
     if (lamp) lamp.emissive.set(['#efd6ff', '#75f2c9', '#bedaff', '#ff633e'][variant]);
+    props.update(time, still);
     renderer.render(scene, camera);
     if (ms < 500 && ms > 0 && !activity.busy) {
       samples++;
@@ -262,6 +267,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
       document.removeEventListener('focusin',follow);
       document.removeEventListener('pointerleave',relax);
       window.removeEventListener('turant-reaction',reaction);
+      props.dispose();
       dust.dispose(); specks.material.dispose();
       resize.disconnect();
       observer.disconnect();

@@ -6,6 +6,8 @@ import { build1930Script } from '../lib/outputs';
 import { cue } from '../lib/cues';
 import { t as tr, type StrKey } from '../i18n/strings';
 import { PhoneIcon, SpeakerIcon } from '../components/icons';
+import { ModelIcon } from '../head/ModelIcon';
+import { reactHead } from '../head/activity';
 import type { UI } from '../ui';
 
 export function DoneScreen(props: { ui: UI; report: Report; onWritten: () => void }) {
@@ -15,6 +17,7 @@ export function DoneScreen(props: { ui: UI; report: Report; onWritten: () => voi
 
   useEffect(() => {
     cue('success');
+    reactHead('success');
     void ui.say((l) => `${tr(l, 'readyTitle')}. ${tr(l, 'rightStep')} ${tr(l, 'urgentLine')}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -24,10 +27,7 @@ export function DoneScreen(props: { ui: UI; report: Report; onWritten: () => voi
       <main className="flex-1 page-in">
         {/* Wispr's deep-teal band ("4x faster than typing") with cream serif text. */}
         <section className="mx-3 mt-3 rounded-[28px] bg-fathom px-6 pb-8 pt-7 text-paper">
-          <svg viewBox="0 0 96 96" className="w-16 h-16" aria-hidden>
-            <circle className="tick-circle" cx="48" cy="48" r="46" fill="#F0D7FF" style={{ transformOrigin: 'center' }} />
-            <path className="tick-path" d="M30 49 L43 62 L67 36" fill="none" stroke="#1A1A1A" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <ModelIcon name="shield"/>
           <h1 className="mt-5 font-serif text-[2.6rem] leading-[1.02] tracking-[-0.03em]" data-testid="ready-title">
             {t('readyTitle')}
           </h1>
@@ -37,6 +37,7 @@ export function DoneScreen(props: { ui: UI; report: Report; onWritten: () => voi
         <p className="mx-5 mt-5 notice font-semibold">{t('urgentLine')}</p>
 
         <section className="px-5 pt-6">
+          <ModelIcon name="phone"/>
           <a href="tel:1930" className="block font-display text-[5rem] leading-none text-ink tabular-nums tracking-[-0.03em]" aria-label={t('callNowBig')}>
             1930
           </a>

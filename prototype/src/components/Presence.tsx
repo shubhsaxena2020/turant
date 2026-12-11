@@ -31,7 +31,8 @@ export function Presence(props: {
   const { state, label, onPress } = props;
   useEffect(() => {
     headState.speaking = state === 'speaking';
-    return () => { headState.speaking = false; };
+    headState.thinking = state === 'thinking';
+    return () => { headState.speaking = false; headState.thinking = false; };
   }, [state]);
   const bars = props.bars ?? Array.from({ length: 28 }, () => 0.06);
   if (state === 'off') return null;

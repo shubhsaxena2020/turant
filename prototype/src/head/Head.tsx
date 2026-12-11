@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SceneControl } from './scene';
 
 import { headState } from './activity';
-export function Head({ path, mode }: { path: string; mode: number }) {
+export function Head({ path, mode, step }: { path: string; mode: number; step:string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<SceneControl>();
   const [ready, setReady] = useState(false);
@@ -11,7 +11,7 @@ export function Head({ path, mode }: { path: string; mode: number }) {
   const [tiltMessage, setTiltMessage] = useState('');
   const drag = useRef<{x:number;y:number} | null>(null);
   const dragged = useRef(false);
-  useEffect(() => { setChoice(null); }, [path, mode]);
+  useEffect(() => { setChoice(null); }, [path, mode, step]);
   useEffect(() => {
     const choose = (e: Event) => setChoice((e as CustomEvent<number>).detail);
     window.addEventListener('turant-face',choose);
@@ -72,7 +72,7 @@ export function Head({ path, mode }: { path: string; mode: number }) {
   }, []);
   useEffect(() => {
     scene.current?.pose(path, face);
-  }, [path, face]);
+  }, [path, face, step]);
   return (
     <aside className="art" aria-label="Turant assistant">
       <div className="head-frame">
