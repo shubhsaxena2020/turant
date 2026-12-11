@@ -1,7 +1,7 @@
 // Turant v2: "a calm phone call with a helper who writes your complaint while you talk".
 // Home is the AI agent (chat) whenever it answers; otherwise (Docker build, no keys, offline, brain down) the guided
 // flow: talk → check → done → written complaint. `?mode=guided` forces the guided home. See research/DESIGN_SPEC.md.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { LangCode } from './lib/extract';
 import { newReport, pendingQuestions, type Report } from './lib/report';
 import { speech } from './lib/speech';
@@ -17,6 +17,7 @@ import { DocumentScreen } from './screens/DocumentScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { ChatScreen } from './screens/ChatScreen';
 import { CallScreen } from './screens/CallScreen';
+import { brainResolver } from './lib/brainResolver';
 import { brainAvailable } from './lib/brain';
 import { LanguageSheet } from './screens/LanguageSheet';
 import type { UI } from './ui';
@@ -177,15 +178,17 @@ export default function App() {
     [],
   );
   const online = useOnline();
-  // Conversation mode needs the team's AI server; offered only while it answers (never in the Docker build).
-  const [canChat, setCanChat] = useState(false);
+  const canChat = useSyncExternalStore(brainResolver.subscribe, brainResolver.online);
   useEffect(() => {
-    if (online) void brainAvailable().then(setCanChat);
+    void brainAvailable();
   }, [online, stage]);
+  useEffect(() => {
+    if (canChat === false && (stage === 'chat' || stage === 'call')) setStage('talk');
+  }, [canChat, stage]);
   // On opening: if the agent answers within 2.5 s it becomes home; otherwise the guided flow is home, as before.
   const untouched = useRef(true);
   untouched.current = untouched.current && report.turns.length === 0 && stage === 'talk';
-  const [decided, setDecided] = useState(() => forcedGuided() || (typeof navigator !== 'undefined' && !navigator.onLine));
+  const [decided, setDecided] = useState(() => forcedGuided());
   useEffect(() => {
     if (decided) return;
     const timer = setTimeout(() => setDecided(true), 2500);
@@ -343,6 +346,12 @@ export default function App() {
           onBack={back[stage]}
           onScale={() => setScale((s) => SCALES[(SCALES.indexOf(s) + 1) % SCALES.length])}
         />
+        {canChat !== undefined && ['talk', 'chat', 'call'].includes(stage) ? (
+          <aside className="mx-5 mt-2 text-sm text-muted" role="status">
+            <span className="inline-block rounded-full border border-current px-2 py-0.5">Assistant {canChat ? 'online' : 'offline'}</span>
+            {!canChat ? <p className="mt-1">The assistant is offline. You can still complete the guided report.</p> : null}
+          </aside>
+        ) : null}
         {!online ? <p className="mx-5 mt-2 notice">{ui.t('offlineNote')}</p> : null}
 
         {!decided ? <main className="flex-1" aria-busy="true" /> : null}

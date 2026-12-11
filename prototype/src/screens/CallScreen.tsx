@@ -8,7 +8,7 @@ import { mergeExtraction, pendingQuestions, REQUIRED, type Report } from '../lib
 import { localReply, requestKind, spokenFacts } from '../lib/conversation';
 import { speech } from '../lib/speech';
 import type { StrKey } from '../i18n/strings';
-import { siteName } from '../lib/brain';
+import { brainAvailable, siteName } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
 import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
@@ -265,7 +265,12 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
 
   async function startCall() {
     setProblem(null);
+    if (call.current) return;
     call.current = true;
+    if (!await brainAvailable(true) || !live.current || !call.current) {
+      call.current = false;
+      return;
+    }
     setInCall(true);
     quietTurns.current = 0;
     history.current = [];

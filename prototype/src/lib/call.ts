@@ -1,5 +1,6 @@
 // The voice call's plumbing: the streamed brain turn (/api/call), a queue that speaks sentences as they arrive (the
 // next one's audio is fetched while the current one plays), and barge-in (the person talks over Turant: it stops).
+import { brainResolver } from './brainResolver';
 import type { LangCode } from './extract';
 import type { Fields } from './report';
 import { reportSummary } from './brain';
@@ -66,31 +67,35 @@ export const TAIL_MS = 8_000;
  * Both attempts carry the same turn id, so the brain runs the turn (and its actions) once even if both reach it.
  */
 export async function streamCall(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, onEvent: (e: CallEvent) => void, signal?: AbortSignal, firstEventMs = FIRST_EVENT_MS, tailMs = TAIL_MS): Promise<void> {
-  const turn = Math.random().toString(36).slice(2, 12);
-  for (let attempt = 0; ; attempt++) {
-    let got = false;
-    const stall = new AbortController();
-    const timer = setTimeout(() => !got && stall.abort(), firstEventMs);
-    try {
-      return await streamOnce(messages, lang, fields, turn, (e) => ((got = true), onEvent(e)), signal ? AbortSignal.any([signal, stall.signal]) : stall.signal, tailMs);
-    } catch (e) {
-      // stuck or failed (the function could not reach the brain) before anything arrived: one more try is safe, the
-      // brain runs a turn id once
-      if (signal?.aborted || got || attempt >= 1 || e === 'busy' || e === 'bad') throw e === 'busy' || e === 'bad' ? e : ('offline' as CallError);
-      console.info('[turant-call]', !stall.signal.aborted ? 'failed' : `no answer in ${firstEventMs} ms`, '- sending again');
-    } finally {
-      clearTimeout(timer);
+  return brainResolver.run('call', async url => {
+    const turn = Math.random().toString(36).slice(2, 12);
+    for (let attempt = 0; ; attempt++) {
+      let got = false;
+      const stall = new AbortController();
+      const timer = setTimeout(() => !got && stall.abort(), firstEventMs);
+      try {
+        return await streamOnce(url, messages, lang, fields, turn, (e) => ((got = true), onEvent(e)), signal ? AbortSignal.any([signal, stall.signal]) : stall.signal, tailMs);
+      } catch (e) {
+        // stuck or failed (the function could not reach the brain) before anything arrived: one more try is safe, the
+        // brain runs a turn id once
+        if (signal?.aborted) throw 'cancelled';
+        if (got) throw 'interrupted';
+        if (attempt >= 1 || e === 'busy' || e === 'bad') throw e === 'busy' || e === 'bad' ? e : ('offline' as CallError);
+        console.info('[turant-call]', !stall.signal.aborted ? 'failed' : `no answer in ${firstEventMs} ms`, '- sending again');
+      } finally {
+        clearTimeout(timer);
+      }
     }
-  }
+  });
 }
 
-async function streamOnce(messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, turn: string, onEvent: (e: CallEvent) => void, signal: AbortSignal, tailMs: number): Promise<void> {
+async function streamOnce(url: string, messages: { role: 'user' | 'assistant'; content: string }[], lang: LangCode, fields: Fields, turn: string, onEvent: (e: CallEvent) => void, signal: AbortSignal, tailMs: number): Promise<void> {
   let r: Response;
   // one id per attempt, logged here and by /api/call and the brain, to find where a stalled request stopped
   const rid = Math.random().toString(36).slice(2, 10);
   console.info('[turant-call] request', rid);
   try {
-    r = await fetch('/api/call', {
+    r = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-turant-rid': rid },
       body: JSON.stringify({ turn, lang, report: reportSummary(fields), messages:messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }),
@@ -118,6 +123,7 @@ async function streamOnce(messages: { role: 'user' | 'assistant'; content: strin
         const ev = parseEvent(buf.slice(0, i));
         buf = buf.slice(i + 1);
         if (ev) {
+          if (ev.t === 'error' && !said) throw 'offline';
           if (ev.t === 'done' || ev.t === 'error') ended = true;
           if (ev.t === 'say') said = (said + ' ' + ev.text).trim();
           onEvent(ev);

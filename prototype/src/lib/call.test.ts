@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CallEvent } from './call';
 
+// Stream transport tests exercise a resolved site route. Resolver ordering is tested separately.
+vi.mock('./brainResolver', () => ({ brainResolver: { run: (_route: string, send: (url: string) => unknown) => send('/api/call') } }));
+
 vi.mock('./speech', () => {
   const spoken: string[] = [];
   return {

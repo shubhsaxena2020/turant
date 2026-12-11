@@ -1,5 +1,6 @@
 // Client for /api/chat: Turant's two-way conversation (an AI model on the team's server, with web search).
 // The report flow never depends on it: if the brain is down, conversation mode is simply not offered.
+import { brainResolver } from './brainResolver';
 import type { FieldKey, LangCode } from './extract';
 import type { Fields } from './report';
 import { displayValue } from './outputs';
@@ -20,20 +21,8 @@ export interface BrainTurn {
   action?: 'prepare';
 }
 
-let cached: { at: number; ok: boolean } | null = null;
-
-/** Is conversation mode available right now? Cached for a minute. */
-export async function brainAvailable(): Promise<boolean> {
-  if (cached && Date.now() - cached.at < 60_000) return cached.ok;
-  let ok = false;
-  try {
-    const r = await fetch('/api/chat', { signal: AbortSignal.timeout(6000) });
-    ok = r.ok && (r.headers.get('content-type') ?? '').includes('json') && (await r.json()).available === true;
-  } catch {
-    ok = false;
-  }
-  cached = { at: Date.now(), ok };
-  return ok;
+export async function brainAvailable(refresh = false): Promise<boolean> {
+  return (await brainResolver.resolve(refresh)) !== null;
 }
 
 const SENT_FIELDS: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'utr', 'suspectUpi', 'suspectPhone', 'suspectAccount'];
@@ -49,9 +38,13 @@ export function reportSummary(fields: Fields, now: Date = new Date()): Record<st
 }
 
 export async function askBrain(messages: ChatMsg[], lang: LangCode, fields: Fields): Promise<BrainTurn> {
+  return brainResolver.run('chat', url => sendChat(url, messages, lang, fields));
+}
+
+async function sendChat(url: string, messages: ChatMsg[], lang: LangCode, fields: Fields): Promise<BrainTurn> {
   let r: Response;
   try {
-    r = await fetch('/api/chat', {
+    r = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ lang, report: reportSummary(fields), messages: messages.slice(-24).map(({ role, content }) => ({ role, content })) }),
@@ -63,10 +56,9 @@ export async function askBrain(messages: ChatMsg[], lang: LangCode, fields: Fiel
   if (r.status === 429) throw 'busy' as BrainError;
   if (r.status === 400 || r.status === 413) throw 'bad' as BrainError;
   if (!r.ok) {
-    cached = { at: Date.now(), ok: false };
     throw 'offline' as BrainError;
   }
-  const j = (await r.json()) as { reply?: string; sources?: { title: string; url: string }[]; notes?: unknown; action?: unknown };
+  const j = (await r.json().catch(() => ({}))) as { reply?: string; sources?: { title: string; url: string }[]; notes?: unknown; action?: unknown };
   if (typeof j.reply !== 'string' || !j.reply.trim()) throw 'offline' as BrainError;
   return {
     reply: { role: 'assistant', content: String(j.reply ?? ''), sources: Array.isArray(j.sources) ? j.sources.slice(0, 4) : [] },
