@@ -61,3 +61,16 @@ All 20 turns returned replies. Median final latency was **4.01 s**, p90 **6.05 s
 | 20 | Agar UTR nahi mil raha toh kya hum baaki report bana sakte hain? | 4177 | 2876 | Pass | — | Haan bilkul, UTR ke bina bhi report ban sakti hai. Wo sirf extra help karta hai, zaroori nahi hai. Baad mein mil jaye toh jod sakte hain. Bas ye bataiye, ye 2,000 rupees kab gaye the? Aaj, kal, ya kuch din pehle? |
 
 The follow-up change asks about consent when a relative is involved, leaves unknown dates blank and directs the caller to the official bank app or card contact even when the branch is closed. A voice reply that already supplies the answer alongside a checklist now ends after that card.
+
+## Targeted rerun after the corrections
+
+All six turns in the three affected conversations passed the same quality review. Final replies took 5.52 s median and 7.62 s p90. In the three voice turns, first sentences took 2.87 s median and 5.34 s p90. These figures describe this six-turn sample. The full-run measurements above include the original failures.
+
+| Original row | Mode | User’s words | Final ms | First sentence ms | Review | Proposals | Actual reply |
+|---:|---|---|---:|---:|---|---|---|
+| 3 | chat | I also lost my wallet. | 5888 | — | Pass | fill_report | I'm sorry, that's stressful. Please call your bank now, using the number on your card or in its app, to block your cards and UPI and dispute the debit. Also call 1930 or report at cybercrime.gov.in. Was it your physical wallet, with cards inside? |
+| 4 | call | My son did it. I am not sure this was fraud anymore. | 3600 | 2791 | Pass | fill_report | That's okay, thanks for telling me. Can you tell me what happened? Did your son send the money knowingly, maybe for a game or a purchase, or was he tricked by someone? |
+| 7 | chat | Tell me a joke before we go on. | 5601 | — | Pass | — | Here you go. Why did the smartphone go to school? To become a little smarter!<br>Whenever you're ready, tell me roughly when it happened. Also, please call 1930 or report at cybercrime.gov.in soon, and ask your bank to block the payment. |
+| 8 | call | I am angry. Stop making me repeat myself! | 3243 | 2869 | Pass | — | I'm sorry, that's frustrating, and you shouldn't have to repeat yourself. I already have the 2,000 rupees and PhonePe, so you don't need to say those again. Whenever you're ready, tell me roughly when it happened. |
+| 17 | chat | Mera wallet bhi kho gaya. Card ka kya karun? | 5433 | — | Pass | block_steps | Pehle card block karwa lo. Bank ki official app se, ya bank ke official number se, jo uski website par milta hai. Saath mein 1930 par call karo ya cybercrime.gov.in par PhonePe wale 2,000 rupees report karo. Block steps ka card neeche hai, dekh lo. Aapka card kis bank ka hai? |
+| 18 | call | Abhi bank band hai, report kaise shuru karun? | 7617 | 5338 | Pass | fill_report, call_1930 | Bank band ho toh bhi report ruki nahi hai. Aap abhi 1930 par call kar sakte ho ya cybercrime.gov.in par shuru kar sakte ho. Card block karne ke liye bank ki app, ya card par chhapa number try karo. Neeche report aur 1930 ke cards hain. Report card check karke tap karo, usse aapki baat se draft shuru hoga. Ye 2,000 rupees kab gaye the? |
