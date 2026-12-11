@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "demo": "powershell -NoProfile -ExecutionPolicy Bypass -File ../brain/start-demo.ps1",
     "test": "vitest run"
   },
   "dependencies": {
