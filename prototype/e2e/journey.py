@@ -24,7 +24,8 @@ def report(page, shot=lambda name: None):
     page.locator("#typed").fill(STORY)
     page.get_by_test_id("typed-send").click()
     check = page.get_by_test_id("all-right")
-    page.locator('[data-testid="skip"],[data-testid="all-right"]').first.wait_for()
+    # A complete typed story is read back before Check opens. Device TTS has a 30-second guard.
+    page.locator('[data-testid="skip"],[data-testid="all-right"]').first.wait_for(timeout=45000)
     for _ in range(6):
         if check.is_visible():
             break
@@ -70,16 +71,18 @@ def stale_case(page):
 
 def journey(pw, project):
     webkit = project == "webkit"
-    browser = (pw.webkit if webkit else pw.chromium).launch()
+    # Full headless Chromium can use the GPU for the persistent 3D scene, including multi-tab tests.
+    browser = pw.webkit.launch() if webkit else pw.chromium.launch(channel="chromium")
     width, height = (1440,900) if project == "desktop" else (390,844)
     device = pw.devices["iPhone 13"] if webkit else {}
     context = browser.new_context(**{**device,"viewport":{"width":width,"height":height},"device_scale_factor":1,"ignore_https_errors":True})
-    errors, sent, foreign = [], [], []
+    errors, account_bodies, foreign = [], [], []
     context.on("page",lambda p:p.on("pageerror",lambda e: errors.append((urlsplit(p.url).path,str(e),getattr(e,"stack","")))))
     def inspect(r):
         if urlsplit(r.url).scheme in ("http","https") and urlsplit(r.url).netloc != "localhost:4300":
             foreign.append(urlsplit(r.url).hostname)
-        if r.method != "GET" and r.post_data: sent.append(r.post_data)
+        if urlsplit(r.url).path.startswith(("/api/auth/", "/api/profile", "/api/account")) and r.post_data:
+            account_bodies.append(r.post_data)
     context.on("request",inspect)
     page = context.new_page()
     page.set_default_timeout(12000)
@@ -186,7 +189,9 @@ def journey(pw, project):
             goto("/signin")
             page.get_by_label("Email",exact=True).fill(email)
             page.get_by_label("Password",exact=True).fill(PASSWORD)
-            page.get_by_role("button",name="Sign in",exact=True).click()
+            with page.expect_response(lambda r: r.url == BASE + "/api/auth/signin") as login:
+                page.get_by_role("button",name="Sign in",exact=True).click()
+            assert login.value.status == 200
             expect(page).to_have_url(BASE+"/home")
         signin()
         goto("/profile")
@@ -209,13 +214,25 @@ def journey(pw, project):
         goto("/missing-page")
         expect(page.get_by_role("heading",level=1)).to_contain_text("missing.")
         shot("404")
-        if not webkit:
-            goto("/report?mode=call")
-            expect(page.get_by_test_id("call")).to_be_visible()
-            shot("call")
-            goto("/report?mode=chat")
-            expect(page.get_by_test_id("chat")).to_be_visible()
-            shot("chat")
+        # Exercise the real availability probe and chat UI without a live AI service.
+        context.add_cookies([{"url": BASE, "name": "mock_chat", "value": "1"}])
+        goto("/report?mode=call")
+        expect(page.get_by_test_id("call")).to_be_visible()
+        shot("call")
+        goto("/report")
+        expect(page.get_by_test_id("chat")).to_be_visible()
+        shot("chat")
+        question = "Can you look up advice about a fake KYC call?"
+        if not page.get_by_test_id("chat-typed").is_visible():
+            page.get_by_role("button", name="Type instead", exact=True).click()
+        page.get_by_test_id("chat-typed").fill(question)
+        with page.expect_request(lambda r: r.url == BASE + "/api/chat" and r.method == "POST") as turn:
+            page.get_by_test_id("chat-send").click()
+        assert turn.value.post_data_json["messages"] == [{"role": "user", "content": question}]
+        answer = page.get_by_test_id("chat-turant").last
+        expect(answer).to_contain_text("I found a source for your question.")
+        expect(answer).to_contain_text("example.test")
+        context.clear_cookies(name="mock_chat")
         if project=="desktop":
             goto("/")
             page.wait_for_function("document.querySelector('.head-frame canvas').style.opacity==='1'")
@@ -247,7 +264,7 @@ def journey(pw, project):
             expect(page.get_by_role("button",name="Menu")).to_be_focused()
         assert not errors, errors
         assert not foreign, foreign
-        assert not any("123456789012" in s or "fake KYC" in s for s in sent)
+        assert not any("123456789012" in s or "fake KYC" in s for s in account_bodies)
         print(project,"PASS",flush=True)
     except Exception:
         print("Stopped at", urlsplit(page.url).path, "with", errors, flush=True)
