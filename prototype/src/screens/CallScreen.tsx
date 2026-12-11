@@ -274,6 +274,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     call.current = true;
     setInCall(true);
     quietTurns.current = 0;
+    interrupted.current = false;
     history.current = [];
     voice.current?.stop();
     const v = new SentenceVoice(ui.speakLang);
@@ -292,9 +293,10 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     setLines([{ who: 'turant', text: voicesFor('en-IN')!.greeting }]);
     history.current = [];
     v.add(hello);
+    monitor.arm();
     setStatus('speaking');
     await v.idle();
-    listen();
+    if (voice.current === v && !interrupted.current) listen();
   }
 
   function openSettings() {
