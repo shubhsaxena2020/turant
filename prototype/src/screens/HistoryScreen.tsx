@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Report } from '../lib/report';
+import { hasReportDetails, type Report } from '../lib/report';
 import { deleteAllReports, loadReports } from '../lib/storage';
 import { displayValue } from '../lib/outputs';
 import { formatDateTime } from '../lib/format';
@@ -15,7 +15,7 @@ export function HistoryScreen(props: { ui: UI; onOpen: (r: Report) => void; onDe
   const [cases, setCases] = useState<Record<string, CaseRecord>>({});
   useEffect(() => {
     void loadReports().then(async (all) => {
-      const shown = all.filter((r) => r.turns.length > 0 || r.status === 'ready');
+      const shown = all.filter((r) => hasReportDetails(r) || r.status === 'ready');
       setList(shown);
       const found = await Promise.all(shown.map((r) => loadCase(r.id)));
       const byId: Record<string, CaseRecord> = {};

@@ -1,8 +1,20 @@
 import type { Extraction } from './extract';
+import type { Report } from './report';
 
 export const guessPrompt = 'I may have misheard. Did you mean ₹10,000?';
 const askAmountAgain = 'How much money was taken?';
 export const candidateAmount = 10000;
+
+/** A direct yes to the local read-back confirms just the proposed amount. */
+export function confirmedAmountReport(report: Report, affirmation: string, source: 'typed' | 'voice'): Report {
+  return {
+    ...report,
+    fields: { ...report.fields, amount: { value: candidateAmount, confidence: 1, source } },
+    conflicts: report.conflicts.filter(c => c.field !== 'amount'),
+    turns: [...report.turns, affirmation],
+    updatedAt: new Date().toISOString(),
+  };
+}
 
 /** Only these observed, standalone recognition errors have a candidate.
  * Keep the raw transcript and keep the candidate out of the report until accepted. */

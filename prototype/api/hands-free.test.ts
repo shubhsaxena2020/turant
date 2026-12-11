@@ -15,7 +15,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 it('keeps the first exchange when the next hands-free result arrives', async () => {
   vi.stubGlobal('window', { scrollTo() {} });
   vi.stubGlobal('document', { documentElement: { scrollHeight: 0 } });
-  askBrain.mockResolvedValue({ reply: { role: 'assistant', content: 'Which bank did you use?' }, notes: [] });
+  askBrain.mockResolvedValue({ reply: { role: 'assistant', content: 'Which bank did you use?' }, notes: [], proposals: [] });
   const ui = { lang: 'en-IN', speakLang: 'en-IN', voice: true, quiet: true, t: key => key };
   let app;
   await act(async () => {

@@ -670,6 +670,23 @@ fieldset:disabled {
 .flow-page :is(.chip,.btn-line){border-color:#876f90}
 .flow-page :is(.chip,.btn-line):active{background:#4a3752}
 .flow-page .panel .btn-line{border-color:#796984}
+.flow-page .action-card {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--ink) 87%, var(--lilac));
+  border: 1px solid color-mix(in srgb, var(--ink) 50%, var(--violet));
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.action-card input { accent-color: var(--violet); }
+.assistant-status [role="status"] { color: var(--warn); }
+.assistant-status[data-online="true"] [role="status"] { color: var(--ok-text); }
+.assistant-status [role="status"]::before {
+  content: '';
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
 .flow-page [data-testid=speak-lang]{background:#302436;border-color:#735c7f;color:#f7eafa}
 .flow-page .flow[data-state=idle]{display:grid;place-content:center;gap:3px;min-width:0;width:108px;height:108px;padding:8px;border-radius:50%;color:#211429;
  background:radial-gradient(circle at 34% 24%,#fff8ff 0%,#e7c9ff 25%,#c29ddc 53%,#9874a8 75%,#d8b7eb 96%);

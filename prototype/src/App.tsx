@@ -1,14 +1,15 @@
 import { headState } from './head/activity';
 // The local report flow is available to guests and account holders.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { LangCode } from './lib/extract';
-import { newReport, pendingQuestions, type Report } from './lib/report';
+import { hasReportDetails, newReport, pendingQuestions, type Report } from './lib/report';
 import { canMeter } from './lib/useListen';
 import { speech } from './lib/speech';
 import { setCuesEnabled } from './lib/cues';
 import { loadLang, loadReports, saveLang, saveReport } from './lib/storage';
 import { LANGS, t as tr, type StrKey } from './i18n/strings';
 import { SAMPLE_STORIES } from './i18n/samples';
+import { AssistantStatus } from './components/AssistantStatus';
 import { TopBar } from './components/TopBar';
 import { TalkScreen } from './screens/TalkScreen';
 import { CheckScreen } from './screens/CheckScreen';
@@ -17,6 +18,7 @@ import { DocumentScreen } from './screens/DocumentScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { ChatScreen } from './screens/ChatScreen';
 import { CallScreen } from './screens/CallScreen';
+import { brainResolver } from './lib/brainResolver';
 import { brainAvailable } from './lib/brain';
 import { navigate } from './router';
 import { Missing } from './pages/Journey';
@@ -166,7 +168,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   const syncCase = useCallback(async (id: string, force = false) => {
     const [list, c] = await Promise.all([loadReports(), loadCase(id)]);
     if (id !== reportId.current) return null;
-    const editing = stageRef.current === 'check' || stageRef.current === 'talk' || stageRef.current === 'chat';
+    const editing = stageRef.current === 'check' || stageRef.current === 'talk' || stageRef.current === 'chat' || stageRef.current === 'call';
     setCaseRec(c);
     if (editing && !force) return c;
     const r = list.find((x) => x.id === id);
@@ -185,31 +187,30 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     [],
   );
   const online = useOnline();
-  // Conversation mode needs the team's AI server; offered only while it answers (never in the Docker build).
-  const [canChat, setCanChat] = useState(false);
+  const assistantOnline = useSyncExternalStore(brainResolver.subscribe, brainResolver.online);
+  const canChat = viewingCase ? undefined : assistantOnline;
   useEffect(() => {
-    if (online && !viewingCase) void brainAvailable().then(setCanChat);
-    else setCanChat(false);
+    if (!viewingCase) void brainAvailable();
   }, [online, stage, viewingCase]);
-  // On opening: if the agent answers within 2.5 s it becomes home; otherwise the guided flow is home, as before.
+  useEffect(() => {
+    if (canChat === false && (stage === 'chat' || stage === 'call')) setStage('talk');
+  }, [canChat, stage]);
+  // Each probe has its own short deadline. Choose guided home after both routes have answered.
   const untouched = useRef(true);
-  untouched.current = untouched.current && report.turns.length === 0 && stage === 'talk';
-  const [decided, setDecided] = useState(() => viewingCase || mode === 'guided' || (typeof navigator !== 'undefined' && !navigator.onLine));
+  untouched.current = untouched.current && !hasReportDetails(report) && stage === 'talk';
+  const [decided, setDecided] = useState(() => viewingCase || mode === 'guided' || !navigator.onLine);
   useEffect(() => {
     if (decided) return;
     let active = true;
-    const timer = setTimeout(() => setDecided(true), 2500);
-    // a slow (cold) answer still makes the agent home, as long as the person has not started on the guided flow
     void brainAvailable().then((ok) => {
       if (!active) return;
-      clearTimeout(timer);
       if (ok && untouched.current) {
         setHome('chat');
         setStage((s) => (s === 'talk' ? (mode === 'call' ? 'call' : 'chat') : s));
       }
       setDecided(true);
     });
-    return () => { active = false; clearTimeout(timer); };
+    return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -234,7 +235,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   }, [stage]);
 
   const refreshDraft = useCallback(() => {
-    void loadReports().then((list) => setDraft(list.find((r) => r.status === 'draft' && r.turns.length > 0) ?? null));
+    void loadReports().then((list) => setDraft(list.find((r) => r.status === 'draft' && hasReportDetails(r)) ?? null));
   }, []);
   useEffect(refreshDraft, [refreshDraft]);
 
@@ -290,8 +291,19 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   /** Save after every answer so a dropped connection or closed tab loses nothing. */
   const persist = (r: Report) => {
     setReport(r);
-    if (r.turns.length > 0 || r.status === 'ready') void saveReport(r);
+    if (hasReportDetails(r) || r.status === 'ready') void saveReport(r);
   };
+
+  async function saveActionCase(r: Report) {
+    const { record } = await publishCase(r.id, r.fields, baseRev.current);
+    const ready = { ...r, status: 'ready' as const, updatedAt: new Date().toISOString() };
+    await saveReport(ready);
+    if (r.id === reportId.current) {
+      setReport(ready);
+      setCaseRec(record);
+      baseRev.current = record.currentRev;
+    }
+  }
 
   const fresh = (opts: { sample?: boolean } = {}) => {
     const r = startReport(speakLang, opts);
@@ -338,7 +350,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   };
 
   const back: Partial<Record<Stage, () => void>> = {
-    talk: home === 'chat' && canChat ? () => go('chat') : report.turns.length ? () => fresh() : undefined,
+    talk: home === 'chat' && canChat ? () => go('chat') : hasReportDetails(report) ? () => fresh() : undefined,
     check: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
     done: () => go('check'),
     // A pinned old version is read-only: Back leaves it for the current version instead of editing old facts.
@@ -363,6 +375,9 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
         />
         {stage!=='history' && <ol className="steps" aria-label="Report progress">{['Speak','Listen','Check','Report'].map((name,i)=><li key={name} aria-current={i===(listening?1:stage==='check'?2:stage==='doc'||stage==='done'?3:0)?'step':undefined}>{name}</li>)}</ol>}
         {report.sample && <p className="demo-note">DEMO · Fictional report</p>}
+        {canChat !== undefined && ['talk', 'chat', 'call'].includes(stage) ? (
+          <AssistantStatus online={canChat} onConnect={() => { setHome('chat'); go('chat'); }} />
+        ) : null}
         {!online ? <p className="mx-5 mt-2 notice">{ui.t('offlineNote')}</p> : null}
 
         {!decided && <main className="flex-1" aria-busy="true" />}
@@ -455,11 +470,13 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
             report={report}
             onChange={persist}
             onPrepare={() => go('check')}
+            baseRev={baseRev.current ?? undefined}
+            onSave={saveActionCase}
             onGuided={() => go('talk')}
             onCall={() => go('call')}
           />
         ) : null}
-        {stage === 'call' ? <CallScreen key={report.id} ui={ui} report={report} onChange={persist} onPrepare={() => go('check')} onEnd={() => go('chat')} /> : null}
+        {stage === 'call' ? <CallScreen key={report.id} onSave={saveActionCase} baseRev={baseRev.current ?? undefined} ui={ui} report={report} onChange={persist} onPrepare={() => go('check')} onEnd={() => go('chat')} /> : null}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={r=>navigate('/cases/'+encodeURIComponent(r.id))} onDeleted={refreshDraft} /> : null}
       </div>
       {langSheet ? <LanguageSheet ui={ui} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}

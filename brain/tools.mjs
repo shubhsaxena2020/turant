@@ -98,7 +98,6 @@ export async function readPage(url, ms = CALL_LIMITS.pageMs, lookup = dnsLookup)
   const u = await publicUrl(url, lookup);
   if (!u) return '';
   const headers = { accept: 'text/plain', 'x-retain-images': 'none', 'x-return-format': 'text' };
-  if (process.env.JINA_API_KEY) headers.authorization = `Bearer ${process.env.JINA_API_KEY}`;
   const r = await fetch('https://r.jina.ai/' + u.href, { headers, signal: AbortSignal.timeout(ms) });
   if (!r.ok) return '';
   return (await r.text()).slice(0, 60_000);
@@ -338,18 +337,18 @@ export function turantGuide(topic, report = {}) {
     };
   }
   if (topic === 'family_message') {
-    const text = `Please be careful: I was cheated today by ${/^(a|an|the)\b/i.test(scam) ? scam : 'a ' + scam}. Never share an OTP, PIN or screen with anyone who calls, even if they say they are from the bank, police or customer care. If money is taken, call 1930 at once or report on cybercrime.gov.in.`;
+    const text = `Please be careful: I was cheated by ${/^(a|an|the)\b/i.test(scam) ? scam : 'a ' + scam}. Never share an OTP, PIN or screen with anyone who calls, even if they say they are from the bank, police or customer care. If money is taken, call 1930 at once or report on cybercrime.gov.in.`;
     return {
       card: { title: 'Message to warn your family', text },
       content: `<guide topic="family_message">Shown on their screen now, ready to copy and send on WhatsApp. Tell them in one sentence.\n${text}</guide>`,
     };
   }
   const steps = [
-    'Call 1930 now, or report on cybercrime.gov.in. The first hour matters most: the money can still be put on hold.',
+    'Call 1930 now, or report on cybercrime.gov.in. Have your transaction details ready.',
     `Call ${bank === '[bank]' ? 'your bank' : bank} on the number on your card or official app. Block the card or UPI and say it is an unauthorised transaction.`,
     'Write down the transaction ID (UTR) from the bank SMS, and take screenshots of the calls, chats and payment.',
     'Change your UPI PIN and net banking password, and uninstall any screen-sharing app the caller asked you to install.',
-    'Within 3 days, report it to the bank in writing: under RBI rules, reporting fast limits your loss.',
+    'Send your bank a written dispute and keep a copy of its reply.',
   ];
   const text = steps.map((s, i) => `${i + 1}. ${s}`).join('\n');
   return {
@@ -379,4 +378,4 @@ export const CALL_PROMPT = `This is a live voice call ("Call Turant"): the perso
 - Bank names are often misheard ("SSI", "ICIC bank"). If the name they said does not clearly match one real bank, do not guess and do not give any number: ask which one they meant ("Did you say ICICI or SBI?").
 - Before deep_research or bank_helpline, write one short sentence in the same turn ("Let me check that properly, one moment."): the person hears it while you look.
 - When someone has just been cheated, offer the 1930 call script or the next steps with turant_guide once the main details are known.
-- When they ask what to do now (the next steps, the first hour, "what should I do"), call turant_guide with golden_hour in that same turn, even if some details are still missing: the steps go on their screen, and you can ask for the missing detail after.`;
+- When they ask what to do now (the next steps, the first hour, "what should I do"), call turant_guide with golden_hour in that same turn, even if some details are still missing: give one short practical answer in the same turn. The checklist goes on screen. A closed branch does not prevent contacting the official bank app or card number now.`;

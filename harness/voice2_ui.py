@@ -1,4 +1,4 @@
-"""Smoke-test the built app and local voice gallery in Chrome. Serve dist on 4500.
+"""Smoke-test the built app and local voice gallery in Chrome on an isolated loopback port.
 Voice samples and decoding are real. Recognition callbacks and brain availability
 are controlled so no microphone or remote complaint service is needed."""
 from functools import partial
@@ -9,7 +9,6 @@ import threading
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = 'http://127.0.0.1:4500'
 REPORT = """() => new Promise(resolve => {
   const req=indexedDB.open('turant'); req.onsuccess=()=>{const db=req.result;
     const read=db.transaction('kv').objectStore('kv').get('reports');
@@ -29,7 +28,8 @@ class Assets(SimpleHTTPRequestHandler):
 
 
 def run():
-    server=ThreadingHTTPServer(('127.0.0.1',4500), partial(Assets, directory=str(ROOT/'prototype/dist')))
+    server=ThreadingHTTPServer(('127.0.0.1',0), partial(Assets, directory=str(ROOT/'prototype/dist')))
+    base=f'http://127.0.0.1:{server.server_port}'
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         with sync_playwright() as pw:
@@ -65,7 +65,7 @@ def run():
                     window.signal=()=>vol.gain.setValueAtTime(.004,ac.currentTime);
                     return dest.stream;
                   };""")
-                page.goto(BASE+'/profile',wait_until='networkidle')
+                page.goto(base+'/profile',wait_until='networkidle')
                 page.get_by_label('Preferred speech language').select_option('hi-IN')
                 page.get_by_role('radio',name='Madhur · Male').check()
                 page.get_by_role('button',name='Play sample').click()
@@ -75,7 +75,7 @@ def run():
                 page.reload(wait_until='networkidle')
                 page.get_by_label('Preferred speech language').select_option('hi-IN')
                 expect(page.get_by_role('radio',name='Madhur · Male')).to_be_checked()
-                page.goto(BASE+'/report?mode=guided',wait_until='networkidle')
+                page.goto(base+'/report?mode=guided',wait_until='networkidle')
                 page.get_by_test_id('presence').click()
                 expect(page.get_by_role('meter')).to_be_visible()
                 expect(page.get_by_text('Speak a little louder or closer.')).to_be_visible(timeout=6000)
@@ -97,7 +97,7 @@ def run():
                 say('ten tousand')
                 page.get_by_test_id('confirm-yes').click()
                 page.wait_for_function('async () => (await ('+REPORT+')()) === 10000')
-                page.goto(BASE+'/report?mode=call',wait_until='networkidle')
+                page.goto(base+'/report?mode=call',wait_until='networkidle')
                 page.get_by_role('button',name='Voice settings').click()
                 page.get_by_role('radio',name='Prabhat · Male').check()
                 page.get_by_role('button',name='Close',exact=True).last.click()
@@ -123,7 +123,7 @@ def run():
                 speak_to_call('yes')
                 expect(page.get_by_test_id('card-amount')).to_contain_text('10,000')
                 page.get_by_test_id('call-end').click()
-                page.goto(BASE+'/report',wait_until='networkidle')
+                page.goto(base+'/report',wait_until='networkidle')
                 if not page.get_by_test_id('chat-typed').is_visible():
                     page.get_by_role('button',name='Type instead').click()
                 def chat(words):

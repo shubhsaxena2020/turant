@@ -1,3 +1,4 @@
+import { isDateOnly } from './format';
 // Report model, follow-up question queue and merge rules. Pure, no DOM.
 import type { Extraction, FieldKey, LangCode } from './extract';
 
@@ -42,6 +43,11 @@ export interface Report {
 export const REQUIRED: (FieldKey & QuestionKey)[] = ['amount', 'time', 'scamType', 'bank'];
 export const SUSPECT_FIELDS: FieldKey[] = ['suspectUpi', 'suspectPhone', 'suspectAccount'];
 
+/** An action card can confirm fields before the guided flow has recorded a story turn. */
+export function hasReportDetails(report: Report): boolean {
+  return report.turns.length > 0 || Object.keys(report.fields).length > 0;
+}
+
 export function newReport(lang: LangCode, opts: { sample?: boolean; now?: Date } = {}): Report {
   const now = (opts.now ?? new Date()).toISOString();
   return {
@@ -72,6 +78,7 @@ export function questionFields(q: QuestionKey): FieldKey[] {
 }
 
 export function sameValue(field: FieldKey, a: string | number, b: string | number): boolean {
+  if (field === 'time' && (isDateOnly(String(a)) || isDateOnly(String(b)))) return a === b;
   if (field === 'time') return Math.abs(new Date(a).getTime() - new Date(b).getTime()) <= 20 * 60_000;
   if (typeof a === 'number' || typeof b === 'number') return Number(a) === Number(b);
   return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();

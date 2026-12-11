@@ -129,6 +129,14 @@ test('turant_guide shows a card and fills the report', async () => {
   assert.ok(!r.ev.some((e) => e.t === 'tool'), 'guide is instant, no "one moment"');
 });
 
+test('a spoken answer with a guide card does not repeat the answer in another model round', async () => {
+  const reply = 'You can start the report on cybercrime.gov.in. The checklist is on your screen.';
+  const r = await run('My branch is closed. Can I start the report?', [{ text: reply, calls: [call('turant_guide', { topic: 'golden_hour' })] }]);
+  assert.equal(r.seen.length, 1);
+  assert.equal(r.done.reply, reply);
+  assert.ok(r.ev.some(e => e.t === 'card'));
+});
+
 test('turant_guide topics', () => {
   assert.match(turantGuide('golden_hour', { bank: 'HDFC Bank' }).card.text, /Call HDFC Bank/);
   assert.match(turantGuide('family_message', { scamType: 'digital arrest' }).card.text, /digital arrest/);

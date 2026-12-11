@@ -3,14 +3,15 @@
 // helpline), fills your fraud report as you talk, and listens again. Talk over it (or tap the bar) to interrupt.
 // Text on screen is plain: what you said, what Turant said, its sources, and any script it prepared for you.
 import { useEffect, useRef, useState } from 'react';
-import { type Extraction, type FieldKey } from '../lib/extract';
-import { mergeExtraction, pendingQuestions, REQUIRED, type Report } from '../lib/report';
-import { amountDialogue, askedForAmount, candidateAmount, withoutAmountGuesses } from '../lib/amountGuess';
-import { localReply, requestKind, spokenFacts } from '../lib/conversation';
+import { type FieldKey } from '../lib/extract';
+import { pendingQuestions, REQUIRED } from '../lib/report';
+import { localReply, requestKind } from '../lib/conversation';
 import { speech } from '../lib/speech';
 import { t as tr, type StrKey } from '../i18n/strings';
-import { siteName } from '../lib/brain';
-import { notesToExtraction } from '../lib/agent';
+import { brainAvailable, siteName } from '../lib/brain';
+import { turnProposals } from '../lib/actionProposals';
+import { useActionCards, type ActionCardProps } from '../components/actions/useActionCards';
+import { amountDialogue, askedForAmount, confirmedAmountReport, withoutAmountGuesses } from '../lib/amountGuess';
 import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, type CallError, type CallEvent } from '../lib/call';
@@ -43,11 +44,12 @@ declare global {
   }
 }
 
-export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report) => void; onPrepare: () => void; onEnd: () => void }) {
+export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => void; onEnd: () => void }) {
   const { ui } = props;
   const mic = useListen();
   const [settings, setSettings] = useState(false);
   const settingsOpen = useRef(false);
+  const { offer, cards: actionCards } = useActionCards(props, ui.speakLang);
   const [inCall, setInCall] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [cards, setCards] = useState<{ title: string; text: string }[]>([]);
@@ -96,7 +98,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (!call.current) return;
     if (o.kind === 'heard') {
       quietTurns.current = 0;
-      return void turn(o.text, o.confidence);
+      return void turn(o.text);
     }
     if (o.kind === 'error' && (o.code === 'not-allowed' || o.code === 'audio-capture')) {
       setProblem('Turant needs the microphone for a call. Allow it in the browser and start the call again.');
@@ -108,25 +110,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     setStatus('idle');
   }
 
-  /** Values from your own words (only when they sound like your own loss); agent notes overwrite all but your edits. */
-  function apply(ext: Extraction, text: string | null, conf: number, fromAgent: boolean) {
-    if (!Object.keys(ext).length) return;
-    const r = rep.current;
-    const keys = Object.keys(ext) as FieldKey[];
-    const m = mergeExtraction(r.fields, ext, { source: 'voice', asrConfidence: conf || undefined, mode: 'story', overwrite: fromAgent ? keys.filter((k) => r.fields[k]?.source !== 'edited') : undefined });
-    if (!m.changed.length && !m.conflicts.length) return;
-    const next = { ...r, turns: text ? [...r.turns, text] : r.turns, fields: m.fields, conflicts: [...r.conflicts, ...m.conflicts], updatedAt: new Date().toISOString() };
-    rep.current = next;
-    props.onChange(next);
-  }
-  function captureFields(text: string, conf: number) {
-    const { ext, corrected } = spokenFacts(text, ui.speakLang);
-    const n = Object.keys(ext).length;
-    const started = CARD.some((k) => rep.current.fields[k]);
-    if (n && (corrected || ext.amount || n >= 2 || started)) apply(ext, text, conf, corrected);
-  }
-
-  async function turn(text: string, conf = 0) {
+  async function turn(text: string) {
     const said = text.trim();
     if (!said || !call.current || settingsOpen.current) return;
     const me = ++turnId.current;
@@ -136,8 +120,10 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (inflight.current?.spoken) history.current = [...history.current, { role: 'assistant', content: inflight.current.spoken }];
     const previous = [...history.current].reverse().find(m => m.role === 'assistant')?.content ?? voicesFor('en-IN')!.greeting;
     const check = amountDialogue(said, previous);
-    if (check?.confirmed) apply({ amount: { value: candidateAmount, confidence: 1 } }, said, conf, false);
-    if (!check) captureFields(said, conf);
+    if (check?.confirmed) {
+      rep.current = confirmedAmountReport(rep.current, said, 'voice');
+      props.onChange(rep.current);
+    }
     const flight = { spoken: '' };
     inflight.current = flight;
     history.current = [...history.current, { role: 'user', content: said }];
@@ -184,11 +170,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       });
     const onEvent = (e: CallEvent) => {
       if (!call.current) return;
-      if (!mine()) {
-        // an answer the person talked over: never spoken or shown, but its report notes still count
-        if (e.t === 'done' && e.notes.length && !e.guarded) apply(notesToExtraction(e.notes), null, 0, true);
-        return;
-      }
+      if (!mine() || interrupted.current) return;
       if (e.t === 'say') {
         if (metric.firstAnswerMs === null) metric.firstAnswerMs = Math.round(performance.now() - t0); // text arrived (before its audio)
         spoken = (spoken + ' ' + e.text).trim();
@@ -217,12 +199,9 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
         metric.usedTools = e.tools;
         metric.reply = e.reply;
         setTurantLine({ text: e.reply || spoken, sources: e.sources });
-        if (e.notes.length) apply(notesToExtraction(e.notes), null, 0, true);
+        offer(turnProposals(e), withoutAmountGuesses(history.current).filter(m => m.role === 'user').map(m => m.content), 'voice');
       } else if (e.t === 'error') {
-        const msg = local();
-        spoken = [spoken, msg].filter(Boolean).join(' ');
-        setTurantLine({ text: spoken });
-        if (!interrupted.current) v.add(msg);
+        setProblem('The assistant lost its connection during this reply. You can try the question again.');
       }
     };
     try {
@@ -237,9 +216,10 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       spoken = msg;
       setTurantLine({ text: msg });
       v.add(msg);
+    } finally {
+      clearTimeout(ack);
+      void v.idle().then(() => window.removeEventListener('turant-voice-start', onVoiceStart));
     }
-    clearTimeout(ack);
-    void v.idle().then(() => window.removeEventListener('turant-voice-start', onVoiceStart));
     metric.totalMs = Math.round(performance.now() - t0);
     if (!mine()) return; // the person already moved on
     inflight.current = null;
@@ -249,11 +229,6 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     await v.idle();
     if (!mine() || !call.current || !live.current || interrupted.current) return;
     barge.current?.disarm();
-    const ready = REQUIRED.every((k) => rep.current.fields[k]);
-    if ((done as Extract<CallEvent, { t: 'done' }> | null)?.action === 'prepare' && ready) {
-      endCall(false);
-      return props.onPrepare();
-    }
     listen();
   }
 
@@ -275,18 +250,23 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
 
   async function startCall() {
     setProblem(null);
+    if (call.current) return;
     call.current = true;
+    const voiceEnabled = currentProfile()?.voice_on !== false;
+    if (voiceEnabled) void neuralVoice.unlock();
+    if (!await brainAvailable(true) || !live.current || !call.current) {
+      call.current = false;
+      return;
+    }
     setInCall(true);
     quietTurns.current = 0;
     history.current = [];
     voice.current?.stop();
-    const voiceEnabled = currentProfile()?.voice_on !== false;
     const v = new SentenceVoice(ui.speakLang);
     v.onSpeaking = (s) => live.current && call.current && setStatus((st) => (s ? 'speaking' : st === 'speaking' ? 'thinking' : st));
     voice.current = v;
     const monitor = new BargeIn(() => interrupt());
     barge.current = monitor;
-    if (voiceEnabled) void neuralVoice.unlock();
     await monitor.open();
     if (!call.current || !live.current || voice.current !== v) { monitor.close(); return; }
     if (settingsOpen.current) return;
@@ -414,6 +394,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
             </section>
           ))}
         </div>
+        {actionCards}
         {problem ? <p className="notice mt-4">{problem}</p> : null}
       </main>
 

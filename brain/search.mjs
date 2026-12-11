@@ -1,7 +1,4 @@
-// Web search for the voice call, as a chain of providers behind one function. A provider with an API key in the
-// brain's environment goes first (FIRECRAWL_API_KEY, JINA_API_KEY: adding one is env-only, no code change); the
-// keyless DuckDuckGo / Bing path from brain.mjs is always last.
-//
+// Keyless search for the demo. Only the local model uses an API key.
 // If every live provider fails, the caller gets Turant's SAVED NOTES for the topic (a few fixed, official facts),
 // clearly labelled as not live: the model is told to say it could not reach the web, and the brain log says CANNED.
 import { safe, webSearch } from './brain.mjs';
@@ -10,37 +7,7 @@ export { safe, UNSAFE_HOST } from './brain.mjs';
 
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-async function firecrawl(query, signal) {
-  const key = process.env.FIRECRAWL_API_KEY;
-  if (!key) return null;
-  const r = await fetch('https://api.firecrawl.dev/v1/search', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ query, limit: 5, country: 'in' }),
-    signal,
-  });
-  if (!r.ok) throw new Error('firecrawl ' + r.status);
-  const j = await r.json();
-  const rows = Array.isArray(j?.data) ? j.data : (j?.data?.web ?? []);
-  return rows.map((x) => ({ title: clip(x.title, 160), url: String(x.url ?? ''), snippet: clip(x.description ?? x.snippet ?? '', 300) })).filter((x) => /^https?:/.test(x.url));
-}
-
-async function jina(query, signal) {
-  const key = process.env.JINA_API_KEY;
-  if (!key) return null;
-  const r = await fetch('https://s.jina.ai/?q=' + encodeURIComponent(query), { headers: { authorization: `Bearer ${key}`, accept: 'application/json', 'x-respond-with': 'no-content' }, signal });
-  if (!r.ok) throw new Error('jina ' + r.status);
-  const j = await r.json();
-  return (j?.data ?? []).slice(0, 5).map((x) => ({ title: clip(x.title, 160), url: String(x.url ?? ''), snippet: clip(x.description ?? x.content ?? '', 300) })).filter((x) => /^https?:/.test(x.url));
-}
-
-const keyless = (query) => webSearch(query);
-
-export const PROVIDERS = [
-  ['firecrawl', firecrawl],
-  ['jina', jina],
-  ['keyless', keyless],
-];
+export const PROVIDERS = [['keyless', query => webSearch(query)]];
 
 /** Fixed facts from official sources, for when the web cannot be reached. Never presented as a live search. */
 export const SAVED_NOTES = [
@@ -87,6 +54,6 @@ export async function searchChain(query, providers = PROVIDERS, log = console.lo
     }
   }
   const canned = savedNotes(q);
-  log(new Date().toISOString(), canned ? 'CANNED saved notes used (all live search providers failed)' : 'search failed, no saved notes', JSON.stringify(q.slice(0, 60)));
+  log(new Date().toISOString(), canned ? 'CANNED saved notes used (all live search providers failed)' : 'search failed, no saved notes');
   return { results: [], provider: null, canned };
 }

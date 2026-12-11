@@ -95,19 +95,24 @@ export function formatRelative(iso: string, lang: string, now: Date = new Date()
 
 /** "21 Nov, 11:50 am (10 minutes ago)" in the user's language. */
 export function formatWhen(iso: string, lang: string, now: Date = new Date()): string {
+  if (isDateOnly(iso)) return new Date(iso + 'T00:00:00').toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
   const abs = formatDateTime(iso, lang);
   const recent = Math.abs(now.getTime() - new Date(iso).getTime()) < 2 * 86_400_000;
   return recent ? `${abs} (${formatRelative(iso, lang, now)})` : abs;
 }
 
+export const isDateOnly = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+
 /** Portal style: 21/11/2026 and 11:50 AM. */
 export function portalDate(iso: string): string {
+  if (isDateOnly(iso)) return iso.split('-').reverse().join('/');
   const d = new Date(iso);
   const p = (n: number) => String(n).padStart(2, '0');
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 
 export function portalTime(iso: string): string {
+  if (isDateOnly(iso)) return '';
   const d = new Date(iso);
   let h = d.getHours();
   const ampm = h >= 12 ? 'PM' : 'AM';
@@ -117,6 +122,7 @@ export function portalTime(iso: string): string {
 
 /** Value for datetime-local inputs in local time. */
 export function toLocalInput(iso: string): string {
+  if (isDateOnly(iso)) return '';
   const d = new Date(iso);
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;

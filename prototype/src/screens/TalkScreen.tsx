@@ -2,7 +2,7 @@
 // for what is missing (one breath, one question), and reads numbers back.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { detectIntent, extractFields, SCAM_TYPES, wordCount, type Extraction, type FieldKey } from '../lib/extract';
-import { mergeExtraction, pendingQuestions, setField, type QuestionKey, type Report } from '../lib/report';
+import { hasReportDetails, mergeExtraction, pendingQuestions, setField, type QuestionKey, type Report } from '../lib/report';
 import { commitAnswer, interpret, shownValues, spokenValues } from '../lib/answer';
 import { BANK_CHIPS, EXPLICIT, keypadField, TOP_BANKS, viaToSource, type Via } from '../lib/choices';
 import { buildLetter } from '../lib/letter';
@@ -82,7 +82,7 @@ export function TalkScreen(props: {
   const sheetOpen = useRef(sheet);
   sheetOpen.current = sheet;
 
-  const storyMode = report.turns.length === 0;
+  const storyMode = !hasReportDetails(report);
   const q: QuestionKey | undefined = storyMode ? undefined : pendingQuestions(report.fields, report.skipped)[0];
   const letter = useMemo(() => buildLetter(report, ui.lang), [report, ui.lang]);
   const conflict = report.conflicts[0];
