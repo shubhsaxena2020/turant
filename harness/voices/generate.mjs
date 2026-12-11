@@ -21,6 +21,8 @@ async function main() {
   let count = 0;
   const sections = [];
   for (const [lang,group] of Object.entries(catalog)) {
+    const added = available.filter(v => v.Locale===lang && !group.voices.some(choice => choice.id===v.ShortName));
+    if (added.length) throw new Error('New Edge voices for '+lang+': '+added.map(v=>v.ShortName).join(', '));
     const cards = [];
     for (const [index, voice] of group.voices.entries()) {
       if (!available.some(v => v.ShortName===voice.id && v.Locale===lang && v.Gender===voice.gender))

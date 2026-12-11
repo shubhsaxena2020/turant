@@ -7,6 +7,7 @@ import { LANGS } from '../i18n/strings';
 import { TOP_BANKS } from '../lib/choices';
 import { PRIVACY, Title } from './Journey';
 import { VoiceSettings } from '../components/VoiceSettings';
+import { voiceLocales, voicesFor, type VoiceLocale } from '../lib/voiceChoice';
 import { reactHead } from '../head/activity';
 
 function Field(props:InputHTMLAttributes<HTMLInputElement>) {
@@ -137,6 +138,8 @@ export function ProfilePage({ profile, online }: { profile: Profile; online: boo
     [confirm, setConfirm] = useState(''),
     [removeReports, setRemoveReports] = useState(false),
     op = useAction();
+  const [previewLocale, setPreviewLocale] = useState<VoiceLocale | null>(null);
+  const voiceLocale = previewLocale ?? p.speech_lang;
   const welcome = new URLSearchParams(location.search).get('welcome') === '1';
   const update = <K extends keyof Profile>(key: K, value: Profile[K]) => set((old) => ({ ...old, [key]: value }));
   function exit(all = false) {
@@ -225,7 +228,14 @@ export function ProfilePage({ profile, online }: { profile: Profile; online: boo
       <p role="status">{op.message}</p>
       <section className="group" aria-label="Voice settings">
         <h2>Voice settings</h2>
-        <VoiceSettings key={p.speech_lang} lang={p.speech_lang} />
+        <div className="form">
+          <label>Voice preview language
+            <select value={voiceLocale} onChange={e => setPreviewLocale(e.target.value as VoiceLocale)}>
+              {voiceLocales.map(code => <option key={code} value={code}>{voicesFor(code)!.language}</option>)}
+            </select>
+          </label>
+        </div>
+        <VoiceSettings key={voiceLocale} lang={voiceLocale} />
       </section>
       <fieldset className="group tools" disabled={!online || op.busy}>
         <legend>Account settings</legend>

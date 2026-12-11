@@ -95,13 +95,20 @@ def noise(kind, count, rng):
     return band(120, 2100) * (1 + 0.3 * np.sin(2 * np.pi * 0.32 * t)) + 0.16 * band(1400, 4200)
 
 
-def fixtures(tmp):
+def fixtures(tmp, every_clip=False, per_language=1):
     refs = {x['id']: x['text'] for x in json.loads(git_file(FIXTURES, 'harness/scenarios/manifest.json'))}
     clips = json.loads(git_file(FIXTURES, 'harness/scenarios/transcripts.json'))
     rng = np.random.default_rng(SEED)
-    for lang in ('en', 'hi', 'hinglish'):
-        clip = next(x for x in clips if x['lang'] == lang)
-        raw = git_file(FIXTURES, 'harness/scenarios/audio/' + clip['audio'])
+    selected = clips
+    if not every_clip:
+        selected = []
+        for lang in ('en', 'hi', 'hinglish'):
+            matches = [clip for clip in clips if clip['lang'] == lang]
+            selected.extend(matches[:per_language])
+    for clip in selected:
+        lang = clip['lang']
+        folder = 'human' if clip['source'] == 'human' else 'audio'
+        raw = git_file(FIXTURES, f'harness/scenarios/{folder}/' + clip['audio'])
         assert hashlib.sha256(raw).hexdigest() == clip['sha256']
         decoded = subprocess.run(['ffmpeg', '-v', 'error', '-threads', '1', '-i', 'pipe:0',
                                   '-ac', '1', '-ar', str(RATE), '-f', 'f32le', 'pipe:1'],
@@ -114,11 +121,14 @@ def fixtures(tmp):
             n = noise(kind, len(clean), rng)
             n *= np.sqrt(np.mean(speech**2) / np.mean(n[pad:-pad]**2))
             for snr in (5, 10):
-                variants[f'{kind}-{snr}dB'] = clean + n * 10**(-snr/20)
+                background = n * 10**(-snr/20)
+                variants[f'{kind}-{snr}dB'] = clean + background
+                if every_clip:
+                    variants[f'{kind}-{snr}dB-noise-only'] = background
         for condition, samples in variants.items():
-            filename = lang + '-' + condition + '.wav'
+            filename = (clip['id'] if every_clip or per_language > 1 else lang) + '-' + condition + '.wav'
             wavfile.write(tmp / filename, RATE, samples.astype('<f4'))
-            yield dict(id=clip['id'], lang=lang, text=refs[clip['id']], condition=condition, file=filename)
+            yield dict(id=clip['id'], lang=lang, source=clip['source'], text=refs[clip['id']], condition=condition, file=filename)
 
 
 def words(text):
@@ -163,8 +173,47 @@ DETECT = """async file => {
 }"""
 
 
-def run(dataset):
-    output = ROOT/'harness/reports'/('voice2-dataset.json' if dataset else 'voice2-mic.json')
+def detect_all():
+    """Run both production gate replays on every phase-one clip without model downloads."""
+    with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
+        tmp = Path(directory)
+        esbuild = ROOT/'prototype/node_modules/@esbuild/win32-x64/esbuild.exe'
+        subprocess.run([esbuild, ROOT/'prototype/src/lib/micLevel.ts', '--format=esm',
+                        '--outfile='+str(tmp/'level.js')], check=True, capture_output=True)
+        (tmp/'index.html').write_text('<title>Microphone detection replay</title>')
+        class Assets(SimpleHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+        server = ThreadingHTTPServer(('127.0.0.1', 4500), functools.partial(Assets, directory=directory))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            browser = pw.chromium.launch(channel='chrome', args=['--renderer-process-limit=2'])
+            page = browser.new_page(service_workers='block')
+            page.goto('http://127.0.0.1:4500/')
+            if page.title() != 'Microphone detection replay':
+                raise RuntimeError('Port 4500 did not serve the detection harness')
+            results = {}
+            for row in fixtures(tmp, every_clip=True):
+                clip = results.setdefault(row['id'], dict(lang=row['lang'], source=row['source'], conditions={}))
+                clip['conditions'][row['condition']] = page.evaluate(DETECT, row['file'])
+                (tmp/row['file']).unlink()
+            report = dict(baseline=BASELINE, fixtures=FIXTURES, seed=SEED, browser=browser.version, results=results)
+            (ROOT/'harness/reports/voice2-detection.json').write_text(json.dumps(report, indent=2)+'\n', encoding='utf8')
+            print('Verified', len(results), 'clips and', sum(len(c['conditions']) for c in results.values()), 'conditions')
+            browser.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+def run(dataset, per_language=1, gates_only=False):
+    mic_report = 'voice2-mic.json' if per_language == 1 else f'voice2-mic-{per_language}-per-language.json'
+    output = ROOT/'harness/reports'/('voice2-dataset.json' if dataset else mic_report)
+    prior = {}
+    if gates_only:
+        original = json.loads(output.read_text(encoding='utf8'))
+        assert (original['baseline'], original['revision'], original['seed']) == (BASELINE, REV, SEED)
+        prior = {(r['id'], r['condition']): r for r in original['results']}
     with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
         tmp = Path(directory)
         handler = setup_page(tmp)
@@ -178,8 +227,10 @@ def run(dataset):
                     raise ValueError('Dataset audio hash mismatch: '+row['id'])
                 (tmp/row['file']).write_bytes(data)
         else:
-            rows = list(fixtures(tmp))
-        server = ThreadingHTTPServer(('127.0.0.1', 5500), functools.partial(handler, directory=directory))
+            rows = list(fixtures(tmp, per_language=per_language))
+        port = 5500 if dataset or (per_language == 1 and not gates_only) else 4500
+        origin = f'http://127.0.0.1:{port}'
+        server = ThreadingHTTPServer(('127.0.0.1', port), functools.partial(handler, directory=directory))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(channel='chrome', args=['--renderer-process-limit=2', '--autoplay-policy=no-user-gesture-required'])
         try:
@@ -189,13 +240,15 @@ def run(dataset):
                     name = urlsplit(r.request.url).path.partition('/'+MODEL+'/resolve/main/')[2]
                     if name not in FILES:
                         return r.fulfill(status=404, body='')
-                    return r.fulfill(status=302, headers={'Location':'http://127.0.0.1:5500/weights/'+name,
+                    return r.fulfill(status=302, headers={'Location':origin+'/weights/'+name,
                                                           'Access-Control-Allow-Origin':'*'}, body='')
                 page.route('https://huggingface.co/**', route)
-                page.goto('http://127.0.0.1:5500/')
+                page.goto(origin+'/')
                 page.evaluate("""async () => {const {env}=await import('@huggingface/transformers');
                     env.backends.onnx.wasm.wasmPaths=location.origin+'/vendor/'; env.backends.onnx.wasm.numThreads=1;}""")
                 results = []
+                if gates_only:
+                    assert len(prior) == len(rows), 'A full paired report is required to refresh detection'
                 for row in rows:
                     detected = page.evaluate(DETECT, row['file'])
                     item = {**row, 'detected': detected}
@@ -203,15 +256,22 @@ def run(dataset):
                     for version in ('before','after'):
                         lang = ('hi' if row['lang'] == 'hinglish' else row['lang'])+'-IN'
                         # Decode even missed speech to distinguish gain/ASR from the detector.
-                        text = page.evaluate("""async ([version,file,lang])=>{
-                            const module=await import('/'+version+'.js');
-                            return module.transcribe(await (await fetch('/'+file)).blob(),lang)
-                        }""", [version,row['file'],lang])
+                        if gates_only:
+                            old = prior[(row['id'], row['condition'])]
+                            assert old['text'] == row['text'] and old.get('sha256') == row.get('sha256')
+                            assert old['detected']['before'] == detected['before'], 'Baseline detector replay changed'
+                            text = old[version]['text']
+                        else:
+                            text = page.evaluate("""async ([version,file,lang])=>{
+                                const module=await import('/'+version+'.js');
+                                return module.transcribe(await (await fetch('/'+file)).blob(),lang)
+                            }""", [version,row['file'],lang])
                         item[version] = dict(text=text, words=len(ref), errors=distance(ref, words(text)),
                                              gatedErrors=distance(ref, words(text) if detected[version] else []))
                     results.append(item)
-                    output.write_text(json.dumps(dict(seed=SEED, model=MODEL, revision=REV, browser=browser.version,
-                        baseline=BASELINE, fixtures='FLEURS / NPTEL2020' if dataset else FIXTURES, results=results), ensure_ascii=False, indent=2)+'\n',encoding='utf8')
+                    if not gates_only or len(results) == len(rows):
+                        output.write_text(json.dumps(dict(seed=SEED, model=MODEL, revision=REV, browser=browser.version,
+                            baseline=BASELINE, fixtures='FLEURS / NPTEL2020' if dataset else FIXTURES, results=results), ensure_ascii=False, indent=2)+'\n',encoding='utf8')
                     print(len(results), '/', len(rows), row['id'], row['condition'], flush=True)
         finally:
             browser.close()
@@ -221,5 +281,13 @@ def run(dataset):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--dataset', type=Path)
-    run(parser.parse_args().dataset)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--dataset', type=Path)
+    mode.add_argument('--detect-all', action='store_true')
+    mode.add_argument('--clips-per-language', type=int, choices=range(1, 19), default=1)
+    parser.add_argument('--gates-only', action='store_true', help='Replay detection using transcripts from a completed identical run')
+    args = parser.parse_args()
+    if args.detect_all:
+        detect_all()
+    else:
+        run(args.dataset, args.clips_per_language, args.gates_only)

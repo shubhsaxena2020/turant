@@ -1,6 +1,7 @@
 import catalog from './voiceCatalog.json' with { type: 'json' };
 
 export type VoiceLocale = keyof typeof catalog;
+export const voiceLocales = Object.keys(catalog) as VoiceLocale[];
 export const sampleLines = ['greeting', 'okay', 'moment'] as const;
 
 export function voicesFor(lang: string) {

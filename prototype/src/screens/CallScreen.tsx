@@ -260,6 +260,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     }
     setInCall(true);
     quietTurns.current = 0;
+    interrupted.current = false;
     history.current = [];
     voice.current?.stop();
     const v = new SentenceVoice(ui.speakLang);
@@ -279,9 +280,10 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     setLines([{ who: 'turant', text: voicesFor('en-IN')!.greeting }]);
     history.current = [];
     v.add(hello);
+    if (voiceEnabled) monitor.arm();
     setStatus('speaking');
     await v.idle();
-    listen();
+    if (voice.current === v && !interrupted.current) listen();
   }
 
   function openSettings() {

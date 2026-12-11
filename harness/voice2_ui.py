@@ -62,18 +62,23 @@ def run():
                     (window.constraints??=[]).push(c.audio);
                     const ac=new AudioContext(); const osc=ac.createOscillator(), vol=ac.createGain();
                     const dest=ac.createMediaStreamDestination();vol.gain.value=0; osc.connect(vol).connect(dest);osc.start();
-                    window.signal=()=>vol.gain.setValueAtTime(.004,ac.currentTime);
+                    window.signal=(amplitude=.004)=>vol.gain.setValueAtTime(amplitude,ac.currentTime);
                     return dest.stream;
                   };""")
                 page.goto(base+'/profile',wait_until='networkidle')
-                page.get_by_label('Preferred speech language').select_option('hi-IN')
+                language = page.get_by_label('Voice preview language')
+                expect(language.locator('option')).to_have_count(10)
+                language.select_option('ur-IN')
+                expect(page.get_by_role('radio')).to_have_count(2)
+                language.select_option('hi-IN')
+                expect(page.get_by_label('Preferred speech language')).to_have_value('en-IN')
                 page.get_by_role('radio',name='Madhur · Male').check()
                 page.get_by_role('button',name='Play sample').click()
                 page.wait_for_function("starts.some(x=>x.includes('नमस्ते'))")
                 page.get_by_role('button',name='Stop sample').click()
                 assert page.evaluate("localStorage.getItem('turant.voice.hi-IN')")=='hi-IN-MadhurNeural'
                 page.reload(wait_until='networkidle')
-                page.get_by_label('Preferred speech language').select_option('hi-IN')
+                language.select_option('hi-IN')
                 expect(page.get_by_role('radio',name='Madhur · Male')).to_be_checked()
                 page.goto(base+'/report?mode=guided',wait_until='networkidle')
                 page.get_by_test_id('presence').click()
@@ -136,6 +141,14 @@ def run():
                 expect(page.get_by_test_id('card-amount')).to_have_count(0)
                 chat('yes')
                 expect(page.get_by_test_id('card-amount')).to_contain_text('10,000')
+                page.goto(base+'/report?mode=call',wait_until='networkidle')
+                page.get_by_test_id('call-mic').click()
+                page.wait_for_function("starts.some(x=>x.startsWith('Hi, this is Turant'))")
+                page.wait_for_timeout(500)  # let the barge-in monitor establish its echo floor
+                page.evaluate('signal(.14)')
+                expect(page.get_by_test_id('call-turant').last).to_contain_text('(interrupted)',timeout=2000)
+                expect(page.get_by_test_id('call-mic')).to_have_attribute('data-state','listening')
+                page.get_by_test_id('call-end').click()
                 assert not errors, errors
                 gallery=(ROOT/'harness/voices/index.html').as_uri()
                 page.goto(gallery)

@@ -23,7 +23,10 @@ export class MicLevel {
       const weight = rms < this.floor ? 0.22 : 0.002;
       this.floor += weight * (rms - this.floor);
     }
-    const above = rms > Math.max(0.00045, this.floor * 1.65);
+    // Train rumble and traffic can fluctuate by more than 4 dB over a syllable.
+    // Keep the absolute threshold low for distant voices, but require ~8 dB
+    // above a measured background before calling that fluctuation speech.
+    const above = rms > Math.max(0.00045, this.floor * 2.5);
     this.above = above ? this.above + 1 : 0;
     const voice = this.above >= 2;
     this.heard ||= voice;
