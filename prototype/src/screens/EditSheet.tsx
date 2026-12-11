@@ -47,8 +47,9 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
     setMode('listen');
     setMiss(false);
     mic.start({
-      lang: ui.lang,
+      lang: ui.speakLang,
       silenceMs: 2000,
+      numberAnswer: field === 'amount' || field === 'utr' || SUSPECT_FIELDS.includes(field),
       onOutcome: (o) => {
         if (o.kind !== 'heard') {
           setMiss(true);

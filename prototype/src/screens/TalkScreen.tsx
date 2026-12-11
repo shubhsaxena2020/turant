@@ -99,6 +99,7 @@ export function TalkScreen(props: {
       lang: ui.speakLang,
       simulate: sampleRun ? SAMPLE_ANSWERS[question] ?? null : null,
       silenceMs: 2000,
+      numberAnswer: question === 'amount' || question === 'utr' || question === 'suspect',
       onOutcome: (o) => onAnswerOutcome(question, o),
     });
   const listenYesNo = (p: Pending) =>

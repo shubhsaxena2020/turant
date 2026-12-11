@@ -5,10 +5,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { type Extraction, type FieldKey } from '../lib/extract';
 import { mergeExtraction, pendingQuestions, REQUIRED, type Report } from '../lib/report';
-import { amountDialogue, candidateAmount, withoutAmountGuesses } from '../lib/amountGuess';
+import { amountDialogue, askedForAmount, candidateAmount, withoutAmountGuesses } from '../lib/amountGuess';
 import { localReply, requestKind, spokenFacts } from '../lib/conversation';
 import { speech } from '../lib/speech';
-import type { StrKey } from '../i18n/strings';
+import { t as tr, type StrKey } from '../i18n/strings';
 import { siteName } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
 import { buildCallSummary, displayValue } from '../lib/outputs';
@@ -83,7 +83,9 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (!call.current || !live.current || settingsOpen.current) return;
     barge.current?.disarm();
     setStatus('idle');
-    mic.start({ lang: ui.speakLang, silenceMs, smartPause: true, onOutcome });
+    const last = history.current[history.current.length - 1];
+    mic.start({ lang: ui.speakLang, silenceMs, smartPause: true,
+      numberAnswer: last?.role === 'assistant' && askedForAmount(last.content), onOutcome });
   }
 
   function onOutcome(o: Outcome) {
@@ -241,7 +243,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (reply) history.current = [...history.current, { role: 'assistant', content: reply }];
     if (interrupted.current) return; // barge-in already handed the turn back to the person
     await v.idle();
-    if (!call.current || !live.current || interrupted.current) return;
+    if (!mine() || !call.current || !live.current || interrupted.current) return;
     barge.current?.disarm();
     const ready = REQUIRED.every((k) => rep.current.fields[k]);
     if ((done as Extract<CallEvent, { t: 'done' }> | null)?.action === 'prepare' && ready) {
@@ -284,6 +286,8 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (!call.current || !live.current || voice.current !== v) { monitor.close(); return; }
     if (settingsOpen.current) return;
     neuralVoice.prefetch(ackFor(ui.speakLang), ui.speakLang);
+    const next = pendingQuestions(rep.current.fields, rep.current.skipped)[0];
+    if (next) neuralVoice.prefetch(tr(ui.speakLang, `q_${next}` as StrKey), ui.speakLang);
     const hello = voicesFor(ui.speakLang)!.greeting;
     setLines([{ who: 'turant', text: voicesFor('en-IN')!.greeting }]);
     history.current = [];

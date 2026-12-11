@@ -31,10 +31,10 @@ const SCALES = [1, 1.125, 1.25];
 // Wispr Flow cream on every screen.
 const PAPER = { cls: 'bg-paper text-ink', hex: '#FFFFEB', tone: 'paper' as const };
 
-/** Everything on screen and everything Turant says is in English. */
+/** Controls and report text are always in English. */
 const UI_LANG: LangCode = 'en-IN';
 
-/** The language the person will *speak* (only the recogniser uses it). Default English (India), which also hears Hinglish. */
+/** The language for listening and spoken prompts. Default English (India), which also hears Hinglish. */
 function guessSpeakLang(): LangCode {
   const saved = loadLang();
   return saved && LANGS.some((l) => l.code === saved) ? saved : 'en-IN';

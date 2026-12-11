@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type Extraction, type FieldKey } from '../lib/extract';
 import { mergeExtraction, pendingQuestions, REQUIRED, type Report } from '../lib/report';
 import { localReply, requestKind, spokenFacts } from '../lib/conversation';
-import { amountDialogue, candidateAmount, withoutAmountGuesses } from '../lib/amountGuess';
+import { amountDialogue, askedForAmount, candidateAmount, withoutAmountGuesses } from '../lib/amountGuess';
 import { askBrain, siteName, type BrainError, type ChatMsg } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
 import { displayValue } from '../lib/outputs';
@@ -49,6 +49,7 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
   }, [msgs, thinking, mic.live]);
 
+  const lastReply = useRef(t('chatHello'));
   const latestOutcome = useRef(onOutcome);
   latestOutcome.current = onOutcome;
 
@@ -56,7 +57,7 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     setProblem(null);
     speech.cancelSpeech();
     setSpeaking(false);
-    mic.start({ lang: ui.speakLang, silenceMs: 1600, onOutcome: o => latestOutcome.current(o) });
+    mic.start({ lang: ui.speakLang, silenceMs: 1600, numberAnswer: askedForAmount(lastReply.current), onOutcome: o => latestOutcome.current(o) });
   };
 
   function onOutcome(o: Outcome) {
@@ -130,6 +131,7 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (!live.current) return;
     if (turn.notes.length) apply(notesToExtraction(turn.notes), null, 0, true);
     setThinking(false);
+    lastReply.current = turn.reply.content;
     setMsgs([...history, turn.reply]);
     const ready = REQUIRED.every((k) => rep.current.fields[k]);
     if (!ui.quiet) {

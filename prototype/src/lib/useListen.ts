@@ -24,6 +24,7 @@ export interface ListenRequest {
   lang: string;
   /** Demo: play this transcript word by word instead of using the mic. */
   simulate?: string | null;
+  numberAnswer?: boolean;
   /** End of turn after this much silence (2.0s for a story, 1.2s for yes/no). */
   silenceMs?: number;
   /**
@@ -92,8 +93,9 @@ export const canMeter = () =>
   typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && (whisperOnly() || !speech.canListen || !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 
 interface Meter {
+  track: MediaStreamTrack;
   peak: number;
-  /** Background noise level (RMS), learned from the quiet frames. */
+  working: boolean;
   detector: MicLevel;
   /** Called on every frame where the microphone hears a voice-level sound. */
   onVoice?: () => void;
@@ -107,10 +109,31 @@ interface Meter {
 /** Open the microphone and feed a rolling waveform. Rejects with the getUserMedia error. */
 async function openMeter(onBars: (b: number[], tooLow: boolean) => void): Promise<Meter> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints });
-  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  const ctx = new Ctx();
+  let ctx: AudioContext | undefined;
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    ctx = new Ctx();
+    return await attachMeter(ctx, stream, onBars);
+  } catch (error) {
+    stream.getTracks().forEach(track => track.stop());
+    void ctx?.close().catch(() => undefined);
+    throw error;
+  }
+}
+
+async function attachMeter(ctx: AudioContext, stream: MediaStream, onBars: (b: number[], low: boolean) => void): Promise<Meter> {
+  // Keep a recording too: if the browser's speech service returns nothing, Whisper reads this instead.
+  const chunks: Blob[] = [];
+  let rec: MediaRecorder | null = null;
+  try {
+    rec = new MediaRecorder(stream);
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    rec.start(250);
+  } catch {
+    rec = null;
+  }
   // Created after the permission prompt, the context can start suspended (no user gesture left): resume it.
-  if (ctx.state === 'suspended') await ctx.resume().catch(() => undefined);
+  if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
   const src = ctx.createMediaStreamSource(stream);
   const an = ctx.createAnalyser();
   an.fftSize = 1024;
@@ -148,18 +171,10 @@ async function openMeter(onBars: (b: number[], tooLow: boolean) => void): Promis
   }
   let raf = 0;
   let last = 0;
-  // Keep a recording too: if the browser's speech service returns nothing, Whisper reads this instead.
-  const chunks: Blob[] = [];
-  let rec: MediaRecorder | null = null;
-  try {
-    rec = new MediaRecorder(stream);
-    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-    rec.start(250);
-  } catch {
-    rec = null;
-  }
   const m: Meter = {
+    track: stream.getAudioTracks()[0],
     peak: 0,
+    working: false,
     detector,
     snapshot() {
       return rec && chunks.length ? new Blob(chunks, { type: rec.mimeType || 'audio/webm' }) : null;
@@ -195,6 +210,7 @@ async function openMeter(onBars: (b: number[], tooLow: boolean) => void): Promis
     raf = requestAnimationFrame(tick);
     if (now - last < 60) return;
     last = now;
+    m.working ||= ctx.state === 'running';
     an.getFloatTimeDomainData(buf);
     let sum = 0;
     for (let i = 0; i < buf.length; i++) {
@@ -210,6 +226,7 @@ async function openMeter(onBars: (b: number[], tooLow: boolean) => void): Promis
   };
   raf = requestAnimationFrame(tick);
   if (level) level.port.onmessage = ({ data: [rms, ms] }: MessageEvent<[number, number]>) => {
+    m.working = true;
     m.peak = Math.max(m.peak, rms);
     if (detector.observe(rms, ms)) m.onVoice?.();
   };
@@ -284,8 +301,8 @@ export function useListen() {
       setBars(quietBars());
       cue('close');
       if (error === 'aborted') return;
-      // A meter that read exact zeros was not running (suspended audio): let Whisper judge the recording.
-      const meterDead = !!m && m.peak === 0;
+      // Only replay an unmeasured recording. A working meter reporting zero means actual silence.
+      const meterDead = !!m && !m.working;
       const spoke = !!m && (meterDead || m.detector.heard);
       // Trust the browser's words when they look solid, or when we have no recording to fall back on.
       if (result && useBrowserWords(result, !!recording && spoke, voiceAfterServiceEnd)) {
@@ -347,7 +364,7 @@ export function useListen() {
     }
     const begin = () => {
       if (!current()) return;
-      const silenceMs = (req.silenceMs ?? 2000) + 350;
+      const silenceMs = Math.max((req.silenceMs ?? 2000) + 350, req.numberAnswer ? 3800 : 0);
       const m = meter.current;
       if (!m) {
         handle.current = speech.listen(req.lang, cb, { silenceMs, initialSilenceMs: 9000 });
@@ -371,7 +388,7 @@ export function useListen() {
       let liveText = '';
       let pending: { seq: number; settledAt: number; said: string; text: Promise<string> } | null = null;
       /** Silence that ends the turn when live words are available. */
-      const turnWait = () => pauseFor(result?.text || liveText, !req.smartPause || asksSomething(result?.text || liveText) ? silenceMs : STATEMENT_PAUSE_MS);
+      const turnWait = () => pauseFor(result?.text || liveText, !req.smartPause || asksSomething(result?.text || liveText) ? silenceMs : Math.max(req.numberAnswer ? silenceMs : 0, STATEMENT_PAUSE_MS));
       const end = () => {
         if (ended) return;
         ended = true;
@@ -402,7 +419,10 @@ export function useListen() {
               awaitingNewWords = false;
               voiceAfterServiceEnd = false;
             }
-            if (s.trim()) gotWords = true;
+            if (s.trim()) {
+              gotWords = true;
+              if (s !== liveText) lastVoice = Date.now();
+            }
             liveText = s;
             cb.onInterim(s);
           },
@@ -414,7 +434,7 @@ export function useListen() {
           },
         },
         // smartPause: the service must not close its session on the short pause after a statement
-        { silenceMs: req.smartPause ? PAUSE_CEILING_MS : silenceMs, initialSilenceMs: 120000 },
+        { audioTrack: m.track, silenceMs: req.smartPause ? Math.max(silenceMs, PAUSE_CEILING_MS) : silenceMs, initialSilenceMs: 120000 },
       );
       // heard on the audio thread, possibly while Whisper held the page: it counts as speaking again
       m.onVoice = () => {

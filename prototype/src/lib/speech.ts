@@ -19,6 +19,8 @@ export interface ListenCallbacks {
 }
 
 export interface ListenOptions {
+  /** Share the metered, echo-cancelled capture on engines accepting a live audio track. */
+  audioTrack?: MediaStreamTrack;
   /** Stop after this much silence once speech has started. */
   silenceMs?: number;
   /** Give up if nothing is heard at all for this long. */
@@ -63,7 +65,7 @@ interface Recognition extends RecognitionHints {
   continuous: boolean;
   interimResults: boolean;
   maxAlternatives: number;
-  start(): void;
+  start(track?: MediaStreamTrack): void;
   stop(): void;
   abort(): void;
   onresult: ((e: RecEvent) => void) | null;
@@ -101,7 +103,7 @@ function mapError(code: string): SpeechErrorCode {
 
 /** A pause after a connective or unfinished ID is often inside the same thought. */
 export function pauseFor(text: string, silenceMs: number): number {
-  if (/(?:^|\s)(?:\d[\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|crore|ek|do|teen|das|bees|paanch|dedh|sau|hazaar|hazar|एक|दो|तीन|दस|बीस|पाँच|सौ|हज़ार|हजार|लाख|करोड़)[, …]*$/iu.test(text.trim()))
+  if (/(?:^|\s)(?:\d[\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|crore|ek|do|teen|das|bees|paanch|dedh|sau|hazaar|hazar|एक|दो|तीन|दस|बीस|पाँच|सौ|हज़ार|हजार|लाख|करोड़)[,.। …]*$/iu.test(text.trim()))
     return Math.max(silenceMs, 3800);
   return /(?:^|\s)(?:and|but|because|aur|lekin|phir|और|लेकिन|फिर|क्योंकि|UTR|UPI)[, …]*$/iu.test(text.trim())
     ? Math.max(silenceMs, 3200) : silenceMs;
@@ -141,6 +143,7 @@ export class WebSpeechService implements SpeechService {
     const silenceMs = opts.silenceMs ?? 2500;
     const initialMs = opts.initialSilenceMs ?? 8000;
     const rec = new Ctor();
+    const startRecognition = () => opts.audioTrack ? rec.start(opts.audioTrack) : rec.start();
     rec.lang = lang;
     rec.continuous = true;
     rec.interimResults = true;
@@ -222,7 +225,7 @@ export class WebSpeechService implements SpeechService {
         interim = '';
         try {
           cb.onSessionBreak?.();
-          rec.start();
+          startRecognition();
           return; // keep the existing silence deadline across browser sessions
         } catch { /* deliver the accumulated turn */ }
       }
@@ -239,7 +242,7 @@ export class WebSpeechService implements SpeechService {
     };
 
     try {
-      rec.start();
+      startRecognition();
       arm(initialMs);
     } catch {
       setTimeout(() => {

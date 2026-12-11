@@ -31,6 +31,6 @@ it('raises soft samples proportionally, leaves loud samples and silence alone', 
   expect(normalizeMicGain(new Float32Array([0]))[0]).toBe(0);
 });
 
-it.each(['I paid ten', 'twenty thousand', 'ek lakh', 'एक लाख', 'UTR 1234'])('keeps the mic open after %s', text => {
+it.each(['I paid ten', 'twenty thousand', 'ek lakh', 'एक लाख', 'ten thousand.', 'दस हजार।', 'UTR 1234'])('keeps the mic open after %s', text => {
   expect(pauseFor(text, 1200)).toBeGreaterThanOrEqual(3500);
 });
