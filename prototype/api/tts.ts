@@ -1,6 +1,6 @@
 // Render one sentence using a verified Edge voice for the requested locale.
-import { allowedVoice } from '../src/lib/voiceChoice.ts';
-import { synthesize } from '../server/edgeSpeech.ts';
+import { allowedVoice } from '../src/lib/voiceChoice.js';
+import { synthesize } from '../server/edgeSpeech.js';
 
 const fail = (status: number) => new Response(null, { status, headers: { 'cache-control': 'no-store' } });
 
