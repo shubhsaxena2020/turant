@@ -12,6 +12,7 @@ import { notesToExtraction } from '../lib/agent';
 import { displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { speech } from '../lib/speech';
+import { headState, reactHead } from '../head/activity';
 import { Presence, type PresenceState } from '../components/Presence';
 import type { StrKey } from '../i18n/strings';
 import type { UI } from '../ui';
@@ -128,6 +129,12 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (handsFree && ui.voice && !typing && live.current) listen();
   }
 
+  useEffect(() => {
+    if (ui.voice) return;
+    headState.thinking=thinking;
+    return () => {headState.thinking=false;};
+  },[ui.voice,thinking]);
+  useEffect(() => { if (problem) reactHead('error'); },[problem]);
   const onPresence = () => {
     if (mic.listening) return mic.stop();
     // tap while Turant speaks: it stops and listens to you straight away

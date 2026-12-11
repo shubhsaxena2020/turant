@@ -12,6 +12,8 @@ import { useListen, type Outcome } from '../lib/useListen';
 import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, type CallError, type CallEvent } from '../lib/call';
 import { currentProfile } from '../lib/account';
 import { neuralVoice } from '../lib/voice';
+import { ModelIcon } from '../head/ModelIcon';
+import { reactHead } from '../head/activity';
 import { Presence, type PresenceState } from '../components/Presence';
 import { CopyButton } from '../components/CopyButton';
 import type { UI } from '../ui';
@@ -301,6 +303,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     setCards((c) => [...c.filter((x) => x.title !== title), { title, text }]);
   }
 
+  useEffect(() => { if (problem) reactHead('error'); }, [problem]);
   const onPresence = () => {
     if (!inCall) return void startCall();
     if (mic.listening) return mic.stop();
@@ -328,6 +331,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
   return (
     <div className="flex flex-1 flex-col" data-testid="call" data-status={inCall ? status : 'ready'}>
       <main className="flex-1 px-5 pb-2 pt-6">
+        <ModelIcon name="phone"/>
         <p className="eyebrow">Call Turant</p>
         {!inCall && !lines.length ? (
           <p className="mt-3 text-lg leading-snug">A hands-free voice call. Tell Turant what happened, ask about a scam, or ask anything: it can search the web, find your bank's official fraud number and write your complaint while you talk.</p>

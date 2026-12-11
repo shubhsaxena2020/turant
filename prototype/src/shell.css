@@ -713,3 +713,12 @@ fieldset:disabled {
 .flow-page .action-zone{padding-top:12px}.fact-rail{margin:16px 0 12px}
 .flow-page .flow[data-state=idle]{width:88px;height:88px}
 }
+
+.flow-page [data-testid=call] main>.model-icon{float:right}
+.flow-page :is([data-testid=chat-you],[data-testid=call-you]){align-self:flex-end;max-width:89%;border-radius:18px 18px 4px 18px;border:1px solid #8a689c;background:#36283e;color:#fff3ff;padding:11px 16px}
+.flow-page :is([data-testid=chat-turant],[data-testid=call-turant]){align-self:flex-start;max-width:92%;border-radius:18px 18px 18px 4px;background:#f3e9f6;color:#28202c;padding:11px 16px;--secondary:#5f5263}
+.flow-page [data-testid=call-card]{background:#302637;border:1px solid #665171;border-radius:16px;padding:14px}
+.flow-page [data-testid=chat-send]{color:var(--fg)}
+@media(prefers-reduced-motion:no-preference){
+.flow-page :is([data-testid=chat-you],[data-testid=chat-turant],[data-testid=call-you],[data-testid=call-turant],[data-testid=call-card]){animation:receive .28s ease-out both}
+}
