@@ -52,7 +52,7 @@ try {
     $env:NINEROUTER_URL = $router
     $env:BRAIN_MODEL = $model
     $env:BRAIN_PORT = '8791'
-    $brain = Start-Process node -ArgumentList 'server.mjs' -WorkingDirectory $PSScriptRoot -WindowStyle Normal -PassThru
+    $brain = Start-Process node -ArgumentList 'server.mjs','--demo' -WorkingDirectory $PSScriptRoot -WindowStyle Normal -PassThru
     Remove-Item Env:NINEROUTER_API_KEY
     Wait-DemoHttp "$brainUrl/v1/health" $brain { param($r) ($r.Content | ConvertFrom-Json).ok -eq $true }
     & npm.cmd run build

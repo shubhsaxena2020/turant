@@ -7,7 +7,34 @@ export { safe, UNSAFE_HOST } from './brain.mjs';
 
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
+async function firecrawl(query, signal) {
+  const key = process.env.FIRECRAWL_API_KEY;
+  if (!key) return null;
+  const r = await fetch('https://api.firecrawl.dev/v1/search', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ query, limit: 5, country: 'in' }),
+    signal,
+  });
+  if (!r.ok) throw new Error('firecrawl ' + r.status);
+  const j = await r.json();
+  const rows = Array.isArray(j?.data) ? j.data : (j?.data?.web ?? []);
+  return rows.map((x) => ({ title: clip(x.title, 160), url: String(x.url ?? ''), snippet: clip(x.description ?? x.snippet ?? '', 300) })).filter((x) => /^https?:/.test(x.url));
+}
+
+async function jina(query, signal) {
+  const key = process.env.JINA_API_KEY;
+  if (!key) return null;
+  const r = await fetch('https://s.jina.ai/?q=' + encodeURIComponent(query), { headers: { authorization: `Bearer ${key}`, accept: 'application/json', 'x-respond-with': 'no-content' }, signal });
+  if (!r.ok) throw new Error('jina ' + r.status);
+  const j = await r.json();
+  return (j?.data ?? []).slice(0, 5).map((x) => ({ title: clip(x.title, 160), url: String(x.url ?? ''), snippet: clip(x.description ?? x.content ?? '', 300) })).filter((x) => /^https?:/.test(x.url));
+}
+
 export const PROVIDERS = [['keyless', query => webSearch(query)]];
+
+// Only the authenticated site proxy opts into configured search providers.
+export const PROXY_PROVIDERS = [['firecrawl', firecrawl], ['jina', jina], ...PROVIDERS];
 
 /** Fixed facts from official sources, for when the web cannot be reached. Never presented as a live search. */
 export const SAVED_NOTES = [

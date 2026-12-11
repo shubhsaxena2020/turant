@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Sentences, cleanSentence, converseCall } from './call.mjs';
-import { runCallTool, deepResearch, bankHelpline, savedHelpline, HELPLINES, BANK_SITES, turantGuide, excerpt, helplineLines, privateAddress, publicUrl, withTimeout } from './tools.mjs';
-import { searchChain, savedNotes } from './search.mjs';
+import { runCallTool, deepResearch, bankHelpline, savedHelpline, HELPLINES, BANK_SITES, turantGuide, excerpt, helplineLines, privateAddress, publicUrl, readPage, withTimeout } from './tools.mjs';
+import { PROVIDERS, PROXY_PROVIDERS, searchChain, savedNotes } from './search.mjs';
 import { SAFE_SECRET_REPLY } from './brain.mjs';
 
 const input = (text, report = {}) => ({ messages: [{ role: 'user', content: text }], lang: 'en-IN', report });
@@ -91,6 +91,20 @@ test('saved notes are used only when live search fails, and say so', async () =>
   assert.match(r.said.at(-1), /1930/);
   assert.match(savedNotes('cyber fraud helpline number'), /NOT A LIVE SEARCH/);
   assert.equal(savedNotes('cricket score'), null);
+});
+
+test('browser research stays keyless and the authenticated proxy can opt into its search providers', async (t) => {
+  assert.deepEqual(PROVIDERS.map(([name]) => name), ['keyless']);
+  assert.deepEqual(PROXY_PROVIDERS.map(([name]) => name), ['firecrawl', 'jina', 'keyless']);
+  const auth = [];
+  t.mock.method(globalThis, 'fetch', async (_url, { headers }) => {
+    auth.push(headers.authorization);
+    return new Response('page');
+  });
+  const lookup = async () => ['8.8.8.8'];
+  await readPage('https://example.org/', 1000, lookup);
+  await readPage('https://example.org/', 1000, lookup, 'fixture');
+  assert.deepEqual(auth, [undefined, 'Bearer fixture']);
 });
 
 test('searchChain: first provider with results wins; keyless last', async () => {

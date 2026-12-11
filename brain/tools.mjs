@@ -94,10 +94,11 @@ async function dnsLookup(h) {
 }
 
 /** A public web page as plain text, through the r.jina.ai reader; the URL must pass publicUrl first. */
-export async function readPage(url, ms = CALL_LIMITS.pageMs, lookup = dnsLookup) {
+export async function readPage(url, ms = CALL_LIMITS.pageMs, lookup = dnsLookup, apiKey) {
   const u = await publicUrl(url, lookup);
   if (!u) return '';
   const headers = { accept: 'text/plain', 'x-retain-images': 'none', 'x-return-format': 'text' };
+  if (apiKey) headers.authorization = `Bearer ${apiKey}`;
   const r = await fetch('https://r.jina.ai/' + u.href, { headers, signal: AbortSignal.timeout(ms) });
   if (!r.ok) return '';
   return (await r.text()).slice(0, 60_000);

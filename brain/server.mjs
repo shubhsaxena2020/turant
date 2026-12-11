@@ -4,6 +4,8 @@ import { browserOrigins, browserAccess } from './origins.mjs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { cleanRequest, converse, routerLLM } from './brain.mjs';
 import { converseCall, routerStream } from './call.mjs';
+import { PROXY_PROVIDERS, searchChain } from './search.mjs';
+import { readPage } from './tools.mjs';
 import { turnRunner } from './turns.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
@@ -20,6 +22,10 @@ const router = {
 };
 const llm = routerLLM(router);
 const llmStream = routerStream(router);
+const proxyResearch = {
+  search: query => searchChain(query, PROXY_PROVIDERS),
+  read: url => readPage(url, undefined, undefined, process.env.JINA_API_KEY),
+};
 
 // Rate limits: per person (client IP passed on by /api/chat) and for everyone together.
 const PER_IP = { n: 20, ms: 10 * 60_000 };
@@ -129,7 +135,8 @@ const server = createServer(async (req, res) => {
       // stream whose end was lost
       const beat = setInterval(() => !res.writableEnded && res.write('{"t":"ping"}\n'), 3000);
       try {
-        await runTurn(turn, (out) => converseCall(input, llmStream, out), emit);
+        const research = browser || process.argv.includes('--demo') ? undefined : proxyResearch;
+        await runTurn(turn, (out) => converseCall(input, llmStream, out, research), emit);
         modelDownUntil = 0;
         console.log(new Date().toISOString(), 'call', ip.replace(/\d+$/, 'x'), input.lang, `first ${first}ms`, `total ${Date.now() - t0}ms`, tools.join(','), rid ? `rid ${rid} body ${t0 - tIn}ms` : '');
       } catch (e) {
