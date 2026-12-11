@@ -6,7 +6,7 @@
 // ourselves shows the user that we are recording, and tells "you were silent" apart from
 // "you spoke but this browser gave no words", so the app can say what went wrong.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { simulateListen, speech, type ListenHandle, type SpeechErrorCode } from './speech';
+import { pauseFor, simulateListen, speech, type ListenHandle, type SpeechErrorCode } from './speech';
 import { cue } from './cues';
 import { loadWhisper, transcribe } from './whisper';
 
@@ -61,7 +61,13 @@ export function asksSomething(text: string): boolean {
  */
 export function earlyReadingEnds(said: string, quietFor: number, settledFor: number): boolean {
   if (quietFor > 10000) return true; // a slow first model load: stop listening anyway
-  return settledFor > 250 && (asksSomething(said) || quietFor > Math.min(STATEMENT_PAUSE_MS, PAUSE_CEILING_MS));
+  const wait = pauseFor(said, asksSomething(said) ? 0 : STATEMENT_PAUSE_MS);
+  return settledFor > 250 && quietFor > wait;
+}
+
+export function useBrowserWords(result: { text: string; conf: number }, canReplay: boolean, laterVoice: boolean) {
+  if (!canReplay) return true;
+  return !laterVoice && result.text.trim().split(/\s+/).length >= 3 && (result.conf === 0 || result.conf >= 0.6);
 }
 
 /** Profiling only: when the eval harness creates window.__turantListen, the end-of-turn steps are timed into it. */
@@ -262,6 +268,7 @@ export function useListen() {
     cancelled.current = false;
     cue('open');
     let result: { text: string; conf: number } | null = null;
+    let voiceAfterServiceEnd = false;
     let error: ListenErrorCode | null = null;
     /** smartPause: an early Whisper reading of the whole turn (nobody spoke after it started), used instead of a new one. */
     let early: Promise<string> | null = null;
@@ -282,13 +289,10 @@ export function useListen() {
       // A meter that read exact zeros was not running (suspended audio): let Whisper judge the recording.
       const meterDead = !!m && m.peak === 0;
       const spoke = !!m && (meterDead || m.peak > Math.max(0.015, m.floor * 4));
-      const solid = (r: { text: string; conf: number }) => r.text.split(/\s+/).filter(Boolean).length >= 3 && (r.conf === 0 || r.conf >= 0.6);
       // Trust the browser's words when they look solid, or when we have no recording to fall back on.
-      if (result && (solid(result) || !recording || !spoke)) {
-        if (!req.simulate) console.info('[turant] browser recogniser heard:', result.text, result.conf);
+      if (result && useBrowserWords(result, !!recording && spoke, voiceAfterServiceEnd)) {
         return req.onOutcome({ kind: 'heard', text: result.text, confidence: result.conf, simulated: !!req.simulate });
       }
-      if (result) console.info('[turant] speech service gave a weak result, reading the recording instead:', result.text);
       // The browser's speech service gave nothing (or failed) although the person spoke: read the recording ourselves.
       if (error) console.info('[turant] speech service error:', error);
       if (m) console.info('[turant] meter peak', m.peak.toFixed(4), 'floor', m.floor.toFixed(4), 'recording', recording?.size ?? 0);
@@ -303,7 +307,6 @@ export function useListen() {
             text = await transcribe(recording, req.lang, (f) => alive.current && setModelProgress(f < 1 ? f : undefined));
           }
           if (!alive.current || cancelled.current) return;
-          console.info('[turant] in-page Whisper heard:', text);
           if (text) return req.onOutcome({ kind: 'heard', text, confidence: 0, simulated: false });
         } catch (e) {
           console.warn('[turant] in-page Whisper failed', e); // model could not load (offline?): fall through to the message
@@ -314,6 +317,7 @@ export function useListen() {
             setModelProgress(undefined);
           }
         }
+        if (result && !voiceAfterServiceEnd) return req.onOutcome({ kind: 'heard', text: result.text, confidence: result.conf, simulated: false });
         return req.onOutcome({ kind: 'error', code: modelFailed ? 'model' : error === 'network' ? 'network' : 'no-words' });
       }
       if (error && error !== 'no-speech') return req.onOutcome({ kind: 'error', code: error });
@@ -359,6 +363,7 @@ export function useListen() {
       let gotWords = false;
       let prefetched = false;
       let srDone = whisperOnly();
+      let awaitingNewWords = false;
       let ended = false;
       let closing: ReturnType<typeof setTimeout> | undefined;
       // smartPause state: voiceSeq counts voice frames (lastVoice also moves when the page stalls, so it cannot tell
@@ -367,7 +372,7 @@ export function useListen() {
       let liveText = '';
       let pending: { seq: number; settledAt: number; said: string; text: Promise<string> } | null = null;
       /** Silence that ends the turn when live words are available. */
-      const turnWait = () => (!req.smartPause || asksSomething(result?.text || liveText) ? silenceMs : Math.min(STATEMENT_PAUSE_MS, PAUSE_CEILING_MS));
+      const turnWait = () => pauseFor(result?.text || liveText, !req.smartPause || asksSomething(result?.text || liveText) ? silenceMs : STATEMENT_PAUSE_MS);
       const end = () => {
         if (ended) return;
         ended = true;
@@ -392,7 +397,12 @@ export function useListen() {
         req.lang,
         {
           ...cb,
+          onSessionBreak: () => { awaitingNewWords = true; },
           onInterim: (s: string) => {
+            if (awaitingNewWords && s.trim() && s !== liveText) {
+              awaitingNewWords = false;
+              voiceAfterServiceEnd = false;
+            }
             if (s.trim()) gotWords = true;
             liveText = s;
             cb.onInterim(s);
@@ -401,7 +411,7 @@ export function useListen() {
             srDone = true;
             // The service may end early (or with one misheard word) while the person is still talking:
             // only our own voice detection, or a tap, ends the turn.
-            if (closing || (result && Date.now() - lastVoice > turnWait())) end();
+            if (closing) end(); // only the meter's quiet deadline or an explicit stop closes the recorder
           },
         },
         // smartPause: the service must not close its session on the short pause after a statement
@@ -409,10 +419,12 @@ export function useListen() {
       );
       // heard on the audio thread, possibly while Whisper held the page: it counts as speaking again
       m.onAudioVoice = () => {
+        if (srDone || awaitingNewWords) voiceAfterServiceEnd = true;
         voiceSeq++;
         lastVoice = Math.max(lastVoice, Date.now() - 50);
       };
       m.onVoice = () => {
+        if (srDone || awaitingNewWords) voiceAfterServiceEnd = true;
         voiceSeq++;
         lastVoice = Date.now();
         if (!firstVoice) firstVoice = lastVoice;

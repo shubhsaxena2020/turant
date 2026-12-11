@@ -1,0 +1,32 @@
+[
+  {
+    "id": "hi-01",
+    "text": "मेरे अकाउंट से पाँच हज़ार रुपये कट गए, दस मिनट पहले एक आदमी ने बोला केवाईसी अपडेट करो, एसबीआई का अकाउंट है",
+    "lang": "hi"
+  },
+  {
+    "id": "hi-03",
+    "text": "कल शाम 7 बजे कस्टमर केयर वाले का फोन आया, उसने AnyDesk डाउनलोड करवाया और मेरे एचडीएफसी अकाउंट से दो लाख रुपये निकाल लिए",
+    "lang": "hi"
+  },
+  {
+    "id": "en-01",
+    "text": "Someone sent me a QR code saying I will receive money for my old sofa. I scanned it and 4,999 rupees got debited from my HDFC account through Google Pay about 20 minutes ago.",
+    "lang": "en"
+  },
+  {
+    "id": "en-02",
+    "text": "Mere account se paanch hazaar rupaye kat gaye, das minute pehle ek aadmi ne bola KYC update karo, SBI ka account hai",
+    "lang": "hinglish"
+  },
+  {
+    "id": "en-03",
+    "text": "Sir please help, I got a call from customer care, they made me install AnyDesk and two lakh rupees are gone from my ICICI account, this happened yesterday at 7 pm.",
+    "lang": "en"
+  },
+  {
+    "id": "en-05",
+    "text": "umm so basically a guy said he sent money to me by mistake and asked me to return it, so I sent twelve thousand five hundred rupees on Paytm, around two hours ago",
+    "lang": "en"
+  }
+]

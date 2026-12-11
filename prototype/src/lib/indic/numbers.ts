@@ -685,7 +685,8 @@ interface Group {
 }
 
 export function tokenize(text: string): string[] {
-  return foldDigits(text.normalize('NFC'))
+  // Fold transliteration accents only on Latin letters. Indic vowel signs carry number information.
+  return foldDigits(text.normalize('NFC').replace(/\p{Script=Latin}+/gu, word => word.normalize('NFD').replace(/\p{M}/gu, '')))
     .replace(GLUED_CURRENCY, '$1 $2')
     .replace(/(\d),(\d{2,3})(?!\d)/g, '$1$2')
     .replace(/(\d),(\d{2,3})(?!\d)/g, '$1$2')
