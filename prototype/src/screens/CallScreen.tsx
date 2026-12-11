@@ -189,10 +189,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
         setTurantLine({ text: e.reply || spoken, sources: e.sources });
         offer(turnProposals(e), history.current.filter(m => m.role === 'user').map(m => m.content), 'voice');
       } else if (e.t === 'error') {
-        const msg = local();
-        spoken = [spoken, msg].filter(Boolean).join(' ');
-        setTurantLine({ text: spoken });
-        if (!interrupted.current) v.add(msg);
+        setProblem('The assistant lost its connection during this reply. You can try the question again.');
       }
     };
     try {

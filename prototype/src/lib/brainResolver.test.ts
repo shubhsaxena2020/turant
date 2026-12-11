@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createBrainResolver } from './brainResolver';
+import { brainFetch, createBrainResolver } from './brainResolver';
 
 const local = 'http://127.0.0.1:8791';
 const ok = (body: unknown) => Response.json(body);
@@ -47,6 +47,24 @@ describe('brain routes', () => {
     expect(resolver.online()).toBe(true);
     await expect(resolver.run('chat', async () => { throw 'offline'; })).rejects.toBe('offline');
     expect(resolver.online()).toBe(false);
+  });
+
+  it('returns to a recovered site if a cached local backend goes down', async () => {
+    let siteUp = false;
+    const resolver = createBrainResolver(local, async url => ok(url === '/api/chat' ? { available: siteUp } : { ok: true }));
+    expect(await resolver.resolve()).toBe('local');
+    siteUp = true;
+    const send = vi.fn().mockRejectedValueOnce('offline').mockResolvedValueOnce('back');
+    expect(await resolver.run('call', send)).toBe('back');
+    expect(send.mock.calls.map(c => c[0])).toEqual([local + '/v1/call', '/api/call']);
+  });
+
+  it('marks only loopback fetches with the browser destination address space', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(ok({ ok: true }));
+    await brainFetch(local + '/v1/health', {});
+    await brainFetch('/api/chat', {});
+    expect(fetch.mock.calls[0][1]).toMatchObject({ targetAddressSpace: 'loopback', credentials: 'omit' });
+    expect(fetch.mock.calls[1][1]).not.toHaveProperty('targetAddressSpace');
   });
 
   it.each(['busy', 'bad', 'cancelled'])('does not resend a %s turn to another backend', async error => {

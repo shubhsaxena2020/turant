@@ -1,8 +1,19 @@
 type Route = 'chat' | 'call';
 type Backend = 'site' | 'local' | null;
 
+/** Chromium uses the destination address space for HTTPS-to-loopback requests.
+ * Older engines may reject that enum member even while accepting the loopback URL. */
+export function brainFetch(url: string, init: RequestInit) {
+  if (/^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?=[:/]|$)/i.test(url)) {
+    const options: RequestInit & { targetAddressSpace: 'loopback' } = { ...init, credentials: 'omit', redirect: 'error', targetAddressSpace: 'loopback' };
+    try { new Request(url, options); } catch { return fetch(url, init); }
+    return fetch(url, options);
+  }
+  return fetch(url, init);
+}
+
 /** Both site routes use the same brain and advertise its availability at GET /api/chat. */
-export function createBrainResolver(localUrl: string, request: typeof fetch = (...args) => fetch(...args)) {
+export function createBrainResolver(localUrl: string, request: (url: string, init: RequestInit) => Promise<Response> = brainFetch) {
   const local = localUrl.replace(/\/+$/, '') + '/v1';
   let cached: { backend: Backend; until: number } | undefined;
   let pending: Promise<Backend> | undefined;
@@ -37,10 +48,11 @@ export function createBrainResolver(localUrl: string, request: typeof fetch = (.
       return await send((backend === 'site' ? '/api' : local) + '/' + route);
     } catch (e) {
       if (e !== 'offline') throw e;
-      if (backend === 'site' && await healthy('local')) {
-        remember('local');
-        try { return await send(local + '/' + route); }
-        catch (localError) { if (localError !== 'offline') throw localError; }
+      const alternate = backend === 'site' ? 'local' : 'site';
+      if (await healthy(alternate)) {
+        remember(alternate);
+        try { return await send((alternate === 'site' ? '/api' : local) + '/' + route); }
+        catch (otherError) { if (otherError !== 'offline') throw otherError; }
       }
       remember(null);
       throw 'offline';

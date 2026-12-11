@@ -1,7 +1,7 @@
 // The voice call's plumbing: the streamed brain turn (/api/call), a queue that speaks sentences as they arrive (the
 // next one's audio is fetched while the current one plays), and barge-in (the person talks over Turant: it stops).
 import { turnProposals, type ActionProposal } from './actionProposals';
-import { brainResolver } from './brainResolver';
+import { brainFetch, brainResolver } from './brainResolver';
 import type { LangCode } from './extract';
 import type { Fields } from './report';
 import { reportSummary } from './brain';
@@ -97,7 +97,7 @@ async function streamOnce(url: string, messages: { role: 'user' | 'assistant'; c
   const rid = Math.random().toString(36).slice(2, 10);
   console.info('[turant-call] request', rid);
   try {
-    r = await fetch(url, {
+    r = await brainFetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-turant-rid': rid },
       body: JSON.stringify({ turn, lang, report: reportSummary(fields), messages:messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }),

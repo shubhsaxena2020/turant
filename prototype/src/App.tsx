@@ -9,6 +9,7 @@ import { setCuesEnabled } from './lib/cues';
 import { loadLang, loadReports, saveLang, saveReport } from './lib/storage';
 import { LANGS, t as tr, type StrKey } from './i18n/strings';
 import { SAMPLE_STORIES } from './i18n/samples';
+import { AssistantStatus } from './components/AssistantStatus';
 import { TopBar } from './components/TopBar';
 import { TalkScreen } from './screens/TalkScreen';
 import { CheckScreen } from './screens/CheckScreen';
@@ -357,10 +358,7 @@ export default function App() {
           onScale={() => setScale((s) => SCALES[(SCALES.indexOf(s) + 1) % SCALES.length])}
         />
         {canChat !== undefined && ['talk', 'chat', 'call'].includes(stage) ? (
-          <aside className="mx-5 mt-2 text-sm text-muted" role="status">
-            <span className="inline-block rounded-full border border-current px-2 py-0.5">Assistant {canChat ? 'online' : 'offline'}</span>
-            {!canChat ? <p className="mt-1">The assistant is offline. You can still complete the guided report.</p> : null}
-          </aside>
+          <AssistantStatus online={canChat} onConnect={() => { setHome('chat'); go('chat'); }} />
         ) : null}
         {!online ? <p className="mx-5 mt-2 notice">{ui.t('offlineNote')}</p> : null}
 

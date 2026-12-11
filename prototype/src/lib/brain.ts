@@ -1,7 +1,7 @@
 // Client for /api/chat: Turant's two-way conversation (an AI model on the team's server, with web search).
 // The report flow never depends on it: if the brain is down, conversation mode is simply not offered.
 import { turnProposals, type ActionProposal } from './actionProposals';
-import { brainResolver } from './brainResolver';
+import { brainFetch, brainResolver } from './brainResolver';
 import type { FieldKey, LangCode } from './extract';
 import type { Fields } from './report';
 import { displayValue } from './outputs';
@@ -46,7 +46,7 @@ export async function askBrain(messages: ChatMsg[], lang: LangCode, fields: Fiel
 async function sendChat(url: string, messages: ChatMsg[], lang: LangCode, fields: Fields): Promise<BrainTurn> {
   let r: Response;
   try {
-    r = await fetch(url, {
+    r = await brainFetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ lang, report: reportSummary(fields), messages: messages.slice(-24).map(({ role, content }) => ({ role, content })) }),
@@ -61,7 +61,7 @@ async function sendChat(url: string, messages: ChatMsg[], lang: LangCode, fields
     throw 'offline' as BrainError;
   }
   const j = (await r.json().catch(() => ({}))) as { reply?: string; sources?: { title: string; url: string }[]; notes?: unknown; action?: unknown };
-  if (typeof j.reply !== 'string' || !j.reply.trim()) throw 'offline' as BrainError;
+  if (!j || typeof j.reply !== 'string' || !j.reply.trim()) throw 'offline' as BrainError;
   return {
     proposals: turnProposals(j),
     reply: { role: 'assistant', content: String(j.reply ?? ''), sources: Array.isArray(j.sources) ? j.sources.slice(0, 4) : [] },
