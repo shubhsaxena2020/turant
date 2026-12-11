@@ -18,18 +18,18 @@
       "requests": [
         {
           "line": "/voices/en-IN-NeerjaExpressiveNeural/okay.mp3",
-          "ms": 7,
-          "firstByteMs": 6
+          "ms": 5,
+          "firstByteMs": 5
         },
         {
           "line": "/voices/en-IN-NeerjaExpressiveNeural/moment.mp3",
-          "ms": 11,
-          "firstByteMs": 10
+          "ms": 25,
+          "firstByteMs": 6
         },
         {
           "line": "Which bank did you use?",
-          "ms": 987,
-          "firstByteMs": 772
+          "ms": 970,
+          "firstByteMs": 810
         }
       ]
     },
@@ -43,7 +43,7 @@
       "firstAudioMs": 35,
       "gapsMs": [
         51,
-        61
+        69
       ],
       "chunks": 3,
       "bufferSources": 3,
@@ -56,9 +56,9 @@
         "When did the payment happen?",
         "Take your time."
       ],
-      "firstAudioMs": 275,
+      "firstAudioMs": 317,
       "gapsMs": [
-        477,
+        72,
         61
       ],
       "chunks": 3,
@@ -66,18 +66,82 @@
       "requests": [
         {
           "line": "Tell me about the parcel.",
-          "ms": 425,
-          "firstByteMs": 204
+          "ms": 356,
+          "firstByteMs": 200
         },
         {
           "line": "When did the payment happen?",
-          "ms": 2082,
-          "firstByteMs": 1841
+          "ms": 830,
+          "firstByteMs": 696
         },
         {
           "line": "Take your time.",
-          "ms": 2051,
-          "firstByteMs": 1840
+          "ms": 818,
+          "firstByteMs": 698
+        }
+      ]
+    },
+    {
+      "condition": "novel-warm-1",
+      "lines": [
+        "Which app did you use?",
+        "Did the caller send you a link?",
+        "You can tell me in your own words."
+      ],
+      "firstAudioMs": 1037,
+      "gapsMs": [
+        80,
+        61
+      ],
+      "chunks": 3,
+      "bufferSources": 4,
+      "requests": [
+        {
+          "line": "Which app did you use?",
+          "ms": 1171,
+          "firstByteMs": 944
+        },
+        {
+          "line": "Did the caller send you a link?",
+          "ms": 856,
+          "firstByteMs": 554
+        },
+        {
+          "line": "You can tell me in your own words.",
+          "ms": 969,
+          "firstByteMs": 651
+        }
+      ]
+    },
+    {
+      "condition": "novel-warm-2",
+      "lines": [
+        "When did you first notice?",
+        "Did you speak to the bank?",
+        "I can read this back to you."
+      ],
+      "firstAudioMs": 1155,
+      "gapsMs": [
+        80,
+        69
+      ],
+      "chunks": 3,
+      "bufferSources": 4,
+      "requests": [
+        {
+          "line": "When did you first notice?",
+          "ms": 1398,
+          "firstByteMs": 1072
+        },
+        {
+          "line": "Did you speak to the bank?",
+          "ms": 1146,
+          "firstByteMs": 863
+        },
+        {
+          "line": "I can read this back to you.",
+          "ms": 501,
+          "firstByteMs": 289
         }
       ]
     }

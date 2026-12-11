@@ -76,8 +76,8 @@ PROBE = """async legacy => {
         release=()=>{if(tailSent)return;tailSent=true;c.enqueue(mp3.slice(5760));c.close()};
       }}),{headers:{'content-type':'audio/mpeg'}}));
     };
-    const heard=e=>{if(e.detail===text){startedEarly=!tailSent;release?.()}};
-    window.addEventListener('turant-voice-start',heard);
+    // Release the second half only after the output tap measures real audio.
+    const listen=setInterval(()=>{if(!tailSent && active.length){startedEarly=true;release?.()}},8);
     const guard=setTimeout(()=>release?.(),2000);
     try {
       const result=await window.replay([text]);
@@ -88,7 +88,7 @@ PROBE = """async legacy => {
       if(Math.abs(overlap-.008)>.002||Math.abs(head.when+head.length-rest.when-overlap)>.012)
         throw Error('MP3 continuation misaligned '+JSON.stringify(sources));
       return {startedBeforeTail:true,sources:sources.length,mediaOverlapMs:Math.round(overlap*1000)};
-    } finally {clearTimeout(guard);window.fetch=real;window.removeEventListener('turant-voice-start',heard)}
+    } finally {clearTimeout(guard);clearInterval(listen);window.fetch=real}
   };
 }"""
 
@@ -106,8 +106,14 @@ def main(version):
                 page.get_by_role('button').click()
                 page.evaluate(PROBE, version=="before")
                 rows = []
-                for label, lines in [('cold', LINES), ('warm', LINES),
-                                     ('novel', ['Tell me about the parcel.', 'When did the payment happen?', 'Take your time.'])]:
+                sequences = [('cold', LINES), ('warm', LINES),
+                             ('novel', ['Tell me about the parcel.', 'When did the payment happen?', 'Take your time.'])]
+                if version == 'after':
+                    sequences.extend([
+                        ('novel-warm-1', ['Which app did you use?', 'Did the caller send you a link?', 'You can tell me in your own words.']),
+                        ('novel-warm-2', ['When did you first notice?', 'Did you speak to the bank?', 'I can read this back to you.']),
+                    ])
+                for label, lines in sequences:
                     result = page.evaluate('lines => window.replay(lines)', lines)
                     assert result['firstAudioMs'] is not None and result['chunks']==3, result
                     rows.append(dict(condition=label, lines=lines, **result))

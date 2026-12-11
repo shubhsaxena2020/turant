@@ -33,10 +33,10 @@ Chrome ran the production sentence queue against the actual local TTS route. The
 | Three-sentence sequence | First sound before → after | Two sentence gaps before → after |
 | --- | ---: | --- |
 | Fresh page, “Okay” then “One moment” then a bank question | 1005 → 37 ms | 1411 / 1152 → 69 / 61 ms |
-| Same lines repeated from memory | 285 → 35 ms | 1411 / 1144 → 51 / 61 ms |
-| Three new sentences requiring synthesis | 1376 → 275 ms | 1139 / 1120 → 477 / 61 ms |
+| Same lines repeated from memory | 285 → 35 ms | 1411 / 1144 → 51 / 69 ms |
+| Three new sentences requiring synthesis | 1376 → 317 ms | 1139 / 1120 → 72 / 61 ms |
 
-All three sequences reached first sound within 600 ms in this run. The first novel sentence started in 275 ms, before its 425 ms HTTP transfer finished. The second sentence waited 1,841 ms for its first byte and left a 477 ms gap. The other five boundaries ranged from 51 to 69 ms. In this three-request sample the median novel request duration went from 1,085 to 2,051 ms. A separate upstream probe saw first packets arrive in 438–1,323 ms on an already-connected socket. Network timing and device buffering affect both targets.
+The three paired sequences reached first sound within 600 ms in the final run. Two additional sets of new sentences on warm sockets started in 1,037 and 1,155 ms, missing the target. Their first HTTP bytes arrived in 944 and 1,072 ms. In the paired three-request sample the median novel request duration went from 1,085 to 818 ms. The first novel sentence played in 317 ms, before its 356 ms transfer finished. All ten sentence boundaries in the final run measured 51–80 ms. A prior run also captured a 477 ms gap when the second request took 1,841 ms to deliver its first byte. [Earlier streaming trial](reports/voice2-playback-stream-trial1.json)
 
 The API forwards MP3 packets as they arrive. The first uncached sentence can start when the browser decodes a playable prefix. The queue crossfades into the full decode at the matching offset and caches a complete clip for replay. Browsers that require a complete MP3 use the full decode. The Chrome test held back the tail of a real MP3, observed playback start, then released the tail and verified that the two buffers met at the same sample position with an 8 ms overlap.
 

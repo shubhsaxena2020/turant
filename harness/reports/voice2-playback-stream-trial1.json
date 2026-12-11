@@ -1,0 +1,90 @@
+{
+  "browser": "158.0.8127.108",
+  "results": [
+    {
+      "condition": "cold",
+      "lines": [
+        "Okay.",
+        "One moment, let me check.",
+        "Which bank did you use?"
+      ],
+      "firstAudioMs": 37,
+      "gapsMs": [
+        69,
+        61
+      ],
+      "chunks": 3,
+      "bufferSources": 3,
+      "requests": [
+        {
+          "line": "/voices/en-IN-NeerjaExpressiveNeural/okay.mp3",
+          "ms": 7,
+          "firstByteMs": 6
+        },
+        {
+          "line": "/voices/en-IN-NeerjaExpressiveNeural/moment.mp3",
+          "ms": 11,
+          "firstByteMs": 10
+        },
+        {
+          "line": "Which bank did you use?",
+          "ms": 987,
+          "firstByteMs": 772
+        }
+      ]
+    },
+    {
+      "condition": "warm",
+      "lines": [
+        "Okay.",
+        "One moment, let me check.",
+        "Which bank did you use?"
+      ],
+      "firstAudioMs": 35,
+      "gapsMs": [
+        51,
+        61
+      ],
+      "chunks": 3,
+      "bufferSources": 3,
+      "requests": []
+    },
+    {
+      "condition": "novel",
+      "lines": [
+        "Tell me about the parcel.",
+        "When did the payment happen?",
+        "Take your time."
+      ],
+      "firstAudioMs": 275,
+      "gapsMs": [
+        477,
+        61
+      ],
+      "chunks": 3,
+      "bufferSources": 4,
+      "requests": [
+        {
+          "line": "Tell me about the parcel.",
+          "ms": 425,
+          "firstByteMs": 204
+        },
+        {
+          "line": "When did the payment happen?",
+          "ms": 2082,
+          "firstByteMs": 1841
+        },
+        {
+          "line": "Take your time.",
+          "ms": 2051,
+          "firstByteMs": 1840
+        }
+      ]
+    }
+  ],
+  "streamCheck": {
+    "startedBeforeTail": true,
+    "sources": 2,
+    "mediaOverlapMs": 8
+  }
+}
