@@ -60,3 +60,31 @@ The correction used a mocked chat endpoint and browser recognition constructors.
 Browser verification used emulated viewports on Windows. The WebKit offline check covers the loaded app and navigation through its menu. A separate attempt to hard-navigate directly to a case URL while offline encountered an internal error in the Windows WebKit test port. Online deep-link reload and Chromium offline deep-link navigation are covered separately. Physical iPhone microphones, every recognition language, real helpline calls and live portal submissions were outside the verification run.
 
 The intro hand-off was read from the separate intro checkout. Work was local to Round 4. Vercel and managed PostgreSQL deployment behaviour still requires a deployment check.
+
+## Round 4b interactive review
+
+The top bar keeps account access next to Call 1930. On phones, Create account is available on Welcome and in the menu. Signed-in users can open Profile from their first-name pill. The same WebGL scene stays mounted across routes and report steps. The head tracks the pointer, keyboard focus, touch drags and opt-in device orientation. The Welcome previews and the head itself switch its face.
+
+Guided reporting shows interim words, a live waveform and illustrated fact chips. A worker computes provisional facts from the current transcript. Accepted answers continue through the existing report and case paths. The review screen animates the amount in its original currency. The complaint, call script and completion screen use document, phone and shield models. The six model illustrations occupy 10,114 bytes together. Their interactive geometry loads with the scene, whose complete production chunk is 173.31 kB gzipped, including Three.js and the head renderer.
+
+### Browser and visual checks
+
+The page-group commits each passed all 317 unit tests. The production build passed TypeScript and Vite. Chromium exercised the guest, account, offline, multi-tab and case journeys at 390 × 844 and 1440 × 900. WebKit exercised the iPhone journey. Automated axe checks found no WCAG A/AA violations on the 14 primary captures at each Chromium size. The mobile suite checked horizontal overflow at 360 px. Additional browser checks exercised face selection by keyboard, the Welcome preview buttons, the phone tilt switch and a stationary desktop head under reduced motion. Chromium also verified the poster after losing its WebGL context.
+
+The screenshots cover 30 states per size, including offline reporting, interim recognition, transcription, confirmation, microphone denial, the edit sheet and keypad, chat waiting and reply states, a call conversation, password validation, and missing-case recovery. The transcription capture uses a generated audio signal and holds the model request. The conversation and permission-error captures use local browser fixtures. [Phone contact sheet](shots-4b/390x844-contact.jpg) · [Desktop contact sheet](shots-4b/1440x900-contact.jpg) · [Individual captures](shots-4b/)
+
+### Listening performance
+
+At 390 × 844 and device scale factor 2, Chromium ran the built-in fictional speech demo under 4× CPU throttling. During a 2.15-second sample the head rendered 46 frames, averaging 20.91 fps. The median interval was 47.65 ms and the 95th percentile was 77.10 ms. Browser animation callbacks averaged 47.37 fps over the same measurement. The renderer lowers its pixel ratio during microphone activity and retains its 30 fps cap. The measurement describes this emulated run. Physical phone sensors and live microphone recognition were outside it. [Frame-time data and test configuration](performance-4b.json)
+
+### Virtual-time recordings
+
+The intro checkout's original recorder captured one frame per virtual 1/120 second. Each recording checks its destination before encoding. The Welcome check requires a live canvas and a hovered report button. The guest check requires the written complaint, and the account check requires Home. FFprobe verified H.264, 1440 × 900 and a 120/1 frame rate for all three files.
+
+| Recording | Duration | Frames |
+| --- | ---: | ---: |
+| [Welcome, pointer tracking and CTA hover](welcome-4b-120fps.mp4) | 3.0 s | 360 |
+| [Guest report through the written complaint](report-4b-120fps.mp4) | 6.5 s | 780 |
+| [Create account through Home](account-4b-120fps.mp4) | 6.5 s | 780 |
+
+From `prototype`, run `npm test`, `npm run build` and `npm run test:e2e` in order. To include axe in the Chromium capture pass, set `TURANT_AXE` to a local copy of `axe.min.js`. Run `python e2e/listener.py` for supplemental states and the frame-time measurement, then `python e2e/sheets.py` for the contact sheets. Run `python e2e/record.py` for the three films. Each browser tool starts its own disposable preview on port 4300 and should run separately.

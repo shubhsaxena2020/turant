@@ -74,7 +74,7 @@ def journey(pw, project):
     # Full headless Chromium can use the GPU for the persistent 3D scene, including multi-tab tests.
     browser = pw.webkit.launch() if webkit else pw.chromium.launch(channel="chromium")
     width, height = (1440,900) if project == "desktop" else (390,844)
-    device = pw.devices["iPhone 13"] if webkit else {}
+    device = pw.devices["iPhone 13"] if webkit else {"has_touch":True,"is_mobile":True} if project=="mobile" else {}
     context = browser.new_context(**{**device,"viewport":{"width":width,"height":height},"device_scale_factor":1,"ignore_https_errors":True})
     errors, account_bodies, foreign = [], [], []
     context.on("page",lambda p:p.on("pageerror",lambda e: errors.append((urlsplit(p.url).path,str(e),getattr(e,"stack","")))))
@@ -97,9 +97,14 @@ def journey(pw, project):
         page.evaluate("document.fonts.ready")
         page.wait_for_timeout(500)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
-        d=REVIEW/"shots"
+        d=REVIEW/"shots-4b"
         d.mkdir(parents=True,exist_ok=True)
         page.screenshot(path=d/f"{width}x{height}-{name}.png",animations="allow")
+        if os.environ.get("TURANT_AXE"):
+            page.add_script_tag(path=os.environ["TURANT_AXE"])
+            violations=page.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',
+                values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
+            assert not violations,(name,violations)
     try:
         goto("/?mode=guided&speech=whisper")
         expect(page.get_by_role("link",name="Report a fraud now")).to_be_visible()
@@ -270,6 +275,7 @@ def journey(pw, project):
         print("Stopped at", urlsplit(page.url).path, "with", errors, flush=True)
         raise
     finally:
+        context.close()
         browser.close()
 
 

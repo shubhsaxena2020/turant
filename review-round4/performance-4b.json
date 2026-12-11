@@ -1,0 +1,32 @@
+{
+  "route": "/report?mode=guided",
+  "input": "Built-in fictional speech demo with changing input levels",
+  "browser": "148.0.7778.96",
+  "viewport": [
+    390,
+    844
+  ],
+  "device_scale_factor": 2,
+  "cpu_throttle": 4,
+  "measurement": "Main head canvas clears after scene warm-up and independent requestAnimationFrame callbacks",
+  "head_render": {
+    "frames": 46,
+    "duration_ms": 2151.94,
+    "mean_ms": 47.82,
+    "median_ms": 47.65,
+    "p95_ms": 77.1,
+    "max_ms": 79.88,
+    "fps": 20.91
+  },
+  "browser_raf": {
+    "frames": 106,
+    "duration_ms": 2216.6,
+    "mean_ms": 21.11,
+    "median_ms": 16.68,
+    "p95_ms": 49.88,
+    "max_ms": 83.36,
+    "fps": 47.37
+  },
+  "wave_bar_min": 0.14023390766709126,
+  "wave_bar_max": 0.9607856699474647
+}
