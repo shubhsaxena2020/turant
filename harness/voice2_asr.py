@@ -3,10 +3,9 @@ Needs Chrome, Playwright, scipy, numpy, ffmpeg and the prototype dependencies.
 The default evaluates phase-one synthetic stories. --dataset uses a JSON manifest
 with id, lang, text and local file paths for licensed human speech."""
 import argparse
+import hashlib
 import functools
 import json
-import os
-import re
 import subprocess
 import tempfile
 import threading
@@ -54,7 +53,7 @@ def setup_page(tmp):
         p = tmp / (version + '.ts')
         source = 'prototype/src/lib/whisper.ts'
         p.write_bytes(git_file(BASELINE, source) if version == 'before' else (ROOT / source).read_bytes())
-        for dependency in ['micLevel.ts', 'speechHints.ts']:
+        for dependency in ['micLevel.ts']:
             dep = ROOT / 'prototype/src/lib' / dependency
             if dep.exists():
                 (tmp / dependency).write_bytes(dep.read_bytes())
@@ -103,7 +102,6 @@ def fixtures(tmp):
     for lang in ('en', 'hi', 'hinglish'):
         clip = next(x for x in clips if x['lang'] == lang)
         raw = git_file(FIXTURES, 'harness/scenarios/audio/' + clip['audio'])
-        import hashlib
         assert hashlib.sha256(raw).hexdigest() == clip['sha256']
         decoded = subprocess.run(['ffmpeg', '-v', 'error', '-threads', '1', '-i', 'pipe:0',
                                   '-ac', '1', '-ar', str(RATE), '-f', 'f32le', 'pipe:1'],
@@ -175,7 +173,10 @@ def run(dataset):
             for i, row in enumerate(rows):
                 file = dataset.parent/row['file']
                 row['file'] = f'dataset-{i}{file.suffix}'
-                (tmp/row['file']).write_bytes(file.read_bytes())
+                data = file.read_bytes()
+                if hashlib.sha256(data).hexdigest() != row['sha256']:
+                    raise ValueError('Dataset audio hash mismatch: '+row['id'])
+                (tmp/row['file']).write_bytes(data)
         else:
             rows = list(fixtures(tmp))
         server = ThreadingHTTPServer(('127.0.0.1', 5500), functools.partial(handler, directory=directory))
@@ -210,7 +211,7 @@ def run(dataset):
                                              gatedErrors=distance(ref, words(text) if detected[version] else []))
                     results.append(item)
                     output.write_text(json.dumps(dict(seed=SEED, model=MODEL, revision=REV, browser=browser.version,
-                        baseline=BASELINE, fixtures=FIXTURES, results=results), ensure_ascii=False, indent=2)+'\n',encoding='utf8')
+                        baseline=BASELINE, fixtures='FLEURS / NPTEL2020' if dataset else FIXTURES, results=results), ensure_ascii=False, indent=2)+'\n',encoding='utf8')
                     print(len(results), '/', len(rows), row['id'], row['condition'], flush=True)
         finally:
             browser.close()
