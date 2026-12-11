@@ -42,6 +42,37 @@ function trimEdges(buffer: AudioBuffer): Clip {
   return { buffer, from, length: end - from };
 }
 
+/** Decode a playable prefix while the rest of an uncached MP3 is in flight.
+ * The full decode supplies the continuation and a single clip for future replays. */
+async function readProgressively(response: Response, ctx: AudioContext, onPrefix: (clip: Clip) => void) {
+  const reader = response.body!.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  let tried = false;
+  let complete = false;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      size += value.byteLength;
+      // At the route's 48 kbit/s, 2880 bytes span 480 ms, including the MP3 decoder delay.
+      if (!tried && size >= 2880) {
+        tried = true;
+        void new Blob(chunks).arrayBuffer().then(bytes => ctx.decodeAudioData(bytes)).then(buffer => {
+          if (complete) return;
+          const clip = trimEdges(buffer);
+          // Leave the last few MP3 frames to the full decode, away from its partial-frame boundary.
+          const length = Math.min(clip.length, buffer.duration - clip.from - 0.065);
+          if (length > 0.12 && buffer.getChannelData(0).some(x => Math.abs(x) > 0.003))
+            onPrefix({ ...clip, length });
+        }).catch(() => undefined); // Browsers that need a complete MP3 use the full decode.
+      }
+    }
+  } finally { complete = true; reader.releaseLock(); }
+  return trimEdges(await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer()));
+}
+
 class NeuralVoice {
   rate = 1;
   active: PlaybackQueue | null = null;
@@ -57,7 +88,7 @@ class NeuralVoice {
     return this.ctx ??= new AudioContext();
   }
 
-  async load(text: string, lang: string): Promise<Clip | null> {
+  async load(text: string, lang: string, onPrefix?: (clip: Clip) => void): Promise<Clip | null> {
     if (!this.usable()) return null;
     const voice = selectedVoice(lang);
     if (!voice) return null;
@@ -72,6 +103,7 @@ class NeuralVoice {
       const r = asset && asset.ok && asset.headers.get('content-type')?.startsWith('audio/')
         ? asset : await fetch('/api/tts?' + new URLSearchParams({ l: lang, v: voice, t: text }), request);
       if (!r.ok || !r.headers.get('content-type')?.startsWith('audio/')) return null;
+      if (onPrefix && r !== asset && r.body) return readProgressively(r, ctx, onPrefix);
       return trimEdges(await ctx.decodeAudioData(await r.arrayBuffer()));
     };
     const job = fetchClip().catch(() => null);
@@ -108,6 +140,7 @@ type Part = {
   text: string;
   state: 'waiting' | 'loading' | 'ready' | 'playing';
   clip?: Clip | null;
+  resumeFrom?: number;
   source?: AudioBufferSourceNode;
   startTimer?: ReturnType<typeof setTimeout>;
 };
@@ -144,9 +177,23 @@ export class PlaybackQueue {
       if (part.state !== 'waiting') continue;
       if (!neuralVoice.usable()) { part.state = 'ready'; continue; }
       part.state = 'loading';
-      void Promise.all([this.unlocked, neuralVoice.load(part.text, this.lang)]).then(([ok, clip]) => {
+      // Only the front of an empty output graph benefits from partial decoding.
+      const onPrefix = part === this.parts[0] && !this.until ? (clip: Clip) => {
+        void this.unlocked.then(ok => {
+          if (!ok || this.parts[0] !== part || part.state !== 'loading') return;
+          part.resumeFrom = clip.from + clip.length - FADE * neuralVoice.rate;
+          this.parts.unshift({ text: part.text, clip, state: 'ready' });
+          this.pump();
+        });
+      } : undefined;
+      void Promise.all([this.unlocked, neuralVoice.load(part.text, this.lang, onPrefix)]).then(([ok, clip]) => {
         if (!this.parts.includes(part)) return;
-        part.clip = ok ? clip : null;
+        if (clip && part.resumeFrom !== undefined) {
+          const from = Math.max(clip.from, part.resumeFrom);
+          const length = clip.from + clip.length - from;
+          if (length <= 0) return this.finish(part);
+          part.clip = { ...clip, from, length };
+        } else part.clip = ok ? clip : null;
         part.state = 'ready';
         this.pump();
       });
@@ -178,7 +225,7 @@ export class PlaybackQueue {
       part.state = 'playing';
       part.source = source;
       source.onended = () => { source.disconnect(); gain.disconnect(); this.finish(part); };
-      part.startTimer = setTimeout(() => window.dispatchEvent(new CustomEvent('turant-voice-start', { detail: part.text })), (start - ctx.currentTime) * 1000);
+      if (part.resumeFrom === undefined) part.startTimer = setTimeout(() => window.dispatchEvent(new CustomEvent('turant-voice-start', { detail: part.text })), (start - ctx.currentTime) * 1000);
       source.start(start, part.clip.from, part.clip.length);
     }
   }
