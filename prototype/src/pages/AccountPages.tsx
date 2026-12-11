@@ -44,6 +44,8 @@ function useAction() {
 export function Credentials({ signup, online }: { signup: boolean; online: boolean }) {
   const op = useAction(),
     [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const pwId = useId();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -76,9 +78,11 @@ export function Credentials({ signup, online }: { signup: boolean; online: boole
           </label>
           <label>
             Password
+            <span className="pw">
             <Field
+              id={pwId}
               name="password"
-              type="password"
+              type={showPw ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={signup ? 'new-password' : 'current-password'}
@@ -87,6 +91,17 @@ export function Credentials({ signup, online }: { signup: boolean; online: boole
               required
               aria-describedby={signup ? 'strength' : undefined}
             />
+            <button
+              type="button"
+              className="pw-toggle"
+              aria-controls={pwId}
+              aria-pressed={showPw}
+              aria-label={showPw ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPw((v) => !v)}
+            >
+              {showPw ? 'Hide' : 'Show'}
+            </button>
+            </span>
           </label>
           {signup && (
             <p className="hint" id="strength">

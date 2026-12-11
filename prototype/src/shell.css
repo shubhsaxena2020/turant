@@ -760,3 +760,9 @@ fieldset:disabled {
 .flow-page [data-testid=greeting] .headline{font-size:clamp(2.5rem,10vw,3.1rem)}
 .flow-page [data-testid=greeting] [data-testid=speak-lang]{margin-top:12px}
 }
+.pw{position:relative;display:block}
+.form .pw input{padding-right:78px}
+.pw-toggle{position:absolute;top:4px;right:4px;height:40px;min-width:64px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pw-toggle:hover{background:rgba(127,127,127,.14)}
+.pw-toggle:focus-visible{outline:2px solid var(--lilac);outline-offset:1px}
+.light .pw-toggle{color:var(--ink)}
