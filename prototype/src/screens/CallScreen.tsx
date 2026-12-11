@@ -3,8 +3,11 @@
 // helpline), fills your fraud report as you talk, and listens again. Talk over it (or tap the bar) to interrupt.
 // Text on screen is plain: what you said, what Turant said, its sources, and any script it prepared for you.
 import { useEffect, useRef, useState } from 'react';
-import { extractFields, type Extraction, type FieldKey } from '../lib/extract';
-import { mergeExtraction, REQUIRED, type Report } from '../lib/report';
+import { type Extraction, type FieldKey } from '../lib/extract';
+import { mergeExtraction, pendingQuestions, REQUIRED, type Report } from '../lib/report';
+import { localReply, requestKind, spokenFacts } from '../lib/conversation';
+import { speech } from '../lib/speech';
+import type { StrKey } from '../i18n/strings';
 import { siteName } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
 import { buildCallSummary, displayValue } from '../lib/outputs';
@@ -110,10 +113,10 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     props.onChange(next);
   }
   function captureFields(text: string, conf: number) {
-    const ext = Object.fromEntries(Object.entries(extractFields(text, { now: new Date(), lang: ui.speakLang })).filter(([, v]) => v && v.confidence >= 0.7)) as Extraction;
+    const { ext, corrected } = spokenFacts(text, ui.speakLang);
     const n = Object.keys(ext).length;
     const started = CARD.some((k) => rep.current.fields[k]);
-    if (n && (ext.amount || n >= 2 || started)) apply(ext, text, conf, false);
+    if (n && (corrected || ext.amount || n >= 2 || started)) apply(ext, text, conf, corrected);
   }
 
   async function turn(text: string, conf = 0) {
@@ -155,6 +158,11 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     }, 1200);
     let spoken = '';
     let saidAnything = false;
+    const kind = requestKind(said);
+    if (kind === 'slow') speech.slowDown();
+    const q = pendingQuestions(rep.current.fields, rep.current.skipped)[0];
+    const previous = [...history.current].reverse().find(m => m.role === 'assistant')?.content ?? GREETING['en-IN'];
+    const local = () => localReply(said, previous, q ? ui.t(`q_${q}` as StrKey) : 'Would you like to check your complaint?');
     let done: Extract<CallEvent, { t: 'done' }> | null = null;
     const ctl = new AbortController();
     turnAbort.current = ctl;
@@ -202,21 +210,21 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
         setTurantLine({ text: e.reply || spoken, sources: e.sources });
         if (e.notes.length) apply(notesToExtraction(e.notes), null, 0, true);
       } else if (e.t === 'error') {
-        setProblem('Turant lost its connection. Try again, or use the step-by-step questions.');
+        const msg = local();
+        spoken = [spoken, msg].filter(Boolean).join(' ');
+        setTurantLine({ text: spoken });
+        if (!interrupted.current) v.add(msg);
       }
     };
     try {
-      await streamCall(history.current.slice(0, -1).concat({ role: 'user', content: said }), ui.speakLang, rep.current.fields, onEvent, ctl.signal);
+      if (kind === 'repeat' || kind === 'slow') onEvent({ t: 'say', text: local() });
+      else await streamCall(history.current, ui.speakLang, rep.current.fields, onEvent, ctl.signal);
     } catch (err) {
       if (!call.current || !live.current || !mine()) return;
       const code = err as CallError;
       // the call keeps listening after this, so a dropped request (about 1 in 20 between Vercel and the brain) asks them to repeat
-      const hi = ui.speakLang === 'hi-IN';
-      const msg =
-        code === 'busy'
-          ? hi ? 'Turant abhi vyast hai. Kuch second ruk kar phir boliye.' : 'Turant is busy. Please wait a few seconds and talk again.'
-          : hi ? 'Maaf kijiye, line ek pal ke liye kat gayi. Kya aap phir se bol sakte hain?' : 'Sorry, I lost you for a moment. Could you say that again?';
-      setProblem(msg);
+      const msg = code === 'busy' ? ui.t('chatBusy') : code === 'bad' ? ui.t('chatBad') : local();
+      spoken = msg;
       setTurantLine({ text: msg });
       v.add(msg);
     }
@@ -268,7 +276,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     barge.current = new BargeIn(() => interrupt());
     await barge.current.open();
     neuralVoice.prefetch(ackFor(ui.speakLang), ui.speakLang);
-    const hello = GREETING[ui.speakLang] ?? GREETING['en-IN'];
+    const hello = GREETING['en-IN'];
     setLines([{ who: 'turant', text: hello }]);
     history.current = [];
     v.add(hello);

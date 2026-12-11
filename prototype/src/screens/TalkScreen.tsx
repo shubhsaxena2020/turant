@@ -10,6 +10,8 @@ import { displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { cue } from '../lib/cues';
 import { speech } from '../lib/speech';
+import { localReply, requestKind, spokenFacts } from '../lib/conversation';
+import { askBrain, type ChatMsg } from '../lib/brain';
 import { SAMPLE_ANSWERS } from '../i18n/samples';
 import { scamLabel, t as tr, type StrKey } from '../i18n/strings';
 import { Presence, type PresenceState } from '../components/Presence';
@@ -65,6 +67,9 @@ export function TalkScreen(props: {
   const [denied, setDenied] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const ack = useRef('');
+  const dialogue = useRef<ChatMsg[]>([]);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const rep = useRef(report);
   rep.current = report;
   // Read after speech ends: a sheet opened while the question was spoken must stop auto-listening.
@@ -127,7 +132,36 @@ export function TalkScreen(props: {
     acceptStory(o.text, o.confidence, o.simulated ? 'sample' : 'voice');
   }
 
+  function handleRequest(text: string, question?: QuestionKey, confirmation?: Pending) {
+    const kind = requestKind(text);
+    if (kind === 'statement' || kind === 'correction') return false;
+    if (kind === 'skip' && question) { skip(question); return true; }
+    const next = confirmation ? t('confirmQ', { v: shownValues(confirmation.ext, confirmation.keys, ui.lang) })
+      : question ? t(`q_${question}` as StrKey) : t('openQ');
+    const previous = dialogue.current[dialogue.current.length - 1]?.content || next;
+    const history: ChatMsg[] = [...dialogue.current, { role: 'user', content: text }];
+    if (kind === 'slow') speech.slowDown();
+    setThinking(true);
+    const offline = () => localReply(text, previous, next);
+    const response = kind === 'question' && props.onChat
+      ? askBrain(history, ui.speakLang, rep.current.fields).then(turn => turn.reply.content).catch(offline)
+      : Promise.resolve(offline());
+    void response.then(async message => {
+      if (!mounted.current) return;
+      dialogue.current = [...history, { role: 'assistant' as const, content: message }].slice(-20);
+      setThinking(false);
+      setLine(message);
+      await ui.say(() => message);
+      if (!mounted.current || !canMic || sheetOpen.current) return;
+      if (confirmation) listenYesNo(confirmation);
+      else if (question) listenAnswer(question);
+      else listenStory();
+    });
+    return true;
+  }
+
   function acceptStory(text: string, conf: number, via: Via) {
+    if (handleRequest(text)) return;
     if (via === 'voice' && (wordCount(text) < 3 || (conf > 0 && conf < 0.6))) {
       setMisses((m) => ({ ...m, story: (m.story ?? 0) + 1 }));
       setLine(`${t('reprompt')} ${t('openQ')}`);
@@ -165,6 +199,7 @@ export function TalkScreen(props: {
     let cancelled = false;
     const said = ack.current;
     ack.current = '';
+    dialogue.current = [];
     if (!q) {
       // Came back from Check to add more (nothing answered on this visit yet): stay here.
       if (askRound === 0) return;
@@ -198,6 +233,11 @@ export function TalkScreen(props: {
   }
 
   function answer(question: QuestionKey, text: string, conf: number, via: Via) {
+    if (handleRequest(text, question)) return;
+    if (requestKind(text) === 'correction') {
+      const { ext, corrected } = spokenFacts(text, ui.speakLang);
+      if (corrected) return commit(ext, Object.keys(ext) as FieldKey[], via, conf);
+    }
     const r = interpret(text, question, new Date(), ui.speakLang);
     if (r.kind === 'skip') return skip(question);
     if (r.kind === 'miss') return miss(question);
@@ -217,6 +257,8 @@ export function TalkScreen(props: {
 
   function onConfirmOutcome(p: Pending, o: Outcome) {
     if (o.kind !== 'heard') return; // stay on the confirm screen; buttons still work
+    if (handleRequest(o.text, p.q, p)) return;
+    if (requestKind(o.text) === 'correction') return answer(p.q, o.text, o.confidence, o.simulated ? 'sample' : 'voice');
     const intent = detectIntent(o.text);
     if (intent === 'yes') return commit(p.ext, p.keys, p.via, p.conf);
     if (intent === 'no') return retryConfirm(p.q);
@@ -361,6 +403,7 @@ export function TalkScreen(props: {
 
         {confirm ? (
           <section className="pt-8 fade-in" data-testid="confirm">
+            {line && dialogue.current[dialogue.current.length - 1]?.content === line ? <p className="mb-3">{line}</p> : null}
             <p className="eyebrow">{t('iHeard')}</p>
             <p className="mt-2 font-serif text-[3rem] leading-none tracking-[-0.02em] tabular-nums break-words">{shownValues(confirm.ext, confirm.keys, ui.lang)}</p>
             <p className="mt-4 text-title">{t('isThisRight')}</p>

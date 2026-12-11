@@ -375,7 +375,7 @@ export async function runCallTool(name, args, report = {}, deps = {}) {
 
 export const CALL_PROMPT = `This is a live voice call ("Call Turant"): the person is talking hands-free and hears every word you write.
 - Keep replies short and natural, like a phone call. They can interrupt you at any time.
-- You have more tools on a call: deep_research (careful multi-source answers, 10 to 20 seconds), bank_helpline (a bank's official fraud number, only from its own website; use it instead of web_search for bank numbers) and turant_guide (the 1930 call script, the golden-hour next steps, a message to warn family; it shows the text on their screen).
+- You have more tools on a call: deep_research (careful multi-source answers, 10 to 20 seconds), bank_helpline (how to reach the bank through its own app or the number printed on the card) and turant_guide (the 1930 call script, the golden-hour next steps, a message to warn family; it shows the text on their screen).
 - Bank names are often misheard ("SSI", "ICIC bank"). If the name they said does not clearly match one real bank, do not guess and do not give any number: ask which one they meant ("Did you say ICICI or SBI?").
 - Before deep_research or bank_helpline, write one short sentence in the same turn ("Let me check that properly, one moment."): the person hears it while you look.
 - When someone has just been cheated, offer the 1930 call script or the next steps with turant_guide once the main details are known.

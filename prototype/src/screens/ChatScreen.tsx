@@ -4,8 +4,9 @@
 // agent's notes (the same extractor reading its English restatement). When the agent has read the details back and you
 // agree, it opens the complaint. The guided step-by-step flow is one tap away, and is the home when the agent is not.
 import { useEffect, useRef, useState } from 'react';
-import { extractFields, type Extraction, type FieldKey } from '../lib/extract';
-import { mergeExtraction, REQUIRED, type Report } from '../lib/report';
+import { type Extraction, type FieldKey } from '../lib/extract';
+import { mergeExtraction, pendingQuestions, REQUIRED, type Report } from '../lib/report';
+import { localReply, requestKind, spokenFacts } from '../lib/conversation';
 import { askBrain, siteName, type BrainError, type ChatMsg } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
 import { displayValue } from '../lib/outputs';
@@ -86,10 +87,10 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
    * not start a complaint; the agent's notes cover the rest.
    */
   function captureFields(text: string, conf: number) {
-    const ext = Object.fromEntries(Object.entries(extractFields(text, { now: new Date(), lang: ui.speakLang })).filter(([, v]) => v && v.confidence >= 0.7)) as Extraction;
+    const { ext, corrected } = spokenFacts(text, ui.speakLang);
     const n = Object.keys(ext).length;
     const started = CARD.some((k) => rep.current.fields[k]);
-    if (n && (ext.amount || n >= 2 || started)) apply(ext, text, conf, false);
+    if (n && (corrected || ext.amount || n >= 2 || started)) apply(ext, text, conf, corrected);
   }
 
   async function send(text: string, conf = 0) {
@@ -101,15 +102,24 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     setThinking(true);
     setProblem(null);
     let turn;
+    const kind = requestKind(said);
+    const q = pendingQuestions(rep.current.fields, rep.current.skipped)[0];
+    const next = q ? t(`q_${q}` as StrKey) : 'Would you like to check your complaint?';
+    const last = [...msgs].reverse().find(m => m.role === 'assistant')?.content || '';
+    const local = () => ({ reply: { role: 'assistant' as const, content: localReply(said, last, next) }, notes: [], action: undefined });
+    if (kind === 'slow') speech.slowDown();
     try {
       // the opening greeting is the app's, not the model's: leave it out of what the model sees
-      turn = await askBrain(history.slice(1), ui.speakLang, rep.current.fields);
+      turn = kind === 'repeat' || kind === 'slow' ? local() : await askBrain(history.slice(1), ui.speakLang, rep.current.fields);
     } catch (e) {
       if (!live.current) return;
-      setThinking(false);
       const code = e as BrainError;
-      setProblem(code === 'busy' ? t('chatBusy') : code === 'bad' ? t('chatBad') : t('chatOffline'));
-      return;
+      if (code === 'busy' || code === 'bad') {
+        setThinking(false);
+        setProblem(t(code === 'busy' ? 'chatBusy' : 'chatBad'));
+        return;
+      }
+      turn = local();
     }
     if (!live.current) return;
     if (turn.notes.length) apply(notesToExtraction(turn.notes), null, 0, true);

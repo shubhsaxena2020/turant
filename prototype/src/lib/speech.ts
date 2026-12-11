@@ -275,6 +275,7 @@ export class WebSpeechService implements SpeechService {
   }
 
   private speakId = 0;
+  slowDown() { neuralVoice.rate = 0.8; }
 
   /** Turant's neural voice first (natural Indian voices); the phone's own voice if that is unavailable. */
   async speak(text: string, lang: string): Promise<void> {
@@ -294,7 +295,7 @@ export class WebSpeechService implements SpeechService {
       u.lang = lang;
       const v = this.pickVoice(lang);
       if (v) u.voice = v;
-      u.rate = 0.95;
+    u.rate = 0.95 * neuralVoice.rate;
       let done = false;
       const finish = () => {
         if (done) return;
@@ -347,4 +348,4 @@ export function simulateListen(text: string, cb: ListenCallbacks, wordMs = 170):
   return { stop: () => finish(true), abort: () => finish(false) };
 }
 
-export const speech: SpeechService = new WebSpeechService();
+export const speech = new WebSpeechService();

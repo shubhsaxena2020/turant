@@ -67,6 +67,7 @@ export async function askBrain(messages: ChatMsg[], lang: LangCode, fields: Fiel
     throw 'offline' as BrainError;
   }
   const j = (await r.json()) as { reply?: string; sources?: { title: string; url: string }[]; notes?: unknown; action?: unknown };
+  if (typeof j.reply !== 'string' || !j.reply.trim()) throw 'offline' as BrainError;
   return {
     reply: { role: 'assistant', content: String(j.reply ?? ''), sources: Array.isArray(j.sources) ? j.sources.slice(0, 4) : [] },
     notes: Array.isArray(j.notes) ? j.notes.filter((n): n is string => typeof n === 'string').slice(0, 3).map((n) => n.slice(0, 300)) : [],
