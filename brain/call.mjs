@@ -158,6 +158,7 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
           convo.push({ role: 'tool', tool_call_id: c.id, content: offer ? 'A review card is ready; the user must tap it to continue.' : 'Unknown action.' });
         } else if (name === 'note_report') {
           const facts = cleanNote(a.facts);
+          if (facts && a.bank) actions.push(proposal({ kind: 'fill_report', bank: a.bank }, messages));
           if (facts && notes.length < LIMITS.notes) notes.push(facts);
           convo.push({ role: 'tool', tool_call_id: c.id, content: 'Proposed for review and confirmation.' });
         } else {

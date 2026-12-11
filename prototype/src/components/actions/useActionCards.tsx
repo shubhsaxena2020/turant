@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { FIELD_ORDER, type LangCode } from '../../lib/extract';
-import { spokenFacts } from '../../lib/conversation';
+import { findTime } from '../../lib/indic/time';
+import { toLocalInput } from '../../lib/format';
+import { requestKind, spokenFacts } from '../../lib/conversation';
 import { sameValue, type Fields, type Report } from '../../lib/report';
 import type { ActionProposal } from '../../lib/actionProposals';
 import { ActionCard } from './ActionCard';
@@ -17,7 +19,16 @@ export function proposedFields(quotes: string[], words: string[], lang: LangCode
   const fields: Fields = {};
   for (const text of words) {
     for (const q of quotes.filter(q => q.trim() && text.includes(q))) {
-      const { ext } = spokenFacts(q, lang, now);
+      const phrase = q.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$3/$2/$1');
+      const { ext } = spokenFacts(phrase, lang, now);
+      const kind = requestKind(phrase);
+      if (kind === 'statement' || kind === 'correction') {
+        const day = findTime(phrase, now);
+        // The speech parser uses noon internally for a bare date. Only offer the day the person gave.
+        if (day && (day.kind === 'day' || (day.kind === 'date' && day.tolerance === 720))) {
+          ext.time = { value: toLocalInput(day.date.toISOString()).slice(0, 10), confidence: 0.85 };
+        }
+      }
       for (const key of FIELD_ORDER) {
         const hit = ext[key];
         if (hit) fields[key] = { ...hit, source };
@@ -32,11 +43,11 @@ export function useActionCards(props: ActionCardProps, lang: LangCode) {
   const [fields, setFields] = useState<Fields>({});
   function offer(proposals: ActionProposal[], words: string[], source: 'voice' | 'typed') {
     if (!words.length) return;
-    const next = proposals.map(p => p.kind === 'block_steps' && p.bank && !words.some(s => s.includes(p.bank!))
-      ? { kind: p.kind } : p);
+    const next = proposals.map(p => p.bank && !words.some(s => s.includes(p.bank!)) ? { ...p, bank: undefined } : p);
     const fill = next.find(p => p.kind === 'fill_report');
     if (fill) {
       const extracted = proposedFields(fill.quotes || words.slice(-1), words, lang, source);
+      if (!extracted.bank && fill.bank) extracted.bank = { value: fill.bank, source, confidence: 1 };
       setFields(previous => {
         const pending = { ...previous };
         for (const key of FIELD_ORDER) {
@@ -53,7 +64,6 @@ export function useActionCards(props: ActionCardProps, lang: LangCode) {
   }
 
   const cards = offers.map(p => {
-    if (p.kind === 'fill_report' && !Object.keys(fields).length) return null;
     const dismiss = () => {
       setOffers(previous => previous.filter(o => o.kind !== p.kind));
       if (p.kind === 'fill_report') setFields({});

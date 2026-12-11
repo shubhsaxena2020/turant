@@ -49,6 +49,14 @@ test('proposals retain only supported kinds, destinations stay client-side, and 
   assert.equal(proposal({ kind: 'send_money' }, messages), null);
   assert.deepEqual(proposal({ kind: 'bank_dispute', url: 'https://elsewhere.example' }, messages), { kind: 'bank_dispute' });
   assert.deepEqual(proposal({ kind: 'fill_report', quotes: ['HDFC', '200 rupees'] }, messages), { kind: 'fill_report', quotes: ['200 rupees'] });
+  const own = [{ role: 'user', content: 'My account is at Example Cooperative Bank.' }];
+  const bank = proposal({ kind: 'fill_report', bank: 'Example Cooperative Bank' }, own);
+  assert.equal(bank.bank, 'Example Cooperative Bank');
+  assert.equal(proposal({ kind: 'fill_report', bank: 'Another Bank' }, own).bank, undefined);
+  const separate = proposal({ kind: 'fill_report', quotes: ['My account'] }, own);
+  assert.deepEqual(reviewActions([bank, separate], own, [], false).proposals, [
+    { ...bank, quotes: [own[0].content, 'My account'] },
+  ]);
   assert.deepEqual(proposal({ kind: 'block_steps', bank: 'HDFC' }, messages), { kind: 'block_steps' });
   assert.deepEqual(proposal({ kind: 'block_steps', bank: 'SBI' }, messages), { kind: 'block_steps', bank: 'SBI' });
   assert.deepEqual(reviewActions([], messages, ['model note'], true).proposals, [

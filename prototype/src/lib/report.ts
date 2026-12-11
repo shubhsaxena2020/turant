@@ -1,3 +1,4 @@
+import { isDateOnly } from './format';
 // Report model, follow-up question queue and merge rules. Pure, no DOM.
 import type { Extraction, FieldKey, LangCode } from './extract';
 
@@ -71,6 +72,7 @@ export function questionFields(q: QuestionKey): FieldKey[] {
 }
 
 export function sameValue(field: FieldKey, a: string | number, b: string | number): boolean {
+  if (field === 'time' && (isDateOnly(String(a)) || isDateOnly(String(b)))) return a === b;
   if (field === 'time') return Math.abs(new Date(a).getTime() - new Date(b).getTime()) <= 20 * 60_000;
   if (typeof a === 'number' || typeof b === 'number') return Number(a) === Number(b);
   return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();

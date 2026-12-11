@@ -1,7 +1,7 @@
 import table from '../../../../brain/helplines.json';
 import { FIELD_ORDER, type FieldKey } from '../../lib/extract';
 import { FIELD_LABEL } from '../../lib/case';
-import { portalDate, portalTime } from '../../lib/format';
+import { isDateOnly, portalDate, portalTime } from '../../lib/format';
 import { build1930Script, displayValue } from '../../lib/outputs';
 import type { Fields, Report } from '../../lib/report';
 
@@ -13,9 +13,9 @@ export function reportRows(fields: Fields) {
     const field = fields[key];
     if (!field) return [];
     const raw = String(field.value);
-    const value = key === 'time' ? portalDate(raw) + ' ' + portalTime(raw)
+    const value = key === 'time' ? [portalDate(raw), portalTime(raw)].filter(Boolean).join(' ')
       : key === 'utr' || key === 'suspectPhone' ? raw : displayValue(key, fields, 'en-IN');
-    return value ? [{ key, label: labels[key as FieldKey] || key, value }] : [];
+    return value ? [{ key, label: key === 'time' && isDateOnly(raw) ? 'Incident date' : labels[key as FieldKey] || key, value }] : [];
   });
 }
 

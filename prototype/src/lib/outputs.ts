@@ -11,12 +11,15 @@ import {
   formatWhen,
   groupDigits,
   maskAccount,
+  isDateOnly,
   portalDate,
   portalTime,
   spokenDigits,
 } from './format';
 
-/** The amount as said: "₹5,000", or "$10,000" for money in another currency. */
+const incidentWhen = (time: string) => isDateOnly(time) ? portalDate(time) : `${portalDate(time)} at about ${portalTime(time)}`;
+
+/** The amount as said, including the original currency. */
 const shownAmount = (f: Fields) => formatMoney(Number(f.amount!.value), f.amount!.currency);
 
 const str = (f: Fields, k: FieldKey) => (f[k] !== undefined ? String(f[k]!.value) : undefined);
@@ -137,7 +140,7 @@ export function buildPortalDescription(report: Report): string {
   const story = scam === 'fake_customer_care' ? customerCareStory(report.turns.join(' ')) : SCAM_STORY[scam];
   const sentences = [
     `I wish to report an online financial fraud.`,
-    time ? `On ${portalDate(time)} at about ${portalTime(time)}, ${lowerFirst(story)}` : story,
+    time ? `On ${incidentWhen(time)}, ${lowerFirst(story)}` : story,
     amount !== undefined
       ? `An amount of ${f.amount?.currency ?? 'Rs.'} ${amount} (${CURRENCY_NAME[f.amount?.currency ?? 'INR']} ${amountInWords(amount)} only) was debited from my ${bank ?? 'bank'} account${app ? ` through ${app}` : ''} without my consent.`
       : `Money was debited from my ${bank ?? 'bank'} account without my consent.`,
@@ -180,13 +183,13 @@ export function buildComplaintText(report: Report, optionsOrLegacyDate?: Complai
     pad('Category of complaint') + 'Online Financial Fraud',
     pad('Sub-category') + sub,
     pad('Approx. date of incident') + (time ? portalDate(time) : NA),
-    pad('Approx. time of incident') + (time ? portalTime(time) : NA),
+    pad('Approx. time of incident') + ((time && portalTime(time)) || NA),
     '',
     '2. FRAUDULENT TRANSACTION DETAILS',
     pad('Bank / Wallet / Merchant') + (bank ?? NA),
     pad('Payment app') + (app ?? NA),
     pad('Transaction ID / UTR No.') + (utr ?? NA),
-    pad('Date of transaction') + (time ? `${portalDate(time)} ${portalTime(time)}` : NA),
+    pad('Date of transaction') + (time ? [portalDate(time), portalTime(time)].filter(Boolean).join(' ') : NA),
     f.amount?.currency
       ? pad('Amount') + `${f.amount.currency} ${amount} (${shownAmount(f)}, ${CURRENCY_NAME[f.amount.currency]}; enter the rupee amount from the bank statement)`
       : pad('Amount (Rs.)') + (amount !== undefined ? `${amount} (${formatINR(amount)})` : NA),
@@ -224,7 +227,7 @@ export function buildBankMessage(report: Report): string {
     `Subject: Suspected fraud involving ${amount} - please block and raise dispute`,
     '',
     'Dear Sir/Madam,',
-    `${amount} was debited from my account${time ? ` on ${portalDate(time)} at about ${portalTime(time)}` : ''} in an online fraud (${label}).`,
+    `${amount} was debited from my account${time ? ` on ${incidentWhen(time)}` : ''} in an online fraud (${label}).`,
     utr ? `UTR / Transaction ID: ${utr}.` : 'UTR / Transaction ID: I will share it from the SMS.',
     beneficiary ? `Beneficiary: ${beneficiary}.` : '',
     'I did not authorise this transaction. Please:',

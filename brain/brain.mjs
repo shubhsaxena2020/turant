@@ -61,7 +61,7 @@ export const TOOLS = [
       name: 'note_report',
       description:
         'Write down details the person just gave about their OWN fraud, for their complaint. One short plain English sentence with only what they said: the amount with the currency they used (rupees unless they said dollars etc.), when it happened in their words ("yesterday at 7 pm", "2 hours ago"), the bank, the payment app, the type of scam, a UTR / transaction ID, the fraudster\'s UPI ID or phone number. Example: "I lost 5000 rupees from my SBI account yesterday at 7 pm through PhonePe after a fake KYC call." Leave out anything unclear or garbled (no "about", no guesses, no partial IDs): ask for it instead. Call it in the same turn as your spoken reply.',
-      parameters: { type: 'object', properties: { facts: { type: 'string', description: 'One English sentence, max 300 characters' } }, required: ['facts'] },
+      parameters: { type: 'object', properties: { facts: { type: 'string', description: 'One English sentence, max 300 characters' }, bank: { type: 'string', description: 'If the person names their bank, also give its exact name in their words.' } }, required: ['facts'] },
     },
   },
   {
@@ -306,7 +306,9 @@ export async function converse({ messages, lang, report }, llm, search = webSear
         if (offer) actions.push(offer);
         convo.push({ role: 'tool', tool_call_id: c.id, content: offer ? 'The card is ready for the user to review. Nothing has been executed.' : 'Unknown action. Ask what they want to prepare.' });
       } else if (name === 'note_report') {
-        const facts = cleanNote(args(c).facts);
+        const note = args(c);
+        const facts = cleanNote(note.facts);
+        if (facts && note.bank) actions.push(proposal({ kind: 'fill_report', bank: note.bank }, messages));
         if (facts && notes.length < LIMITS.notes) notes.push(facts);
         convo.push({ role: 'tool', tool_call_id: c.id, content: 'Proposed for the person to review and confirm.' });
       } else if (name === 'prepare_complaint') {

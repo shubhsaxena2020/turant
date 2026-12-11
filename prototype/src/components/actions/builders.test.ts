@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newReport } from '../../lib/report';
 import { parseProposals } from '../../lib/actionProposals';
-import { whatsappLink } from '../../lib/outputs';
+import { buildBankMessage, buildComplaintText, whatsappLink } from '../../lib/outputs';
 import { blockChecklist, calendarReminder, callDraft, complaintDraft, disputeDraft, familyMessage } from './builders';
 import { proposedFields } from './useActionCards';
 
@@ -18,6 +18,15 @@ describe('confirmed report action builders', () => {
     });
     expect(new Date(String(report.fields.time?.value))).toEqual(new Date(2026, 11, 11, 19));
     expect(proposedFields(['I lost 8000 rupees.'], ['What is UPI?'], 'en-IN', 'typed', now)).toEqual({});
+  });
+  it.each(['It happened yesterday.', 'It happened on 2026-12-11.', 'It happened on 11 December 2026.'])('keeps the date without inventing a time for %s', phrase => {
+    const f = proposedFields([phrase], [phrase], 'en-IN', 'typed', now);
+    expect(f.time?.value).toBe('2026-12-11');
+    const onlyDate = { ...report, fields: f };
+    expect(complaintDraft(onlyDate).rows[0]).toEqual({ key: 'time', label: 'Incident date', value: '11/12/2026' });
+    expect(buildComplaintText(onlyDate)).toMatch(/Approx. time of incident: Not known/);
+    expect(buildBankMessage(onlyDate)).not.toMatch(/at about|12:00/);
+    expect(callDraft(onlyDate).text).not.toContain('12:00');
   });
   it('builds a telephone script with the confirmed amount and a fixed dial target', () => {
     const call = callDraft(report);

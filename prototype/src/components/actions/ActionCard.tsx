@@ -84,7 +84,7 @@ export function ActionCard({ proposal, fields, report, baseRev, onChange, onSave
         <button className="link-quiet text-sm" onClick={onDismiss} disabled={busy} aria-label={'Dismiss: ' + titles[kind]}>Dismiss</button>
       </div>
       {kind === 'fill_report' && <>
-        <p>Choose the details to add or correct.</p>
+        <p>{rows.length ? 'Choose the details to add or correct.' : 'No new details to confirm. You can type a missing detail in your own words.'}</p>
         {rows.map(r => <label key={r.key} className="flex items-start gap-2">
           <input type="checkbox" className="mt-2" checked={!excluded.includes(r.key)} onChange={e => setExcluded(
             e.target.checked ? excluded.filter(k => k !== r.key) : [...excluded, r.key])} />

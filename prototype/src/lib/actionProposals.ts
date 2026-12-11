@@ -11,7 +11,7 @@ export function parseProposals(value: unknown): ActionProposal[] {
     if (p.kind === 'fill_report' && Array.isArray(item.quotes)) {
       p.quotes = item.quotes.filter((q: unknown): q is string => typeof q === 'string' && q.length <= 2000).slice(-12);
     }
-    if (p.kind === 'block_steps' && typeof item.bank === 'string') p.bank = item.bank.slice(0, 80);
+    if ((p.kind === 'block_steps' || p.kind === 'fill_report') && typeof item.bank === 'string') p.bank = item.bank.slice(0, 80);
     result.set(p.kind, p);
   }
   return [...result.values()];
