@@ -81,3 +81,25 @@ it.each([['deṛh lakh rupees', 150000], ['पाँच हज़ार रु�
   ['paanch hazaar rupees', 5000], ['डेढ़ लाख रुपये', 150000]] as const)('captures %s', (text, amount) => {
   expect(extractFields(text, { lang: 'hi-IN' }).amount?.value).toBe(amount);
 });
+
+it('retries without phrase bias when the selected recognizer rejects it', () => {
+  vi.useFakeTimers();
+  class WithHints extends Browser { phrases: unknown[] = []; }
+  class Phrase { constructor(public phrase: string, public boost: number) {} }
+  vi.stubGlobal('window', { SpeechRecognition: WithHints, SpeechRecognitionPhrase: Phrase });
+  const cb = { onInterim: vi.fn(), onFinal: vi.fn(), onEnd: vi.fn(), onError: vi.fn() };
+  const service = new WebSpeechService();
+  const handle = service.listen('en-IN', cb);
+  const rec = Browser.last as WithHints;
+  expect(rec.phrases).toContainEqual(new Phrase('UTR', 2));
+  rec.onerror({ error: 'phrases-not-supported' });
+  rec.onend();
+  expect(rec.start).toHaveBeenCalledTimes(2);
+  expect(rec.phrases).toEqual([]);
+  rec.words(['ten thousand rupees', true]);
+  handle.stop();
+  expect(cb.onError).not.toHaveBeenCalled();
+  expect(cb.onFinal).toHaveBeenCalledWith('ten thousand rupees', 0.8);
+  service.listen('en-IN', cb).abort();
+  expect((Browser.last as WithHints).phrases).toEqual([]);
+});

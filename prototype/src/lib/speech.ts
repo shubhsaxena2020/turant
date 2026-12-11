@@ -2,6 +2,7 @@
 // Today it is backed by the browser Web Speech API; it can be swapped for
 // Bhashini or another Indic ASR/TTS without touching the screens.
 
+import { addSpeechHints, type RecognitionHints } from './speechHints';
 import { neuralVoice } from './voice';
 
 export type SpeechErrorCode = 'not-allowed' | 'network' | 'no-speech' | 'unsupported' | 'audio-capture' | 'aborted' | 'other';
@@ -57,7 +58,7 @@ interface RecEvent {
   resultIndex: number;
   results: { length: number; [i: number]: RecResult };
 }
-interface Recognition {
+interface Recognition extends RecognitionHints {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
@@ -109,6 +110,7 @@ export function pauseFor(text: string, silenceMs: number): number {
 export class WebSpeechService implements SpeechService {
   readonly canListen: boolean;
   readonly canSpeak: boolean;
+  private withoutHints = new Set<string>();
   private voices: SpeechSynthesisVoice[] = [];
   private voicesKnown = false;
   private hasSynth: boolean;
@@ -143,6 +145,7 @@ export class WebSpeechService implements SpeechService {
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
+    let hinted = !this.withoutHints.has(lang) && addSpeechHints(rec);
 
     let finals: { text: string; conf: number }[] = [];
     let interim = '';
@@ -197,6 +200,12 @@ export class WebSpeechService implements SpeechService {
       if (!stopping) arm(initialMs);
     };
     rec.onerror = (e) => {
+      if (hinted && e.error === 'phrases-not-supported') {
+        hinted = false;
+        this.withoutHints.add(lang);
+        rec.phrases = [];
+        return; // onend uses the existing bounded restart and silence deadline
+      }
       const code = mapError(e.error);
       if (code === 'aborted') return;
       if (code === 'no-speech' && heardAnything) return;
