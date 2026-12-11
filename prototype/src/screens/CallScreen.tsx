@@ -9,9 +9,9 @@ import { siteName } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
 import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
-import { BargeIn, SentenceVoice, ackFor, fillerFor, type CallError, type CallEvent } from '../lib/call';
+import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, type CallError, type CallEvent } from '../lib/call';
 import { currentProfile } from '../lib/account';
-import { localReply } from '../lib/localConversation';
+import { neuralVoice } from '../lib/voice';
 import { Presence, type PresenceState } from '../components/Presence';
 import { CopyButton } from '../components/CopyButton';
 import type { UI } from '../ui';
@@ -20,7 +20,8 @@ const CARD: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'u
 const MISSING_NAME: Record<string, string> = { amount: 'amount', time: 'when', scamType: 'type of scam', bank: 'bank' };
 const TOOL_STATUS: Record<string, string> = { web_search: 'Searching the web', deep_research: 'Researching', bank_helpline: "Checking the bank's website" };
 const GREETING: Record<string, string> = {
-  'en-IN': "Hi, this is Turant. Tell me what happened.",
+  'hi-IN': 'Namaste, main Turant hoon. Bataiye, kya hua? Ya kuch bhi poochiye.',
+  'en-IN': "Hi, this is Turant. Tell me what happened, or ask me anything.",
 };
 
 interface Line {
@@ -148,7 +149,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     // a short "Okay." as soon as the turn ends, so the person knows they were heard (audio fetched at call start); the
     // answer follows it. (It used to wait 1.2 s for an answer first; almost none came that fast.)
     metric.acked = true; // a tool filler may still follow ("Okay. One moment, let me check.")
-    v.add(ackFor(ui.lang));
+    v.add(ackFor(ui.speakLang));
     // barge-in arms on the same schedule as before: 1.2 s in if nothing else has been said yet
     const ack = setTimeout(() => {
       if (!saidAnything && !interrupted.current && call.current) barge.current?.arm(); // from here on, talking (even in the pause before the answer) interrupts
@@ -206,16 +207,16 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       }
     };
     try {
-      const answer=localReply(history.current,rep.current.fields);
-      onEvent({t:'say',text:answer.reply.content});
-      onEvent({t:'done',reply:answer.reply.content,notes:[],tools:[],sources:[],guarded:false,action:answer.action});
+      await streamCall(history.current.slice(0, -1).concat({ role: 'user', content: said }), ui.speakLang, rep.current.fields, onEvent, ctl.signal);
     } catch (err) {
       if (!call.current || !live.current || !mine()) return;
       const code = err as CallError;
+      // the call keeps listening after this, so a dropped request (about 1 in 20 between Vercel and the brain) asks them to repeat
+      const hi = ui.speakLang === 'hi-IN';
       const msg =
         code === 'busy'
-          ? 'Turant is busy. Please wait a few seconds and talk again.'
-          : 'Sorry, I lost you for a moment. Could you say that again?';
+          ? hi ? 'Turant abhi vyast hai. Kuch second ruk kar phir boliye.' : 'Turant is busy. Please wait a few seconds and talk again.'
+          : hi ? 'Maaf kijiye, line ek pal ke liye kat gayi. Kya aap phir se bol sakte hain?' : 'Sorry, I lost you for a moment. Could you say that again?';
       setProblem(msg);
       setTurantLine({ text: msg });
       v.add(msg);
@@ -262,13 +263,14 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     quietTurns.current = 0;
     history.current = [];
     voice.current?.stop();
-    const v = new SentenceVoice(ui.lang, currentProfile()?.voice_on !== false);
+    const voiceEnabled = currentProfile()?.voice_on !== false;
+    const v = new SentenceVoice(ui.speakLang, voiceEnabled);
     v.onSpeaking = (s) => live.current && call.current && setStatus((st) => (s ? 'speaking' : st === 'speaking' ? 'thinking' : st));
     voice.current = v;
     barge.current = new BargeIn(() => interrupt());
     await barge.current.open();
-
-    const hello = GREETING['en-IN'];
+    if (voiceEnabled) neuralVoice.prefetch(ackFor(ui.speakLang), ui.speakLang);
+    const hello = GREETING[ui.speakLang] ?? GREETING['en-IN'];
     setLines([{ who: 'turant', text: hello }]);
     history.current = [];
     v.add(hello);
@@ -294,8 +296,8 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
 
   /** The shareable summary card (what was noted, the 1930 script, next steps), built on the phone from the report. */
   function showSummary() {
-    const title = 'Call summary';
-    const text = buildCallSummary(props.report, ui.lang, new Date());
+    const title = ui.speakLang === 'hi-IN' ? 'कॉल का सार' : 'Call summary';
+    const text = buildCallSummary(props.report, ui.speakLang, new Date());
     setCards((c) => [...c.filter((x) => x.title !== title), { title, text }]);
   }
 

@@ -1,5 +1,3 @@
-import wasmUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url';
-import runtimeUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs?url';
 // In-page speech-to-text with Whisper (transformers.js + ONNX Runtime Web). The fallback for when the
 // browser's own speech service hears the microphone but returns no words (seen on Chrome for Windows).
 // Loaded only when needed: the first use downloads the model (100-290 MB) and runtime (21 MB), then the browser
@@ -14,8 +12,10 @@ type Asr = (audio: Float32Array, opts: Record<string, unknown>) => Promise<{ tex
 
 interface ModelChoice {
   id: string;
-  /** Has fp32/fp16 files for the WebGPU path; otherwise WebAssembly q8 only. */
+  /** Has fp32/q4 files for the WebGPU path; otherwise WebAssembly q8 only. */
   gpu: boolean;
+  /** Served by Turant itself from /models/<id>/ (converted with harness/convert_whisper.py), not from Hugging Face. */
+  self?: boolean;
   /** Download size of the q8 files, for the first-use message. */
   mb: number;
 }
@@ -29,11 +29,11 @@ const BANGLA: ModelChoice = { id: 'shamim1122/whisper-small-bangla-onnx', gpu: f
 //   Bengali 5.0% -> 36.3% (base -> Bangla model, word error 165 -> 47).
 // Telugu and Kannada: vasista22's IndicWhisper base fine-tunes (Apache-2.0, IIT Madras Speech Lab), converted to
 // ONNX q8 (103 MB each) and served with the app. Telugu 6.3% -> 68.8%, Kannada 2.5% -> 50.0% fully correct.
-const TELUGU: ModelChoice = { id: 'turant/whisper-telugu-base-onnx', gpu: false, mb: 100 };
-const KANNADA: ModelChoice = { id: 'turant/whisper-kannada-base-onnx', gpu: false, mb: 100 };
+const TELUGU: ModelChoice = { id: 'turant/whisper-telugu-base-onnx', gpu: false, self: true, mb: 100 };
+const KANNADA: ModelChoice = { id: 'turant/whisper-kannada-base-onnx', gpu: false, self: true, mb: 100 };
 // Tamil: vasista22/whisper-tamil-small (no base size exists), 289 MB: 6.3% -> 47.5% fully correct. Its 196 MB decoder
 // is split into external-data chunks under the host's 100 MB per-file limit (harness/split_onnx.py; same weights).
-const TAMIL: ModelChoice = { id: 'turant/whisper-tamil-small-onnx', gpu: false, mb: 290 };
+const TAMIL: ModelChoice = { id: 'turant/whisper-tamil-small-onnx', gpu: false, self: true, mb: 290 };
 const MODEL_FOR: Record<string, ModelChoice> = {
   'hi-IN': HINGLISH,
   'en-IN': HINGLISH,
@@ -43,9 +43,9 @@ const MODEL_FOR: Record<string, ModelChoice> = {
   'kn-IN': KANNADA,
   'ta-IN': TAMIL,
 };
-/** Model weights and the runtime are served from the app origin. */
-const modelHost = () =>
-  ({ host: new URL('/models/', document.baseURI).href, path: '{model}/' });
+/** Where a model's files live: Hugging Face, or Turant's own /models/ folder. */
+const modelHost = (model: ModelChoice) =>
+  model.self ? { host: new URL('models/', document.baseURI).href, path: '{model}/' } : { host: 'https://huggingface.co/', path: '{model}/resolve/{revision}/' };
 const modelFor = (lang: string) => MODEL_FOR[lang] ?? BASE;
 /** About how many MB the first use of the in-page recogniser downloads for this language. */
 export const modelSizeMb = (lang: string) => modelFor(lang).mb;
@@ -68,8 +68,8 @@ let forceWasm = false;
 /** navigator.gpu can exist with no usable adapter (headless, blocklisted drivers): ask for one first. */
 async function hasGpu(): Promise<boolean> {
   try {
-    const gpu = (navigator as unknown as { gpu?: { requestAdapter(): Promise<{features:Set<string>} | null> } }).gpu;
-    return !!gpu && !!(await gpu.requestAdapter())?.features.has('shader-f16');
+    const gpu = (navigator as unknown as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
+    return !!gpu && !!(await gpu.requestAdapter());
   } catch {
     return false;
   }
@@ -81,9 +81,9 @@ export type Progress = (fraction: number) => void;
 /** Is this model's largest file already in the browser's cache (so no "downloading" message is needed)? */
 async function cached(model: ModelChoice): Promise<boolean> {
   try {
-    const file = model.gpu ? 'decoder_model_merged_fp16.onnx' : 'decoder_model_merged_quantized.onnx';
+    const file = model.gpu ? 'decoder_model_merged_q4.onnx' : 'decoder_model_merged_quantized.onnx';
     const c = await caches.open('transformers-cache');
-    const { host, path } = modelHost();
+    const { host, path } = modelHost(model);
     return !!(await c.match(`${host}${path.replace('{model}', model.id).replace('{revision}', 'main')}onnx/${file}`));
   } catch {
     return false;
@@ -104,9 +104,8 @@ export function loadWhisper(lang: string, onProgress?: Progress): Promise<Asr> {
   if (hit) return hit;
   const p = (async () => {
     const { pipeline, env } = await import('@huggingface/transformers');
-    if(env.backends.onnx.wasm) env.backends.onnx.wasm.wasmPaths={wasm:new URL(wasmUrl,location.href).href,mjs:new URL(runtimeUrl,location.href).href};
     env.allowLocalModels = false;
-    const { host, path } = modelHost();
+    const { host, path } = modelHost(model);
     env.remoteHost = host;
     env.remotePathTemplate = path;
     // Reading the model back from the cache also reports progress: only show it for a real download.
@@ -126,7 +125,7 @@ export function loadWhisper(lang: string, onProgress?: Progress): Promise<Asr> {
       try {
         return (await pipeline('automatic-speech-recognition', model.id, {
           device: 'webgpu',
-          dtype: { encoder_model: 'fp32', decoder_model_merged: 'fp16' },
+          dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' },
           progress_callback,
         })) as unknown as Asr;
       } catch {

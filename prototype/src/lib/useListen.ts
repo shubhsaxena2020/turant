@@ -1,4 +1,3 @@
-import { micActivity } from '../head/activity';
 // One listening turn: mic (or a simulated transcript for the demo), live words,
 // a live waveform from the microphone, earcons, and a single outcome callback.
 //
@@ -6,6 +5,7 @@ import { micActivity } from '../head/activity';
 // a muted mic, or a browser whose speech service returns nothing). Reading the microphone
 // ourselves shows the user that we are recording, and tells "you were silent" apart from
 // "you spoke but this browser gave no words", so the app can say what went wrong.
+import { micActivity } from '../head/activity';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { simulateListen, speech, type ListenHandle, type SpeechErrorCode } from './speech';
 import { cue } from './cues';
@@ -74,18 +74,16 @@ const BARS = 28;
  *  (machines where Chrome's recogniser misbehaves, and demo recordings that feed a voice clip as the microphone). */
 const whisperOnly = () => {
   try {
-    const browser = window as Window & { SpeechRecognition?: {prototype:object}; webkitSpeechRecognition?: {prototype:object} };
-    const Ctor = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
-    return new URLSearchParams(location.search).get('speech') === 'whisper' || !Ctor || !('processLocally' in Ctor.prototype);
+    return new URLSearchParams(location.search).get('speech') === 'whisper';
   } catch {
     return false;
   }
 };
 const quietBars = () => Array.from({ length: BARS }, () => 0.06);
 
-/** The same capture stream feeds the level meter and on-device transcription. */
+/** Phones: Chrome on Android can starve the speech service if we also hold the mic, so we only meter on desktop. */
 const canMeter = () =>
-  typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+  typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 interface Meter {
   peak: number;
@@ -228,12 +226,10 @@ export function useListen() {
   const [transcribing, setTranscribing] = useState(false);
   /** One-time model download, 0..1 (undefined once it is cached / not downloading). */
   const [modelProgress, setModelProgress] = useState<number | undefined>(undefined);
-  useEffect(()=>{
-    if(!listening && !transcribing)return;
-    micActivity(true,Math.max(...bars));
-    return ()=>micActivity(false,0);
-  },[listening,transcribing]);
-  useEffect(()=>{if(listening)micActivity(true,Math.max(...bars));},[listening,bars]);
+  useEffect(() => {
+    micActivity(listening || transcribing, listening ? Math.max(...bars) : 0);
+  }, [listening, transcribing, bars]);
+  useEffect(() => () => micActivity(false, 0), []);
   const handle = useRef<ListenHandle | null>(null);
   const meter = useRef<Meter | null>(null);
   const cancelled = useRef(false);
@@ -294,8 +290,10 @@ export function useListen() {
       const solid = (r: { text: string; conf: number }) => r.text.split(/\s+/).filter(Boolean).length >= 3 && (r.conf === 0 || r.conf >= 0.6);
       // Trust the browser's words when they look solid, or when we have no recording to fall back on.
       if (result && (solid(result) || !recording || !spoke)) {
+        if (!req.simulate) console.info('[turant] browser recogniser heard:', result.text, result.conf);
         return req.onOutcome({ kind: 'heard', text: result.text, confidence: result.conf, simulated: !!req.simulate });
       }
+      if (result) console.info('[turant] speech service gave a weak result, reading the recording instead:', result.text);
       // The browser's speech service gave nothing (or failed) although the person spoke: read the recording ourselves.
       if (error) console.info('[turant] speech service error:', error);
       if (m) console.info('[turant] meter peak', m.peak.toFixed(4), 'floor', m.floor.toFixed(4), 'recording', recording?.size ?? 0);
@@ -310,6 +308,7 @@ export function useListen() {
             text = await transcribe(recording, req.lang, (f) => alive.current && setModelProgress(f < 1 ? f : undefined));
           }
           if (!alive.current || cancelled.current) return;
+          console.info('[turant] in-page Whisper heard:', text);
           if (text) return req.onOutcome({ kind: 'heard', text, confidence: 0, simulated: false });
         } catch (e) {
           console.warn('[turant] in-page Whisper failed', e); // model could not load (offline?): fall through to the message
@@ -353,7 +352,6 @@ export function useListen() {
       const silenceMs = req.silenceMs ?? 2000;
       const m = meter.current;
       if (!m) {
-        if(whisperOnly()){error='audio-capture';void finish();return;}
         handle.current = speech.listen(req.lang, cb, { silenceMs, initialSilenceMs: 9000 });
         return;
       }

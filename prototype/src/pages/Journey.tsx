@@ -10,7 +10,7 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 gsap.registerPlugin(SplitText);
 export const INTRO = 'https://turant-intro.vercel.app/';
-export const PRIVACY = 'Your reports stay on this phone. Your account only keeps your profile.';
+export const PRIVACY = 'Your reports are saved only on this phone. Your account only keeps your profile.';
 export function Title({ lead, accent }: { lead: string; accent: string }) {
   const el = useRef<HTMLHeadingElement>(null);
   useEffect(() => {

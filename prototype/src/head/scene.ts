@@ -7,7 +7,7 @@ export interface SceneControl {
 }
 import { screenShader } from './display';
 
-export async function mountScene(canvas: HTMLCanvasElement, activity: { level: number; busy: boolean }) {
+export async function mountScene(canvas: HTMLCanvasElement, activity: { level: number; busy: boolean; speaking: boolean }) {
   const frame = canvas.parentElement!;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
   const constrained = navigator.hardwareConcurrency <= 4 || (memory !== undefined && memory <= 4);
@@ -141,7 +141,8 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     base.scale.setScalar(Math.max(0.001, pose.dock));
     uniforms.uTime.value = time;
     uniforms.uMix.value = pose.mix;
-    uniforms.uGlow.value = motion.matches ? 1 : 1 + activity.level * 0.6;
+    const level = activity.speaking ? 0.35 : activity.level;
+    uniforms.uGlow.value = motion.matches ? 1 : 1 + level * 0.6;
     if (lamp) lamp.emissive.set(['#efd6ff', '#75f2c9', '#bedaff', '#ff633e'][variant]);
     renderer.render(scene, camera);
     if (ms < 500 && ms > 0 && !activity.busy) {

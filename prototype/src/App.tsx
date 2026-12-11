@@ -16,6 +16,7 @@ import { DocumentScreen } from './screens/DocumentScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { ChatScreen } from './screens/ChatScreen';
 import { CallScreen } from './screens/CallScreen';
+import { brainAvailable } from './lib/brain';
 import { navigate } from './router';
 import { Missing } from './pages/Journey';
 import { currentProfile } from './lib/account';
@@ -98,8 +99,10 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   const [opening,setOpening]=useState(!!caseId || !!pinnedLink());
   const lang = UI_LANG;
   const [speakLang, setSpeakLang] = useState<LangCode>(guessSpeakLang);
-  const [stage, setStage] = useState<Stage>(casesPage ? 'history' : new URLSearchParams(location.search).get('mode') === 'call' ? 'call' : new URLSearchParams(location.search).get('mode') === 'chat' ? 'chat' : 'talk');
-  const home: 'talk' | 'chat' = new URLSearchParams(location.search).get('mode') === 'chat' ? 'chat' : 'talk';
+  const mode = new URLSearchParams(location.search).get('mode');
+  const viewingCase = casesPage || !!caseId || !!pinnedLink();
+  const [stage, setStage] = useState<Stage>(casesPage ? 'history' : 'talk');
+  const [home, setHome] = useState<'talk' | 'chat'>('talk');
   const [report, setReport] = useState<Report>(() => startReport(guessSpeakLang()));
   const [sample, setSample] = useState<string | null>(null);
   const [draft, setDraft] = useState<Report | null>(null);
@@ -181,6 +184,34 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     [],
   );
   const online = useOnline();
+  // Conversation mode needs the team's AI server; offered only while it answers (never in the Docker build).
+  const [canChat, setCanChat] = useState(false);
+  useEffect(() => {
+    if (online && !viewingCase) void brainAvailable().then(setCanChat);
+    else setCanChat(false);
+  }, [online, stage, viewingCase]);
+  // On opening: if the agent answers within 2.5 s it becomes home; otherwise the guided flow is home, as before.
+  const untouched = useRef(true);
+  untouched.current = untouched.current && report.turns.length === 0 && stage === 'talk';
+  const [decided, setDecided] = useState(() => viewingCase || mode === 'guided' || (typeof navigator !== 'undefined' && !navigator.onLine));
+  useEffect(() => {
+    if (decided) return;
+    let active = true;
+    const timer = setTimeout(() => setDecided(true), 2500);
+    // a slow (cold) answer still makes the agent home, as long as the person has not started on the guided flow
+    void brainAvailable().then((ok) => {
+      if (!active) return;
+      clearTimeout(timer);
+      if (ok && untouched.current) {
+        setHome('chat');
+        setStage((s) => (s === 'talk' ? (mode === 'call' ? 'call' : 'chat') : s));
+      }
+      setDecided(true);
+    });
+    return () => { active = false; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(()=>{
     const mode=stage==='check'||stage==='history'?2:stage==='doc'||stage==='done'?3:0;
     dispatchEvent(new CustomEvent('turant-stage',{detail:mode}));
@@ -271,7 +302,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     clearPinLink();
     setSample(opts.sample ? SAMPLE_STORIES[UI_LANG] : null);
     refreshDraft();
-    go(home === 'chat' ? 'chat' : 'talk');
+    go(home === 'chat' && canChat ? 'chat' : 'talk');
   };
 
   const open = (r: Report) => {
@@ -306,8 +337,8 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   };
 
   const back: Partial<Record<Stage, () => void>> = {
-    talk: home === 'chat' ? () => go('chat') : report.turns.length ? () => fresh() : undefined,
-    check: () => go(home === 'chat' ? 'chat' : 'talk'),
+    talk: home === 'chat' && canChat ? () => go('chat') : report.turns.length ? () => fresh() : undefined,
+    check: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
     done: () => go('check'),
     // A pinned old version is read-only: Back leaves it for the current version instead of editing old facts.
     doc: pinned !== undefined ? () => leavePin() : () => go('done'),
@@ -333,7 +364,8 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
         {report.sample && <p className="demo-note">DEMO · Fictional report</p>}
         {!online ? <p className="mx-5 mt-2 notice">{ui.t('offlineNote')}</p> : null}
 
-        {stage === 'talk' ? (
+        {!decided && <main className="flex-1" aria-busy="true" />}
+        {decided && stage === 'talk' ? (
           <TalkScreen
             key={report.id}
             ui={ui}
@@ -345,7 +377,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
             onSample={() => fresh({ sample: true })}
             onDraft={() => draft && open(draft)}
             onHistory={() => navigate('/cases')}
-            onChat={() => go('chat')}
+            onChat={canChat ? () => go('chat') : undefined}
           />
         ) : null}
         {stage === 'check' ? (

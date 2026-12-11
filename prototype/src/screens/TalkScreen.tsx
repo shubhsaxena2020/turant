@@ -168,8 +168,7 @@ export function TalkScreen(props: {
     if (!q) {
       // Came back from Check to add more (nothing answered on this visit yet): stay here.
       if (askRound === 0) return;
-      if (typing) props.onCheck();
-      else void ui.say(() => said).then(() => !cancelled && props.onCheck());
+      void ui.say(() => said).then(() => !cancelled && props.onCheck());
       return;
     }
     const first = !misses[q];

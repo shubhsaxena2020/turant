@@ -4,7 +4,7 @@ import type { LangCode } from './extract';
 import type { Fields } from './report';
 import { reportSummary } from './brain';
 import { speech } from './speech';
-
+import { neuralVoice } from './voice';
 
 export type CallEvent =
   | { t: 'say'; text: string }
@@ -176,10 +176,9 @@ export class SentenceVoice {
   }
 
   add(text: string): void {
-    if (!this.enabled) return;
     const t = text.trim();
-    if (!t) return;
-
+    if (!this.enabled || !t) return;
+    neuralVoice.prefetch(t, this.lang);
     this.queue.push(t);
     if (!this.running) void this.run();
   }

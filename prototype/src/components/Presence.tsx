@@ -1,6 +1,9 @@
 // The mic control, in Wispr Flow's language: a lilac pill to start, and while recording the black
 // Flow Bar with a live waveform from the microphone and a stop button. Same element in every state,
 // so the person always knows where to tap.
+import { useEffect } from 'react';
+import { headState } from '../head/activity';
+
 export type PresenceState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'off';
 
 function MicIcon({ className = 'w-6 h-6' }: { className?: string }) {
@@ -26,6 +29,10 @@ export function Presence(props: {
   testId?: string;
 }) {
   const { state, label, onPress } = props;
+  useEffect(() => {
+    headState.speaking = state === 'speaking';
+    return () => { headState.speaking = false; };
+  }, [state]);
   const bars = props.bars ?? Array.from({ length: 28 }, () => 0.06);
   if (state === 'off') return null;
   return (
