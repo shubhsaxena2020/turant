@@ -2,6 +2,8 @@
 
 ## Microphone and in-page recognition
 
+The starting commit on `voice2` was `e1e1d3f`. It adds the brief to `6f9ed8e` without changing the voice implementation. The phase-one report and audio were available in sibling commit `93c6146`; the harness reads those Git objects in this checkout.
+
 Three fictional stories from the phase-one bench were replayed in English, Hindi and Hinglish. The same audio bytes went through the baseline and changed application transcribers in Chrome, using the pinned Swift q8 model and one WASM thread. Each condition has 53 reference words across three clips. WER counts insertions, substitutions and deletions after case and punctuation normalization. A clip that the replay gate rejects counts as an empty transcript.
 
 | Synthetic condition | Detected before | Detected after | WER before | WER after |
