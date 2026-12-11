@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { type Extraction, type FieldKey } from '../lib/extract';
 import { mergeExtraction, pendingQuestions, REQUIRED, type Report } from '../lib/report';
+import { amountDialogue, candidateAmount, withoutAmountGuesses } from '../lib/amountGuess';
 import { localReply, requestKind, spokenFacts } from '../lib/conversation';
 import { speech } from '../lib/speech';
 import type { StrKey } from '../i18n/strings';
@@ -125,9 +126,12 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     const me = ++turnId.current;
     const mine = () => me === turnId.current;
     setProblem(null);
-    captureFields(said, conf);
     // cut in on the previous answer: what Turant had said so far is part of the conversation
     if (inflight.current?.spoken) history.current = [...history.current, { role: 'assistant', content: inflight.current.spoken }];
+    const previous = [...history.current].reverse().find(m => m.role === 'assistant')?.content ?? GREETING['en-IN'];
+    const check = amountDialogue(said, previous);
+    if (check?.confirmed) apply({ amount: { value: candidateAmount, confidence: 1 } }, said, conf, false);
+    if (!check) captureFields(said, conf);
     const flight = { spoken: '' };
     inflight.current = flight;
     history.current = [...history.current, { role: 'user', content: said }];
@@ -161,7 +165,6 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     const kind = requestKind(said);
     if (kind === 'slow') speech.slowDown();
     const q = pendingQuestions(rep.current.fields, rep.current.skipped)[0];
-    const previous = [...history.current].reverse().find(m => m.role === 'assistant')?.content ?? GREETING['en-IN'];
     const local = () => localReply(said, previous, q ? ui.t(`q_${q}` as StrKey) : 'Would you like to check your complaint?');
     let done: Extract<CallEvent, { t: 'done' }> | null = null;
     const ctl = new AbortController();
@@ -217,8 +220,9 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       }
     };
     try {
-      if (kind === 'repeat' || kind === 'slow') onEvent({ t: 'say', text: local() });
-      else await streamCall(history.current, ui.speakLang, rep.current.fields, onEvent, ctl.signal);
+      if (check) onEvent({ t: 'say', text: check.reply + (check.confirmed && q ? ' ' + ui.t(`q_${q}` as StrKey) : '') });
+      else if (kind === 'repeat' || kind === 'slow') onEvent({ t: 'say', text: local() });
+      else await streamCall(withoutAmountGuesses(history.current), ui.speakLang, rep.current.fields, onEvent, ctl.signal);
     } catch (err) {
       if (!call.current || !live.current || !mine()) return;
       const code = err as CallError;

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type Extraction, type FieldKey } from '../lib/extract';
 import { mergeExtraction, pendingQuestions, REQUIRED, type Report } from '../lib/report';
 import { localReply, requestKind, spokenFacts } from '../lib/conversation';
+import { amountDialogue, candidateAmount, withoutAmountGuesses } from '../lib/amountGuess';
 import { askBrain, siteName, type BrainError, type ChatMsg } from '../lib/brain';
 import { notesToExtraction } from '../lib/agent';
 import { displayValue } from '../lib/outputs';
@@ -48,11 +49,14 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
   }, [msgs, thinking, mic.live]);
 
+  const latestOutcome = useRef(onOutcome);
+  latestOutcome.current = onOutcome;
+
   const listen = () => {
     setProblem(null);
     speech.cancelSpeech();
     setSpeaking(false);
-    mic.start({ lang: ui.speakLang, silenceMs: 1600, onOutcome });
+    mic.start({ lang: ui.speakLang, silenceMs: 1600, onOutcome: o => latestOutcome.current(o) });
   };
 
   function onOutcome(o: Outcome) {
@@ -96,7 +100,10 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
   async function send(text: string, conf = 0) {
     const said = text.trim();
     if (!said || thinking) return;
-    captureFields(said, conf);
+    const last = [...msgs].reverse().find(m => m.role === 'assistant')?.content || '';
+    const check = amountDialogue(said, last);
+    if (check?.confirmed) apply({ amount: { value: candidateAmount, confidence: 1 } }, said, conf, false);
+    if (!check) captureFields(said, conf);
     const history: ChatMsg[] = [...msgs, { role: 'user', content: said }];
     setMsgs(history);
     setThinking(true);
@@ -105,12 +112,11 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     const kind = requestKind(said);
     const q = pendingQuestions(rep.current.fields, rep.current.skipped)[0];
     const next = q ? t(`q_${q}` as StrKey) : 'Would you like to check your complaint?';
-    const last = [...msgs].reverse().find(m => m.role === 'assistant')?.content || '';
-    const local = () => ({ reply: { role: 'assistant' as const, content: localReply(said, last, next) }, notes: [], action: undefined });
+    const local = () => ({ reply: { role: 'assistant' as const, content: check ? [check.reply, check.confirmed ? next : ''].filter(Boolean).join(' ') : localReply(said, last, next) }, notes: [], action: undefined });
     if (kind === 'slow') speech.slowDown();
     try {
       // the opening greeting is the app's, not the model's: leave it out of what the model sees
-      turn = kind === 'repeat' || kind === 'slow' ? local() : await askBrain(history.slice(1), ui.speakLang, rep.current.fields);
+      turn = check || kind === 'repeat' || kind === 'slow' ? local() : await askBrain(withoutAmountGuesses(history.slice(1)), ui.speakLang, rep.current.fields);
     } catch (e) {
       if (!live.current) return;
       const code = e as BrainError;

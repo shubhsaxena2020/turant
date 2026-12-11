@@ -3,10 +3,14 @@ import { detectIntent, extractFields, type Extraction, type FieldKey, type LangC
 import { mergeExtraction, questionFields, type QuestionKey, type Report, type Source } from './report';
 import { displayValue, spokenValue } from './outputs';
 
-export type Interpretation = { kind: 'skip' } | { kind: 'miss' } | { kind: 'value'; ext: Extraction; keys: FieldKey[] };
+import { amountCandidate } from './amountGuess';
+
+export type Interpretation = { kind: 'skip' } | { kind: 'miss' } | { kind: 'value' | 'guess'; ext: Extraction; keys: FieldKey[] };
 
 export function interpret(text: string, q: QuestionKey, now: Date = new Date(), lang?: string): Interpretation {
   if (detectIntent(text) === 'skip') return { kind: 'skip' };
+  const guess = q === 'amount' && amountCandidate(text);
+  if (guess) return { kind: 'guess', ext: guess, keys: ['amount'] };
   const ext = extractFields(text, { now, hint: q === 'suspect' ? 'suspect' : q, lang });
   const keys = questionFields(q).filter((k) => ext[k] !== undefined);
   return keys.length ? { kind: 'value', ext, keys } : { kind: 'miss' };

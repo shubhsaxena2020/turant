@@ -11,6 +11,7 @@ import { toLocalInput } from '../lib/format';
 import { useListen } from '../lib/useListen';
 import { scamLabel, t as tr, type StrKey } from '../i18n/strings';
 import { Presence } from '../components/Presence';
+import { amountCandidate, guessPrompt } from '../lib/amountGuess';
 import { Keypad } from '../components/Keypad';
 import { Row, Sheet } from '../components/Sheet';
 import { CheckIcon, KeyboardIcon, MicIcon, SpeakerIcon } from '../components/icons';
@@ -35,6 +36,7 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
   const mic = useListen();
   const [mode, setMode] = useState<Mode>('menu');
   const [pending, setPending] = useState<{ ext: Extraction; keys: FieldKey[] } | null>(null);
+  const [guessed, setGuessed] = useState(false);
   const [miss, setMiss] = useState(false);
   const [typed, setTyped] = useState(field === 'time' && report.fields.time ? toLocalInput(String(report.fields.time.value)) : '');
   const kp = keypadField(field);
@@ -52,7 +54,9 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
           setMiss(true);
           return;
         }
-        const r = interpretFor(field, o.text);
+        const candidate = field === 'amount' && amountCandidate(o.text);
+        setGuessed(!!candidate);
+        const r = candidate ? { ext: candidate, keys: [field] } : interpretFor(field, o.text);
         if (!r) {
           setMiss(true);
           void ui.say((l) => tr(l, 'reprompt'));
@@ -60,7 +64,7 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
         }
         setPending(r);
         setMode('confirm');
-        void ui.say((l) => tr(l, 'confirmQ', { v: spokenValues(r.ext, r.keys, l) }));
+        void ui.say((l) => candidate ? guessPrompt : tr(l, 'confirmQ', { v: spokenValues(r.ext, r.keys, l) }));
       },
     });
   };
@@ -132,7 +136,7 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
 
       {mode === 'confirm' && pending ? (
         <div className="mt-3">
-          <p className="text-lg text-muted">{t('iHeard')}</p>
+          <p className="text-lg text-muted">{guessed ? 'Possible amount · please confirm' : t('iHeard')}</p>
           <p className="text-hero font-display tabular-nums break-words">{shownValues(pending.ext, pending.keys, ui.lang)}</p>
           <button className="btn-main mt-4" onClick={() => props.onSave(pending.ext, pending.keys, 'voice')} data-testid="edit-confirm">
             <CheckIcon className="w-6 h-6" /> {t('yesRight')}
