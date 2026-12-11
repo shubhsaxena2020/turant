@@ -180,25 +180,29 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
   );
 }
 
-/** "Change something by speaking": one-step voice corrections like "amount 5999 tha". */
+/** Apply a correction from speech or typed text. */
 export function FixSheet(props: { ui: UI; onFix: (field: FieldKey, value: string | number) => void; onClose: () => void }) {
   const { ui } = props;
   const { t } = ui;
   const mic = useListen();
   const [msg, setMsg] = useState(t('fixPrompt'));
+  const [typed, setTyped] = useState('');
+  const applyCorrection = (text: string, spoken = false) => {
+    const c = parseCorrection(text, { now: new Date(), lang: ui.speakLang });
+    if (!c) {
+      setMsg(t('couldNotFix'));
+      if (spoken) void ui.say((l) => tr(l, 'couldNotFix'));
+      return;
+    }
+    props.onFix(c.field, c.value);
+  };
   const listen = () =>
     mic.start({
       lang: ui.lang,
       silenceMs: 2000,
       onOutcome: (o) => {
         if (o.kind !== 'heard') return setMsg(t('fixPrompt'));
-        const c = parseCorrection(o.text, { now: new Date(), lang: ui.speakLang });
-        if (!c) {
-          setMsg(t('couldNotFix'));
-          void ui.say((l) => tr(l, 'couldNotFix'));
-          return;
-        }
-        props.onFix(c.field, c.value);
+        applyCorrection(o.text, true);
       },
     });
   return (
@@ -207,6 +211,26 @@ export function FixSheet(props: { ui: UI; onFix: (field: FieldKey, value: string
         <p className="self-stretch text-title break-words min-h-[3rem]">{mic.live || msg}</p>
         <Presence state={mic.listening ? 'listening' : 'idle'} bars={mic.bars} label={mic.listening ? t('state_listening') : t('state_idle')} onPress={() => (mic.listening ? mic.stop() : listen())} small />
       </div>
+      <form className="mt-3" onSubmit={(e) => {
+        e.preventDefault();
+        const text = typed.trim();
+        if (!text) return;
+        mic.abort();
+        applyCorrection(text);
+      }}>
+        <input
+          className="line-input"
+          type="text"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          placeholder={t('fixTypePlaceholder')}
+          aria-label={t('fixTypePlaceholder')}
+          data-testid="fix-type-input"
+        />
+        <button className="btn-main mt-3" type="submit" disabled={!typed.trim()} data-testid="fix-type-button">
+          {t('fixTypeButton')}
+        </button>
+      </form>
     </Sheet>
   );
 }

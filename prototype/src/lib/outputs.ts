@@ -152,8 +152,11 @@ export function buildPortalDescription(report: Report): string {
   return text;
 }
 
+type ComplaintOptions = { includeTranscript?: boolean };
+
 /** English complaint laid out like the cybercrime.gov.in "Financial Fraud" form. */
-export function buildComplaintText(report: Report, now: Date = new Date()): string {
+export function buildComplaintText(report: Report, optionsOrLegacyDate?: ComplaintOptions | Date, options: ComplaintOptions = {}): string {
+  const { includeTranscript = true } = optionsOrLegacyDate instanceof Date ? options : optionsOrLegacyDate ?? options;
   const f = report.fields;
   const NA = 'Not known';
   const amount = f.amount ? Number(f.amount.value) : undefined;
@@ -165,7 +168,6 @@ export function buildComplaintText(report: Report, now: Date = new Date()): stri
   const acct = str(f, 'suspectAccount');
   const bank = str(f, 'bank');
   const app = str(f, 'paymentApp');
-  const hoursLate = time ? (now.getTime() - new Date(time).getTime()) / 3_600_000 : undefined;
   const sub = upi || app ? (scam === 'investment_task' || scam === 'sextortion' ? PORTAL_SUBCATEGORY[scam] : 'UPI Related Frauds') : PORTAL_SUBCATEGORY[scam];
   const pad = (label: string) => label + ': ';
 
@@ -179,7 +181,6 @@ export function buildComplaintText(report: Report, now: Date = new Date()): stri
     pad('Sub-category') + sub,
     pad('Approx. date of incident') + (time ? portalDate(time) : NA),
     pad('Approx. time of incident') + (time ? portalTime(time) : NA),
-    pad('Delay in reporting') + (hoursLate === undefined ? NA : hoursLate <= 24 ? 'No' : `Yes (about ${Math.round(hoursLate / 24)} day(s))`),
     '',
     '2. FRAUDULENT TRANSACTION DETAILS',
     pad('Bank / Wallet / Merchant') + (bank ?? NA),
@@ -198,7 +199,7 @@ export function buildComplaintText(report: Report, now: Date = new Date()): stri
     '4. INCIDENT DESCRIPTION',
     buildPortalDescription(report),
   ];
-  if (report.turns.length) {
+  if (includeTranscript && report.turns.length) {
     lines.push('', "5. VICTIM'S OWN WORDS (voice transcript)", ...report.turns.map((x) => `"${x}"`));
   }
   if (report.ack) lines.push('', pad('Acknowledgement no.') + report.ack);
@@ -220,7 +221,7 @@ export function buildBankMessage(report: Report): string {
   const beneficiary = [upi && `UPI ID ${upi}`, phone && `mobile ${phone}`, acct && `account ${maskAccount(acct)}`].filter(Boolean).join(', ');
   return [
     `To: Customer Care / Branch Manager, ${bank}`,
-    `Subject: Unauthorised debit of ${amount} - fraud - please block and raise dispute`,
+    `Subject: Suspected fraud involving ${amount} - please block and raise dispute`,
     '',
     'Dear Sir/Madam,',
     `${amount} was debited from my account${time ? ` on ${portalDate(time)} at about ${portalTime(time)}` : ''} in an online fraud (${label}).`,
@@ -281,13 +282,13 @@ export function buildCallSummary(report: Report, lang: LangCode, now: Date = new
   const bank = str(f, 'bank');
   const steps = hi
     ? [
-        '1930 पर अभी कॉल करें: पहला घंटा सबसे ज़रूरी है।',
+        'धोखाधड़ी की शिकायत के लिए 1930 पर कॉल करें। देर हो गई हो तो भी अभी शिकायत करें।',
         `${bank ?? 'अपने बैंक'} को कॉल करके कार्ड, UPI और नेट बैंकिंग ब्लॉक करवाएँ, और इस लेन-देन को फ्रॉड बताएँ।`,
         'cybercrime.gov.in पर शिकायत दर्ज करें और acknowledgement नंबर लिख लें।',
         'मैसेज, कॉल लॉग और पेमेंट के स्क्रीनशॉट सँभाल कर रखें।',
       ]
     : [
-        'Call 1930 now: the first hour matters most.',
+        'Call 1930 to report the fraud. If time has passed, still report now.',
         `Call ${bank ?? 'your bank'} to block your card, UPI and net banking, and report this transaction as fraud.`,
         'File the complaint at cybercrime.gov.in and note the acknowledgement number.',
         'Keep screenshots of the messages, the call log and the payment.',

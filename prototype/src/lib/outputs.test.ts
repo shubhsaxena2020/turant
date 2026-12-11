@@ -94,12 +94,42 @@ describe('action outputs', () => {
     expect(description.length).toBeGreaterThan(200); // portal minimum
   });
 
+  it('omits the transcript and the old amount from a corrected complaint', () => {
+    const corrected = {
+      ...r,
+      fields: { ...r.fields, amount: { value: 250000, confidence: 1, source: 'tap' as const } },
+      turns: ['I lost ₹2,00,000. It was two lakh rupees.'],
+    };
+    const heading = "5. VICTIM'S OWN WORDS (voice transcript)";
+    const full = buildComplaintText(corrected);
+    expect(full).toContain(`\n\n${heading}\n"${corrected.turns[0]}"`);
+
+    const text = buildComplaintText(corrected, { includeTranscript: false });
+    expect(text).toContain('Amount (Rs.): 250000 (₹2,50,000)');
+    expect(text).not.toContain(heading);
+    expect(text).not.toMatch(/2,00,000|two lakh rupees/i);
+    expect(text.endsWith(buildPortalDescription(corrected))).toBe(true);
+
+    const withAck = buildComplaintText({ ...corrected, ack: 'DEMO-ACK' }, NOW, { includeTranscript: false });
+    expect(withAck).toBe(`${text}\n\nAcknowledgement no.: DEMO-ACK`);
+  });
+
+  it('does not infer reporting delay from the date the complaint was generated', () => {
+    const later = new Date(2026, 10, 26, 12, 0, 0);
+    expect(buildComplaintText(r, later)).not.toContain('Delay in reporting');
+  });
+
   it('builds a bank message', () => {
     const msg = buildBankMessage(r);
     expect(msg).toContain('State Bank of India (SBI)');
     expect(msg).toContain('UTR / Transaction ID: 456789012345');
     expect(msg).toContain('Block my UPI');
     expect(msg).not.toContain('50100234567812');
+  });
+
+  it('uses suspected fraud in the bank subject', () => {
+    const subject = buildBankMessage(r).split('\n').find((line) => line.startsWith('Subject: '));
+    expect(subject).toBe('Subject: Suspected fraud involving ₹5,000 - please block and raise dispute');
   });
 
   it('builds a WhatsApp link', () => {
