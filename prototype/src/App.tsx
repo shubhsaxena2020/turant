@@ -20,7 +20,7 @@ import { CallScreen } from './screens/CallScreen';
 import { brainAvailable } from './lib/brain';
 import { LanguageSheet } from './screens/LanguageSheet';
 import type { UI } from './ui';
-import { revision, type CaseRecord } from './lib/case';
+import { currentRevision, revision, type CaseRecord } from './lib/case';
 import { CaseConflict, loadCase, onCaseChange, publishCase } from './lib/caseStore';
 
 type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call';
@@ -119,7 +119,7 @@ export default function App() {
   const [langSheet, setLangSheet] = useState(false);
   const [caseRec, setCaseRec] = useState<CaseRecord | null>(null);
   const [pinned, setPinned] = useState<number | undefined>(undefined);
-  const [conflict, setConflict] = useState<number | null>(null);
+  const [conflict, setConflict] = useState(false);
   // The version the facts being edited came from (null: no saved case known). Confirming checks it, so a stale tab
   // cannot make an old amount current again.
   const baseRev = useRef<number | null>(null);
@@ -151,13 +151,20 @@ export default function App() {
   }, []);
 
   /** Reload this report and its case together (another tab may have changed both); ignores results for other cases. */
-  const syncCase = useCallback(async (id: string) => {
+  // Once a case exists, its current version is the source of truth for the facts: the shared report store can hold
+  // another tab's unconfirmed edits, so it never supplies the facts to edit from.
+  // `force` applies the reload even mid-edit (after a refused confirm, or on purpose); otherwise a reload that lands
+  // while the person is editing only refreshes the case, so their unsaved facts are kept and a confirm is checked.
+  const syncCase = useCallback(async (id: string, force = false) => {
     const [list, c] = await Promise.all([loadReports(), loadCase(id)]);
-    if (id !== reportId.current) return;
-    const r = list.find((x) => x.id === id);
-    if (r) setReport(r);
+    if (id !== reportId.current) return null;
+    const editing = stageRef.current === 'check' || stageRef.current === 'talk' || stageRef.current === 'chat';
     setCaseRec(c);
+    if (editing && !force) return c;
+    const r = list.find((x) => x.id === id);
+    if (r) setReport(c ? { ...r, fields: currentRevision(c).fields } : r);
     baseRev.current = c ? c.currentRev : null;
+    return c;
   }, []);
 
   // Another tab confirmed a new version or a step: refresh this view, unless it is a pinned old version.
@@ -165,11 +172,6 @@ export default function App() {
     () =>
       onCaseChange((id) => {
         if (pinnedRef.current !== undefined || id !== reportId.current) return;
-        // Mid-edit, keep the person's unsaved facts and their base version: confirming them will then be refused.
-        if (stageRef.current === 'check' || stageRef.current === 'talk' || stageRef.current === 'chat') {
-          void loadCase(id).then((c) => id === reportId.current && setCaseRec(c));
-          return;
-        }
         void syncCase(id);
       }),
     [],
@@ -280,7 +282,7 @@ export default function App() {
     setReport(r);
     setCaseRec(null);
     setPinned(undefined);
-    setConflict(null);
+    setConflict(false);
     baseRev.current = null;
     clearPinLink();
     setSample(opts.sample ? SAMPLE_STORIES[UI_LANG] : null);
@@ -293,14 +295,23 @@ export default function App() {
     setSample(null);
     setPinned(undefined);
     setCaseRec(null);
-    setConflict(null);
+    setConflict(false);
     // Until the case loads the base is unknown; a confirm in that moment is refused rather than guessed.
     baseRev.current = r.status === 'ready' ? -1 : null;
     reportId.current = r.id;
     clearPinLink();
-    void syncCase(r.id);
+    void syncCase(r.id, true);
     if (r.status === 'ready') return go('doc');
     go(pendingQuestions(r.fields, r.skipped).length ? 'talk' : 'check');
+  };
+
+  // Leave a pinned view: show the live case at its current version, with the facts that go with it.
+  const leavePin = () => {
+    setPinned(undefined);
+    setConflict(false);
+    clearPinLink();
+    void syncCase(report.id, true);
+    window.scrollTo(0, 0);
   };
 
   const pickLang = (l: LangCode) => {
@@ -314,7 +325,8 @@ export default function App() {
     talk: home === 'chat' && canChat ? () => go('chat') : report.turns.length ? () => fresh() : undefined,
     check: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
     done: () => go('check'),
-    doc: () => go('done'),
+    // A pinned old version is read-only: Back leaves it for the current version instead of editing old facts.
+    doc: pinned !== undefined ? () => leavePin() : () => go('done'),
     history: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
     chat: home === 'chat' ? undefined : () => go('talk'),
     call: () => go('chat'),
@@ -360,21 +372,25 @@ export default function App() {
               // straight back to the documents, now at the new version.
               try {
                 const { record } = await publishCase(report.id, report.fields, baseRev.current);
+                // Saved either way, so a case never sits beside a draft report; the screen moves only if it is still this case.
+                void saveReport(ready);
                 if (report.id !== reportId.current) return;
-                persist(ready);
+                setReport(ready);
                 setCaseRec(record);
                 baseRev.current = record.currentRev;
                 setPinned(undefined);
-                setConflict(null);
+                setConflict(false);
                 clearPinLink();
                 go(record.currentRev > 1 ? 'doc' : 'done');
               } catch (e) {
+                if (report.id !== reportId.current) return;
                 if (e instanceof CaseConflict) {
-                  // Nothing saved: show the newer version that was confirmed elsewhere.
+                  // Nothing saved: show the newer version that was confirmed elsewhere, with its facts.
                   setPinned(undefined);
                   clearPinLink();
-                  await syncCase(report.id);
-                  setConflict(e.record.currentRev);
+                  await syncCase(report.id, true);
+                  if (report.id !== reportId.current) return;
+                  setConflict(true);
                   go('doc');
                   return;
                 }
@@ -386,9 +402,9 @@ export default function App() {
           />
         ) : null}
         {stage === 'done' ? <DoneScreen ui={ui} report={report} onWritten={() => go('doc')} /> : null}
-        {stage === 'doc' && conflict !== null ? (
+        {stage === 'doc' && conflict ? (
           <p className="mx-5 mt-3 notice font-semibold" role="alert" data-testid="confirm-conflict">
-            Not saved. Version {conflict} was confirmed in another tab while you were editing. This is version {conflict}; use
+            Not saved. A newer version was confirmed in another tab while you were editing. This is the newest version; use
             Correct a detail to change it.
           </p>
         ) : null}
@@ -403,17 +419,10 @@ export default function App() {
             viewRev={pinned}
             pinned={pinned !== undefined}
             onCorrect={() => {
-              setConflict(null);
+              setConflict(false);
               go('check');
             }}
-            onOpenCurrent={() => {
-              // leave the pinned view: show the live case at its current version, with the facts that go with it
-              setPinned(undefined);
-              setConflict(null);
-              clearPinLink();
-              void syncCase(report.id);
-              window.scrollTo(0, 0);
-            }}
+            onOpenCurrent={leavePin}
             onCase={(c) => {
               if (c.id === reportId.current) setCaseRec(c);
             }}

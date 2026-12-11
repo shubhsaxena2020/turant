@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckIcon, CopyIcon } from './icons';
 import { cue } from '../lib/cues';
 import { guardedCopy, type GuardedCopy } from '../lib/caseStore';
@@ -24,13 +24,20 @@ export function GuardedCopyButton(props: {
   const [res, setRes] = useState<GuardedCopy | null>(null);
   const [busy, setBusy] = useState(false);
   // An outcome belongs to the draft that was clicked: a new version on screen clears "Copied" and any refusal.
-  useEffect(() => setRes(null), [props.caseId, props.rev, props.text]);
+  // Each draft on screen gets a token; a result for a draft that has since changed is dropped.
+  const token = useRef(0);
+  useEffect(() => {
+    token.current++;
+    setRes(null);
+  }, [props.caseId, props.rev, props.text]);
   const onClick = async () => {
     if (busy) return;
     setBusy(true);
     setRes(null);
+    const mine = ++token.current;
     try {
       const r = await guardedCopy(props.caseId, props.rev, props.text);
+      if (mine !== token.current) return;
       setRes(r);
       if (r.status === 'copied') cue('captured');
     } finally {

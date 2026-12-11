@@ -179,7 +179,7 @@ export type GuardedCopy =
  * Under the case lock, check that a view of version `rev` (undefined: the view knows of no saved case) may still be
  * used, then run `use`. Fails closed: no lock or an unreadable store means the draft is not used.
  */
-async function useIfCurrent(
+async function runIfCurrent(
   id: string,
   rev: number | undefined,
   use: () => Promise<GuardedCopy>,
@@ -211,9 +211,15 @@ async function useIfCurrent(
   });
 }
 
-/** Is the version this view shows still the one to use? Same check as a copy, for actions that leave the page. */
-export function checkCurrent(id: string, rev: number | undefined): Promise<GuardedCopy> {
-  return useIfCurrent(id, rev, async () => ({ status: 'copied' }));
+/**
+ * Run `go` (e.g. hand the draft to WhatsApp) only if the version this view shows is still current. `go` runs inside
+ * the case lock, so no other tab can publish between the check and the hand-off.
+ */
+export function handOffIfCurrent(id: string, rev: number | undefined, go: () => void): Promise<GuardedCopy> {
+  return runIfCurrent(id, rev, async () => {
+    go();
+    return { status: 'copied' };
+  });
 }
 
 /**
@@ -222,5 +228,5 @@ export function checkCurrent(id: string, rev: number | undefined): Promise<Guard
  * clipboard write succeeds.
  */
 export function guardedCopy(id: string, rev: number | undefined, text: string): Promise<GuardedCopy> {
-  return useIfCurrent(id, rev, async () => ((await writeClipboard(text)) ? { status: 'copied' } : { status: 'copy_failed' }));
+  return runIfCurrent(id, rev, async () => ((await writeClipboard(text)) ? { status: 'copied' } : { status: 'copy_failed' }));
 }

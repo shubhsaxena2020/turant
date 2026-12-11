@@ -1,6 +1,6 @@
 // The complaint is a document, not a textarea: typeset serif text on a sand band,
 // one sticky "copy all" that confirms in place, then the bank message and checklist.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Report } from '../lib/report';
 import { buildBankMessage, buildComplaintText, buildFamilyMessage, buildPortalDescription, buildSpokenSummary, whatsappLink } from '../lib/outputs';
 import type { StrKey } from '../i18n/strings';
@@ -8,7 +8,7 @@ import { CopyProblem, GuardedCopyButton } from '../components/GuardedCopyButton'
 import { CasePanel } from '../components/CasePanel';
 import { CheckIcon, ExternalIcon, SpeakerIcon, WhatsAppIcon } from '../components/icons';
 import { FIELD_LABEL, markStep, recordCall, revision, type CaseRecord, type CaseRevision } from '../lib/case';
-import { changeCase, checkCurrent, type GuardedCopy } from '../lib/caseStore';
+import { changeCase, handOffIfCurrent, type GuardedCopy } from '../lib/caseStore';
 import type { UI } from '../ui';
 
 const CHECKS: StrKey[] = ['check_block', 'check_pin', 'check_otp', 'check_screens', 'check_ack'];
@@ -85,23 +85,28 @@ export function DocumentScreen(props: {
   const isCurrent = !record || !rev || rev.rev === record.currentRev;
 
   const [shareRes, setShareRes] = useState<GuardedCopy | null>(null);
-  useEffect(() => setShareRes(null), [caseId, copyRev]);
+  // Each click gets a token; a result that arrives after the draft on screen changed is dropped, not shown on it.
+  const shareToken = useRef(0);
+  useEffect(() => {
+    shareToken.current++;
+    setShareRes(null);
+  }, [caseId, copyRev, family]);
   // A link cannot re-check the version, so share opens a blank tab on the click (no popup block), checks the saved
-  // case, then sends the tab to WhatsApp or closes it.
+  // case, and sends the tab to WhatsApp inside the case lock, or closes it.
   const onShare = async () => {
+    const token = ++shareToken.current;
     setShareRes(null);
     const w = window.open('', '_blank');
-    const r = await checkCurrent(caseId, copyRev);
-    if (r.status !== 'copied') {
-      w?.close();
-      setShareRes(r);
-      return;
-    }
     const url = whatsappLink(family);
-    if (w) {
-      w.opener = null;
-      w.location.href = url;
-    } else window.open(url, '_blank', 'noopener');
+    const r = await handOffIfCurrent(caseId, copyRev, () => {
+      if (w) {
+        w.opener = null;
+        w.location.href = url;
+      } else window.open(url, '_blank', 'noopener');
+    });
+    if (r.status === 'copied') return;
+    w?.close();
+    if (token === shareToken.current) setShareRes(r);
   };
 
   const onCall = async (ref: string) => props.onCase?.(await changeCase(caseId, (c) => recordCall(c, ref)));

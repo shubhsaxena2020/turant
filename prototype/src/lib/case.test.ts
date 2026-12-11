@@ -140,6 +140,13 @@ describe('1930 reference across tabs and versions', () => {
     expect(c.steps.find((x) => x.key === 'call1930')).toMatchObject({ status: 'reference_recorded', usedRev: 1 });
   });
 
+  it('saving the same reference again (retry or second tab) keeps the version the call used', () => {
+    const a = recordCall(recordCall(publish(null, 'r1', v1, T0).record, '', T1), 'DEMO-1930-01', T1);
+    const b = publish(a, 'r1', v2, T1).record;
+    expect(recordCall(b, 'DEMO-1930-01', T1)).toBe(b);
+    expect(b.steps.find((x) => x.key === 'call1930')!.usedRev).toBe(1);
+  });
+
   it('a blank save from another tab does not wipe a recorded reference', () => {
     const a = recordCall(publish(null, 'r1', v1, T0).record, 'DEMO-1930-01', T1);
     expect(recordCall(a, '  ', T1)).toBe(a);

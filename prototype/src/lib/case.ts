@@ -175,6 +175,8 @@ export function recordCall(c: CaseRecord, ref: string, now: Date = new Date()): 
   const prev = c.steps.find((s) => s.key === 'call1930');
   // A blank save never wipes a recorded reference (another tab may still show the pending form).
   if (!clean && prev?.status === 'reference_recorded') return c;
+  // The same reference saved again (a retry, or a second tab) changes nothing, including the version it was used with.
+  if (prev?.status === 'reference_recorded' && prev.ref === clean) return c;
   // The call was made with the version current at the time; adding its reference later keeps that version.
   const usedRev = prev?.status === 'called_pending' && prev.usedRev !== undefined ? prev.usedRev : c.currentRev;
   const steps = c.steps.map((s): CaseStep =>
