@@ -185,23 +185,22 @@ export default function App() {
   useEffect(() => {
     if (canChat === false && (stage === 'chat' || stage === 'call')) setStage('talk');
   }, [canChat, stage]);
-  // On opening: if the agent answers within 2.5 s it becomes home; otherwise the guided flow is home, as before.
+  // Each probe has its own short deadline. Choose guided home after both routes have answered.
   const untouched = useRef(true);
   untouched.current = untouched.current && report.turns.length === 0 && stage === 'talk';
   const [decided, setDecided] = useState(() => forcedGuided());
   useEffect(() => {
     if (decided) return;
-    const timer = setTimeout(() => setDecided(true), 2500);
-    // a slow (cold) answer still makes the agent home, as long as the person has not started on the guided flow
+    let active = true;
     void brainAvailable().then((ok) => {
-      clearTimeout(timer);
+      if (!active) return;
       if (ok && untouched.current) {
         setHome('chat');
         setStage((s) => (s === 'talk' ? (wantsCall() ? 'call' : 'chat') : s));
       }
       setDecided(true);
     });
-    return () => clearTimeout(timer);
+    return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

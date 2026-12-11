@@ -20,7 +20,7 @@ test('all default browser origins and explicit additions are admitted exactly', 
     assert.equal(response.get('access-control-allow-origin'), origin);
     assert.ok(response.get('vary').includes('Origin'));
   }
-  for (const origin of [undefined, 'null', 'https://turant-app.vercel.app.example', 'http://localhost:4401', 'https://unlisted.example']) {
+  for (const origin of [undefined, 'null', 'https://turant-app.vercel.app.example', 'http://localhost:4401', 'https://unlisted.example', 'https://*.example']) {
     for (const method of ['GET', 'POST', 'OPTIONS']) {
       const { code, response } = access(origin, method);
       assert.equal(code, 403);

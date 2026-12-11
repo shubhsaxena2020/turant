@@ -13,16 +13,13 @@ const SECRET = process.env.TURANT_BRAIN_SECRET ?? '';
 const PORT = Number(process.env.BRAIN_PORT ?? 8791);
 const origins = browserOrigins(process.env.BRAIN_ALLOWED_ORIGINS);
 if (!process.env.NINEROUTER_API_KEY) throw new Error('set NINEROUTER_API_KEY');
-const llm = routerLLM({
+const router = {
   baseUrl: process.env.NINEROUTER_URL ?? 'http://127.0.0.1:20128/v1',
   apiKey: process.env.NINEROUTER_API_KEY,
   model: process.env.BRAIN_MODEL ?? 'cc/claude-sonnet-5-5',
-});
-const llmStream = routerStream({
-  baseUrl: process.env.NINEROUTER_URL ?? 'http://127.0.0.1:20128/v1',
-  apiKey: process.env.NINEROUTER_API_KEY,
-  model: process.env.BRAIN_MODEL ?? 'cc/claude-sonnet-5-5',
-});
+};
+const llm = routerLLM(router);
+const llmStream = routerStream(router);
 
 // Rate limits: per person (client IP passed on by /api/chat) and for everyone together.
 const PER_IP = { n: 20, ms: 10 * 60_000 };
@@ -56,7 +53,19 @@ let busy = 0;
 // While the model is failing (rate-limited, gateway down), /health says so, and the site opens on the guided flow
 // instead of an agent that cannot answer. Cleared by the next good reply, or after two minutes (the next probe).
 let modelDownUntil = 0;
-const server = createServer((req, res) => {
+async function routerHealthy() {
+  try {
+    const res = await fetch(new URL('/api/health', router.baseUrl), { signal: AbortSignal.timeout(850), redirect: 'error' });
+    return res.ok && (await res.json()).ok === true;
+  } catch { return false; }
+}
+
+function modelError(error) {
+  // Keep upstream bodies, user messages and credentials out of diagnostics.
+  return /^llm (?:[0-9]{3}|empty)$/.test(error?.message) ? error.message : 'upstream request failed';
+}
+
+const server = createServer(async (req, res) => {
   const path = (req.url ?? '/').split('?')[0];
   const browser = ['/v1/health', '/v1/chat', '/v1/call'].includes(path);
   const route = browser ? path.slice(3) : path;
@@ -65,7 +74,10 @@ const server = createServer((req, res) => {
     if (status === 204) { res.writeHead(204); return res.end(); }
     if (status !== 200) return send(res, status, { error: 'browser request denied' });
   }
-  if (req.method === 'GET' && route === '/health') return Date.now() < modelDownUntil ? send(res, 503, { ok: false, model: 'unavailable' }) : send(res, 200, { ok: true });
+  if (req.method === 'GET' && route === '/health') {
+    const ok = Date.now() >= modelDownUntil && (!browser || await routerHealthy());
+    return send(res, ok ? 200 : 503, ok ? { ok } : { ok, model: 'unavailable' });
+  }
   if (route !== '/chat' && route !== '/call') return send(res, 404, { error: 'not found' });
   const tIn = Date.now();
   // a request id from the site (x-turant-rid), so a slow call can be traced through Vercel, the Funnel and the brain
@@ -98,6 +110,7 @@ const server = createServer((req, res) => {
     } catch (e) {
       return send(res, 400, { error: 'bad request' });
     }
+    if (busy >= 6) return send(res, 503, { error: 'busy' });
     busy++;
     const t0 = Date.now();
     if (streamed) {
@@ -118,10 +131,10 @@ const server = createServer((req, res) => {
       try {
         await runTurn(turn, (out) => converseCall(input, llmStream, out), emit);
         modelDownUntil = 0;
-        console.log(new Date().toISOString(), 'call', ip.replace(/\d+$/, 'x'), input.lang, `first ${first}ms`, `total ${Date.now() - t0}ms`, tools.join(','), rid ? `rid ${rid} body ${t0 - tIn}ms` : '', '');
+        console.log(new Date().toISOString(), 'call', ip.replace(/\d+$/, 'x'), input.lang, `first ${first}ms`, `total ${Date.now() - t0}ms`, tools.join(','), rid ? `rid ${rid} body ${t0 - tIn}ms` : '');
       } catch (e) {
-        console.error(new Date().toISOString(), 'call error', String(e.message ?? e).slice(0, 120));
-        if (/llm (429|5\d\d)|fetch failed|timeout|aborted/i.test(String(e.message ?? e))) modelDownUntil = Date.now() + 120_000;
+        console.error(new Date().toISOString(), 'call error', modelError(e));
+        if (/llm (?:\d{3}|empty)|fetch failed|timeout|aborted/i.test(String(e.message ?? e))) modelDownUntil = Date.now() + 120_000;
         emit({ t: 'error', error: 'brain unavailable' });
       } finally {
         clearInterval(beat);
@@ -136,8 +149,8 @@ const server = createServer((req, res) => {
       console.log(new Date().toISOString(), ip.replace(/\d+$/, 'x'), input.lang, `${Date.now() - t0}ms`, out.sources.length ? 'searched' : '', out.guarded ? 'GUARDED' : '');
       send(res, 200, out);
     } catch (e) {
-      console.error(new Date().toISOString(), 'error', String(e.message ?? e).slice(0, 120));
-      if (/llm (429|5\d\d)|fetch failed|timeout|aborted/i.test(String(e.message ?? e))) modelDownUntil = Date.now() + 120_000;
+      console.error(new Date().toISOString(), 'error', modelError(e));
+      if (/llm (?:\d{3}|empty)|fetch failed|timeout|aborted/i.test(String(e.message ?? e))) modelDownUntil = Date.now() + 120_000;
       send(res, 502, { error: 'brain unavailable' });
     } finally {
       busy--;

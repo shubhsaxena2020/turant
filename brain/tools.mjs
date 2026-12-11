@@ -98,7 +98,6 @@ export async function readPage(url, ms = CALL_LIMITS.pageMs, lookup = dnsLookup)
   const u = await publicUrl(url, lookup);
   if (!u) return '';
   const headers = { accept: 'text/plain', 'x-retain-images': 'none', 'x-return-format': 'text' };
-  if (process.env.JINA_API_KEY) headers.authorization = `Bearer ${process.env.JINA_API_KEY}`;
   const r = await fetch('https://r.jina.ai/' + u.href, { headers, signal: AbortSignal.timeout(ms) });
   if (!r.ok) return '';
   return (await r.text()).slice(0, 60_000);

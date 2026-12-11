@@ -7,7 +7,7 @@ export function browserOrigins(extra = '') {
   return new Set([...defaults, ...extra.split(/[\s,]+/)].filter((value) => {
     try {
       const url = new URL(value);
-      return ['http:', 'https:'].includes(url.protocol) && url.origin === value;
+      return ['http:', 'https:'].includes(url.protocol) && !url.hostname.includes('*') && url.origin === value;
     } catch {
       return false;
     }
