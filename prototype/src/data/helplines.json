@@ -1,0 +1,85 @@
+{
+  "_doc": "Official helpline numbers, each copied from the bank's or app's own contact page (fetched on 'checked'). bank_helpline answers from here first and searches only for banks not listed. 'fraud' = numbers the page gives for fraud, unauthorised transactions or lost/blocked cards; 'care' = general customer care. 'name' matches the official name in BANK_SITES (tools.mjs). Re-check before relying on it after a few months.",
+  "checked": "2026-12-05",
+  "entries": [
+    {
+      "name": "State Bank of India",
+      "url": "https://sbi.bank.in/web/customer-care/contact-us",
+      "fraud": ["1800 11 1109"],
+      "fraudLabel": "for reporting unauthorised electronic transactions",
+      "care": ["1800 1234", "1800 2100", "1800 11 2211", "1800 425 3800"]
+    },
+    {
+      "name": "HDFC Bank",
+      "url": "https://www.hdfc.bank.in/contact-us",
+      "fraud": ["1800 1600", "1800 2600"],
+      "fraudLabel": "for online fraud and unauthorised or disputed transactions",
+      "care": ["1800 1600", "1800 2600"]
+    },
+    {
+      "name": "ICICI Bank",
+      "url": "https://www.icici.bank.in/contact-us",
+      "fraud": ["1800 1080"],
+      "fraudLabel": "to report an unauthorised transaction",
+      "care": ["1800 1080"]
+    },
+    {
+      "name": "Axis Bank",
+      "url": "https://www.axis.bank.in/contact-us",
+      "fraud": ["1800 4030", "1800 8911"],
+      "fraudLabel": "to report a lost credit or debit card",
+      "care": ["1800 4030", "1800 4080", "1800 8911"]
+    },
+    {
+      "name": "Kotak Mahindra Bank",
+      "url": "https://www.kotak.bank.in/en/customer-service/contact-us.html",
+      "fraud": ["1800 209 0000"],
+      "fraudLabel": "24x7 fraud reporting helpline",
+      "care": ["1800 4100"]
+    },
+    {
+      "name": "Punjab National Bank",
+      "url": "https://pnb.bank.in/contact-us.html",
+      "fraud": [],
+      "care": ["1800 1800", "1800 2021"]
+    },
+    {
+      "name": "Bank of Baroda",
+      "url": "https://bankofbaroda.bank.in/contact-us",
+      "fraud": ["1800 5700", "1800 5000"],
+      "fraudLabel": "option 1, to report a lost card, a fraud or an unauthorised transaction",
+      "care": ["1800 5700", "1800 5000"]
+    },
+    {
+      "name": "Canara Bank",
+      "url": "https://www.canarabank.bank.in/pages/contact-details",
+      "fraud": [],
+      "care": ["1800 1030"]
+    },
+    {
+      "name": "Union Bank of India",
+      "url": "https://www.unionbankofindia.bank.in/en/common/contact-us",
+      "fraud": ["1800 8332"],
+      "fraudLabel": "dedicated helpline for reporting fraud or disputed transactions",
+      "care": ["1800 8333", "1800 2333"]
+    },
+    {
+      "name": "Yes Bank",
+      "url": "https://www.yes.bank.in/contact-us",
+      "fraud": [],
+      "care": ["1800 1200"]
+    },
+    {
+      "name": "IDFC FIRST Bank",
+      "url": "https://www.idfcfirst.bank.in/customer-care",
+      "fraud": [],
+      "care": ["1800 10 888"]
+    },
+    {
+      "name": "PhonePe",
+      "url": "https://www.phonepe.com/grievance-policy/",
+      "fraud": [],
+      "care": ["080 6872 7374", "022 6872 7374"]
+    }
+  ]
+}

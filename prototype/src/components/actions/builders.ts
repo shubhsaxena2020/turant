@@ -1,4 +1,4 @@
-import table from '../../../../brain/helplines.json';
+import table from '../../data/helplines.json';
 import { FIELD_ORDER, type FieldKey } from '../../lib/extract';
 import { FIELD_LABEL } from '../../lib/case';
 import { isDateOnly, portalDate, portalTime } from '../../lib/format';
