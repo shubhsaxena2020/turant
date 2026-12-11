@@ -1,0 +1,493 @@
+{
+  "seed": 1930,
+  "model": "Hirecentive-D3l/Whisper-Hindi2Hinglish-Swift-ONNX",
+  "revision": "5f3742e111fdb0ee9f6d5356e325a47bd7783b98",
+  "browser": "158.0.8127.108",
+  "baseline": "e1e1d3f",
+  "fixtures": "93c6146",
+  "results": [
+    {
+      "id": "en-491007c1b6c6",
+      "lang": "en",
+      "text": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago.",
+      "condition": "clean",
+      "file": "en-clean.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Acolors said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 3,
+        "gatedErrors": 3
+      },
+      "after": {
+        "text": "Acolors said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 3,
+        "gatedErrors": 3
+      }
+    },
+    {
+      "id": "en-491007c1b6c6",
+      "lang": "en",
+      "text": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago.",
+      "condition": "quiet-20dB",
+      "file": "en-quiet-20dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Acolas said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 3,
+        "gatedErrors": 3
+      },
+      "after": {
+        "text": "Acolors said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 3,
+        "gatedErrors": 3
+      }
+    },
+    {
+      "id": "en-491007c1b6c6",
+      "lang": "en",
+      "text": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago.",
+      "condition": "quiet-30dB",
+      "file": "en-quiet-30dB.wav",
+      "detected": {
+        "before": false,
+        "after": true
+      },
+      "before": {
+        "text": "Acolas said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 3,
+        "gatedErrors": 16
+      },
+      "after": {
+        "text": "Acolors said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 3,
+        "gatedErrors": 3
+      }
+    },
+    {
+      "id": "en-491007c1b6c6",
+      "lang": "en",
+      "text": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago.",
+      "condition": "train-5dB",
+      "file": "en-train-5dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "A commerce said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 2,
+        "gatedErrors": 2
+      },
+      "after": {
+        "text": "A commerce said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 2,
+        "gatedErrors": 2
+      }
+    },
+    {
+      "id": "en-491007c1b6c6",
+      "lang": "en",
+      "text": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago.",
+      "condition": "train-10dB",
+      "file": "en-train-10dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Acolas said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 3,
+        "gatedErrors": 3
+      },
+      "after": {
+        "text": "Acolas said my KYC had expired. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 3,
+        "gatedErrors": 3
+      }
+    },
+    {
+      "id": "en-491007c1b6c6",
+      "lang": "en",
+      "text": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago.",
+      "condition": "street-5dB",
+      "file": "en-street-5dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Aponised my KYC had expire. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 5,
+        "gatedErrors": 5
+      },
+      "after": {
+        "text": "Aponised my KYC had expire. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 5,
+        "gatedErrors": 5
+      }
+    },
+    {
+      "id": "en-491007c1b6c6",
+      "lang": "en",
+      "text": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago.",
+      "condition": "street-10dB",
+      "file": "en-street-10dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "A colonel said my KYC had expire. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 3,
+        "gatedErrors": 3
+      },
+      "after": {
+        "text": "A colonel said my KYC had expire. I lost 5000 rupees from SBI 10 minutes ago.",
+        "words": 16,
+        "errors": 3,
+        "gatedErrors": 3
+      }
+    },
+    {
+      "id": "hi-a82988c84455",
+      "lang": "hi",
+      "text": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।",
+      "condition": "clean",
+      "file": "hi-clean.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Ek aadmi ne KYC update karne ko kaha. Das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      },
+      "after": {
+        "text": "Ek aadmi ne KYC update karne ko kaha. Das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      }
+    },
+    {
+      "id": "hi-a82988c84455",
+      "lang": "hi",
+      "text": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।",
+      "condition": "quiet-20dB",
+      "file": "hi-quiet-20dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Ek aadmi ne KYC update karne ko kaha. Das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      },
+      "after": {
+        "text": "Ek aadmi ne KYC update karne ko kaha. Das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      }
+    },
+    {
+      "id": "hi-a82988c84455",
+      "lang": "hi",
+      "text": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।",
+      "condition": "quiet-30dB",
+      "file": "hi-quiet-30dB.wav",
+      "detected": {
+        "before": false,
+        "after": true
+      },
+      "before": {
+        "text": "Ek aadmi ne KYC update karne ko kaha. Das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      },
+      "after": {
+        "text": "Ek aadmi ne KYC update karne ko kaha. Das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      }
+    },
+    {
+      "id": "hi-a82988c84455",
+      "lang": "hi",
+      "text": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।",
+      "condition": "train-5dB",
+      "file": "hi-train-5dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Ek aadmi ne KYC update karne ko kaha das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      },
+      "after": {
+        "text": "Ek aadmi ne KYC update karne ko kaha das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      }
+    },
+    {
+      "id": "hi-a82988c84455",
+      "lang": "hi",
+      "text": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।",
+      "condition": "train-10dB",
+      "file": "hi-train-10dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Ek aadmi ne KYC update karne ko kaha, das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      },
+      "after": {
+        "text": "Ek aadmi ne KYC update karne ko kaha, das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      }
+    },
+    {
+      "id": "hi-a82988c84455",
+      "lang": "hi",
+      "text": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।",
+      "condition": "street-5dB",
+      "file": "hi-street-5dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Ek aadmi ne KYC update karne ko kaha, das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      },
+      "after": {
+        "text": "Ek aadmi ne KYC update karne ko kaha, das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      }
+    },
+    {
+      "id": "hi-a82988c84455",
+      "lang": "hi",
+      "text": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।",
+      "condition": "street-10dB",
+      "file": "hi-street-10dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Ek aadmi ne KYC update karne ko kaha, das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      },
+      "after": {
+        "text": "Ek aadmi ne KYC update karne ko kaha, das minute pahle mere SBI khaate se paanch hazaar rupe cut gae.",
+        "words": 20,
+        "errors": 20,
+        "gatedErrors": 20
+      }
+    },
+    {
+      "id": "hinglish-bcc47e016f28",
+      "lang": "hinglish",
+      "text": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye.",
+      "condition": "clean",
+      "file": "hinglish-clean.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Kyc update ka SMS aaya. Das minute pahle mere SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 4,
+        "gatedErrors": 4
+      },
+      "after": {
+        "text": "Kyc update ka SMS aaya. Das minute pahle mere SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 4,
+        "gatedErrors": 4
+      }
+    },
+    {
+      "id": "hinglish-bcc47e016f28",
+      "lang": "hinglish",
+      "text": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye.",
+      "condition": "quiet-20dB",
+      "file": "hinglish-quiet-20dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Ky vaise update ka SMS aaya. Das minute pahle mere SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 6,
+        "gatedErrors": 6
+      },
+      "after": {
+        "text": "Kyc update ka SMS aaya. Das minute pahle mere SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 4,
+        "gatedErrors": 4
+      }
+    },
+    {
+      "id": "hinglish-bcc47e016f28",
+      "lang": "hinglish",
+      "text": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye.",
+      "condition": "quiet-30dB",
+      "file": "hinglish-quiet-30dB.wav",
+      "detected": {
+        "before": false,
+        "after": true
+      },
+      "before": {
+        "text": "Keywassi update ka SMS aaya. Das minute pahle mere SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 5,
+        "gatedErrors": 17
+      },
+      "after": {
+        "text": "Kyc update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 5,
+        "gatedErrors": 5
+      }
+    },
+    {
+      "id": "hinglish-bcc47e016f28",
+      "lang": "hinglish",
+      "text": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye.",
+      "condition": "train-5dB",
+      "file": "hinglish-train-5dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Keyball se update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 7,
+        "gatedErrors": 7
+      },
+      "after": {
+        "text": "Keyball se update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 7,
+        "gatedErrors": 7
+      }
+    },
+    {
+      "id": "hinglish-bcc47e016f28",
+      "lang": "hinglish",
+      "text": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye.",
+      "condition": "train-10dB",
+      "file": "hinglish-train-10dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Ki vaah si update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 8,
+        "gatedErrors": 8
+      },
+      "after": {
+        "text": "Ki vaah si update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 8,
+        "gatedErrors": 8
+      }
+    },
+    {
+      "id": "hinglish-bcc47e016f28",
+      "lang": "hinglish",
+      "text": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye.",
+      "condition": "street-5dB",
+      "file": "hinglish-street-5dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "PYC update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 6,
+        "gatedErrors": 6
+      },
+      "after": {
+        "text": "PYC update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 6,
+        "gatedErrors": 6
+      }
+    },
+    {
+      "id": "hinglish-bcc47e016f28",
+      "lang": "hinglish",
+      "text": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye.",
+      "condition": "street-10dB",
+      "file": "hinglish-street-10dB.wav",
+      "detected": {
+        "before": true,
+        "after": true
+      },
+      "before": {
+        "text": "Yah vaashi update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 7,
+        "gatedErrors": 7
+      },
+      "after": {
+        "text": "Yah vaashi update ka SMS aaya. Das minute pahle near SBI account se paanch hazaar rupe cut gae.",
+        "words": 17,
+        "errors": 7,
+        "gatedErrors": 7
+      }
+    }
+  ]
+}
