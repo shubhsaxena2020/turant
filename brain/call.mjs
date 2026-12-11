@@ -13,12 +13,13 @@
 // - prepare_complaint only opens the check screen, where the person still checks the details.
 import { LIMITS, SYSTEM_PROMPT, TOOLS, contextBlock, cleanNote, privateFree, searchBlock, unverifiedContact, CONTACT_REPLY, secretAsked, recoverLeakedCall, SAFE_SECRET_REPLY, EMPTY_REPLY, NOTED_REPLY } from './brain.mjs';
 import { CALL_TOOLS, CALL_PROMPT, runCallTool, withTimeout } from './tools.mjs';
+import { proposal, reviewActions } from './actions.mjs';
 import { searchChain } from './search.mjs';
 
 export const ALL_CALL_TOOLS = [...TOOLS, ...CALL_TOOLS];
 const NAMES = ALL_CALL_TOOLS.map((t) => t.function.name);
 const SLOW = new Set(['web_search', 'deep_research', 'bank_helpline']);
-const ACTIONS = new Set(['note_report', 'prepare_complaint']);
+const ACTIONS = new Set(['propose_action', 'note_report', 'prepare_complaint']);
 
 const TAG = /<\/?[a-z_][\w:.-]*(?:\s[^<>]*)?\/?>/gi;
 
@@ -86,7 +87,7 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
   const spoken = [];
   const sources = [];
   const notes = [];
-  const cards = [];
+  const actions = [];
   let action;
   let guarded = false;
   let leakRetried = false;
@@ -110,7 +111,7 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
   };
   const finish = () => {
     if (!spoken.length) say(EMPTY_REPLY);
-    emit({ t: 'done', reply: spoken.join(' ').slice(0, 1500), tools: used, sources: sources.slice(0, 4), notes: guarded ? [] : notes, ...(action && !guarded ? { action } : {}), guarded });
+    emit({ t: 'done', reply: spoken.join(' ').slice(0, 1500), tools: used, sources: sources.slice(0, 4), notes: guarded ? [] : notes, ...(!guarded && reviewActions(actions, messages, notes, action)), ...(action && !guarded ? { action } : {}), guarded });
   };
   const args = (c) => {
     try {
@@ -151,13 +152,17 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
       const a = args(c);
       used.push(name);
       if (ACTIONS.has(name)) {
-        if (name === 'note_report') {
+        if (name === 'propose_action') {
+          const offer = proposal(a, messages);
+          if (offer) actions.push(offer);
+          convo.push({ role: 'tool', tool_call_id: c.id, content: offer ? 'A review card is ready; the user must tap it to continue.' : 'Unknown action.' });
+        } else if (name === 'note_report') {
           const facts = cleanNote(a.facts);
           if (facts && notes.length < LIMITS.notes) notes.push(facts);
-          convo.push({ role: 'tool', tool_call_id: c.id, content: 'Noted on the report card the person can see.' });
+          convo.push({ role: 'tool', tool_call_id: c.id, content: 'Proposed for review and confirmation.' });
         } else {
           action = 'prepare';
-          convo.push({ role: 'tool', tool_call_id: c.id, content: 'The complaint opens on their screen for them to check and confirm right after your reply. Tell them in a few words.' });
+          convo.push({ role: 'tool', tool_call_id: c.id, content: 'A complaint draft card is offered for review. Tell them in a few words.' });
         }
         continue;
       }
@@ -176,7 +181,8 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
       }
       for (const s of out.sources ?? []) if (!sources.some((x) => x.url === s.url)) sources.push(s);
       if (out.card) {
-        cards.push(out.card);
+        if (name === 'turant_guide' && a.topic === 'call_script') actions.push({ kind: 'call_1930' });
+        if (name === 'turant_guide' && a.topic === 'family_message') actions.push({ kind: 'share_family' });
         emit({ t: 'card', ...out.card });
       }
       convo.push({ role: 'tool', tool_call_id: c.id, content: out.content });

@@ -338,18 +338,18 @@ export function turantGuide(topic, report = {}) {
     };
   }
   if (topic === 'family_message') {
-    const text = `Please be careful: I was cheated today by ${/^(a|an|the)\b/i.test(scam) ? scam : 'a ' + scam}. Never share an OTP, PIN or screen with anyone who calls, even if they say they are from the bank, police or customer care. If money is taken, call 1930 at once or report on cybercrime.gov.in.`;
+    const text = `Please be careful: I was cheated by ${/^(a|an|the)\b/i.test(scam) ? scam : 'a ' + scam}. Never share an OTP, PIN or screen with anyone who calls, even if they say they are from the bank, police or customer care. If money is taken, call 1930 at once or report on cybercrime.gov.in.`;
     return {
       card: { title: 'Message to warn your family', text },
       content: `<guide topic="family_message">Shown on their screen now, ready to copy and send on WhatsApp. Tell them in one sentence.\n${text}</guide>`,
     };
   }
   const steps = [
-    'Call 1930 now, or report on cybercrime.gov.in. The first hour matters most: the money can still be put on hold.',
+    'Call 1930 now, or report on cybercrime.gov.in. Have your transaction details ready.',
     `Call ${bank === '[bank]' ? 'your bank' : bank} on the number on your card or official app. Block the card or UPI and say it is an unauthorised transaction.`,
     'Write down the transaction ID (UTR) from the bank SMS, and take screenshots of the calls, chats and payment.',
     'Change your UPI PIN and net banking password, and uninstall any screen-sharing app the caller asked you to install.',
-    'Within 3 days, report it to the bank in writing: under RBI rules, reporting fast limits your loss.',
+    'Send your bank a written dispute and keep a copy of its reply.',
   ];
   const text = steps.map((s, i) => `${i + 1}. ${s}`).join('\n');
   return {
