@@ -37,7 +37,7 @@ describe('parseEvent', () => {
 describe('fillerFor', () => {
   it('per tool and language', () => {
     expect(fillerFor('deep_research', 'en-IN')).toMatch(/properly/);
-    expect(fillerFor('web_search', 'hi-IN')).toMatch(/Ek second/);
+    expect(fillerFor('web_search', 'hi-IN')).toContain('एक पल');
     expect(fillerFor('bank_helpline', 'ta-IN')).toMatch(/official website/);
   });
 });

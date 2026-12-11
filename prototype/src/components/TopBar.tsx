@@ -17,7 +17,7 @@ function Mark() {
 
 /** Wispr-style navigation: one rounded cream bar with a hairline border. Back or the wordmark, text size, and the
  *  always-visible 1930 call as the lilac button. Sized in px, not rem: the "Aa" control scales the page. */
-export function TopBar(props: { ui: UI; tone: 'night' | 'paper' | 'ok'; onBack?: () => void; onScale: () => void }) {
+export function TopBar(props: { ui: UI; tone: 'night' | 'paper' | 'ok'; onBack?: () => void; onProfile?: () => void; onScale: () => void }) {
   const { ui } = props;
   return (
     <header className="px-[12px] text-[16px] text-ink" style={{ paddingTop: 'max(10px, env(safe-area-inset-top))' }}>
@@ -34,6 +34,7 @@ export function TopBar(props: { ui: UI; tone: 'night' | 'paper' | 'ok'; onBack?:
           </span>
         )}
         <span className="flex-1" />
+        {props.onProfile && <button className="link-quiet px-1" onClick={props.onProfile}>Profile</button>}
         <button onClick={props.onScale} className="shrink-0 min-h-[44px] min-w-[44px] px-[6px] font-semibold rounded-[10px] hover:bg-sand" aria-label={ui.t('textSize')}>
           <span className="text-[14px]">A</span>
           <span className="text-[18px]">a</span>

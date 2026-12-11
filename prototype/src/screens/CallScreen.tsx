@@ -15,6 +15,9 @@ import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, type CallError, type CallEvent } from '../lib/call';
 import { neuralVoice } from '../lib/voice';
+import { Sheet } from '../components/Sheet';
+import { VoiceSettings } from '../components/VoiceSettings';
+import { voicesFor } from '../lib/voiceChoice';
 import { Presence, type PresenceState } from '../components/Presence';
 import { CopyButton } from '../components/CopyButton';
 import type { UI } from '../ui';
@@ -22,11 +25,6 @@ import type { UI } from '../ui';
 const CARD: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'utr', 'suspectUpi', 'suspectPhone'];
 const MISSING_NAME: Record<string, string> = { amount: 'amount', time: 'when', scamType: 'type of scam', bank: 'bank' };
 const TOOL_STATUS: Record<string, string> = { web_search: 'Searching the web', deep_research: 'Researching', bank_helpline: "Checking the bank's website" };
-const GREETING: Record<string, string> = {
-  'hi-IN': 'Namaste, main Turant hoon. Bataiye, kya hua? Ya kuch bhi poochiye.',
-  'en-IN': "Hi, this is Turant. Tell me what happened, or ask me anything.",
-};
-
 interface Line {
   who: 'you' | 'turant';
   text: string;
@@ -44,6 +42,8 @@ declare global {
 export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report) => void; onPrepare: () => void; onEnd: () => void }) {
   const { ui } = props;
   const mic = useListen();
+  const [settings, setSettings] = useState(false);
+  const settingsOpen = useRef(false);
   const [inCall, setInCall] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [cards, setCards] = useState<{ title: string; text: string }[]>([]);
@@ -80,7 +80,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
 
   /** silenceMs: a pause this long ends the person's turn. Longer after a barge-in: people say "wait, stop", pause, then ask. */
   function listen(silenceMs = 1000) {
-    if (!call.current || !live.current) return;
+    if (!call.current || !live.current || settingsOpen.current) return;
     barge.current?.disarm();
     setStatus('idle');
     mic.start({ lang: ui.speakLang, silenceMs, smartPause: true, onOutcome });
@@ -122,13 +122,13 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
 
   async function turn(text: string, conf = 0) {
     const said = text.trim();
-    if (!said || !call.current) return;
+    if (!said || !call.current || settingsOpen.current) return;
     const me = ++turnId.current;
     const mine = () => me === turnId.current;
     setProblem(null);
     // cut in on the previous answer: what Turant had said so far is part of the conversation
     if (inflight.current?.spoken) history.current = [...history.current, { role: 'assistant', content: inflight.current.spoken }];
-    const previous = [...history.current].reverse().find(m => m.role === 'assistant')?.content ?? GREETING['en-IN'];
+    const previous = [...history.current].reverse().find(m => m.role === 'assistant')?.content ?? voicesFor('en-IN')!.greeting;
     const check = amountDialogue(said, previous);
     if (check?.confirmed) apply({ amount: { value: candidateAmount, confidence: 1 } }, said, conf, false);
     if (!check) captureFields(said, conf);
@@ -277,18 +277,39 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     const v = new SentenceVoice(ui.speakLang);
     v.onSpeaking = (s) => live.current && call.current && setStatus((st) => (s ? 'speaking' : st === 'speaking' ? 'thinking' : st));
     voice.current = v;
-    barge.current = new BargeIn(() => interrupt());
+    const monitor = new BargeIn(() => interrupt());
+    barge.current = monitor;
     void neuralVoice.unlock();
-    await barge.current.open();
-    if (!call.current || !live.current || voice.current !== v) return;
+    await monitor.open();
+    if (!call.current || !live.current || voice.current !== v) { monitor.close(); return; }
+    if (settingsOpen.current) return;
     neuralVoice.prefetch(ackFor(ui.speakLang), ui.speakLang);
-    const hello = GREETING['en-IN'];
-    setLines([{ who: 'turant', text: hello }]);
+    const hello = voicesFor(ui.speakLang)!.greeting;
+    setLines([{ who: 'turant', text: voicesFor('en-IN')!.greeting }]);
     history.current = [];
     v.add(hello);
     setStatus('speaking');
     await v.idle();
     listen();
+  }
+
+  function openSettings() {
+    settingsOpen.current = true;
+    if (call.current) {
+      interrupted.current = true;
+      turnId.current++;
+      turnAbort.current?.abort();
+      inflight.current = null;
+      barge.current?.disarm();
+      voice.current?.stop();
+      mic.abort();
+    }
+    setSettings(true);
+  }
+  function closeSettings() {
+    settingsOpen.current = false;
+    setSettings(false);
+    if (call.current) { interrupted.current = false; listen(); }
   }
 
   function endCall(update = true) {
@@ -340,7 +361,9 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
   return (
     <div className="flex flex-1 flex-col" data-testid="call" data-status={inCall ? status : 'ready'}>
       <main className="flex-1 px-5 pb-2 pt-6">
-        <p className="eyebrow">Call Turant</p>
+        <div className="flex items-center justify-between"><p className="eyebrow">Call Turant</p>
+          <button className="link-quiet" onClick={openSettings}>Voice settings</button></div>
+        {settings && <Sheet title="Voice settings" closeLabel="Close" onClose={closeSettings}><VoiceSettings lang={ui.speakLang} /></Sheet>}
         {!inCall && !lines.length ? (
           <p className="mt-3 text-lg leading-snug">A hands-free voice call. Tell Turant what happened, ask about a scam, or ask anything: it can search the web, find your bank's official fraud number and write your complaint while you talk.</p>
         ) : null}

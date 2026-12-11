@@ -249,7 +249,7 @@ export function TalkScreen(props: {
       setConfirm(p);
       const alts = bigger(r.ext);
       void ui
-        .say((l) => p.guessed ? guessPrompt : [tr(l, 'confirmQ', { v: spokenValues(r.ext, r.keys, l) }), alts[0] ? tr(l, 'orMaybe', { v: spokenValues(alts[0], ['amount'], l) }) : ''].filter(Boolean).join(' '))
+        .say((l) => p.guessed && l === 'en-IN' ? guessPrompt : [tr(l, 'confirmQ', { v: spokenValues(r.ext, r.keys, l) }), alts[0] ? tr(l, 'orMaybe', { v: spokenValues(alts[0], ['amount'], l) }) : ''].filter(Boolean).join(' '))
         .then(() => {
         if (canMic || sampleRun) listenYesNo(p);
       });

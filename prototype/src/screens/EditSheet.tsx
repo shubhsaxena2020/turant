@@ -64,7 +64,7 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
         }
         setPending(r);
         setMode('confirm');
-        void ui.say((l) => candidate ? guessPrompt : tr(l, 'confirmQ', { v: spokenValues(r.ext, r.keys, l) }));
+        void ui.say((l) => candidate && l === 'en-IN' ? guessPrompt : tr(l, 'confirmQ', { v: spokenValues(r.ext, r.keys, l) }));
       },
     });
   };

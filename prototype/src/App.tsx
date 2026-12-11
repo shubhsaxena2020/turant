@@ -10,6 +10,7 @@ import { setCuesEnabled } from './lib/cues';
 import { loadLang, loadReports, saveLang, saveReport } from './lib/storage';
 import { LANGS, t as tr, type StrKey } from './i18n/strings';
 import { SAMPLE_STORIES } from './i18n/samples';
+import { ProfileScreen } from './screens/ProfileScreen';
 import { TopBar } from './components/TopBar';
 import { TalkScreen } from './screens/TalkScreen';
 import { CheckScreen } from './screens/CheckScreen';
@@ -24,7 +25,7 @@ import type { UI } from './ui';
 import { currentRevision, revision, type CaseRecord } from './lib/case';
 import { CaseConflict, loadCase, onCaseChange, publishCase } from './lib/caseStore';
 
-type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call';
+type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call' | 'profile';
 
 const SCALES = [1, 1.125, 1.25];
 // Wispr Flow cream on every screen.
@@ -109,6 +110,7 @@ function useOnline() {
 export default function App() {
   const lang = UI_LANG;
   const [speakLang, setSpeakLang] = useState<LangCode>(guessSpeakLang);
+  const profileBack = useRef<Stage>('talk');
   const [stage, setStage] = useState<Stage>('talk');
   const [home, setHome] = useState<'talk' | 'chat'>('talk');
   const [report, setReport] = useState<Report>(() => newReport(guessSpeakLang()));
@@ -239,17 +241,17 @@ export default function App() {
   const say = useCallback(
     async (build: (l: LangCode) => string) => {
       if (quiet || !speech.canSpeak) return;
-      const text = build(voiceLang(lang)).trim();
+      const text = build(voiceLang(speakLang)).trim();
       if (!text) return;
       const id = ++speakCount.current;
       setSpeaking(true);
       try {
-        await speech.speak(text, voiceLang(lang));
+        await speech.speak(text, voiceLang(speakLang));
       } finally {
         if (id === speakCount.current) setSpeaking(false);
       }
     },
-    [quiet, lang, voiceLang],
+    [quiet, speakLang, voiceLang],
   );
 
   const ui: UI = {
@@ -331,6 +333,7 @@ export default function App() {
     history: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
     chat: home === 'chat' ? undefined : () => go('talk'),
     call: () => go('chat'),
+    profile: () => go(profileBack.current),
   };
 
   const bg = PAPER;
@@ -342,6 +345,7 @@ export default function App() {
           ui={ui}
           tone={bg.tone}
           onBack={back[stage]}
+          onProfile={decided && (stage === 'talk' || stage === 'chat') ? () => { profileBack.current = stage; go('profile'); } : undefined}
           onScale={() => setScale((s) => SCALES[(SCALES.indexOf(s) + 1) % SCALES.length])}
         />
         {!online ? <p className="mx-5 mt-2 notice">{ui.t('offlineNote')}</p> : null}
@@ -441,6 +445,7 @@ export default function App() {
           />
         ) : null}
         {stage === 'call' ? <CallScreen key={report.id} ui={ui} report={report} onChange={persist} onPrepare={() => go('check')} onEnd={() => go('chat')} /> : null}
+        {stage === 'profile' && <ProfileScreen speakLang={speakLang} />}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={open} onDeleted={refreshDraft} /> : null}
       </div>
       {langSheet ? <LanguageSheet ui={ui} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}

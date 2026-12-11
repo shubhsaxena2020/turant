@@ -5,6 +5,7 @@ import type { Fields } from './report';
 import { reportSummary } from './brain';
 import { speech } from './speech';
 import { micConstraints } from './micLevel';
+import { voicesFor } from './voiceChoice';
 import { PlaybackQueue } from './voice';
 
 export type CallEvent =
@@ -146,7 +147,7 @@ async function streamOnce(messages: { role: 'user' | 'assistant'; content: strin
 
 /** A short acknowledgement, said when the answer has not started within a second (the person knows they were heard). */
 export function ackFor(lang: string): string {
-  return lang === 'hi-IN' ? 'Achha.' : 'Okay.';
+  return (voicesFor(lang) ?? voicesFor('en-IN'))!.okay;
 }
 
 /** What Turant says while a slow tool runs, if the model did not say anything first. */
@@ -154,7 +155,7 @@ export function fillerFor(tool: string, lang: string): string {
   const hi = lang === 'hi-IN';
   if (tool === 'deep_research') return hi ? 'Main ise theek se dekh leti hoon, ek pal.' : 'Let me look into that properly, one moment.';
   if (tool === 'bank_helpline') return hi ? 'Main bank ki official website dekh leti hoon.' : "Let me check the bank's official website.";
-  return hi ? 'Ek second, main check karti hoon.' : 'One moment, let me check.';
+  return (voicesFor(lang) ?? voicesFor('en-IN'))!.moment;
 }
 
 /**
