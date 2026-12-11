@@ -23,6 +23,15 @@ it('only hints after sustained low input, and clears the hint on speech', () => 
   expect(mic.tooLow).toBe(false);
 });
 
+it('ignores a modulated background but detects speech above it', () => {
+  const mic = new MicLevel();
+  for (let t = 0; t < 6000; t += 40)
+    mic.observe(0.005 * (1 - 0.32 * Math.cos(t / 370)), t);
+  expect(mic.heard).toBe(false);
+  mic.observe(0.02, 6000);
+  expect(mic.observe(0.02, 6040)).toBe(true);
+});
+
 it('raises soft samples proportionally, leaves loud samples and silence alone', () => {
   const quiet = normalizeMicGain(new Float32Array([0.002, -0.004]));
   expect(quiet[0]).toBeGreaterThan(0.002);
