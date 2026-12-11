@@ -1,6 +1,6 @@
 // Cases live only on this device, in IndexedDB. Publishing a version and the "use this draft" check run under one
 // per-case lock, and every write is a single read-modify-write transaction, so a stale tab cannot slip past a newer version.
-import { createStore, get, update } from 'idb-keyval';
+import { clear, createStore, get, update } from 'idb-keyval';
 import { checkUse, publish, withEvent, type CaseRecord, type CaseRevision } from './case';
 import type { Fields } from './report';
 
@@ -59,6 +59,17 @@ export async function loadCase(id: string): Promise<CaseRecord | null> {
     return (await get<CaseRecord>(id, s)) ?? null;
   } catch {
     return null;
+  }
+}
+
+/** Remove every case from this device (used by "Delete all" in Past complaints). */
+export async function deleteAllCases(): Promise<void> {
+  const s = idb();
+  if (!s) return;
+  try {
+    await clear(s);
+  } catch {
+    /* ignore */
   }
 }
 
