@@ -100,6 +100,8 @@ function mapError(code: string): SpeechErrorCode {
 
 /** A pause after a connective or unfinished ID is often inside the same thought. */
 export function pauseFor(text: string, silenceMs: number): number {
+  if (/(?:^|\s)(?:\d[\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|crore|ek|do|teen|das|bees|paanch|dedh|sau|hazaar|hazar|एक|दो|तीन|दस|बीस|पाँच|सौ|हज़ार|हजार|लाख|करोड़)[, …]*$/iu.test(text.trim()))
+    return Math.max(silenceMs, 3800);
   return /(?:^|\s)(?:and|but|because|aur|lekin|phir|और|लेकिन|फिर|क्योंकि|UTR|UPI)[, …]*$/iu.test(text.trim())
     ? Math.max(silenceMs, 3200) : silenceMs;
 }

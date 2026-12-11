@@ -402,7 +402,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
           </p>
         ) : null}
         <div className="flex flex-col items-center gap-2">
-          <Presence state={state} bars={mic.bars} label={label} onPress={onPresence} testId="call-mic" />
+          <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} onPress={onPresence} testId="call-mic" />
           <div className="flex flex-wrap items-center justify-center gap-x-5 text-sm">
             {inCall ? (
               <button

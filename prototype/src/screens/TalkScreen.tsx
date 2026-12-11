@@ -468,7 +468,7 @@ export function TalkScreen(props: {
             {state === 'off' ? (
               <p className="text-base font-medium text-ink/70">{label}</p>
             ) : (
-              <Presence state={state} bars={mic.bars} label={label} hint={t('tapToStop')} onPress={onPresence} small={!storyMode} />
+              <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} hint={t('tapToStop')} onPress={onPresence} small={!storyMode} />
             )}
             {!canMic && !sampleRun ? (
               <div className="w-full mt-2">

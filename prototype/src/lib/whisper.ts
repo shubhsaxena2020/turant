@@ -8,6 +8,8 @@
 // Oriserve's Whisper-Hindi2Hinglish-Swift (a whisper-base fine-tune, Apache-2.0), which writes clean Hinglish.
 // Indian English is better on it too, so English (India) uses it as well.
 
+import { normalizeMicGain } from './micLevel';
+
 type Asr = (audio: Float32Array, opts: Record<string, unknown>) => Promise<{ text: string } | { text: string }[]>;
 
 interface ModelChoice {
@@ -163,7 +165,7 @@ async function toPcm16k(blob: Blob): Promise<Float32Array> {
     src.buffer = audio;
     src.connect(off.destination);
     src.start();
-    return (await off.startRendering()).getChannelData(0);
+    return normalizeMicGain((await off.startRendering()).getChannelData(0));
   } finally {
     void ctx.close().catch(() => undefined);
   }

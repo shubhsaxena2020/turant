@@ -7,6 +7,7 @@
 // "you spoke but this browser gave no words", so the app can say what went wrong.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pauseFor, simulateListen, speech, type ListenHandle, type SpeechErrorCode } from './speech';
+import { MicLevel } from './micLevel';
 import { cue } from './cues';
 import { loadWhisper, transcribe } from './whisper';
 
@@ -36,8 +37,8 @@ export interface ListenRequest {
 }
 
 /** After a statement (no question yet) the turn ends after this much silence; never longer than PAUSE_CEILING_MS. */
-export const STATEMENT_PAUSE_MS = 1800;
-export const PAUSE_CEILING_MS = 2200;
+export const STATEMENT_PAUSE_MS = 2450;
+export const PAUSE_CEILING_MS = 3200;
 
 /** Do the words so far ask something (a question or a request)? Then a short pause means they have finished. */
 export function asksSomething(text: string): boolean {
@@ -88,19 +89,14 @@ const quietBars = () => Array.from({ length: BARS }, () => 0.06);
 
 /** Phones: Chrome on Android can starve the speech service if we also hold the mic, so we only meter on desktop. */
 const canMeter = () =>
-  typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && (whisperOnly() || !speech.canListen || !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 
 interface Meter {
   peak: number;
   /** Background noise level (RMS), learned from the quiet frames. */
-  floor: number;
+  detector: MicLevel;
   /** Called on every frame where the microphone hears a voice-level sound. */
   onVoice?: () => void;
-  /**
-   * Voice heard by the audio thread (an AudioWorklet), delivered even if the page was busy: in-page Whisper runs on
-   * the page's thread and freezes onVoice while it reads, but these messages wait in the queue and arrive afterwards.
-   */
-  onAudioVoice?: () => void;
   /** Stop recording and return what was recorded (null if this browser cannot record). */
   stopRecording(): Promise<Blob | null>;
   /** What has been recorded so far (up to the last 250 ms), while recording goes on. */
@@ -109,8 +105,8 @@ interface Meter {
 }
 
 /** Open the microphone and feed a rolling waveform. Rejects with the getUserMedia error. */
-async function openMeter(onBars: (b: number[]) => void): Promise<Meter> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+async function openMeter(onBars: (b: number[], tooLow: boolean) => void): Promise<Meter> {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: true, noiseSuppression: true, echoCancellation: true, channelCount: 1 } });
   const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const ctx = new Ctx();
   // Created after the permission prompt, the context can start suspended (no user gesture left): resume it.
@@ -128,18 +124,18 @@ async function openMeter(onBars: (b: number[]) => void): Promise<Meter> {
   src.connect(hp);
   hp.connect(lp);
   lp.connect(an);
-  const buf = new Uint8Array(an.fftSize);
+  const buf = new Float32Array(an.fftSize);
   let bars = quietBars();
-  let floor = -1;
-  // the loudest level of every ~43 ms (16 render quanta), measured on the audio thread
+  const detector = new MicLevel();
+  // one RMS reading every ~43 ms (16 render quanta), measured on the audio thread
   let level: AudioWorkletNode | null = null;
   try {
     const code = `registerProcessor('turant-level', class extends AudioWorkletProcessor {
       constructor() { super(); this.m = 0; this.n = 0; }
       process(inputs) {
         const c = inputs[0] && inputs[0][0];
-        if (c) { let s = 0; for (let k = 0; k < c.length; k++) s += c[k] * c[k]; this.m = Math.max(this.m, Math.sqrt(s / c.length)); }
-        if (++this.n >= 16) { this.port.postMessage(this.m); this.m = 0; this.n = 0; }
+        if (c) { let s = 0; for (let k = 0; k < c.length; k++) s += c[k] * c[k]; this.m += s / c.length; }
+        if (++this.n >= 16) { this.port.postMessage([Math.sqrt(this.m / this.n), currentTime * 1000]); this.m = 0; this.n = 0; }
         return true;
       }
     });`;
@@ -165,7 +161,7 @@ async function openMeter(onBars: (b: number[]) => void): Promise<Meter> {
   }
   const m: Meter = {
     peak: 0,
-    floor: 0,
+    detector,
     snapshot() {
       return rec && chunks.length ? new Blob(chunks, { type: rec.mimeType || 'audio/webm' }) : null;
     },
@@ -200,25 +196,24 @@ async function openMeter(onBars: (b: number[]) => void): Promise<Meter> {
     raf = requestAnimationFrame(tick);
     if (now - last < 60) return;
     last = now;
-    an.getByteTimeDomainData(buf);
+    an.getFloatTimeDomainData(buf);
     let sum = 0;
     for (let i = 0; i < buf.length; i++) {
-      const v = (buf[i] - 128) / 128;
+      const v = buf[i];
       sum += v * v;
     }
     const rms = Math.sqrt(sum / buf.length);
     m.peak = Math.max(m.peak, rms);
-    // Background level (fan, TV, traffic): follows quiet frames at once, rises only slowly while someone talks.
-    floor = floor < 0 ? rms : rms < floor ? rms : floor * 0.997 + rms * 0.003;
-    m.floor = floor;
-    // Relative to the room, so a quiet voice or a soft laptop mic still counts as speech.
-    if (rms > Math.max(0.008, floor * 2.5)) m.onVoice?.();
+    if (!level && detector.observe(rms, now)) m.onVoice?.();
     const h = Math.min(1, Math.max(0.06, Math.sqrt(rms) * 2.2)); // sqrt: quiet speech still moves the bars
     bars = [...bars.slice(1), h];
-    onBars(bars);
+    onBars(bars, detector.tooLow);
   };
   raf = requestAnimationFrame(tick);
-  if (level) level.port.onmessage = (e: MessageEvent<number>) => e.data > Math.max(0.008, floor * 2.5) && m.onAudioVoice?.();
+  if (level) level.port.onmessage = ({ data: [rms, ms] }: MessageEvent<[number, number]>) => {
+    m.peak = Math.max(m.peak, rms);
+    if (detector.observe(rms, ms)) m.onVoice?.();
+  };
   return m;
 }
 
@@ -226,6 +221,7 @@ export function useListen() {
   const [listening, setListening] = useState(false);
   const [live, setLive] = useState('');
   const [level, setLevel] = useState(1);
+  const [tooLow, setTooLow] = useState(false);
   const [bars, setBars] = useState<number[]>(quietBars);
   /** Whisper is reading the recording (after the browser's speech service returned nothing). */
   const [transcribing, setTranscribing] = useState(false);
@@ -263,6 +259,7 @@ export function useListen() {
     if (handle.current) return;
     speech.cancelSpeech();
     setLive('');
+    setTooLow(false);
     setBars(quietBars());
     setListening(true);
     cancelled.current = false;
@@ -288,14 +285,14 @@ export function useListen() {
       if (error === 'aborted') return;
       // A meter that read exact zeros was not running (suspended audio): let Whisper judge the recording.
       const meterDead = !!m && m.peak === 0;
-      const spoke = !!m && (meterDead || m.peak > Math.max(0.015, m.floor * 4));
+      const spoke = !!m && (meterDead || m.detector.heard);
       // Trust the browser's words when they look solid, or when we have no recording to fall back on.
       if (result && useBrowserWords(result, !!recording && spoke, voiceAfterServiceEnd)) {
         return req.onOutcome({ kind: 'heard', text: result.text, confidence: result.conf, simulated: !!req.simulate });
       }
       // The browser's speech service gave nothing (or failed) although the person spoke: read the recording ourselves.
       if (error) console.info('[turant] speech service error:', error);
-      if (m) console.info('[turant] meter peak', m.peak.toFixed(4), 'floor', m.floor.toFixed(4), 'recording', recording?.size ?? 0);
+      if (m) console.info('[turant] meter peak', m.peak.toFixed(4), 'floor', m.detector.floor.toFixed(4), 'recording', recording?.size ?? 0);
       // We hold the recording, so any speech-service failure (no words, network, a session that ended early) is recoverable.
       if (recording && spoke) {
         setTranscribing(true);
@@ -341,14 +338,14 @@ export function useListen() {
       handle.current = simulateListen(req.simulate, cb, 150);
       return;
     }
-    if (!speech.canListen) {
+    if (!speech.canListen && !canMeter()) {
       error = 'unsupported';
       setTimeout(() => void finish(), 0);
       return;
     }
     const begin = () => {
       if (cancelled.current || !alive.current) return void finish();
-      const silenceMs = req.silenceMs ?? 2000;
+      const silenceMs = (req.silenceMs ?? 2000) + 350;
       const m = meter.current;
       if (!m) {
         handle.current = speech.listen(req.lang, cb, { silenceMs, initialSilenceMs: 9000 });
@@ -362,7 +359,7 @@ export function useListen() {
       let firstVoice = 0;
       let gotWords = false;
       let prefetched = false;
-      let srDone = whisperOnly();
+      let srDone = whisperOnly() || !speech.canListen;
       let awaitingNewWords = false;
       let ended = false;
       let closing: ReturnType<typeof setTimeout> | undefined;
@@ -391,7 +388,7 @@ export function useListen() {
         }
         closing = setTimeout(end, 1200);
       };
-      const sr = whisperOnly()
+      const sr = srDone
         ? { stop: () => undefined, abort: () => undefined, poke: () => undefined }
         : speech.listen(
         req.lang,
@@ -418,11 +415,6 @@ export function useListen() {
         { silenceMs: req.smartPause ? PAUSE_CEILING_MS : silenceMs, initialSilenceMs: 120000 },
       );
       // heard on the audio thread, possibly while Whisper held the page: it counts as speaking again
-      m.onAudioVoice = () => {
-        if (srDone || awaitingNewWords) voiceAfterServiceEnd = true;
-        voiceSeq++;
-        lastVoice = Math.max(lastVoice, Date.now() - 50);
-      };
       m.onVoice = () => {
         if (srDone || awaitingNewWords) voiceAfterServiceEnd = true;
         voiceSeq++;
@@ -448,7 +440,7 @@ export function useListen() {
         if (!lastVoice) return;
         const textPath = gotWords && !whisperOnly();
         if (!req.smartPause || textPath) {
-          if (quietFor > (textPath ? turnWait() : silenceMs)) wrapUp();
+          if (quietFor > (textPath ? turnWait() : Math.max(silenceMs, STATEMENT_PAUSE_MS))) wrapUp();
           return;
         }
         // smartPause with in-page Whisper only: no words until the model reads the audio, so read it at the first pause
@@ -502,7 +494,9 @@ export function useListen() {
         pendingAbort = true;
       },
     };
-    openMeter((b) => alive.current && setBars(b))
+    openMeter((b, low) => {
+      if (alive.current) { setBars(b); setTooLow(low); }
+    })
       .then((m) => {
         meter.current = m;
         handle.current = null;
@@ -532,5 +526,5 @@ export function useListen() {
     setBars(quietBars());
   }, []);
 
-  return { listening, live, level, bars, transcribing, modelProgress, start, stop, abort };
+  return { listening, live, level, bars, tooLow, transcribing, modelProgress, start, stop, abort };
 }

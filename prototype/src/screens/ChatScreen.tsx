@@ -225,7 +225,7 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
           </form>
         ) : null}
         <div className="flex flex-col items-center gap-2">
-          {ui.voice ? <Presence state={state} bars={mic.bars} label={label} onPress={onPresence} testId="chat-mic" small /> : null}
+          {ui.voice ? <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} onPress={onPresence} testId="chat-mic" small /> : null}
           <div className="flex flex-wrap items-center justify-center gap-x-5 text-sm">
             {ui.voice ? (
               <label className="inline-flex min-h-[2.75rem] cursor-pointer items-center text-ink/70">
