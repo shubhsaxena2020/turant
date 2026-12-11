@@ -1,11 +1,13 @@
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 
 // A leased socket belongs to one utterance until upstream reaches its end.
-const idle = new Map<string, { client: MsEdgeTTS; timer: ReturnType<typeof setTimeout> }>();
+type Lease = { client: MsEdgeTTS; timer: ReturnType<typeof setTimeout> };
+const idle = new Map<string, Lease[]>();
 
 export async function synthesize(text: string, voice: string): Promise<ReadableStream<Uint8Array>> {
-  const cached = idle.get(voice);
-  idle.delete(voice);
+  const pool = idle.get(voice);
+  const cached = pool?.pop();
+  if (!pool?.length) idle.delete(voice);
   clearTimeout(cached?.timer);
   const client = cached?.client ?? new MsEdgeTTS();
   let guard: ReturnType<typeof setTimeout>;
@@ -14,12 +16,19 @@ export async function synthesize(text: string, voice: string): Promise<ReadableS
     if (released) return;
     released = true;
     clearTimeout(guard);
-    if (!complete || idle.has(voice)) client.close();
-    else {
-      const timer = setTimeout(() => { idle.delete(voice); client.close(); }, 30_000);
-      timer.unref();
-      idle.set(voice, { client, timer });
-    }
+    const available = idle.get(voice) ?? [];
+    if (!complete || available.length >= 3) { client.close(); return; }
+    // Keep at most one pipeline's worth of connections. Each idle timer owns
+    // its particular socket, including when other requests reuse its siblings.
+    const timer = setTimeout(() => {
+      available.splice(available.indexOf(lease), 1);
+      if (!available.length) idle.delete(voice);
+      client.close();
+    }, 30_000);
+    const lease = { client, timer };
+    timer.unref();
+    available.push(lease);
+    idle.set(voice, available);
   };
   const deadline = new Promise<never>((_, reject) => {
     guard = setTimeout(() => { reject(new Error('Speech timeout')); release(false); }, 9000);
