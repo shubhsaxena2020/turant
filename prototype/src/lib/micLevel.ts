@@ -1,3 +1,7 @@
+export const micConstraints: MediaTrackConstraints = {
+  autoGainControl: true, noiseSuppression: true, echoCancellation: true, channelCount: 1,
+};
+
 /** Speech-band RMS, sampled about every 40 ms. Use a low percentile so a
  * person who starts during calibration still gets counted on the next syllable. */
 export class MicLevel {

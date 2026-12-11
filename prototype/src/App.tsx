@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LangCode } from './lib/extract';
 import { newReport, pendingQuestions, type Report } from './lib/report';
+import { canMeter } from './lib/useListen';
 import { speech } from './lib/speech';
 import { setCuesEnabled } from './lib/cues';
 import { loadLang, loadReports, saveLang, saveReport } from './lib/storage';
@@ -259,7 +260,7 @@ export default function App() {
     say,
     quiet,
     setQuiet,
-    voice: speech.canListen && !quiet,
+    voice: (speech.canListen || canMeter()) && !quiet,
     speaking,
     online,
   };

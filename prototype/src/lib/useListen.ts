@@ -7,7 +7,7 @@
 // "you spoke but this browser gave no words", so the app can say what went wrong.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pauseFor, simulateListen, speech, type ListenHandle, type SpeechErrorCode } from './speech';
-import { MicLevel } from './micLevel';
+import { MicLevel, micConstraints } from './micLevel';
 import { cue } from './cues';
 import { loadWhisper, transcribe } from './whisper';
 
@@ -88,7 +88,7 @@ const whisperOnly = () => {
 const quietBars = () => Array.from({ length: BARS }, () => 0.06);
 
 /** Phones: Chrome on Android can starve the speech service if we also hold the mic, so we only meter on desktop. */
-const canMeter = () =>
+export const canMeter = () =>
   typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && (whisperOnly() || !speech.canListen || !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 
 interface Meter {
@@ -106,7 +106,7 @@ interface Meter {
 
 /** Open the microphone and feed a rolling waveform. Rejects with the getUserMedia error. */
 async function openMeter(onBars: (b: number[], tooLow: boolean) => void): Promise<Meter> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: true, noiseSuppression: true, echoCancellation: true, channelCount: 1 } });
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints });
   const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const ctx = new Ctx();
   // Created after the permission prompt, the context can start suspended (no user gesture left): resume it.
@@ -140,8 +140,7 @@ async function openMeter(onBars: (b: number[], tooLow: boolean) => void): Promis
       }
     });`;
     const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
-    await ctx.audioWorklet.addModule(url);
-    URL.revokeObjectURL(url);
+    try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
     level = new AudioWorkletNode(ctx, 'turant-level', { numberOfInputs: 1, numberOfOutputs: 0 });
     lp.connect(level);
   } catch {
@@ -229,13 +228,14 @@ export function useListen() {
   const [modelProgress, setModelProgress] = useState<number | undefined>(undefined);
   const handle = useRef<ListenHandle | null>(null);
   const meter = useRef<Meter | null>(null);
-  const cancelled = useRef(false);
+  const generation = useRef(0);
   const alive = useRef(true);
 
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
+      generation.current++;
       handle.current?.abort();
       meter.current?.close();
     };
@@ -262,7 +262,8 @@ export function useListen() {
     setTooLow(false);
     setBars(quietBars());
     setListening(true);
-    cancelled.current = false;
+    const turn = ++generation.current;
+    const current = () => alive.current && generation.current === turn;
     cue('open');
     let result: { text: string; conf: number } | null = null;
     let voiceAfterServiceEnd = false;
@@ -272,15 +273,15 @@ export function useListen() {
     /** An early reading still running (maybe dropped): wait for it before starting another, one model run at a time. */
     let earlyRunning: Promise<unknown> | null = null;
     const finish = async () => {
+      if (!current()) return;
       handle.current = null;
       const m = meter.current;
       meter.current = null;
       const recording = m ? await m.stopRecording() : null;
       m?.close();
-      if (!alive.current) return;
+      if (!current()) return;
       setListening(false);
       setBars(quietBars());
-      if (cancelled.current) return;
       cue('close');
       if (error === 'aborted') return;
       // A meter that read exact zeros was not running (suspended audio): let Whisper judge the recording.
@@ -301,19 +302,20 @@ export function useListen() {
           let text = early ? await early.catch(() => '') : '';
           if (!text) {
             if (earlyRunning) await earlyRunning.catch(() => undefined);
-            text = await transcribe(recording, req.lang, (f) => alive.current && setModelProgress(f < 1 ? f : undefined));
+            text = await transcribe(recording, req.lang, (f) => current() && setModelProgress(f < 1 ? f : undefined));
           }
-          if (!alive.current || cancelled.current) return;
+          if (!current()) return;
           if (text) return req.onOutcome({ kind: 'heard', text, confidence: 0, simulated: false });
         } catch (e) {
           console.warn('[turant] in-page Whisper failed', e); // model could not load (offline?): fall through to the message
           modelFailed = true;
         } finally {
-          if (alive.current) {
+          if (current()) {
             setTranscribing(false);
             setModelProgress(undefined);
           }
         }
+        if (!current()) return;
         if (result && !voiceAfterServiceEnd) return req.onOutcome({ kind: 'heard', text: result.text, confidence: result.conf, simulated: false });
         return req.onOutcome({ kind: 'error', code: modelFailed ? 'model' : error === 'network' ? 'network' : 'no-words' });
       }
@@ -324,8 +326,8 @@ export function useListen() {
       req.onOutcome({ kind: 'nothing' });
     };
     const cb = {
-      onInterim: (s: string) => alive.current && setLive(s),
-      onActivity: () => alive.current && setLevel(1.18),
+      onInterim: (s: string) => current() && setLive(s),
+      onActivity: () => current() && setLevel(1.18),
       onFinal: (text: string, conf: number) => {
         result = { text, conf };
       },
@@ -344,7 +346,7 @@ export function useListen() {
       return;
     }
     const begin = () => {
-      if (cancelled.current || !alive.current) return void finish();
+      if (!current()) return;
       const silenceMs = (req.silenceMs ?? 2000) + 350;
       const m = meter.current;
       if (!m) {
@@ -495,18 +497,22 @@ export function useListen() {
       },
     };
     openMeter((b, low) => {
-      if (alive.current) { setBars(b); setTooLow(low); }
+      if (current()) { setBars(b); setTooLow(low); }
     })
       .then((m) => {
+        if (!current()) { m.close(); return; }
         meter.current = m;
         handle.current = null;
         if (pendingAbort) {
-          cancelled.current = true;
-          return void finish();
+          m.close();
+          meter.current = null;
+          setListening(false);
+          return;
         }
         begin();
       })
       .catch((e: unknown) => {
+        if (!current()) return;
         handle.current = null;
         const name = (e as { name?: string })?.name ?? '';
         error = name === 'NotAllowedError' || name === 'SecurityError' ? 'not-allowed' : name === 'NotFoundError' || name === 'NotReadableError' || name === 'OverconstrainedError' ? 'audio-capture' : null;
@@ -517,7 +523,9 @@ export function useListen() {
 
   const stop = useCallback(() => handle.current?.stop(), []);
   const abort = useCallback(() => {
-    cancelled.current = true;
+    generation.current++;
+    setTranscribing(false);
+    setModelProgress(undefined);
     handle.current?.abort();
     handle.current = null;
     meter.current?.close();

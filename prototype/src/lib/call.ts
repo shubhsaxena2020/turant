@@ -4,6 +4,7 @@ import type { LangCode } from './extract';
 import type { Fields } from './report';
 import { reportSummary } from './brain';
 import { speech } from './speech';
+import { micConstraints } from './micLevel';
 import { neuralVoice } from './voice';
 
 export type CallEvent =
@@ -243,7 +244,7 @@ export class BargeIn {
     if (this.stream) return true;
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return false;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints });
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AC();
       const src = this.ctx.createMediaStreamSource(this.stream);
