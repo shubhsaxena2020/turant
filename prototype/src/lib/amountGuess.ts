@@ -1,14 +1,13 @@
 import type { Extraction } from './extract';
 
 export const guessPrompt = 'I may have misheard. Did you mean ₹10,000?';
-export const askAmountAgain = 'How much money was taken?';
+const askAmountAgain = 'How much money was taken?';
+export const candidateAmount = 10000;
 
 /** Only these observed, standalone recognition errors have a candidate.
  * Keep the raw transcript and keep the candidate out of the report until accepted. */
-export const candidateAmount = 10000;
-
 export function amountCandidate(text: string): Extraction | undefined {
-  const clean = text.trim().toLowerCase().replace(/[.!।]+$/, '').trim();
+  const clean = text.trim().toLowerCase().replace(/[.!।]+$/, '').trim().replace(/^(?:it was|the amount was|i said)\s+/, '');
   if (/^(?:lengthy|(?:tan|then) thousand|ten tousand)(?: rupees?)?$/.test(clean))
     return { amount: { value: candidateAmount, confidence: 1 } };
 }
@@ -24,7 +23,7 @@ export function askedForAmount(previous: string): boolean {
   const sentences = previous.trim().split(/(?<=[.!?।])\s+/u);
   const last = sentences[sentences.length - 1];
   if (/[₹\d]/u.test(last)) return false;
-  return /\bhow (?:much(?: money)?|many rupees)\b|\b(?:what|which) (?:was |is )?(?:the |your )?(?:amount|sum)\b|\b(?:tell me|say|share|confirm|repeat) (?:the |your )?amount\b|कितने (?:पैसे|रुपये)|कितनी राशि|\bkitn[aei] (?:paise|paisa|rup[ae]y|rak[a]?m)/iu.test(last)
+  return /\bhow (?:many rupees|much (?:money|(?:did|have) you (?:pay|send|transfer|lose|spend|lost|paid|sent)|was (?:taken|lost|debited|transferred|it)))\b|\b(?:what|which) (?:was |is )?(?:the |your )?(?:amount|sum)\b|\b(?:tell me|say|share|confirm|repeat) (?:the |your )?amount\b|कितने (?:पैसे|रुपये)|कितनी राशि|\bkitn[aei] (?:paise|paisa|rup[ae]y|rak[a]?m)/iu.test(last)
     && !/\b(?:time|days|hours|minutes|long|interest)\b/iu.test(last);
 }
 
@@ -40,5 +39,11 @@ export function amountDialogue(text: string, previous: string) {
 
 /** Keep an unconfirmed candidate out of model context and tool-generated notes. */
 export function withoutAmountGuesses<T extends { role: string; content: string }>(messages: T[]): T[] {
-  return messages.map(m => m.role === 'assistant' && m.content === guessPrompt ? { ...m, content: askAmountAgain } : m);
+  return messages.map((m, index) => {
+    if (m.role === 'assistant' && m.content === guessPrompt) return { ...m, content: askAmountAgain };
+    const reply = messages[index + 1];
+    if (m.role === 'user' && reply?.role === 'assistant' && reply.content === guessPrompt && amountCandidate(m.content))
+      return { ...m, content: '[Unclear speech while answering the amount question.]' };
+    return m;
+  });
 }

@@ -26,6 +26,9 @@ it('requires a direct affirmation and removes the candidate from model input', (
   expect(amountDialogue('yes, but no', guessPrompt)?.confirmed).toBeFalsy();
   expect(amountDialogue('no', guessPrompt)?.confirmed).toBe(false);
   expect(amountDialogue('yes', 'How much money was taken?')).toBeUndefined();
+  expect(amountDialogue('lengthy', 'How much help would you like?')).toBeUndefined();
+  expect(amountDialogue('it was ten tousand', 'How much did you send?')?.reply).toBe(guessPrompt);
+  expect(withoutAmountGuesses([{ role: 'user', content: 'then thousand' }, { role: 'assistant', content: guessPrompt }])[0].content).not.toContain('thousand');
   expect(amountDialogue('a lengthy delay', 'How much was it?')).toBeUndefined();
   expect(withoutAmountGuesses([{ role: 'assistant', content: guessPrompt }])[0].content).not.toContain('10,000');
 });
