@@ -1,0 +1,420 @@
+[
+  {
+    "id": "en-491007c1b6c6",
+    "lang": "en",
+    "text": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago."
+  },
+  {
+    "id": "en-cfd8abfdfb36",
+    "lang": "en",
+    "text": "What is a UTR?"
+  },
+  {
+    "id": "en-eb1ef80187db",
+    "lang": "en",
+    "text": "Please repeat that."
+  },
+  {
+    "id": "en-f3bb0fd939fe",
+    "lang": "en",
+    "text": "Someone wanted my old sofa and asked me to scan a QR code. I lost 8200 rupees from HDFC Bank twenty minutes ago. The UTR is 810000000012."
+  },
+  {
+    "id": "en-7b0ff106ea50",
+    "lang": "en",
+    "text": "Should I call my bank first?"
+  },
+  {
+    "id": "en-15c0654df42a",
+    "lang": "en",
+    "text": "I would rather skip that."
+  },
+  {
+    "id": "en-387a6a5c5336",
+    "lang": "en",
+    "text": "I called fake customer care for a missing parcel. Thirty minutes ago 1400 rupees left my Axis Bank account."
+  },
+  {
+    "id": "en-0c7fcbfc62d7",
+    "lang": "en",
+    "text": "Is this a scam?"
+  },
+  {
+    "id": "en-b97c50db7b6f",
+    "lang": "en",
+    "text": "Will it rain tomorrow?"
+  },
+  {
+    "id": "en-917ec7edf2f8",
+    "lang": "en",
+    "text": "A part time job paid me once, then demanded a deposit. I lost 12000 rupees from ICICI Bank an hour ago in this task scam."
+  },
+  {
+    "id": "en-11c33b03af24",
+    "lang": "en",
+    "text": "No, it was three pm yesterday."
+  },
+  {
+    "id": "en-e616ce46e654",
+    "lang": "en",
+    "text": "I shared an OTP with a caller who promised a refund. Ten minutes ago 3100 rupees were taken from SBI."
+  },
+  {
+    "id": "en-43469765ad7f",
+    "lang": "en",
+    "text": "Please slow down."
+  },
+  {
+    "id": "en-562d0f551015",
+    "lang": "en",
+    "text": "I meant to pay the plumber but sent 900 rupees to the wrong UPI ID from HDFC Bank twenty minutes ago."
+  },
+  {
+    "id": "en-3dc4e27cd5b1",
+    "lang": "en",
+    "text": "The KYC link came as a text while I was at work. I lost 6500 rupees from Axis Bank half an hour ago."
+  },
+  {
+    "id": "en-60afa60a72a0",
+    "lang": "en",
+    "text": "A buyer asked me to scan a QR code to receive a bicycle payment. I lost 2500 rupees from PNB ten minutes ago."
+  },
+  {
+    "id": "en-060ebf42f804",
+    "lang": "en",
+    "text": "I looked up customer care about a cancelled ticket. It was a fake customer care number. I lost 7100 rupees from Canara Bank an hour ago."
+  },
+  {
+    "id": "en-f04442d52812",
+    "lang": "en",
+    "text": "Someone offered an investment task for rating hotels. I sent 4500 rupees from SBI twenty minutes ago."
+  },
+  {
+    "id": "hi-a82988c84455",
+    "lang": "hi",
+    "text": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।"
+  },
+  {
+    "id": "hi-57b35cbc2df2",
+    "lang": "hi",
+    "text": "यूटीआर क्या है?"
+  },
+  {
+    "id": "hi-26a8a1488388",
+    "lang": "hi",
+    "text": "दोबारा बोलिए।"
+  },
+  {
+    "id": "hi-1393988edd9d",
+    "lang": "hi",
+    "text": "मैंने मेज़ बेचने के लिए क्यूआर कोड स्कैन किया। बीस मिनट पहले एचडीएफसी से आठ हज़ार रुपये कट गए। यूटीआर 810000000012 है।"
+  },
+  {
+    "id": "hi-39e875bc1273",
+    "lang": "hi",
+    "text": "क्या पहले बैंक को फोन करूँ?"
+  },
+  {
+    "id": "hi-82c9b95ddba5",
+    "lang": "hi",
+    "text": "मैं यह नहीं बताना चाहती।"
+  },
+  {
+    "id": "hi-213546fe6fa5",
+    "lang": "hi",
+    "text": "पार्सल के लिए नकली कस्टमर केयर को फोन किया था। आधे घंटे पहले एक्सिस बैंक से चौदह सौ रुपये चले गए।"
+  },
+  {
+    "id": "hi-30809884a2c7",
+    "lang": "hi",
+    "text": "क्या यह स्कैम है?"
+  },
+  {
+    "id": "hi-3030854c38d0",
+    "lang": "hi",
+    "text": "कल बारिश होगी क्या?"
+  },
+  {
+    "id": "hi-289defcc6596",
+    "lang": "hi",
+    "text": "नौकरी के नाम पर टास्क करने को कहा। एक घंटे पहले आईसीआईसीआई बैंक से बारह हज़ार रुपये भेजे।"
+  },
+  {
+    "id": "hi-a8fca50f62b1",
+    "lang": "hi",
+    "text": "नहीं, कल दोपहर तीन बजे था।"
+  },
+  {
+    "id": "hi-66d14db1ce0b",
+    "lang": "hi",
+    "text": "रिफंड की बात सुनकर मैंने ओटीपी बता दिया। दस मिनट पहले एसबीआई से तीन हज़ार रुपये निकल गए।"
+  },
+  {
+    "id": "hi-a65516b1dc9e",
+    "lang": "hi",
+    "text": "धीरे बोलिए।"
+  },
+  {
+    "id": "hi-a2f2e65e7a0e",
+    "lang": "hi",
+    "text": "दुकानदार की जगह गलत यूपीआई आईडी पर पैसे भेज दिए। बीस मिनट पहले एचडीएफसी से नौ सौ रुपये गए।"
+  },
+  {
+    "id": "hi-2cd64e7e0c8a",
+    "lang": "hi",
+    "text": "स्कूल जाते समय केवाईसी का नकली लिंक आया। आधे घंटे पहले एक्सिस बैंक से साढ़े छह हज़ार रुपये कट गए।"
+  },
+  {
+    "id": "hi-cb7f14ec917a",
+    "lang": "hi",
+    "text": "पुरानी साइकिल के पैसे लेने के लिए क्यूआर कोड स्कैन किया। दस मिनट पहले पीएनबी से ढाई हज़ार रुपये कटे।"
+  },
+  {
+    "id": "hi-6f6f68a91fcb",
+    "lang": "hi",
+    "text": "टिकट रद्द करने के लिए नकली कस्टमर केयर को फोन किया। एक घंटे पहले केनरा बैंक से सात हज़ार रुपये चले गए।"
+  },
+  {
+    "id": "hi-6075e212bd62",
+    "lang": "hi",
+    "text": "होटल की रेटिंग का टास्क मिला था। बीस मिनट पहले एसबीआई से साढ़े चार हज़ार रुपये भेजे।"
+  },
+  {
+    "id": "hinglish-bcc47e016f28",
+    "lang": "hinglish",
+    "text": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye."
+  },
+  {
+    "id": "hinglish-df08085e95dd",
+    "lang": "hinglish",
+    "text": "UTR kya hai?"
+  },
+  {
+    "id": "hinglish-288b4ca472fa",
+    "lang": "hinglish",
+    "text": "Dobara boliye."
+  },
+  {
+    "id": "hinglish-36a52125aebe",
+    "lang": "hinglish",
+    "text": "Buyer ne QR code scan karaya, payment receive nahi hui. Bees minute pehle HDFC se aath hazaar rupaye gaye. UTR 810000000012 hai."
+  },
+  {
+    "id": "hinglish-21fd373dc9de",
+    "lang": "hinglish",
+    "text": "Pehle bank ko call karun?"
+  },
+  {
+    "id": "hinglish-43ccdeaa79f3",
+    "lang": "hinglish",
+    "text": "Main yeh nahi batana chahta."
+  },
+  {
+    "id": "hinglish-9ce706618dc3",
+    "lang": "hinglish",
+    "text": "Courier ka fake customer care tha. Aadhe ghante pehle Axis Bank se chaudah sau rupaye debit hue."
+  },
+  {
+    "id": "hinglish-61db97aeb393",
+    "lang": "hinglish",
+    "text": "Ye scam hai kya?"
+  },
+  {
+    "id": "hinglish-88903345511a",
+    "lang": "hinglish",
+    "text": "Kal weather kaisa hoga?"
+  },
+  {
+    "id": "hinglish-3902cd5f3ecc",
+    "lang": "hinglish",
+    "text": "Online job mein task karne ke liye deposit manga. Ek ghante pehle ICICI se baarah hazaar rupaye diye."
+  },
+  {
+    "id": "hinglish-e53f4b0d013b",
+    "lang": "hinglish",
+    "text": "Nahi, kal afternoon three pm tha."
+  },
+  {
+    "id": "hinglish-76a4be3d18f6",
+    "lang": "hinglish",
+    "text": "Refund ke liye maine OTP share kar diya. Dus minute pehle SBI se teen hazaar rupaye kat gaye."
+  },
+  {
+    "id": "hinglish-e8cba3e22e2e",
+    "lang": "hinglish",
+    "text": "Dheere boliye."
+  },
+  {
+    "id": "hinglish-f164d6c3b01c",
+    "lang": "hinglish",
+    "text": "Galat UPI ID select ho gayi. Bees minute pehle HDFC Bank se nau sau rupaye wrong transfer ho gaye."
+  },
+  {
+    "id": "hinglish-922c112e856a",
+    "lang": "hinglish",
+    "text": "Electricity bill wale ne KYC update bola. Aadhe ghante pehle Axis Bank se dedh lakh rupaye gaye."
+  },
+  {
+    "id": "hinglish-23ac33c547ac",
+    "lang": "hinglish",
+    "text": "Cycle lene wale ne QR code bheja, maine scan kiya. Dus minute pehle PNB se dhai hazaar rupaye gaye."
+  },
+  {
+    "id": "hinglish-bd43393d18c9",
+    "lang": "hinglish",
+    "text": "Train ticket cancel karte waqt fake customer care se baat hui. Ek ghante pehle Canara Bank se saat hazaar rupaye gaye."
+  },
+  {
+    "id": "hinglish-5dc6aa66cd09",
+    "lang": "hinglish",
+    "text": "Rating task mein recharge bola. Bees minute pehle SBI se saadhe chaar hazaar rupaye transfer kiye."
+  },
+  {
+    "id": "bn-81584e093756",
+    "lang": "bn",
+    "text": "আমার এসবিআই অ্যাকাউন্ট থেকে পাঁচ হাজার টাকা কেটে গেছে, দশ মিনিট আগে একজন KYC আপডেটের জন্য ফোন করেছিল"
+  },
+  {
+    "id": "bn-0a0894b5a5d7",
+    "lang": "bn",
+    "text": "ইউটিআর কী?"
+  },
+  {
+    "id": "bn-5e58bc1a43dc",
+    "lang": "bn",
+    "text": "আবার বলুন।"
+  },
+  {
+    "id": "bn-627951c1550c",
+    "lang": "bn",
+    "text": "গতকাল সন্ধ্যা সাতটায় কাস্টমার কেয়ার থেকে ফোন এসেছিল, AnyDesk ইনস্টল করতে বলল, তারপর এইচডিএফসি অ্যাকাউন্ট থেকে দুই লাখ টাকা কেটে নিল"
+  },
+  {
+    "id": "ta-35b50ee145b8",
+    "lang": "ta",
+    "text": "என் SBI கணக்கிலிருந்து 5000 ரூபாய் போய்விட்டது, 10 நிமிடங்களுக்கு முன்பு ஒருவர் KYC அப்டேட் செய்யச் சொன்னார்"
+  },
+  {
+    "id": "ta-ef1f7f843fb1",
+    "lang": "ta",
+    "text": "யூடிஆர் என்றால் என்ன?"
+  },
+  {
+    "id": "ta-24e293b7ccfc",
+    "lang": "ta",
+    "text": "மீண்டும் சொல்லுங்கள்."
+  },
+  {
+    "id": "ta-1e9748a8b755",
+    "lang": "ta",
+    "text": "நேத்து சாயங்காலம் 7 மணிக்கு கஸ்டமர் கேர்ல இருந்து கால் வந்தது, AnyDesk இன்ஸ்டால் பண்ண சொன்னாங்க, அப்புறம் HDFC அக்கவுண்ட்ல இருந்து இரண்டு லட்சம் ரூபாய் எடுத்துட்டாங்க"
+  },
+  {
+    "id": "te-ddc45342e4c6",
+    "lang": "te",
+    "text": "నా SBI ఖాతా నుండి 5000 రూపాయలు పోయాయి, 10 నిమిషాల క్రితం ఒకరు KYC అప్‌డేట్ చేయమని చెప్పారు"
+  },
+  {
+    "id": "te-8d607e18a15b",
+    "lang": "te",
+    "text": "యూటీఆర్ అంటే ఏమిటి?"
+  },
+  {
+    "id": "te-e7a76520c3d2",
+    "lang": "te",
+    "text": "మళ్ళీ చెప్పండి."
+  },
+  {
+    "id": "te-750ab27be8bd",
+    "lang": "te",
+    "text": "నిన్న సాయంత్రం 7 గంటలకు కస్టమర్ కేర్ నుండి కాల్ వచ్చింది, AnyDesk ఇన్‌స్టాల్ చేయమన్నారు, తర్వాత HDFC అకౌంట్ నుండి రెండు లక్షల రూపాయలు తీసేశారు"
+  },
+  {
+    "id": "mr-cb5ab5f6b709",
+    "lang": "mr",
+    "text": "माझ्या SBI खात्यातून पाच हजार रुपये कापले गेले, दहा मिनिटांपूर्वी एका माणसाने KYC अपडेट करायला सांगितले"
+  },
+  {
+    "id": "mr-2db999848029",
+    "lang": "mr",
+    "text": "यूटीआर म्हणजे काय?"
+  },
+  {
+    "id": "mr-c3ca13463bac",
+    "lang": "mr",
+    "text": "पुन्हा सांगा."
+  },
+  {
+    "id": "mr-569aab233bb9",
+    "lang": "mr",
+    "text": "काल संध्याकाळी सात वाजता कस्टमर केअरमधून फोन आला, AnyDesk इन्स्टॉल करायला सांगितलं, मग एचडीएफसी खात्यातून दोन लाख रुपये काढले"
+  },
+  {
+    "id": "kn-2d6e8d40984c",
+    "lang": "kn",
+    "text": "ನನ್ನ SBI ಖಾತೆಯಿಂದ 5000 ರೂಪಾಯಿ ಕಡಿತವಾಗಿದೆ, 10 ನಿಮಿಷಗಳ ಹಿಂದೆ ಒಬ್ಬರು KYC ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಹೇಳಿದರು"
+  },
+  {
+    "id": "kn-9e934ebdef5b",
+    "lang": "kn",
+    "text": "ಯುಟಿಆರ್ ಎಂದರೇನು?"
+  },
+  {
+    "id": "kn-c862c1f9e68e",
+    "lang": "kn",
+    "text": "ಮತ್ತೆ ಹೇಳಿ."
+  },
+  {
+    "id": "kn-093cf9020ee9",
+    "lang": "kn",
+    "text": "ನಿನ್ನೆ ಸಂಜೆ 7 ಗಂಟೆಗೆ ಕಸ್ಟಮರ್ ಕೇರ್‌ನಿಂದ ಕರೆ ಬಂತು, AnyDesk ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಹೇಳಿದರು, ನಂತರ HDFC ಖಾತೆಯಿಂದ ಎರಡು ಲಕ್ಷ ರೂಪಾಯಿ ತೆಗೆದರು"
+  },
+  {
+    "id": "fleurs-hi-10011266027513218401",
+    "lang": "hi",
+    "text": "कुछ अणुओं में अस्थिर केंद्रक होता है, जिसका मतलब यह है कि उनमें थोड़े या बिना किसी झटके से टूटने की प्रवृत्ति होती है,",
+    "file": "human/10011266027513218401.wav",
+    "source": "human",
+    "dataset": "google/fleurs",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "config": "hi_in",
+    "split": "test",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "fleurs-hi-10014385262415025488",
+    "lang": "hi",
+    "text": "ग्रीनलैंड को बहुत कम जगह बसाया गया था. नॉर्स सगास में वे कहते हैं कि एरिक रेड हत्या के लिए आइसलैंड से निर्वासित किया गया था, और आगे पश्चिम की यात्रा करते समय, ग्रीनलैंड मिला जिसे ग्रीनलैंड नाम दिया गया.",
+    "file": "human/10014385262415025488.wav",
+    "source": "human",
+    "dataset": "google/fleurs",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "config": "hi_in",
+    "split": "test",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "fleurs-en-1003119935936341070",
+    "lang": "en",
+    "text": "However, due to the slow communication channels, styles in the west could lag behind by 25 to 30 year.",
+    "file": "human/1003119935936341070.wav",
+    "source": "human",
+    "dataset": "google/fleurs",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "config": "en_us",
+    "split": "test",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "fleurs-en-10052240106321793346",
+    "lang": "en",
+    "text": "All nouns, alongside the word Sie for you, always begin with a capital letter, even in the middle of a sentence.",
+    "file": "human/10052240106321793346.wav",
+    "source": "human",
+    "dataset": "google/fleurs",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "config": "en_us",
+    "split": "test",
+    "license": "CC-BY-4.0"
+  }
+]

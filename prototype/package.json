@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.mjs",
     "models:fetch": "node scripts/fetch-models.mjs",
-    "test:e2e": "python e2e/journey.py"
+    "test:e2e": "python e2e/journey.py",
+    "bench": "powershell -NoProfile -ExecutionPolicy Bypass -File ../harness/bench.ps1"
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",
@@ -31,6 +32,7 @@
     "@vitejs/plugin-react": "4.3.4",
     "autoprefixer": "10.4.20",
     "postcss": "8.4.49",
+    "react-test-renderer": "18.3.1",
     "tailwindcss": "3.4.17",
     "typescript": "5.6.3",
     "vite": "5.4.11",

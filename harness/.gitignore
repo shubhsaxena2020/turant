@@ -1,4 +1,10 @@
 audio/
+!scenarios/audio/
+reports/audio/
+reports/voice_before.*
+reports/voice_after.*
+reports/voice_blind_before.*
+reports/voice_blind_after.*
 __pycache__/
 llm-cache/
 reports/kitapps-tmp.json

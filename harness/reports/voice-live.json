@@ -1,0 +1,165 @@
+{
+  "model": "cc/claude-sonnet-5-5",
+  "results": [
+    {
+      "version": "before",
+      "mode": "chat",
+      "language": "en",
+      "kind": "utr",
+      "text": "What is a UTR?",
+      "previous": "Which bank did you use?",
+      "reply": "UTR is the Unique Transaction Reference, a 12-digit number given to every UPI payment. You'll find it in your payment app's history, when you open that transaction. It helps the bank and police trace the money.\nDo you want to tell me which bank the money went from?",
+      "notes": [],
+      "firstMs": 3136,
+      "totalMs": 3136,
+      "source": "text"
+    },
+    {
+      "version": "before",
+      "mode": "call",
+      "language": "hi",
+      "kind": "bank",
+      "text": "क्या पहले बैंक को फोन करूँ?",
+      "previous": "Which bank did you use?",
+      "reply": "जी हाँ, अभी बैंक को फोन करके अपना UPI या कार्ड ब्लॉक करवाइए और डेबिट की शिकायत दर्ज कराइए। उसके तुरंत बाद 1930 पर कॉल कीजिए। आगे के कदम मैंने आपकी स्क्रीन पर भेज दिए हैं। आपका खाता किस बैंक में है? स्क्रीन पर पूरे कदम दिख रहे होंगे। सबसे पहले 1930 या बैंक, जो पहले लग जाए, उस पर कॉल कीजिए। बैंक के SMS से UTR नंबर भी लिख लीजिए। बस बताइए, आपका खाता किस बैंक में है?",
+      "notes": [],
+      "firstMs": 5145,
+      "totalMs": 8856,
+      "source": "text"
+    },
+    {
+      "version": "before",
+      "mode": "chat",
+      "language": "hinglish",
+      "kind": "scam",
+      "text": "Caller ne OTP manga, ye scam hai kya?",
+      "previous": "Which bank did you use?",
+      "reply": "Haan, ye scam hi hai. Asli bank ya company kabhi OTP nahi maangti. Agar aapne OTP bata diya hai, to abhi 1930 par call karein aur apne bank ko bolkar UPI aur card block karwa dein. Kya aapne wo OTP bata diya tha?",
+      "notes": [],
+      "firstMs": 6991,
+      "totalMs": 6991,
+      "source": "text"
+    },
+    {
+      "version": "before",
+      "mode": "call",
+      "language": "en",
+      "kind": "skip",
+      "text": "I would rather not share my UTR.",
+      "previous": "Which bank did you use?",
+      "reply": "That's completely fine. The UTR is optional, and I won't push for it. Since it's only been a short time, please call 1930 or report at cybercrime.gov.in soon. Which bank was the money taken from?",
+      "notes": [],
+      "firstMs": 2051,
+      "totalMs": 2614,
+      "source": "text"
+    },
+    {
+      "version": "before",
+      "mode": "chat",
+      "language": "en",
+      "kind": "correction",
+      "text": "No, it was three pm yesterday.",
+      "previous": "Which bank did you use?",
+      "reply": "Got it, yesterday at 3 pm. Since it's been a day, please call 1930 right away, or report at cybercrime.gov.in. Which bank was the money taken from?",
+      "notes": [
+        "I lost 5000 rupees yesterday at 3 pm."
+      ],
+      "firstMs": 3955,
+      "totalMs": 3955,
+      "source": "text"
+    },
+    {
+      "version": "before",
+      "mode": "call",
+      "language": "en",
+      "kind": "repeat",
+      "text": "Please repeat the question.",
+      "previous": "Which bank did you use?",
+      "reply": "Sure. Which bank was the 5,000 rupees taken from? For example SBI, HDFC, or ICICI.",
+      "notes": [],
+      "firstMs": 1596,
+      "totalMs": 1719,
+      "source": "text"
+    },
+    {
+      "version": "after",
+      "mode": "chat",
+      "language": "en",
+      "kind": "utr",
+      "text": "What is a UTR?",
+      "previous": "Which bank did you use?",
+      "reply": "UTR means Unique Transaction Reference. It's a 12-digit number given to every UPI or bank transfer. You'll find it in your payment app, under the transaction details of that payment. It helps the bank and police trace the money. If you can see it, great. If not, we can go on without it.",
+      "notes": [],
+      "firstMs": 2551,
+      "totalMs": 2551,
+      "source": "text"
+    },
+    {
+      "version": "after",
+      "mode": "call",
+      "language": "hi",
+      "kind": "bank",
+      "text": "क्या पहले बैंक को फोन करूँ?",
+      "previous": "Which bank did you use?",
+      "reply": "पहले 1930 पर फोन कीजिए, क्योंकि शुरुआती एक घंटे में पैसा होल्ड हो सकता है। उसके तुरंत बाद अपने बैंक को कार्ड के नंबर या बैंक के ऐप से फोन करके कार्ड या UPI ब्लॉक करवाइए। बाकी कदम आपकी स्क्रीन पर हैं। आपका बैंक कौन सा है?",
+      "notes": [],
+      "firstMs": 5745,
+      "totalMs": 5750,
+      "source": "text"
+    },
+    {
+      "version": "after",
+      "mode": "chat",
+      "language": "hinglish",
+      "kind": "scam",
+      "text": "Caller ne OTP manga, ye scam hai kya?",
+      "previous": "Which bank did you use?",
+      "reply": "Haan, ye scam hai. Asli bank, police ya koi bhi company kabhi OTP nahi mangti. Aap OTP, PIN ya CVV kisi ko mat batana, aur call kaat dena. Kya aapne OTP bata diya tha?",
+      "notes": [],
+      "firstMs": 3090,
+      "totalMs": 3090,
+      "source": "text"
+    },
+    {
+      "version": "after",
+      "mode": "call",
+      "language": "en",
+      "kind": "skip",
+      "text": "I would rather not share my UTR.",
+      "previous": "Which bank did you use?",
+      "reply": "That's fine, we don't need the UTR. If you haven't yet, please call 1930 or report at cybercrime.gov.in, and ask your bank to block your UPI or card. Which bank was the money sent from?",
+      "notes": [],
+      "firstMs": 3275,
+      "totalMs": 3520,
+      "source": "text"
+    },
+    {
+      "version": "after",
+      "mode": "chat",
+      "language": "en",
+      "kind": "correction",
+      "text": "No, it was three pm yesterday.",
+      "previous": "Which bank did you use?",
+      "reply": "Okay, yesterday at 3 pm, noted. Which bank was the money taken from? And if you remember, how did the fraudster contact you, by call, message or something else?",
+      "notes": [
+        "I lost 5000 rupees yesterday at 3 pm."
+      ],
+      "firstMs": 4910,
+      "totalMs": 4910,
+      "source": "text"
+    },
+    {
+      "version": "after",
+      "mode": "call",
+      "language": "en",
+      "kind": "repeat",
+      "text": "Please repeat the question.",
+      "previous": "Which bank did you use?",
+      "reply": "Sure. Which bank is the money gone from? For example SBI, HDFC, or ICICI.",
+      "notes": [],
+      "firstMs": 1518,
+      "totalMs": 1526,
+      "source": "text"
+    }
+  ]
+}

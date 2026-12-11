@@ -1,0 +1,3250 @@
+{
+  "before": [
+    {
+      "id": "en-1",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-491007c1b6c6",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 137,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "en-cfd8abfdfb36",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 99,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "en-eb1ef80187db",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 83,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "en-2",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-f3bb0fd939fe",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 226,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "bank",
+          "clip": "en-7b0ff106ea50",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 103,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "skip",
+          "clip": "en-15c0654df42a",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 82,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 200,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "en-3",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-387a6a5c5336",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 219,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "scam",
+          "clip": "en-0c7fcbfc62d7",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 95,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "topic",
+          "clip": "en-b97c50db7b6f",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 83,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 1400,
+        "time": "2026-11-21T06:00:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "en-4",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-917ec7edf2f8",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 222,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "en-cfd8abfdfb36",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 98,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "correction",
+          "clip": "en-11c33b03af24",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 91,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 12000,
+        "time": "2026-11-21T05:30:00.000Z",
+        "scamType": "investment_task",
+        "bank": "ICICI Bank"
+      }
+    },
+    {
+      "id": "en-5",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-e616ce46e654",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 207,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "bank",
+          "clip": "en-7b0ff106ea50",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 98,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "slow",
+          "clip": "en-43469765ad7f",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 69,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 3100,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "wrong_transfer",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "en-6",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-562d0f551015",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 219,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "scam",
+          "clip": "en-0c7fcbfc62d7",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 89,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "en-eb1ef80187db",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 87,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 900,
+        "time": "2026-11-21T06:10:00.000Z",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "en-7",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-3dc4e27cd5b1",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 223,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "en-cfd8abfdfb36",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 91,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "skip",
+          "clip": "en-15c0654df42a",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 84,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 6500,
+        "time": "2026-11-21T06:00:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "en-8",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-60afa60a72a0",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 221,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "bank",
+          "clip": "en-7b0ff106ea50",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 105,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "topic",
+          "clip": "en-b97c50db7b6f",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 86,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 2500,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "Punjab National Bank (PNB)"
+      }
+    },
+    {
+      "id": "en-9",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-060ebf42f804",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 223,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "scam",
+          "clip": "en-0c7fcbfc62d7",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 99,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "correction",
+          "clip": "en-11c33b03af24",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 78,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 7100,
+        "time": "2026-11-21T05:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "Canara Bank"
+      }
+    },
+    {
+      "id": "en-10",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-f04442d52812",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 217,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "en-cfd8abfdfb36",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 79,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "slow",
+          "clip": "en-43469765ad7f",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 86,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 4500,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "investment_task",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hi-1",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-a82988c84455",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 308,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "hi-57b35cbc2df2",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 106,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "hi-26a8a1488388",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 78,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hi-2",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-1393988edd9d",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 258,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "bank",
+          "clip": "hi-39e875bc1273",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 105,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "skip",
+          "clip": "hi-82c9b95ddba5",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 88,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 8000,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "hi-3",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-213546fe6fa5",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 260,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "scam",
+          "clip": "hi-30809884a2c7",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 101,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "topic",
+          "clip": "hi-3030854c38d0",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 87,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 1400,
+        "time": "2026-11-21T05:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "hi-4",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-289defcc6596",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 256,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "hi-57b35cbc2df2",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 102,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "correction",
+          "clip": "hi-a8fca50f62b1",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 73,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 12000,
+        "time": "2026-11-21T05:30:00.000Z",
+        "scamType": "investment_task",
+        "bank": "ICICI Bank"
+      }
+    },
+    {
+      "id": "hi-5",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-66d14db1ce0b",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 256,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "bank",
+          "clip": "hi-39e875bc1273",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 103,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "slow",
+          "clip": "hi-a65516b1dc9e",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 80,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 3000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "wrong_transfer",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hi-6",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-a2f2e65e7a0e",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 227,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "scam",
+          "clip": "hi-30809884a2c7",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 104,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "hi-26a8a1488388",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 79,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 900,
+        "time": "2026-11-21T06:10:00.000Z",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "hi-7",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-2cd64e7e0c8a",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 238,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "hi-57b35cbc2df2",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 90,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "skip",
+          "clip": "hi-82c9b95ddba5",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 74,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 6500,
+        "time": "2026-11-21T05:30:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "hi-8",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-cb7f14ec917a",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 258,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "bank",
+          "clip": "hi-39e875bc1273",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 110,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "topic",
+          "clip": "hi-3030854c38d0",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 93,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 2500,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "Punjab National Bank (PNB)"
+      }
+    },
+    {
+      "id": "hi-9",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-6f6f68a91fcb",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 268,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "scam",
+          "clip": "hi-30809884a2c7",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 111,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "correction",
+          "clip": "hi-a8fca50f62b1",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 85,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 7000,
+        "time": "2026-11-21T05:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "Canara Bank"
+      }
+    },
+    {
+      "id": "hi-10",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-6075e212bd62",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 329,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "hi-57b35cbc2df2",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 127,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "slow",
+          "clip": "hi-a65516b1dc9e",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 111,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 4500,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "investment_task",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hinglish-1",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-bcc47e016f28",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 284,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "hinglish-df08085e95dd",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 146,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "hinglish-288b4ca472fa",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 105,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hinglish-2",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-36a52125aebe",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 233,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "bank",
+          "clip": "hinglish-21fd373dc9de",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 109,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "skip",
+          "clip": "hinglish-43ccdeaa79f3",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 90,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 8000,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "hinglish-3",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-9ce706618dc3",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 335,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "scam",
+          "clip": "hinglish-61db97aeb393",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 103,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "topic",
+          "clip": "hinglish-88903345511a",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 110,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "time": "2026-11-21T06:00:00.000Z",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "hinglish-4",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-3902cd5f3ecc",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 337,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "hinglish-df08085e95dd",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 130,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "correction",
+          "clip": "hinglish-e53f4b0d013b",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 241,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 12000,
+        "time": "2026-11-21T05:30:00.000Z",
+        "scamType": "investment_task",
+        "bank": "ICICI Bank"
+      }
+    },
+    {
+      "id": "hinglish-5",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-76a4be3d18f6",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 249,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "bank",
+          "clip": "hinglish-21fd373dc9de",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 80,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "slow",
+          "clip": "hinglish-e8cba3e22e2e",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 86,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 3000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "wrong_transfer",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hinglish-6",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-f164d6c3b01c",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 214,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "scam",
+          "clip": "hinglish-61db97aeb393",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 99,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "hinglish-288b4ca472fa",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 72,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 900,
+        "time": "2026-11-21T06:10:00.000Z",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "hinglish-7",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-922c112e856a",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 217,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "hinglish-df08085e95dd",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 123,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "skip",
+          "clip": "hinglish-43ccdeaa79f3",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 95,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "time": "2026-11-21T06:00:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "hinglish-8",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-23ac33c547ac",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 214,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "bank",
+          "clip": "hinglish-21fd373dc9de",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 86,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "topic",
+          "clip": "hinglish-88903345511a",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 78,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 2500,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "Punjab National Bank (PNB)"
+      }
+    },
+    {
+      "id": "hinglish-9",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-bd43393d18c9",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 265,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "scam",
+          "clip": "hinglish-61db97aeb393",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 81,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "correction",
+          "clip": "hinglish-e53f4b0d013b",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 81,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 7000,
+        "time": "2026-11-21T05:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "Canara Bank"
+      }
+    },
+    {
+      "id": "hinglish-10",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-5dc6aa66cd09",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 218,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "hinglish-df08085e95dd",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 83,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "slow",
+          "clip": "hinglish-e8cba3e22e2e",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 68,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 4500,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "investment_task",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "bn-01",
+      "lang": "bn",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "bn-81584e093756",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 232,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "bn-0a0894b5a5d7",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 101,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "bn-5e58bc1a43dc",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 76,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "bn-03",
+      "lang": "bn",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "bn-627951c1550c",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 236,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "bn-0a0894b5a5d7",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 83,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "bn-5e58bc1a43dc",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 72,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 200000
+      }
+    },
+    {
+      "id": "ta-01",
+      "lang": "ta",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "ta-35b50ee145b8",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 230,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "ta-ef1f7f843fb1",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 85,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "ta-24e293b7ccfc",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 89,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "ta-03",
+      "lang": "ta",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "ta-1e9748a8b755",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 258,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "ta-ef1f7f843fb1",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 79,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "ta-24e293b7ccfc",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 71,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "scamType": "fake_customer_care",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "te-01",
+      "lang": "te",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "te-ddc45342e4c6",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 226,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "te-8d607e18a15b",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 90,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "te-e7a76520c3d2",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 86,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "time": "2026-11-21T06:20:00.000Z",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "te-03",
+      "lang": "te",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "te-750ab27be8bd",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 254,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "te-8d607e18a15b",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 76,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "te-e7a76520c3d2",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 87,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 200000,
+        "time": "2026-11-21T03:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "mr-01",
+      "lang": "mr",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "mr-cb5ab5f6b709",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 266,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "mr-2db999848029",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 84,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "mr-c3ca13463bac",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 79,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "mr-03",
+      "lang": "mr",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "mr-569aab233bb9",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 265,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "mr-2db999848029",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 82,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "mr-c3ca13463bac",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 72,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 200000,
+        "time": "2026-11-20T13:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "kn-01",
+      "lang": "kn",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "kn-2d6e8d40984c",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 234,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "kn-9e934ebdef5b",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 144,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "kn-c862c1f9e68e",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 78,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "kn-03",
+      "lang": "kn",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "kn-093cf9020ee9",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 272,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "utr",
+          "clip": "kn-9e934ebdef5b",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 136,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        },
+        {
+          "kind": "repeat",
+          "clip": "kn-c862c1f9e68e",
+          "source": "synthetic",
+          "reply": "Talking mode is not available right now. You can still tell your story and Turant will write the complaint.",
+          "latencyMs": 73,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": null
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "time": "2026-11-20T13:30:00.000Z",
+        "scamType": "fake_customer_care"
+      }
+    }
+  ],
+  "after": [
+    {
+      "id": "en-1",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-491007c1b6c6",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 225,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "en-cfd8abfdfb36",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 309,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "en-eb1ef80187db",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 149,
+          "previous": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "en-2",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-f3bb0fd939fe",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 224,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "bank",
+          "clip": "en-7b0ff106ea50",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 301,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "skip",
+          "clip": "en-15c0654df42a",
+          "source": "synthetic",
+          "reply": "That's okay. You can leave that detail out.",
+          "latencyMs": 299,
+          "previous": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 200,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "en-3",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-387a6a5c5336",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 230,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "scam",
+          "clip": "en-0c7fcbfc62d7",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 315,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "topic",
+          "clip": "en-b97c50db7b6f",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 154,
+          "previous": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 1400,
+        "time": "2026-11-21T06:00:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "en-4",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-917ec7edf2f8",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 223,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "en-cfd8abfdfb36",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 290,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "correction",
+          "clip": "en-11c33b03af24",
+          "source": "synthetic",
+          "reply": "Let's check that correction on your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 318,
+          "previous": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 12000,
+        "time": "2026-11-20T09:30:00.000Z",
+        "scamType": "investment_task",
+        "bank": "ICICI Bank"
+      }
+    },
+    {
+      "id": "en-5",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-e616ce46e654",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 230,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "bank",
+          "clip": "en-7b0ff106ea50",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 303,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "slow",
+          "clip": "en-43469765ad7f",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 278,
+          "previous": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.7599999904632568
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 3100,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "wrong_transfer",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "en-6",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-562d0f551015",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How did the fraud happen?",
+          "latencyMs": 220,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "scam",
+          "clip": "en-0c7fcbfc62d7",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 309,
+          "previous": "I can still help write your complaint here. How did the fraud happen?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "en-eb1ef80187db",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 259,
+          "previous": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 900,
+        "time": "2026-11-21T06:10:00.000Z",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "en-7",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-3dc4e27cd5b1",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 181,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "en-cfd8abfdfb36",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 302,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "skip",
+          "clip": "en-15c0654df42a",
+          "source": "synthetic",
+          "reply": "That's okay. You can leave that detail out.",
+          "latencyMs": 273,
+          "previous": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 6500,
+        "time": "2026-11-21T06:00:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "en-8",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-60afa60a72a0",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 191,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "bank",
+          "clip": "en-7b0ff106ea50",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 308,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "topic",
+          "clip": "en-b97c50db7b6f",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 161,
+          "previous": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 2500,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "Punjab National Bank (PNB)"
+      }
+    },
+    {
+      "id": "en-9",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-060ebf42f804",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 219,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "scam",
+          "clip": "en-0c7fcbfc62d7",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 289,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "correction",
+          "clip": "en-11c33b03af24",
+          "source": "synthetic",
+          "reply": "Let's check that correction on your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 293,
+          "previous": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 7100,
+        "time": "2026-11-20T09:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "Canara Bank"
+      }
+    },
+    {
+      "id": "en-10",
+      "lang": "en",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "en-f04442d52812",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 218,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "en-cfd8abfdfb36",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 302,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "slow",
+          "clip": "en-43469765ad7f",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 290,
+          "previous": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.7599999904632568
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 4500,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "investment_task",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hi-1",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-a82988c84455",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 257,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "hi-57b35cbc2df2",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 304,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "hi-26a8a1488388",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 261,
+          "previous": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hi-2",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-1393988edd9d",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 237,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "bank",
+          "clip": "hi-39e875bc1273",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 298,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "skip",
+          "clip": "hi-82c9b95ddba5",
+          "source": "synthetic",
+          "reply": "That's okay. You can leave that detail out.",
+          "latencyMs": 295,
+          "previous": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 8000,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "hi-3",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-213546fe6fa5",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 283,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "scam",
+          "clip": "hi-30809884a2c7",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 471,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "topic",
+          "clip": "hi-3030854c38d0",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 206,
+          "previous": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 1400,
+        "time": "2026-11-21T05:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "hi-4",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-289defcc6596",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 229,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "hi-57b35cbc2df2",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 304,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "correction",
+          "clip": "hi-a8fca50f62b1",
+          "source": "synthetic",
+          "reply": "Let's check that correction on your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 319,
+          "previous": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 12000,
+        "time": "2026-11-20T09:30:00.000Z",
+        "scamType": "investment_task",
+        "bank": "ICICI Bank"
+      }
+    },
+    {
+      "id": "hi-5",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-66d14db1ce0b",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 223,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "bank",
+          "clip": "hi-39e875bc1273",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 310,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "slow",
+          "clip": "hi-a65516b1dc9e",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 265,
+          "previous": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.7599999904632568
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 3000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "wrong_transfer",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hi-6",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-a2f2e65e7a0e",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How did the fraud happen?",
+          "latencyMs": 352,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "scam",
+          "clip": "hi-30809884a2c7",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 204,
+          "previous": "I can still help write your complaint here. How did the fraud happen?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "hi-26a8a1488388",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 169,
+          "previous": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 900,
+        "time": "2026-11-21T06:10:00.000Z",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "hi-7",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-2cd64e7e0c8a",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 257,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "hi-57b35cbc2df2",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 297,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "skip",
+          "clip": "hi-82c9b95ddba5",
+          "source": "synthetic",
+          "reply": "That's okay. You can leave that detail out.",
+          "latencyMs": 277,
+          "previous": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 6500,
+        "time": "2026-11-21T05:30:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "hi-8",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-cb7f14ec917a",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 217,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "bank",
+          "clip": "hi-39e875bc1273",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 299,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "topic",
+          "clip": "hi-3030854c38d0",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 263,
+          "previous": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 2500,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "Punjab National Bank (PNB)"
+      }
+    },
+    {
+      "id": "hi-9",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-6f6f68a91fcb",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 394,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "scam",
+          "clip": "hi-30809884a2c7",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 176,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "correction",
+          "clip": "hi-a8fca50f62b1",
+          "source": "synthetic",
+          "reply": "Let's check that correction on your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 192,
+          "previous": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 7000,
+        "time": "2026-11-20T09:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "Canara Bank"
+      }
+    },
+    {
+      "id": "hi-10",
+      "lang": "hi",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hi-6075e212bd62",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 294,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "hi-57b35cbc2df2",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 288,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "slow",
+          "clip": "hi-a65516b1dc9e",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 270,
+          "previous": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.7599999904632568
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 4500,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "investment_task",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hinglish-1",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-bcc47e016f28",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 210,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "hinglish-df08085e95dd",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 426,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "hinglish-288b4ca472fa",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 269,
+          "previous": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hinglish-2",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-36a52125aebe",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 238,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "bank",
+          "clip": "hinglish-21fd373dc9de",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 432,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "skip",
+          "clip": "hinglish-43ccdeaa79f3",
+          "source": "synthetic",
+          "reply": "That's okay. You can leave that detail out.",
+          "latencyMs": 287,
+          "previous": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 8000,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "hinglish-3",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-9ce706618dc3",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 487,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "scam",
+          "clip": "hinglish-61db97aeb393",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 176,
+          "previous": "I can still help write your complaint here. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "topic",
+          "clip": "hinglish-88903345511a",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. How much money was taken?",
+          "latencyMs": 296,
+          "previous": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "time": "2026-11-21T06:00:00.000Z",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "hinglish-4",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-3902cd5f3ecc",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 269,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "hinglish-df08085e95dd",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 302,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "correction",
+          "clip": "hinglish-e53f4b0d013b",
+          "source": "synthetic",
+          "reply": "Let's check that correction on your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 281,
+          "previous": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 12000,
+        "time": "2026-11-20T06:30:00.000Z",
+        "scamType": "investment_task",
+        "bank": "ICICI Bank"
+      }
+    },
+    {
+      "id": "hinglish-5",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-76a4be3d18f6",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 259,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "bank",
+          "clip": "hinglish-21fd373dc9de",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 281,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "slow",
+          "clip": "hinglish-e8cba3e22e2e",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 298,
+          "previous": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.7599999904632568
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 3000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "wrong_transfer",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "hinglish-6",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-f164d6c3b01c",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How did the fraud happen?",
+          "latencyMs": 271,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "scam",
+          "clip": "hinglish-61db97aeb393",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 306,
+          "previous": "I can still help write your complaint here. How did the fraud happen?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "hinglish-288b4ca472fa",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 295,
+          "previous": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 900,
+        "time": "2026-11-21T06:10:00.000Z",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "hinglish-7",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-922c112e856a",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 271,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "hinglish-df08085e95dd",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. How much money was taken?",
+          "latencyMs": 304,
+          "previous": "I can still help write your complaint here. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "skip",
+          "clip": "hinglish-43ccdeaa79f3",
+          "source": "synthetic",
+          "reply": "That's okay. You can leave that detail out.",
+          "latencyMs": 387,
+          "previous": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "time": "2026-11-21T06:00:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "Axis Bank"
+      }
+    },
+    {
+      "id": "hinglish-8",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-23ac33c547ac",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 283,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "bank",
+          "clip": "hinglish-21fd373dc9de",
+          "source": "synthetic",
+          "reply": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 283,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "topic",
+          "clip": "hinglish-88903345511a",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 239,
+          "previous": "Contact your bank promptly through its official app or the number on your card. You can also report the fraud to 1930. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 2500,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "qr_scan",
+        "bank": "Punjab National Bank (PNB)"
+      }
+    },
+    {
+      "id": "hinglish-9",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-bd43393d18c9",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 372,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "scam",
+          "clip": "hinglish-61db97aeb393",
+          "source": "synthetic",
+          "reply": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "latencyMs": 217,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "correction",
+          "clip": "hinglish-e53f4b0d013b",
+          "source": "synthetic",
+          "reply": "Let's check that correction on your complaint. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 300,
+          "previous": "I can't verify who contacted you. Avoid sending money or sharing an OTP or PIN. What did they ask you to do?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 7000,
+        "time": "2026-11-20T06:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "Canara Bank"
+      }
+    },
+    {
+      "id": "hinglish-10",
+      "lang": "hinglish",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "hinglish-5dc6aa66cd09",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 369,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "hinglish-df08085e95dd",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 389,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "slow",
+          "clip": "hinglish-e8cba3e22e2e",
+          "source": "synthetic",
+          "reply": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 229,
+          "previous": "A UTR is the Unique Transaction Reference. You can find it in the transaction details in your banking or payment app. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.7599999904632568
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 4500,
+        "time": "2026-11-21T06:10:00.000Z",
+        "scamType": "investment_task",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "bn-01",
+      "lang": "bn",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "bn-81584e093756",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How did the fraud happen?",
+          "latencyMs": 371,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "bn-0a0894b5a5d7",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How did the fraud happen?",
+          "latencyMs": 283,
+          "previous": "I can still help write your complaint here. How did the fraud happen?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "bn-5e58bc1a43dc",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How did the fraud happen?",
+          "latencyMs": 256,
+          "previous": "I can still help write your complaint here. How did the fraud happen?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "bn-03",
+      "lang": "bn",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "bn-627951c1550c",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. When did it happen?",
+          "latencyMs": 327,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "bn-0a0894b5a5d7",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. When did it happen?",
+          "latencyMs": 355,
+          "previous": "I can still help write your complaint here. When did it happen?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "bn-5e58bc1a43dc",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. When did it happen?",
+          "latencyMs": 220,
+          "previous": "I can still help write your complaint here. When did it happen?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 200000
+      }
+    },
+    {
+      "id": "ta-01",
+      "lang": "ta",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "ta-35b50ee145b8",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 350,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "ta-ef1f7f843fb1",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. How much money was taken?",
+          "latencyMs": 324,
+          "previous": "I can still help write your complaint here. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "ta-24e293b7ccfc",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 229,
+          "previous": "I can't answer that right now, but I can still write your complaint. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "ta-03",
+      "lang": "ta",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "ta-1e9748a8b755",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 351,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "ta-ef1f7f843fb1",
+          "source": "synthetic",
+          "reply": "I can't answer that right now, but I can still write your complaint. How much money was taken?",
+          "latencyMs": 205,
+          "previous": "I can still help write your complaint here. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "ta-24e293b7ccfc",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 230,
+          "previous": "I can't answer that right now, but I can still write your complaint. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "scamType": "fake_customer_care",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "te-01",
+      "lang": "te",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "te-ddc45342e4c6",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 529,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "te-8d607e18a15b",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 233,
+          "previous": "I can still help write your complaint here. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "te-e7a76520c3d2",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 345,
+          "previous": "I can still help write your complaint here. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "time": "2026-11-21T06:20:00.000Z",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "te-03",
+      "lang": "te",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "te-750ab27be8bd",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 347,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "te-8d607e18a15b",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 324,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "te-e7a76520c3d2",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 248,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 200000,
+        "time": "2026-11-21T03:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "mr-01",
+      "lang": "mr",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "mr-cb5ab5f6b709",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How did the fraud happen?",
+          "latencyMs": 299,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "mr-2db999848029",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How did the fraud happen?",
+          "latencyMs": 351,
+          "previous": "I can still help write your complaint here. How did the fraud happen?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "mr-c3ca13463bac",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How did the fraud happen?",
+          "latencyMs": 203,
+          "previous": "I can still help write your complaint here. How did the fraud happen?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "mr-03",
+      "lang": "mr",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "mr-569aab233bb9",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 303,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "mr-2db999848029",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 345,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "mr-c3ca13463bac",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 205,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 200000,
+        "time": "2026-11-20T13:30:00.000Z",
+        "scamType": "fake_customer_care",
+        "bank": "HDFC Bank"
+      }
+    },
+    {
+      "id": "kn-01",
+      "lang": "kn",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "kn-2d6e8d40984c",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 364,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "kn-9e934ebdef5b",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 457,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "kn-c862c1f9e68e",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "latencyMs": 216,
+          "previous": "I can still help write your complaint here. Please read the 12-digit UTR number from the bank SMS.",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "amount": 5000,
+        "time": "2026-11-21T06:20:00.000Z",
+        "scamType": "fake_kyc",
+        "bank": "State Bank of India (SBI)"
+      }
+    },
+    {
+      "id": "kn-03",
+      "lang": "kn",
+      "source": "synthetic",
+      "turns": [
+        {
+          "kind": "story",
+          "clip": "kn-093cf9020ee9",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 316,
+          "previous": "Hi, I'm Turant. Tell me what happened, or ask me anything. I can look things up too.",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "utr",
+          "clip": "kn-9e934ebdef5b",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 427,
+          "previous": "I can still help write your complaint here. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        },
+        {
+          "kind": "repeat",
+          "clip": "kn-c862c1f9e68e",
+          "source": "synthetic",
+          "reply": "I can still help write your complaint here. How much money was taken?",
+          "latencyMs": 236,
+          "previous": "I can still help write your complaint here. How much money was taken?",
+          "playbackRate": 0.949999988079071
+        }
+      ],
+      "prepared": true,
+      "fields": {
+        "time": "2026-11-20T13:30:00.000Z",
+        "scamType": "fake_customer_care"
+      }
+    }
+  ]
+}

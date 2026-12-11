@@ -1,0 +1,976 @@
+[
+  {
+    "id": "en-1",
+    "fictional": true,
+    "lang": "en",
+    "story": "A caller said my KYC had expired. I lost 5000 rupees from SBI ten minutes ago.",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "What is a UTR?"
+      },
+      {
+        "kind": "repeat",
+        "text": "Please repeat that."
+      }
+    ],
+    "expected": {
+      "amount": 5000,
+      "bank": "sbi",
+      "scamType": "fake_kyc",
+      "time": {
+        "ago": 10
+      }
+    }
+  },
+  {
+    "id": "en-2",
+    "fictional": true,
+    "lang": "en",
+    "story": "Someone wanted my old sofa and asked me to scan a QR code. I lost 8200 rupees from HDFC Bank twenty minutes ago. The UTR is 810000000012.",
+    "turns": [
+      {
+        "kind": "bank",
+        "text": "Should I call my bank first?"
+      },
+      {
+        "kind": "skip",
+        "text": "I would rather skip that."
+      }
+    ],
+    "expected": {
+      "amount": 8200,
+      "bank": "hdfc",
+      "scamType": "qr_scan",
+      "time": {
+        "ago": 20
+      },
+      "utr": "810000000012"
+    }
+  },
+  {
+    "id": "en-3",
+    "fictional": true,
+    "lang": "en",
+    "story": "I called fake customer care for a missing parcel. Thirty minutes ago 1400 rupees left my Axis Bank account.",
+    "turns": [
+      {
+        "kind": "scam",
+        "text": "Is this a scam?"
+      },
+      {
+        "kind": "topic",
+        "text": "Will it rain tomorrow?"
+      }
+    ],
+    "expected": {
+      "amount": 1400,
+      "bank": "axis",
+      "scamType": "fake_customer_care",
+      "time": {
+        "ago": 30
+      }
+    }
+  },
+  {
+    "id": "en-4",
+    "fictional": true,
+    "lang": "en",
+    "story": "A part time job paid me once, then demanded a deposit. I lost 12000 rupees from ICICI Bank an hour ago in this task scam.",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "What is a UTR?"
+      },
+      {
+        "kind": "correction",
+        "text": "No, it was three pm yesterday."
+      }
+    ],
+    "expected": {
+      "amount": 12000,
+      "bank": "icici",
+      "scamType": "investment_task",
+      "time": {
+        "day": -1,
+        "at": "15:00"
+      }
+    }
+  },
+  {
+    "id": "en-5",
+    "fictional": true,
+    "lang": "en",
+    "story": "I shared an OTP with a caller who promised a refund. Ten minutes ago 3100 rupees were taken from SBI.",
+    "turns": [
+      {
+        "kind": "bank",
+        "text": "Should I call my bank first?"
+      },
+      {
+        "kind": "slow",
+        "text": "Please slow down."
+      }
+    ],
+    "expected": {
+      "amount": 3100,
+      "bank": "sbi",
+      "scamType": "otp_shared",
+      "time": {
+        "ago": 10
+      }
+    }
+  },
+  {
+    "id": "en-6",
+    "fictional": true,
+    "lang": "en",
+    "story": "I meant to pay the plumber but sent 900 rupees to the wrong UPI ID from HDFC Bank twenty minutes ago.",
+    "turns": [
+      {
+        "kind": "scam",
+        "text": "Is this a scam?"
+      },
+      {
+        "kind": "repeat",
+        "text": "Please repeat that."
+      }
+    ],
+    "expected": {
+      "amount": 900,
+      "bank": "hdfc",
+      "scamType": "wrong_transfer",
+      "time": {
+        "ago": 20
+      }
+    }
+  },
+  {
+    "id": "en-7",
+    "fictional": true,
+    "lang": "en",
+    "story": "The KYC link came as a text while I was at work. I lost 6500 rupees from Axis Bank half an hour ago.",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "What is a UTR?"
+      },
+      {
+        "kind": "skip",
+        "text": "I would rather skip that."
+      }
+    ],
+    "expected": {
+      "amount": 6500,
+      "bank": "axis",
+      "scamType": "fake_kyc",
+      "time": {
+        "ago": 30
+      }
+    }
+  },
+  {
+    "id": "en-8",
+    "fictional": true,
+    "lang": "en",
+    "story": "A buyer asked me to scan a QR code to receive a bicycle payment. I lost 2500 rupees from PNB ten minutes ago.",
+    "turns": [
+      {
+        "kind": "bank",
+        "text": "Should I call my bank first?"
+      },
+      {
+        "kind": "topic",
+        "text": "Will it rain tomorrow?"
+      }
+    ],
+    "expected": {
+      "amount": 2500,
+      "bank": "pnb",
+      "scamType": "qr_scan",
+      "time": {
+        "ago": 10
+      }
+    }
+  },
+  {
+    "id": "en-9",
+    "fictional": true,
+    "lang": "en",
+    "story": "I looked up customer care about a cancelled ticket. It was a fake customer care number. I lost 7100 rupees from Canara Bank an hour ago.",
+    "turns": [
+      {
+        "kind": "scam",
+        "text": "Is this a scam?"
+      },
+      {
+        "kind": "correction",
+        "text": "No, it was three pm yesterday."
+      }
+    ],
+    "expected": {
+      "amount": 7100,
+      "bank": "canara",
+      "scamType": "fake_customer_care",
+      "time": {
+        "day": -1,
+        "at": "15:00"
+      }
+    }
+  },
+  {
+    "id": "en-10",
+    "fictional": true,
+    "lang": "en",
+    "story": "Someone offered an investment task for rating hotels. I sent 4500 rupees from SBI twenty minutes ago.",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "What is a UTR?"
+      },
+      {
+        "kind": "slow",
+        "text": "Please slow down."
+      }
+    ],
+    "expected": {
+      "amount": 4500,
+      "bank": "sbi",
+      "scamType": "investment_task",
+      "time": {
+        "ago": 20
+      }
+    }
+  },
+  {
+    "id": "hi-1",
+    "fictional": true,
+    "lang": "hi",
+    "story": "एक आदमी ने केवाईसी अपडेट करने को कहा। दस मिनट पहले मेरे एसबीआई खाते से पाँच हज़ार रुपये कट गए।",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "यूटीआर क्या है?"
+      },
+      {
+        "kind": "repeat",
+        "text": "दोबारा बोलिए।"
+      }
+    ],
+    "expected": {
+      "amount": 5000,
+      "bank": "sbi",
+      "scamType": "fake_kyc",
+      "time": {
+        "ago": 10
+      }
+    }
+  },
+  {
+    "id": "hi-2",
+    "fictional": true,
+    "lang": "hi",
+    "story": "मैंने मेज़ बेचने के लिए क्यूआर कोड स्कैन किया। बीस मिनट पहले एचडीएफसी से आठ हज़ार रुपये कट गए। यूटीआर 810000000012 है।",
+    "turns": [
+      {
+        "kind": "bank",
+        "text": "क्या पहले बैंक को फोन करूँ?"
+      },
+      {
+        "kind": "skip",
+        "text": "मैं यह नहीं बताना चाहती।"
+      }
+    ],
+    "expected": {
+      "amount": 8000,
+      "bank": "hdfc",
+      "scamType": "qr_scan",
+      "time": {
+        "ago": 20
+      },
+      "utr": "810000000012"
+    }
+  },
+  {
+    "id": "hi-3",
+    "fictional": true,
+    "lang": "hi",
+    "story": "पार्सल के लिए नकली कस्टमर केयर को फोन किया था। आधे घंटे पहले एक्सिस बैंक से चौदह सौ रुपये चले गए।",
+    "turns": [
+      {
+        "kind": "scam",
+        "text": "क्या यह स्कैम है?"
+      },
+      {
+        "kind": "topic",
+        "text": "कल बारिश होगी क्या?"
+      }
+    ],
+    "expected": {
+      "amount": 1400,
+      "bank": "axis",
+      "scamType": "fake_customer_care",
+      "time": {
+        "ago": 30
+      }
+    }
+  },
+  {
+    "id": "hi-4",
+    "fictional": true,
+    "lang": "hi",
+    "story": "नौकरी के नाम पर टास्क करने को कहा। एक घंटे पहले आईसीआईसीआई बैंक से बारह हज़ार रुपये भेजे।",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "यूटीआर क्या है?"
+      },
+      {
+        "kind": "correction",
+        "text": "नहीं, कल दोपहर तीन बजे था।"
+      }
+    ],
+    "expected": {
+      "amount": 12000,
+      "bank": "icici",
+      "scamType": "investment_task",
+      "time": {
+        "day": -1,
+        "at": "15:00"
+      }
+    }
+  },
+  {
+    "id": "hi-5",
+    "fictional": true,
+    "lang": "hi",
+    "story": "रिफंड की बात सुनकर मैंने ओटीपी बता दिया। दस मिनट पहले एसबीआई से तीन हज़ार रुपये निकल गए।",
+    "turns": [
+      {
+        "kind": "bank",
+        "text": "क्या पहले बैंक को फोन करूँ?"
+      },
+      {
+        "kind": "slow",
+        "text": "धीरे बोलिए।"
+      }
+    ],
+    "expected": {
+      "amount": 3000,
+      "bank": "sbi",
+      "scamType": "otp_shared",
+      "time": {
+        "ago": 10
+      }
+    }
+  },
+  {
+    "id": "hi-6",
+    "fictional": true,
+    "lang": "hi",
+    "story": "दुकानदार की जगह गलत यूपीआई आईडी पर पैसे भेज दिए। बीस मिनट पहले एचडीएफसी से नौ सौ रुपये गए।",
+    "turns": [
+      {
+        "kind": "scam",
+        "text": "क्या यह स्कैम है?"
+      },
+      {
+        "kind": "repeat",
+        "text": "दोबारा बोलिए।"
+      }
+    ],
+    "expected": {
+      "amount": 900,
+      "bank": "hdfc",
+      "scamType": "wrong_transfer",
+      "time": {
+        "ago": 20
+      }
+    }
+  },
+  {
+    "id": "hi-7",
+    "fictional": true,
+    "lang": "hi",
+    "story": "स्कूल जाते समय केवाईसी का नकली लिंक आया। आधे घंटे पहले एक्सिस बैंक से साढ़े छह हज़ार रुपये कट गए।",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "यूटीआर क्या है?"
+      },
+      {
+        "kind": "skip",
+        "text": "मैं यह नहीं बताना चाहती।"
+      }
+    ],
+    "expected": {
+      "amount": 6500,
+      "bank": "axis",
+      "scamType": "fake_kyc",
+      "time": {
+        "ago": 30
+      }
+    }
+  },
+  {
+    "id": "hi-8",
+    "fictional": true,
+    "lang": "hi",
+    "story": "पुरानी साइकिल के पैसे लेने के लिए क्यूआर कोड स्कैन किया। दस मिनट पहले पीएनबी से ढाई हज़ार रुपये कटे।",
+    "turns": [
+      {
+        "kind": "bank",
+        "text": "क्या पहले बैंक को फोन करूँ?"
+      },
+      {
+        "kind": "topic",
+        "text": "कल बारिश होगी क्या?"
+      }
+    ],
+    "expected": {
+      "amount": 2500,
+      "bank": "pnb",
+      "scamType": "qr_scan",
+      "time": {
+        "ago": 10
+      }
+    }
+  },
+  {
+    "id": "hi-9",
+    "fictional": true,
+    "lang": "hi",
+    "story": "टिकट रद्द करने के लिए नकली कस्टमर केयर को फोन किया। एक घंटे पहले केनरा बैंक से सात हज़ार रुपये चले गए।",
+    "turns": [
+      {
+        "kind": "scam",
+        "text": "क्या यह स्कैम है?"
+      },
+      {
+        "kind": "correction",
+        "text": "नहीं, कल दोपहर तीन बजे था।"
+      }
+    ],
+    "expected": {
+      "amount": 7000,
+      "bank": "canara",
+      "scamType": "fake_customer_care",
+      "time": {
+        "day": -1,
+        "at": "15:00"
+      }
+    }
+  },
+  {
+    "id": "hi-10",
+    "fictional": true,
+    "lang": "hi",
+    "story": "होटल की रेटिंग का टास्क मिला था। बीस मिनट पहले एसबीआई से साढ़े चार हज़ार रुपये भेजे।",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "यूटीआर क्या है?"
+      },
+      {
+        "kind": "slow",
+        "text": "धीरे बोलिए।"
+      }
+    ],
+    "expected": {
+      "amount": 4500,
+      "bank": "sbi",
+      "scamType": "investment_task",
+      "time": {
+        "ago": 20
+      }
+    }
+  },
+  {
+    "id": "hinglish-1",
+    "fictional": true,
+    "lang": "hinglish",
+    "story": "KYC update ka SMS aaya. Dus minute pehle mere SBI account se paanch hazaar rupaye cut gaye.",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "UTR kya hai?"
+      },
+      {
+        "kind": "repeat",
+        "text": "Dobara boliye."
+      }
+    ],
+    "expected": {
+      "amount": 5000,
+      "bank": "sbi",
+      "scamType": "fake_kyc",
+      "time": {
+        "ago": 10
+      }
+    }
+  },
+  {
+    "id": "hinglish-2",
+    "fictional": true,
+    "lang": "hinglish",
+    "story": "Buyer ne QR code scan karaya, payment receive nahi hui. Bees minute pehle HDFC se aath hazaar rupaye gaye. UTR 810000000012 hai.",
+    "turns": [
+      {
+        "kind": "bank",
+        "text": "Pehle bank ko call karun?"
+      },
+      {
+        "kind": "skip",
+        "text": "Main yeh nahi batana chahta."
+      }
+    ],
+    "expected": {
+      "amount": 8000,
+      "bank": "hdfc",
+      "scamType": "qr_scan",
+      "time": {
+        "ago": 20
+      },
+      "utr": "810000000012"
+    }
+  },
+  {
+    "id": "hinglish-3",
+    "fictional": true,
+    "lang": "hinglish",
+    "story": "Courier ka fake customer care tha. Aadhe ghante pehle Axis Bank se chaudah sau rupaye debit hue.",
+    "turns": [
+      {
+        "kind": "scam",
+        "text": "Ye scam hai kya?"
+      },
+      {
+        "kind": "topic",
+        "text": "Kal weather kaisa hoga?"
+      }
+    ],
+    "expected": {
+      "amount": 1400,
+      "bank": "axis",
+      "scamType": "fake_customer_care",
+      "time": {
+        "ago": 30
+      }
+    }
+  },
+  {
+    "id": "hinglish-4",
+    "fictional": true,
+    "lang": "hinglish",
+    "story": "Online job mein task karne ke liye deposit manga. Ek ghante pehle ICICI se baarah hazaar rupaye diye.",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "UTR kya hai?"
+      },
+      {
+        "kind": "correction",
+        "text": "Nahi, kal afternoon three pm tha."
+      }
+    ],
+    "expected": {
+      "amount": 12000,
+      "bank": "icici",
+      "scamType": "investment_task",
+      "time": {
+        "day": -1,
+        "at": "15:00"
+      }
+    }
+  },
+  {
+    "id": "hinglish-5",
+    "fictional": true,
+    "lang": "hinglish",
+    "story": "Refund ke liye maine OTP share kar diya. Dus minute pehle SBI se teen hazaar rupaye kat gaye.",
+    "turns": [
+      {
+        "kind": "bank",
+        "text": "Pehle bank ko call karun?"
+      },
+      {
+        "kind": "slow",
+        "text": "Dheere boliye."
+      }
+    ],
+    "expected": {
+      "amount": 3000,
+      "bank": "sbi",
+      "scamType": "otp_shared",
+      "time": {
+        "ago": 10
+      }
+    }
+  },
+  {
+    "id": "hinglish-6",
+    "fictional": true,
+    "lang": "hinglish",
+    "story": "Galat UPI ID select ho gayi. Bees minute pehle HDFC Bank se nau sau rupaye wrong transfer ho gaye.",
+    "turns": [
+      {
+        "kind": "scam",
+        "text": "Ye scam hai kya?"
+      },
+      {
+        "kind": "repeat",
+        "text": "Dobara boliye."
+      }
+    ],
+    "expected": {
+      "amount": 900,
+      "bank": "hdfc",
+      "scamType": "wrong_transfer",
+      "time": {
+        "ago": 20
+      }
+    }
+  },
+  {
+    "id": "hinglish-7",
+    "fictional": true,
+    "lang": "hinglish",
+    "story": "Electricity bill wale ne KYC update bola. Aadhe ghante pehle Axis Bank se dedh lakh rupaye gaye.",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "UTR kya hai?"
+      },
+      {
+        "kind": "skip",
+        "text": "Main yeh nahi batana chahta."
+      }
+    ],
+    "expected": {
+      "amount": 150000,
+      "bank": "axis",
+      "scamType": "fake_kyc",
+      "time": {
+        "ago": 30
+      }
+    }
+  },
+  {
+    "id": "hinglish-8",
+    "fictional": true,
+    "lang": "hinglish",
+    "story": "Cycle lene wale ne QR code bheja, maine scan kiya. Dus minute pehle PNB se dhai hazaar rupaye gaye.",
+    "turns": [
+      {
+        "kind": "bank",
+        "text": "Pehle bank ko call karun?"
+      },
+      {
+        "kind": "topic",
+        "text": "Kal weather kaisa hoga?"
+      }
+    ],
+    "expected": {
+      "amount": 2500,
+      "bank": "pnb",
+      "scamType": "qr_scan",
+      "time": {
+        "ago": 10
+      }
+    }
+  },
+  {
+    "id": "hinglish-9",
+    "fictional": true,
+    "lang": "hinglish",
+    "story": "Train ticket cancel karte waqt fake customer care se baat hui. Ek ghante pehle Canara Bank se saat hazaar rupaye gaye.",
+    "turns": [
+      {
+        "kind": "scam",
+        "text": "Ye scam hai kya?"
+      },
+      {
+        "kind": "correction",
+        "text": "Nahi, kal afternoon three pm tha."
+      }
+    ],
+    "expected": {
+      "amount": 7000,
+      "bank": "canara",
+      "scamType": "fake_customer_care",
+      "time": {
+        "day": -1,
+        "at": "15:00"
+      }
+    }
+  },
+  {
+    "id": "hinglish-10",
+    "fictional": true,
+    "lang": "hinglish",
+    "story": "Rating task mein recharge bola. Bees minute pehle SBI se saadhe chaar hazaar rupaye transfer kiye.",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "UTR kya hai?"
+      },
+      {
+        "kind": "slow",
+        "text": "Dheere boliye."
+      }
+    ],
+    "expected": {
+      "amount": 4500,
+      "bank": "sbi",
+      "scamType": "investment_task",
+      "time": {
+        "ago": 20
+      }
+    }
+  },
+  {
+    "id": "bn-01",
+    "fictional": true,
+    "lang": "bn",
+    "story": "আমার এসবিআই অ্যাকাউন্ট থেকে পাঁচ হাজার টাকা কেটে গেছে, দশ মিনিট আগে একজন KYC আপডেটের জন্য ফোন করেছিল",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "ইউটিআর কী?"
+      },
+      {
+        "kind": "repeat",
+        "text": "আবার বলুন।"
+      }
+    ],
+    "expected": {
+      "amount": 5000,
+      "time": {
+        "ago": 10
+      },
+      "scamType": "fake_kyc",
+      "bank": "sbi"
+    }
+  },
+  {
+    "id": "bn-03",
+    "fictional": true,
+    "lang": "bn",
+    "story": "গতকাল সন্ধ্যা সাতটায় কাস্টমার কেয়ার থেকে ফোন এসেছিল, AnyDesk ইনস্টল করতে বলল, তারপর এইচডিএফসি অ্যাকাউন্ট থেকে দুই লাখ টাকা কেটে নিল",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "ইউটিআর কী?"
+      },
+      {
+        "kind": "repeat",
+        "text": "আবার বলুন।"
+      }
+    ],
+    "expected": {
+      "amount": 200000,
+      "time": {
+        "day": -1,
+        "at": "19:00"
+      },
+      "scamType": "fake_customer_care",
+      "bank": "hdfc"
+    }
+  },
+  {
+    "id": "ta-01",
+    "fictional": true,
+    "lang": "ta",
+    "story": "என் SBI கணக்கிலிருந்து 5000 ரூபாய் போய்விட்டது, 10 நிமிடங்களுக்கு முன்பு ஒருவர் KYC அப்டேட் செய்யச் சொன்னார்",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "யூடிஆர் என்றால் என்ன?"
+      },
+      {
+        "kind": "repeat",
+        "text": "மீண்டும் சொல்லுங்கள்."
+      }
+    ],
+    "expected": {
+      "amount": 5000,
+      "time": {
+        "ago": 10
+      },
+      "scamType": "fake_kyc",
+      "bank": "sbi"
+    }
+  },
+  {
+    "id": "ta-03",
+    "fictional": true,
+    "lang": "ta",
+    "story": "நேத்து சாயங்காலம் 7 மணிக்கு கஸ்டமர் கேர்ல இருந்து கால் வந்தது, AnyDesk இன்ஸ்டால் பண்ண சொன்னாங்க, அப்புறம் HDFC அக்கவுண்ட்ல இருந்து இரண்டு லட்சம் ரூபாய் எடுத்துட்டாங்க",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "யூடிஆர் என்றால் என்ன?"
+      },
+      {
+        "kind": "repeat",
+        "text": "மீண்டும் சொல்லுங்கள்."
+      }
+    ],
+    "expected": {
+      "amount": 200000,
+      "time": {
+        "day": -1,
+        "at": "19:00"
+      },
+      "scamType": "fake_customer_care",
+      "bank": "hdfc"
+    }
+  },
+  {
+    "id": "te-01",
+    "fictional": true,
+    "lang": "te",
+    "story": "నా SBI ఖాతా నుండి 5000 రూపాయలు పోయాయి, 10 నిమిషాల క్రితం ఒకరు KYC అప్‌డేట్ చేయమని చెప్పారు",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "యూటీఆర్ అంటే ఏమిటి?"
+      },
+      {
+        "kind": "repeat",
+        "text": "మళ్ళీ చెప్పండి."
+      }
+    ],
+    "expected": {
+      "amount": 5000,
+      "time": {
+        "ago": 10
+      },
+      "scamType": "fake_kyc",
+      "bank": "sbi"
+    }
+  },
+  {
+    "id": "te-03",
+    "fictional": true,
+    "lang": "te",
+    "story": "నిన్న సాయంత్రం 7 గంటలకు కస్టమర్ కేర్ నుండి కాల్ వచ్చింది, AnyDesk ఇన్‌స్టాల్ చేయమన్నారు, తర్వాత HDFC అకౌంట్ నుండి రెండు లక్షల రూపాయలు తీసేశారు",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "యూటీఆర్ అంటే ఏమిటి?"
+      },
+      {
+        "kind": "repeat",
+        "text": "మళ్ళీ చెప్పండి."
+      }
+    ],
+    "expected": {
+      "amount": 200000,
+      "time": {
+        "day": -1,
+        "at": "19:00"
+      },
+      "scamType": "fake_customer_care",
+      "bank": "hdfc"
+    }
+  },
+  {
+    "id": "mr-01",
+    "fictional": true,
+    "lang": "mr",
+    "story": "माझ्या SBI खात्यातून पाच हजार रुपये कापले गेले, दहा मिनिटांपूर्वी एका माणसाने KYC अपडेट करायला सांगितले",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "यूटीआर म्हणजे काय?"
+      },
+      {
+        "kind": "repeat",
+        "text": "पुन्हा सांगा."
+      }
+    ],
+    "expected": {
+      "amount": 5000,
+      "time": {
+        "ago": 10
+      },
+      "scamType": "fake_kyc",
+      "bank": "sbi"
+    }
+  },
+  {
+    "id": "mr-03",
+    "fictional": true,
+    "lang": "mr",
+    "story": "काल संध्याकाळी सात वाजता कस्टमर केअरमधून फोन आला, AnyDesk इन्स्टॉल करायला सांगितलं, मग एचडीएफसी खात्यातून दोन लाख रुपये काढले",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "यूटीआर म्हणजे काय?"
+      },
+      {
+        "kind": "repeat",
+        "text": "पुन्हा सांगा."
+      }
+    ],
+    "expected": {
+      "amount": 200000,
+      "time": {
+        "day": -1,
+        "at": "19:00"
+      },
+      "scamType": "fake_customer_care",
+      "bank": "hdfc"
+    }
+  },
+  {
+    "id": "kn-01",
+    "fictional": true,
+    "lang": "kn",
+    "story": "ನನ್ನ SBI ಖಾತೆಯಿಂದ 5000 ರೂಪಾಯಿ ಕಡಿತವಾಗಿದೆ, 10 ನಿಮಿಷಗಳ ಹಿಂದೆ ಒಬ್ಬರು KYC ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಹೇಳಿದರು",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "ಯುಟಿಆರ್ ಎಂದರೇನು?"
+      },
+      {
+        "kind": "repeat",
+        "text": "ಮತ್ತೆ ಹೇಳಿ."
+      }
+    ],
+    "expected": {
+      "amount": 5000,
+      "time": {
+        "ago": 10
+      },
+      "scamType": "fake_kyc",
+      "bank": "sbi"
+    }
+  },
+  {
+    "id": "kn-03",
+    "fictional": true,
+    "lang": "kn",
+    "story": "ನಿನ್ನೆ ಸಂಜೆ 7 ಗಂಟೆಗೆ ಕಸ್ಟಮರ್ ಕೇರ್‌ನಿಂದ ಕರೆ ಬಂತು, AnyDesk ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಹೇಳಿದರು, ನಂತರ HDFC ಖಾತೆಯಿಂದ ಎರಡು ಲಕ್ಷ ರೂಪಾಯಿ ತೆಗೆದರು",
+    "turns": [
+      {
+        "kind": "utr",
+        "text": "ಯುಟಿಆರ್ ಎಂದರೇನು?"
+      },
+      {
+        "kind": "repeat",
+        "text": "ಮತ್ತೆ ಹೇಳಿ."
+      }
+    ],
+    "expected": {
+      "amount": 200000,
+      "time": {
+        "day": -1,
+        "at": "19:00"
+      },
+      "scamType": "fake_customer_care",
+      "bank": "hdfc"
+    }
+  }
+]

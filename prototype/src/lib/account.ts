@@ -109,7 +109,7 @@ export async function restore() {
   }
 }
 
-window.addEventListener('storage', (e) => {
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => {
   if (e.key === cache) {
     const next = read();
     if (profile?.id !== next?.id) access = '';

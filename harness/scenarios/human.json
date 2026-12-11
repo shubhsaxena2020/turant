@@ -1,0 +1,50 @@
+[
+  {
+    "id": "fleurs-hi-10011266027513218401",
+    "lang": "hi",
+    "text": "कुछ अणुओं में अस्थिर केंद्रक होता है, जिसका मतलब यह है कि उनमें थोड़े या बिना किसी झटके से टूटने की प्रवृत्ति होती है,",
+    "file": "human/10011266027513218401.wav",
+    "source": "human",
+    "dataset": "google/fleurs",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "config": "hi_in",
+    "split": "test",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "fleurs-hi-10014385262415025488",
+    "lang": "hi",
+    "text": "ग्रीनलैंड को बहुत कम जगह बसाया गया था. नॉर्स सगास में वे कहते हैं कि एरिक रेड हत्या के लिए आइसलैंड से निर्वासित किया गया था, और आगे पश्चिम की यात्रा करते समय, ग्रीनलैंड मिला जिसे ग्रीनलैंड नाम दिया गया.",
+    "file": "human/10014385262415025488.wav",
+    "source": "human",
+    "dataset": "google/fleurs",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "config": "hi_in",
+    "split": "test",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "fleurs-en-1003119935936341070",
+    "lang": "en",
+    "text": "However, due to the slow communication channels, styles in the west could lag behind by 25 to 30 year.",
+    "file": "human/1003119935936341070.wav",
+    "source": "human",
+    "dataset": "google/fleurs",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "config": "en_us",
+    "split": "test",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "fleurs-en-10052240106321793346",
+    "lang": "en",
+    "text": "All nouns, alongside the word Sie for you, always begin with a capital letter, even in the middle of a sentence.",
+    "file": "human/10052240106321793346.wav",
+    "source": "human",
+    "dataset": "google/fleurs",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "config": "en_us",
+    "split": "test",
+    "license": "CC-BY-4.0"
+  }
+]

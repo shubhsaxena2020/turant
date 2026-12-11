@@ -1,0 +1,1094 @@
+[
+  {
+    "id": "en-491007c1b6c6",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "cda345174169058cfaac69e2dfda3bf87a0c35ad6fe37ce80946dde341f1068b",
+    "audio": "d9aacfcf049142a2ce4a.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 8.112,
+    "plain": {
+      "text": "A caller said my KYC had expired. I lost 5,000 rupees from SBI 10 minutes ago.",
+      "ms": 6654
+    }
+  },
+  {
+    "id": "en-cfd8abfdfb36",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "927a9f9d549f4c15ba1222f6051f4d665588b7fa355a35d2953404c3e40697c4",
+    "audio": "5886da82e56f2929ec5d.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.256,
+    "plain": {
+      "text": "What is AUTR?",
+      "ms": 405
+    }
+  },
+  {
+    "id": "en-eb1ef80187db",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "d50ce6c22866b2c1afa54570da205b362753eaa7f9e129e29802b6b4cde76d6c",
+    "audio": "2e81cea8d2463a9e69fd.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.232,
+    "plain": {
+      "text": "Please repeat that.",
+      "ms": 389
+    }
+  },
+  {
+    "id": "en-f3bb0fd939fe",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "6480ca3dfb751560fe8f21702a3cb43c1fbf41bb80342f9ffa18ec98f52e739e",
+    "audio": "2a823e4c378bddd83e26.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 14.304,
+    "plain": {
+      "text": "Someone wanted my old sofa and asked me to scan AQR code. I lost 80-200 rupees from HDFC bank 20 minutes ago. The UTR is 81,000 crores and 12.",
+      "ms": 838
+    }
+  },
+  {
+    "id": "en-7b0ff106ea50",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "79204f84dbbc1edc1167bb64c371fbc4e4ed966dff6436c6adaf610a95681152",
+    "audio": "cb0225daa30a70c84711.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.784,
+    "plain": {
+      "text": "Should I call my bank first?",
+      "ms": 437
+    }
+  },
+  {
+    "id": "en-15c0654df42a",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "3ebec212445cbed8a4099ea4bbe2ae94ed8c88d6013ad5526bb6ef5e79b347f4",
+    "audio": "c2304fbaddafa1fb4485.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.568,
+    "plain": {
+      "text": "I would rather skip that.",
+      "ms": 433
+    }
+  },
+  {
+    "id": "en-387a6a5c5336",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "e2be881e41a8570ec1c6eb3e3bbf1a79a4b4eb839828a90ea27dd1889eee1c6e",
+    "audio": "86b20cf8d46954ebcf4e.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.384,
+    "plain": {
+      "text": "I called fake customer care for a missing parcel. 30 minutes ago, 1400 rupees left my Axis bank account.",
+      "ms": 670
+    }
+  },
+  {
+    "id": "en-0c7fcbfc62d7",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "17fc69fb8872340a1d161c6cb61b02b8b6c9ecd2e010714555a32908d02cf127",
+    "audio": "d9d8a6a9b2539fb5df0f.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.112,
+    "plain": {
+      "text": "Is this a scam?",
+      "ms": 413
+    }
+  },
+  {
+    "id": "en-b97c50db7b6f",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "8fab3d425c60bc172c2886bb5e7209ca5b26579d188092feb9437e0db3e2ceba",
+    "audio": "0d6d37db2fbedee340c9.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.328,
+    "plain": {
+      "text": "Will it rain tomorrow?",
+      "ms": 422
+    }
+  },
+  {
+    "id": "en-917ec7edf2f8",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "5b5b9cbbf5c5a6d9a68be34f0fbc4ff063cd8f7b04606e86d57fabacf1c70b14",
+    "audio": "32a11b47f01be8fc63ad.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 11.04,
+    "plain": {
+      "text": "A part-time job paid me once, then demanded a deposit. I lost 12,000 rupees from ICICI bank an hour ago in this task scam.",
+      "ms": 732
+    }
+  },
+  {
+    "id": "en-11c33b03af24",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "27544e015de93257bec36249874c484ace5560d16387cb8c316694d10ff28c33",
+    "audio": "b2877caadebf18db38d3.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 3.408,
+    "plain": {
+      "text": "No, it was 3 p.m. yesterday.",
+      "ms": 468
+    }
+  },
+  {
+    "id": "en-e616ce46e654",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "3f0b4d66761370101287095074fe8fd50034a1cf5f30087432fb72fdfd87681e",
+    "audio": "c50cb4e6bd21edd8970a.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.456,
+    "plain": {
+      "text": "I shared an OTP with a caller who promised a refund. 10 minutes ago, Rs. 3,100 were taken from SBI.",
+      "ms": 713
+    }
+  },
+  {
+    "id": "en-43469765ad7f",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "7976c94c58103866bb527bbb6c71e635254333cad438cbbda0c2455b3c9b9027",
+    "audio": "78f7c6cdd6bafa1e8918.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.16,
+    "plain": {
+      "text": "Please slow down.",
+      "ms": 390
+    }
+  },
+  {
+    "id": "en-562d0f551015",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "e7e0d578a81044d7a6f700f9f445700b03d21f7e302bfa2cae737bb4d4d5ee45",
+    "audio": "f6b828bc34f9e84f5830.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 8.136,
+    "plain": {
+      "text": "I meant to pay the plumber but sent Rs. 900 to the wrong UPI ID from HDFC Bank 20 minutes ago.",
+      "ms": 644
+    }
+  },
+  {
+    "id": "en-3dc4e27cd5b1",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "4504df6aa335c6c7d1a40f699ea8d5251b18e8522a6db8274b7160fe91032fed",
+    "audio": "b2606641eb5eb7c84b94.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.84,
+    "plain": {
+      "text": "The KYC link came as a text while I was at work. I lost 6,500 rupees from Axis Bank half an hour ago.",
+      "ms": 760
+    }
+  },
+  {
+    "id": "en-60afa60a72a0",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "497602f09a94d401ea4ea0078de9bff5a69f26a7db00a42858f3b95007b6b83a",
+    "audio": "f5e9a54d0d7e98b27a6c.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 10.08,
+    "plain": {
+      "text": "A buyer asked me to scan AQR code to receive a bicycle payment. I lost Rs. 2,500 from PNB 10 minutes ago.",
+      "ms": 747
+    }
+  },
+  {
+    "id": "en-060ebf42f804",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "8644acfb359d7cf9b330d807246dbeefab2320c03d4801030a85b1751cb8d57e",
+    "audio": "762e73cb7bd5f16c712d.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 11.88,
+    "plain": {
+      "text": "I looked up customer care about a cancelled ticket. It was a fake customer care number. I lost 7,100 rupees from Canara Bank an hour ago.",
+      "ms": 727
+    }
+  },
+  {
+    "id": "en-f04442d52812",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "4189e6b7f259164e94c5754f5825a7daa719144acecde80cc827b30c9712e664",
+    "audio": "5dc6d51e69faf834a731.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.192,
+    "plain": {
+      "text": "Someone offered an investment task for rating hotels. I sent 4,500 rupees from SBI 20 minutes ago.",
+      "ms": 649
+    }
+  },
+  {
+    "id": "hi-a82988c84455",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "6df5c407b4088c3952f7faf4a1e4fdc0092f86891c90d3a028248c2d1ed4be45",
+    "audio": "0f118e9a7405f83bf783.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.408,
+    "plain": {
+      "text": "एक आदमी ने KYC अपडेट करने को कहा, दस मिनट पहले मेरे SBI खाते से 5000 रुपए कट गए.",
+      "ms": 1330
+    }
+  },
+  {
+    "id": "hi-57b35cbc2df2",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "12018576dc97f4ea5bab498a6f115b827baca274ce5420c30cff0111d18f595b",
+    "audio": "3be90469a830dd678cd3.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.304,
+    "plain": {
+      "text": "UTR क्या है?",
+      "ms": 478
+    }
+  },
+  {
+    "id": "hi-26a8a1488388",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "5523f86d19053f9231a6bf8504d9954c4c4d59e1e38f2032a1b2d7775c701bb6",
+    "audio": "71e85d86ba07b2920c16.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.256,
+    "plain": {
+      "text": "दोबारा बोलिए",
+      "ms": 514
+    }
+  },
+  {
+    "id": "hi-1393988edd9d",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "73a565aa7f4b84381634780b69b7a8802d1474b2bf77e2a7e7e3f0bb678c136c",
+    "audio": "c4afeaa125b422589a22.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 12.648,
+    "plain": {
+      "text": "मैंने मेज बेचने के लिए QR कोड स्कैन किया. 20 मिनिट पहले HDFC से 8000 रुपए कट गए. UTR 8 खरब 10 अरब 12 है.",
+      "ms": 1380
+    }
+  },
+  {
+    "id": "hi-39e875bc1273",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "7000734359f55a2cd45fb31ea4ff26bd90bad319dd11258c0da790fe8509340d",
+    "audio": "8db9142672a35792bbfe.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 3.0,
+    "plain": {
+      "text": "क्या पहले बैंक को फोन करूं?",
+      "ms": 651
+    }
+  },
+  {
+    "id": "hi-82c9b95ddba5",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "c25f14416d6c18171550a77632e0137a4f241d57e0024814e0916437316132d8",
+    "audio": "052a642d9ddc9b17656b.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.76,
+    "plain": {
+      "text": "मैं यह नहीं बताना चाहती।",
+      "ms": 556
+    }
+  },
+  {
+    "id": "hi-213546fe6fa5",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "03510cd2acc59325104f8655a03bda6bd09261a3aa31ce648b579a97e62ba162",
+    "audio": "3b9cec624c1d2c3a95f7.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.408,
+    "plain": {
+      "text": "पार्सल के लिए नकली कस्टमर केर को फोन किया था. आदे घंटे पहले एक्सिस बैंक से 1400 रुपए चले गए.",
+      "ms": 1229
+    }
+  },
+  {
+    "id": "hi-30809884a2c7",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "4e16e3b4169943c83a47560ee377d7b7570cdb7028a1f329893dbf8aba26970d",
+    "audio": "4d3c4a3d0a3db5df318b.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.208,
+    "plain": {
+      "text": "क्या यह स्कैम है?",
+      "ms": 538
+    }
+  },
+  {
+    "id": "hi-3030854c38d0",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "830807009c5e149ba9239eccacce58ef05f617cf72883a590ee74935340a963b",
+    "audio": "09065b42b68860c3ba89.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.424,
+    "plain": {
+      "text": "कल बारिश होगी क्या?",
+      "ms": 661
+    }
+  },
+  {
+    "id": "hi-289defcc6596",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "1a4e7b65505b484f4ed378bef285d147ff275d6ee274f373a61a8316bcda1f8b",
+    "audio": "a48787d215e848790a39.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.024,
+    "plain": {
+      "text": "नौकरी के नाम पर टास्क करने को कहा एक घंटे पहले ICICI बैंक से 12,000 रुपए भेजे",
+      "ms": 1261
+    }
+  },
+  {
+    "id": "hi-a8fca50f62b1",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "65a4c914976afad73976a8137a44bf6f176fd07721f80649bdc7d9e56d7aff68",
+    "audio": "4e4518b59cca55d046fd.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 3.744,
+    "plain": {
+      "text": "नहीं, कल दो पहर तीन बजे था.",
+      "ms": 695
+    }
+  },
+  {
+    "id": "hi-66d14db1ce0b",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "c80837f7a99fd8659b036f4d2b45ae36d747ac80208b0805e876a8cbe3fcc3da",
+    "audio": "0796befffed5c6fa0692.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 8.928,
+    "plain": {
+      "text": "रिफंड की बात सुनकर मैंने OTP बता दिया. 10 मिनट पहले SBI से 3,000 रुपे निकल गए.",
+      "ms": 1260
+    }
+  },
+  {
+    "id": "hi-a65516b1dc9e",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "1b6cc975881571b2f3a6b04dfe4063166519a4221ac444e5dfbff08ce43544a6",
+    "audio": "d8b24be275a28a02bc73.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.112,
+    "plain": {
+      "text": "धीरे बोलिये",
+      "ms": 516
+    }
+  },
+  {
+    "id": "hi-a2f2e65e7a0e",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "0117b814fe3502f71c279e82da373dc6005e3146e6bf0ee617ce6684b1ea848d",
+    "audio": "4fa63a875cf09f959f32.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.768,
+    "plain": {
+      "text": "दुकानदार की जगह गलत UPI ID पर पैसे भीज दिये 20 मिनिट पहले HDFC से 900 रुपए गए",
+      "ms": 1239
+    }
+  },
+  {
+    "id": "hi-2cd64e7e0c8a",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "46c3e8690f1e4a4bc86d0d67276047026c29fda415dd401df5cf77a4948ff961",
+    "audio": "5734422cd0517c249158.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.744,
+    "plain": {
+      "text": "स्कूल जाते समय केवाईसी का नकली लिंक आया. आदे घंटे पहले एकसिस बैंक से साड़े छे हजार रुपे कट गए.",
+      "ms": 1469
+    }
+  },
+  {
+    "id": "hi-cb7f14ec917a",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "8cfc520cd408ef8c2365e154c17ea386696221fadefeb86fc36b1126faff8dcc",
+    "audio": "2df0e6bf59a126fa4d2d.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.48,
+    "plain": {
+      "text": "पुरानी साइकल के पैसे लेने के लिए QR कोड स्कैन किया. 10 मिनिट पहले PNB से धाई हजार रुपे कटे.",
+      "ms": 1418
+    }
+  },
+  {
+    "id": "hi-6f6f68a91fcb",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "e2e1a9a525bc54bd093a637935ceb97d0b4bfe1d3c2e6b394682bbf2c0761d48",
+    "audio": "08bcc4577da1a0c71c82.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.336,
+    "plain": {
+      "text": "टिकट रद्द करने के लिए नकली कस्टमर केर को फोन किया. एक घंटे पहले केनरा बैंक से 7000 रुपए चले गए.",
+      "ms": 1591
+    }
+  },
+  {
+    "id": "hi-6075e212bd62",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "2cc54e5b64767e4bb9bb134643571b31856a2cae8518668e9f752b1126f8d76d",
+    "audio": "a6e0ba58cf0037105fdf.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 8.592,
+    "plain": {
+      "text": "होटल की रेटिंग का टास्क मिला था 20 मिनिट पहले SBI से 4,500 रुपए भीजे",
+      "ms": 1105
+    }
+  },
+  {
+    "id": "hinglish-bcc47e016f28",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "1496966a287bd8c64fefc51ec3216138ebb30dabd8dcfa97662498d5e7f7eff5",
+    "audio": "5755379d9f261008f34d.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.096,
+    "plain": {
+      "text": "KYC Update का SMS आया. 10 मिनिट पहले मियर SBI अकाउंट से 5000 रुपए कट गए.",
+      "ms": 1073
+    }
+  },
+  {
+    "id": "hinglish-df08085e95dd",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "c04105fd223211df6c096daf8d63d9e3cc06cede3e3b5e8c0f3d1d7f78a83673",
+    "audio": "4a826482a102067aa7e7.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.784,
+    "plain": {
+      "text": "UTR क्या है?",
+      "ms": 477
+    }
+  },
+  {
+    "id": "hinglish-288b4ca472fa",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "a5ffd0908ae80aaa792aa59ecd98a06f2437301207731a2860633b977fcdeada",
+    "audio": "39c8847c884e900f65f3.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.088,
+    "plain": {
+      "text": "दोबारा बोलिये",
+      "ms": 514
+    }
+  },
+  {
+    "id": "hinglish-36a52125aebe",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "bb4eb9e8c139b4a392e98cff87ca8d027ad33f8369185c5437776a082e4c08f0",
+    "audio": "794785e9a594a28f2a39.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 14.112,
+    "plain": {
+      "text": "बायर ने QR code scan कराया, payment receive नहीं हुई. 20 मिनिट पहले HDFC से 8000 रुपए गए. UTR 8 खरब 10 अरब 12 है.",
+      "ms": 1306
+    }
+  },
+  {
+    "id": "hinglish-21fd373dc9de",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "5b7d20b2255ace5696add63b1b45b00c20b4e164e185030c5a420500045ccb12",
+    "audio": "9ffdd545bf5bcee9c25e.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.592,
+    "plain": {
+      "text": "पहले बैंक को कॉल करूँँद।",
+      "ms": 702
+    }
+  },
+  {
+    "id": "hinglish-43ccdeaa79f3",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "b9e4d040365d6ce0c8e3b81b636ce9b5dc74739a16343f329479be030238ef50",
+    "audio": "42ae9cd99f0a6bf9ff03.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.88,
+    "plain": {
+      "text": "मैं ये नहीं बताना चाहता।",
+      "ms": 654
+    }
+  },
+  {
+    "id": "hinglish-9ce706618dc3",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "e81cf9f22db5f96fede53094e5e23f35659c41742f4071ab4835d10a489c4dfc",
+    "audio": "50d6f5f4138b1bea8697.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 8.472,
+    "plain": {
+      "text": "कोरियर का फेक कस्टमर के अर्था आधे घंटे पहले आक्सिस बैंक से 14.000 रुपई डबिठीव",
+      "ms": 999
+    }
+  },
+  {
+    "id": "hinglish-61db97aeb393",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "20cf72ac96df0978dd7b4bfb03e3c9c6a065e2826f954473b493a0ba84ade051",
+    "audio": "eaf8b8f8d8cc707df975.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.232,
+    "plain": {
+      "text": "ये स्कैम है क्या?",
+      "ms": 510
+    }
+  },
+  {
+    "id": "hinglish-88903345511a",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "b8e139b494e4116486d9f218b1743bc0af5d3343fdf596421530e808435fb262",
+    "audio": "01cf4fd4fe069ffbc7d1.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.544,
+    "plain": {
+      "text": "कल वेदर कैसा होगा?",
+      "ms": 551
+    }
+  },
+  {
+    "id": "hinglish-3902cd5f3ecc",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "7fc305c0c813334a849577ab0f67dbfb6a57e57238fc603743b5d10deeea0016",
+    "audio": "c85ad1c2539498f76a06.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.408,
+    "plain": {
+      "text": "ओनलाइन जॉब में टास्क करने के लिए डिपॉजित मंगा एक घंटे पहले ICICI से 12,000 रुपए दिये",
+      "ms": 1512
+    }
+  },
+  {
+    "id": "hinglish-e53f4b0d013b",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "4cf843b95c3d8bb260267347296369f432bb7be6fd428645a06b6cc0e8ac2ac3",
+    "audio": "cfcd22da5edb252d8cd5.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 3.6,
+    "plain": {
+      "text": "नहीं कल आफ्टरनोन 3 पीम था",
+      "ms": 704
+    }
+  },
+  {
+    "id": "hinglish-76a4be3d18f6",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "45de808afe778e2b2f1590ad14ef2c9a666db259d62197e75bb2e6584423d2b9",
+    "audio": "0843b6241795591a1e07.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 8.736,
+    "plain": {
+      "text": "refund के लिए मैंने OTP शेयर कर दिया 10 मिनिट पहले SBI से 3000 रुपए कैट गए",
+      "ms": 1217
+    }
+  },
+  {
+    "id": "hinglish-e8cba3e22e2e",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "2963fcfb0a36657c001267acf5b4ebedd867cbf268cd138d45049bc45585ae05",
+    "audio": "25f045d8deed225dc4fb.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 1.992,
+    "plain": {
+      "text": "धीरे बोलिये",
+      "ms": 534
+    }
+  },
+  {
+    "id": "hinglish-f164d6c3b01c",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "1bc91e11c7bff11ca97ff000890b2a558aead3415c9362d4b97abc1c668196c0",
+    "audio": "cfdf56e75ae7635f1de0.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.624,
+    "plain": {
+      "text": "गलत UPI ID सिलेक्ट हो गई. 20 मिनिट पहले HDFC बैंक से 900 रुपए ROM ट्रांसफर हो गई.",
+      "ms": 1184
+    }
+  },
+  {
+    "id": "hinglish-922c112e856a",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "68a893b92c480407ffd5217702934ccb723e52a824f987ab64db6e96bdaf30fc",
+    "audio": "f428d1ec9477f295a344.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.0,
+    "plain": {
+      "text": "इलेक्ट्रिसिटी बिल वेल ने केवाईसी अपडेट बोला आधे घंटे पहले आक्सिस बैंक से डेढ लाक रुपए गए",
+      "ms": 1748
+    }
+  },
+  {
+    "id": "hinglish-23ac33c547ac",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "f9fbb780d423cee73c6b02fed74088c7d8aea6207d84a7fb0d4e5e5494cfbff5",
+    "audio": "7d6c1a77f23e4f056f31.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.384,
+    "plain": {
+      "text": "साइकल लेने वाले ने QR कोड भेजा, मैंने स्कैन किया. 10 मिनिट पहले PNB से धाई हजार रुपए गए.",
+      "ms": 1384
+    }
+  },
+  {
+    "id": "hinglish-bd43393d18c9",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "5c82fbe86c900c8070b566e0b42f250af48aeee32fc3d7ae36147c035587bda7",
+    "audio": "46ac3d4ecbd1f6104125.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.744,
+    "plain": {
+      "text": "ट्रेन टिकेट कैंसल करते वक्त फेक कस्टमर केयर से बात हुई एक घंटे पहले कैनरा बैंक से 7000 रुपए गए",
+      "ms": 1571
+    }
+  },
+  {
+    "id": "hinglish-5dc6aa66cd09",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "a502079bf3ec83972753df86f506eebe4cc6fd040cdaeb5c0fef83fbf535d772",
+    "audio": "9eec78e2080dba5624dd.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 8.856,
+    "plain": {
+      "text": "रेटिंग टास्क में रीचार्च बोला, 20 मिनिट पहले SBI से साधे 4000 रुपए ट्रांस्फर किये.",
+      "ms": 1345
+    }
+  },
+  {
+    "id": "bn-81584e093756",
+    "lang": "bn",
+    "source": "synthetic",
+    "voice": "bn-IN-TanishaaNeural",
+    "sha256": "d903464bfb1aae1d844247dc6d33cac7e21c6aa581dcbeb67fc3d3a09883e922",
+    "audio": "a2394758311d08cd553b.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 8.4,
+    "plain": {
+      "text": "आमार SBI একাউট থেকে 5000 টাকা কেটে গাছে. 10 মিনিট আগে এক জন্কেক আপ্ডেটেড জন্নো ফোন করেছিলো.",
+      "ms": 2241
+    }
+  },
+  {
+    "id": "bn-0a0894b5a5d7",
+    "lang": "bn",
+    "source": "synthetic",
+    "voice": "bn-IN-TanishaaNeural",
+    "sha256": "61c6abc382cd1e4e3e172f94436cef6766217b0c0e3b66331773a52bc01f6567",
+    "audio": "6e56366616e231b131c6.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 1.872,
+    "plain": {
+      "text": "UTF Key",
+      "ms": 414
+    }
+  },
+  {
+    "id": "bn-5e58bc1a43dc",
+    "lang": "bn",
+    "source": "synthetic",
+    "voice": "bn-IN-TanishaaNeural",
+    "sha256": "a7573b059aaf1081ae11abc89bb62c193deec2f252f048501b43b04e91e58492",
+    "audio": "82be6d633ce1ccc98737.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 1.872,
+    "plain": {
+      "text": "A bar bolun.",
+      "ms": 399
+    }
+  },
+  {
+    "id": "bn-627951c1550c",
+    "lang": "bn",
+    "source": "synthetic",
+    "voice": "bn-IN-TanishaaNeural",
+    "sha256": "9e8c17824a4b36d94d8f88c911b134b8bd93a3ae91e0cd94e018ebece4b7adfc",
+    "audio": "65712bd134dc79cc72fa.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 10.248,
+    "plain": {
+      "text": "गौतुकाल শ্রন্ধা শাপটায় কাস্টমার কেয়্য়্য়ে থেকে ফোন এশে ছিলো, এনি ডিস্ক ইন্সল করতে বলো, তার পার এইচ টিএফসি একাউন্ট থেকে দুই লাকটাকা কেটে নিলো.",
+      "ms": 4337
+    }
+  },
+  {
+    "id": "ta-35b50ee145b8",
+    "lang": "ta",
+    "source": "synthetic",
+    "voice": "ta-IN-PallaviNeural",
+    "sha256": "664aaa41c262a8f6c52cabf26605284cdf8599ce923662545c123afae016cbbb",
+    "audio": "033164da0546a81409c6.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 8.376,
+    "plain": {
+      "text": "என் SBI கணக்டிலிருந்து 5 ருபாய் கோய்விட்டது 10 நிமிடங்களுக்கு முன்பு ஒருவர் KYC அப்டேட் செய்ய சொன்னார்",
+      "ms": 1359
+    }
+  },
+  {
+    "id": "ta-ef1f7f843fb1",
+    "lang": "ta",
+    "source": "synthetic",
+    "voice": "ta-IN-PallaviNeural",
+    "sha256": "6490eb4241683b6bf6f98a088caf003cf564548be6c65c6cb3ea94487b3c1d64",
+    "audio": "f8f14bfce1e1d1eec71f.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 1.896,
+    "plain": {
+      "text": "UDR என்ன?",
+      "ms": 451
+    }
+  },
+  {
+    "id": "ta-24e293b7ccfc",
+    "lang": "ta",
+    "source": "synthetic",
+    "voice": "ta-IN-PallaviNeural",
+    "sha256": "1917d6cce7434a7301ac294bf649dbf68bacc7317c6346c5c69959c126db5f8d",
+    "audio": "bbfa080421cb8e4dabcb.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 1.872,
+    "plain": {
+      "text": "نیندم سلنگائے",
+      "ms": 452
+    }
+  },
+  {
+    "id": "ta-1e9748a8b755",
+    "lang": "ta",
+    "source": "synthetic",
+    "voice": "ta-IN-PallaviNeural",
+    "sha256": "c3193e88fc0c7b8bcab240eec946ef5d1879eb43f90a3ba2797037a75c7bb3e6",
+    "audio": "2dea5b1dd0e3a31e2a5a.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 12.288,
+    "plain": {
+      "text": "நேத்து சாயங்காலம் இய்வு மனிக்கு கஸ்டமர் கேர்ல இறுந்து கால் வந்தது AnyDisk Install பண்ண சொன்னாங்க அப்புரம் HDFC அக்கவுண்ல இறுந்து இருந்துலைச்சம் ருபாய் கிடுத்துட்டாங்க",
+      "ms": 2425
+    }
+  },
+  {
+    "id": "te-ddc45342e4c6",
+    "lang": "te",
+    "source": "synthetic",
+    "voice": "te-IN-ShrutiNeural",
+    "sha256": "6dde652f83c7229bf9940189661432f836ba0785d4ca80e860b93e5fbfa192f5",
+    "audio": "249174b373cbd17090c6.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 7.656,
+    "plain": {
+      "text": "ना SBI ఖాతానుండి అఈదు వేలు రూపాయులు పొయాయి పది నిమిశాల కృతం ఉకరు క్యవాయసి అప్దేట్ చేయే మని చేప్పయారు.",
+      "ms": 2565
+    }
+  },
+  {
+    "id": "te-8d607e18a15b",
+    "lang": "te",
+    "source": "synthetic",
+    "voice": "te-IN-ShrutiNeural",
+    "sha256": "b9efcef23a4c111cb5ebe4e1133a895cf9810ea1d352d41de31852a9e36db67f",
+    "audio": "85f25fc8fd1cc95a5786.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 1.872,
+    "plain": {
+      "text": "UTR అంతే ఏమీటి.",
+      "ms": 731
+    }
+  },
+  {
+    "id": "te-e7a76520c3d2",
+    "lang": "te",
+    "source": "synthetic",
+    "voice": "te-IN-ShrutiNeural",
+    "sha256": "22df85142f632d4bcc32171c4eeae1cf4ad48c869f9207a181eb4fe00a2817f0",
+    "audio": "f8893e8320aa3a899455.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 1.872,
+    "plain": {
+      "text": "मल्ली చపండి",
+      "ms": 506
+    }
+  },
+  {
+    "id": "te-750ab27be8bd",
+    "lang": "te",
+    "source": "synthetic",
+    "voice": "te-IN-ShrutiNeural",
+    "sha256": "983d2c202456d9e9d5804e328ce20b45593db1d86d349bd207c6bc801b8d5635",
+    "audio": "8361e02a714ad48e584d.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 10.656,
+    "plain": {
+      "text": "9.00 గంతలకు కస్టమర్ కేర్ నుండి కాల్ వచ్చింది. ఏనీ డిస్ ఇంస్టాల్ చేయమన్నారు. తర్వాతా ఏస్ టిఏస్ సి అకాంట్ నుండి 2 లక్షల రూపాయలు తీసేసేరు.",
+      "ms": 4127
+    }
+  },
+  {
+    "id": "mr-cb5ab5f6b709",
+    "lang": "mr",
+    "source": "synthetic",
+    "voice": "mr-IN-AarohiNeural",
+    "sha256": "64de498788061c24c5e8f891178a241618f8b666c922407c6c20a92b7e971687",
+    "audio": "b2c98b0543e1e4079117.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.264,
+    "plain": {
+      "text": "माज़ा SBI खात्यातून पाच हजार रुपे कापले गेले, दहा मिनिटान पूर्वी एका मानसा ने अपडेट करायला संगितले.",
+      "ms": 1803
+    }
+  },
+  {
+    "id": "mr-2db999848029",
+    "lang": "mr",
+    "source": "synthetic",
+    "voice": "mr-IN-AarohiNeural",
+    "sha256": "c39474f383479cd7b125235e4d90f4fc26aed9757426566d3e92d602f1717c24",
+    "audio": "b19c020b2b7c19dd47e8.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.376,
+    "plain": {
+      "text": "यूटी आर मन्जे काई",
+      "ms": 641
+    }
+  },
+  {
+    "id": "mr-c3ca13463bac",
+    "lang": "mr",
+    "source": "synthetic",
+    "voice": "mr-IN-AarohiNeural",
+    "sha256": "9ef008c0e560448e4c55dadc417b84a702b4731e2ea064a56132d8ed366c1599",
+    "audio": "1f0f616c65ad5031c77f.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 1.872,
+    "plain": {
+      "text": "उना सांदा",
+      "ms": 521
+    }
+  },
+  {
+    "id": "mr-569aab233bb9",
+    "lang": "mr",
+    "source": "synthetic",
+    "voice": "mr-IN-AarohiNeural",
+    "sha256": "8c0b39d505d5e278a25ac9cca3c2e1daf4bc951f9aca6b1360dc25878d695b58",
+    "audio": "587b35c7649d09a94aa2.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 11.592,
+    "plain": {
+      "text": "काल संध्याकाली साथ वाजता कस्टमर केर मधून फोन आला, एनेडेस्क इंस्टॉल करायला संगितल, मग HDFC खात्यातून दोन लाख रुपे काडले.",
+      "ms": 1947
+    }
+  },
+  {
+    "id": "kn-2d6e8d40984c",
+    "lang": "kn",
+    "source": "synthetic",
+    "voice": "kn-IN-SapnaNeural",
+    "sha256": "084f0b7e3ae1803f7ea049699e516d46dc0d909f18d9f9538da90b0e05499095",
+    "audio": "bb39d8c70b6f35267474.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 7.704,
+    "plain": {
+      "text": "ನನ್ನ ಸ್ಪಿಕ್ ಹಾತೆಯಂದ ಆಯದು ಸಾವಿರ ರೂಪಾಯಿ ಕಡಿತವಾಗಿದೆ. ಹತ್ತು ನಿಮಿಷಿಗಳ ಹಿಂದೆ ಒಬ್ಬರು ಕೇಕ್ ಅಪ್ಟೇಟ್ ಮಾಡಲು ಹೇಳಿದರು.",
+      "ms": 2282
+    }
+  },
+  {
+    "id": "kn-9e934ebdef5b",
+    "lang": "kn",
+    "source": "synthetic",
+    "voice": "kn-IN-SapnaNeural",
+    "sha256": "ee7875d0701bd5badb050494ddacc8e1df0a32e3fd9fa861cdc21f17784c49e6",
+    "audio": "59fd00a76163f47009cc.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 2.28,
+    "plain": {
+      "text": "ಮ್ಯದಾದ ಇದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದರಿದದರಿದರಿದರಿದರಿದದರಿದದರಿದದರಿದದರಿದದರಿದದರಿದದದದದದದದದದದದದದದದದದದದದದದದದದದದದದದದದದದದದ�",
+      "ms": 4435
+    }
+  },
+  {
+    "id": "kn-c862c1f9e68e",
+    "lang": "kn",
+    "source": "synthetic",
+    "voice": "kn-IN-SapnaNeural",
+    "sha256": "a23b25ebcac20be2d69a10e62e113a6d99f36b8c3a0e3ea8920b090dad9f49df",
+    "audio": "03e4388e9c4f2337ed1e.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 1.944,
+    "plain": {
+      "text": "Mă te heili.",
+      "ms": 367
+    }
+  },
+  {
+    "id": "kn-093cf9020ee9",
+    "lang": "kn",
+    "source": "synthetic",
+    "voice": "kn-IN-SapnaNeural",
+    "sha256": "54c3683f8b52a73e7b07d15d938378bb0560ffad6f17aeaa7b01c211e02fd774",
+    "audio": "15c50930ad013f207fea.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.912,
+    "plain": {
+      "text": "ನಿನ್ನೆ ಸಂಜಿ ಎಳು ಗಂಟಗೆ ಕಸ್ಟಮರ್ ಕೇರ್ ನಿಂದ ಕರೆಬಂತು ಎನಿಡಿಸ್ಕ ಇಂಸ್ಟಾಲ್ ಮಾಡಲು ಹೇಳಿದರು. ನಂತರ ಹತ್ಫಕ ಕಾತೆಯಿಂದ ಎರಡು ಲಕ್ಷುರೂಪಾಯಿದಗಿದರು.",
+      "ms": 2083
+    }
+  },
+  {
+    "id": "fleurs-hi-10011266027513218401",
+    "lang": "hi",
+    "source": "human",
+    "voice": null,
+    "sha256": "217f3abbd8e9cd3767d6e8b87d49fbf82421fc920a103de026b4586d7e644dc5",
+    "audio": "10011266027513218401.wav",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 9.12,
+    "plain": {
+      "text": "कुछ अणूओं में आस्तर केंद्रक होता है जिसका मतलब यहां कि उन में थोड़े या बिना किसी जटके से तूटने की प्रवत्ती होती है।",
+      "ms": 1403
+    }
+  },
+  {
+    "id": "fleurs-hi-10014385262415025488",
+    "lang": "hi",
+    "source": "human",
+    "voice": null,
+    "sha256": "b63e6ae5a8a5b53fcd5b60c467790baca13ca0c8490d35418d692ef7751a5459",
+    "audio": "10014385262415025488.wav",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 13.8,
+    "plain": {
+      "text": "ग्रीन लेंड को बहुत कम जगव बसाया गया था नौर्स सगास में वे कहते हैं कि एरिक रेड हत्या के लिए आइस लेंड से निर्वासित किया गया था और आगे पश्चम की यात्रा करते समय ग्रीन लेंड मिला जिसे ग्रीन लेंड नाम दिया गया",
+      "ms": 2132
+    }
+  },
+  {
+    "id": "fleurs-en-1003119935936341070",
+    "lang": "en",
+    "source": "human",
+    "voice": null,
+    "sha256": "33aca50159ec2e3cbcc894eb26faa916d6badb1b49fb75994973561540a7f012",
+    "audio": "1003119935936341070.wav",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 10.56,
+    "plain": {
+      "text": "However, due to the slow communication channels, styles in the West could lag behind by 25 to 30 years.",
+      "ms": 546
+    }
+  },
+  {
+    "id": "fleurs-en-10052240106321793346",
+    "lang": "en",
+    "source": "human",
+    "voice": null,
+    "sha256": "7603cae3294309ef70d234180cefccc3b13865ee525262228a636069b9b62841",
+    "audio": "10052240106321793346.wav",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 8.76,
+    "plain": {
+      "text": "All nouns alongside the words say for you always begin with a capital letter, even in the middle of a sentence.",
+      "ms": 528
+    }
+  }
+]

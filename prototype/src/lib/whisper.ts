@@ -92,7 +92,10 @@ async function cached(model: ModelChoice): Promise<boolean> {
 
 /** Load (or join the loading of) the in-page model for a speaking language. Safe to call early as a prefetch. */
 export function loadWhisper(lang: string, onProgress?: Progress): Promise<Asr> {
-  const model = modelFor(lang);
+  return loadModel(modelFor(lang), onProgress);
+}
+
+function loadModel(model: ModelChoice, onProgress?: Progress): Promise<Asr> {
   const ls = listeners.get(model.id) ?? new Set<Progress>();
   listeners.set(model.id, ls);
   if (onProgress) {
@@ -136,9 +139,8 @@ export function loadWhisper(lang: string, onProgress?: Progress): Promise<Asr> {
   })();
   // A language-specific model that fails to load (repo gone, network) falls back to stock whisper-base.
   const withFallback = model.id === BASE.id ? p : p.catch(() => {
-    MODEL_FOR[lang] = BASE;
-    loading.delete(model.id);
-    return loadWhisper(lang, onProgress);
+    // A transient download failure must not permanently downgrade this speaking language.
+    return loadModel(BASE, onProgress);
   });
   loading.set(model.id, withFallback);
   void p.finally(() => {

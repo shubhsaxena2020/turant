@@ -1,0 +1,110 @@
+[
+  {
+    "id": "hi-01",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "d5fef393b6b17bf6b79d21f0dd30affcd313679e44e2aa6229baec40acee4b08",
+    "audio": "6a2769e5bc0f7dcc145b.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 10.032,
+    "plain": {
+      "text": "मेरे अकाउंट से 5000 रुपए कट गए, 10 मिनट पहले एक आदमी ने बोला केवाई सी अपडेट करो, SBI का अकाउंट है.",
+      "ms": 8848
+    },
+    "domain": {
+      "text": "मेरे अकाउंट से 5000 रुपए कट गए, 10 मिनट पहले एक आदमी ने बोला KYC अपडेट करो, SBI का अकाउंट है.",
+      "ms": 1953
+    }
+  },
+  {
+    "id": "hi-03",
+    "lang": "hi",
+    "source": "synthetic",
+    "voice": "hi-IN-SwaraNeural",
+    "sha256": "aae35a7c25a9b30210eaf957511d47d2a8bd25fd6c23b4699d1e32361ac440ac",
+    "audio": "d2090db393fb93fa5bf0.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 11.208,
+    "plain": {
+      "text": "कल शाम साथ बजे कस्टमर केर वाले का फोन आया, उसने एनिडिस्क डाउनलोड करवाया और मेरे HDFC अकाउंट से 2 लाख रुपए निकाल लिये.",
+      "ms": 1885
+    },
+    "domain": {
+      "text": "कल शाम साथ बजे कस्टमर केर वाले का फोन आया, उसने AnyDisk डाउनलोड करवाया और मेरे HDFC अकाउंट से 2,00,000 रुपए निकाल लिए.",
+      "ms": 1471
+    }
+  },
+  {
+    "id": "en-01",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "edabcc5aa0f8d6307327db9955021e79be29fea8e84820dc56022cdbe77c9e23",
+    "audio": "3373d88a24c7c0a92d88.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 15.192,
+    "plain": {
+      "text": "Someone sent me a QR code saying I will receive money for my old sofa. I scanned it and Rs.4,999 got debited from my HDFC account through Google Pay about 20 minutes ago.",
+      "ms": 790
+    },
+    "domain": {
+      "text": "Someone sent me a QR code saying I will receive money for my old sofa. I scanned it and Rs.4,999 got debited from my HDFC account through Google Pay about 20 minutes ago.",
+      "ms": 915
+    }
+  },
+  {
+    "id": "en-02",
+    "lang": "hinglish",
+    "source": "synthetic",
+    "voice": "hi-IN-MadhurNeural",
+    "sha256": "badd08a23170ce619c421d7f791f136f8488d996d8e07545c9b658a90063568a",
+    "audio": "6f2e51a37dfab57c1e29.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 10.2,
+    "plain": {
+      "text": "मियर अकाउंट से 5000 रुपए कैट गए, 10 मिनिट पहले एक आदमी ने बोला के वाईसी अपडेट करो, SBI का अकाउंट है.",
+      "ms": 1576
+    },
+    "domain": {
+      "text": "मियर अकाउंट से 5000 रुपए कैट गए, 10 मिनिट पहले एक आदमी ने बोला के वाईसी अपडेट करो, SBI का अकाउंट है.",
+      "ms": 1488
+    }
+  },
+  {
+    "id": "en-03",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "2b6a16a92b03b8b92e9708b5409d5981f5bc9bb62df8030c91aaa99c348ec7f0",
+    "audio": "a61e4298cd7a459c8d96.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 12.624,
+    "plain": {
+      "text": "Sir, please help. I got a call from Customer Care. They made me install AnyDesk and 2 lakh rupees are gone from my ICICI account. This happened yesterday at 7pm.",
+      "ms": 851
+    },
+    "domain": {
+      "text": "Sir, please help. I got a call from Customer Care. They made me install AnyDesk and 2 lakh rupees are gone from my ICICI account. This happened yesterday at 7pm.",
+      "ms": 945
+    }
+  },
+  {
+    "id": "en-05",
+    "lang": "en",
+    "source": "synthetic",
+    "voice": "en-IN-NeerjaNeural",
+    "sha256": "4f7cc1e7d1a9244e5592b436fc0ef8c5ba3297b08f0ec308a1d84a3e4d0b9aef",
+    "audio": "bb4231a6260f5cfd453e.mp3",
+    "model": "whisper-large-v3-turbo-int8-ov",
+    "seconds": 11.352,
+    "plain": {
+      "text": "Um so basically a guy said he sent money to me by mistake and asked me to return it, so I sent 12,500 rupees on Paytm, around 2 hours ago.",
+      "ms": 831
+    },
+    "domain": {
+      "text": "Um so basically a guy said he sent money to me by mistake and asked me to return it, so I sent 12,500 rupees on Paytm, around 2 hours ago.",
+      "ms": 1064
+    }
+  }
+]

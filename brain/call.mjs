@@ -11,7 +11,7 @@
 // Safety, in addition to brain.mjs:
 // - every sentence is guarded before it is spoken (markup stripped, never a request for an OTP / PIN / password);
 // - prepare_complaint only opens the check screen, where the person still checks the details.
-import { LIMITS, SYSTEM_PROMPT, TOOLS, contextBlock, cleanNote, privateFree, searchBlock, secretAsked, recoverLeakedCall, SAFE_SECRET_REPLY, EMPTY_REPLY, NOTED_REPLY } from './brain.mjs';
+import { LIMITS, SYSTEM_PROMPT, TOOLS, contextBlock, cleanNote, privateFree, searchBlock, unverifiedContact, CONTACT_REPLY, secretAsked, recoverLeakedCall, SAFE_SECRET_REPLY, EMPTY_REPLY, NOTED_REPLY } from './brain.mjs';
 import { CALL_TOOLS, CALL_PROMPT, runCallTool, withTimeout } from './tools.mjs';
 import { searchChain } from './search.mjs';
 
@@ -98,10 +98,11 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
     if (guarded) return;
     const text = cleanSentence(s);
     if (!text) return;
-    if (secretAsked(text)) {
+    const replacement = secretAsked(text) ? SAFE_SECRET_REPLY : unverifiedContact(text) ? CONTACT_REPLY : null;
+    if (replacement) {
       guarded = true;
-      spoken.push(SAFE_SECRET_REPLY);
-      emit({ t: 'say', text: SAFE_SECRET_REPLY });
+      spoken.push(replacement);
+      emit({ t: 'say', text: replacement });
       return;
     }
     spoken.push(text);
@@ -168,6 +169,8 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
         const res = await withTimeout(search(query), 12000).catch(() => ({ results: [], canned: null }));
         for (const r of res.results.slice(0, 2)) if (!sources.some((x) => x.url === r.url)) sources.push({ title: r.title.slice(0, 90), url: r.url });
         out = { content: res.results.length ? searchBlock(query, res.results) : res.canned ?? searchBlock(query, []) };
+      } else if (name === 'bank_helpline') {
+        out = { content: "Do NOT give any number for the bank. Direct the caller to the bank's official app or the number printed on their card. The national reporting contacts are 1930 and cybercrime.gov.in." };
       } else {
         out = await runCallTool(name, a, report, { search: async (q) => (await search(q)).results, said: personSaid, ...(deps.read ? { read: deps.read } : {}) });
       }

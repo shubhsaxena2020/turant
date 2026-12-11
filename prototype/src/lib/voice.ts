@@ -28,6 +28,7 @@ const forcedOff = () => {
 };
 
 class NeuralVoice {
+  rate = 1;
   private off = false;
   private fails = 0;
   private el: HTMLAudioElement | null = null;
@@ -83,6 +84,7 @@ class NeuralVoice {
       el.onended = () => finish(true);
       el.onerror = () => finish(false);
       el.src = src;
+      el.playbackRate = this.rate;
       el.play().catch(() => finish(false)); // autoplay blocked: let the device voice try
     });
   }

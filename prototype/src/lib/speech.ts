@@ -12,6 +12,7 @@ export interface ListenCallbacks {
   /** Called once with the whole utterance and average recogniser confidence (0 = unknown). */
   onFinal(text: string, confidence: number): void;
   onActivity?(): void;
+  onSessionBreak?(): void;
   onError(code: SpeechErrorCode): void;
   onEnd(): void;
 }
@@ -97,6 +98,12 @@ function mapError(code: string): SpeechErrorCode {
   }
 }
 
+/** A pause after a connective or unfinished ID is often inside the same thought. */
+export function pauseFor(text: string, silenceMs: number): number {
+  return /(?:^|\s)(?:and|but|because|aur|lekin|phir|और|लेकिन|फिर|क्योंकि|UTR|UPI)[, …]*$/iu.test(text.trim())
+    ? Math.max(silenceMs, 3200) : silenceMs;
+}
+
 export class WebSpeechService implements SpeechService {
   readonly canListen: boolean;
   readonly canSpeak: boolean;
@@ -140,11 +147,18 @@ export class WebSpeechService implements SpeechService {
     let heardAnything = false;
     let aborted = false;
     let finished = false;
+    let stopping = false;
+    let failed = false;
+    let restarts = 0;
+    const previous: typeof finals = [];
+    const segments = () => [...previous, ...finals, ...(interim.trim() ? [{ text: interim.trim(), conf: 0 }] : [])];
+    const transcript = () => segments().map(f => f.text).join(' ').trim();
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const arm = (ms: number) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
+        stopping = true;
         try {
           rec.stop();
         } catch {
@@ -165,31 +179,47 @@ export class WebSpeechService implements SpeechService {
         if (!text) continue;
         if (r.isFinal) {
           const last = nextFinals[nextFinals.length - 1];
-          if (last && text.startsWith(last.text)) nextFinals[nextFinals.length - 1] = { text, conf: r[0].confidence };
+          if (last && text.startsWith(last.text + ' ')) nextFinals[nextFinals.length - 1] = { text, conf: r[0].confidence };
           else nextFinals.push({ text, conf: r[0].confidence });
         } else {
           interim += ' ' + text;
         }
       }
       finals = nextFinals;
-      cb.onInterim([...finals.map((f) => f.text), interim.trim()].join(' ').trim());
+      cb.onInterim(transcript());
       cb.onActivity?.();
-      arm(silenceMs);
+      if (!stopping) arm(pauseFor(transcript(), silenceMs));
     };
-    rec.onsoundstart = () => cb.onActivity?.();
+    rec.onsoundstart = () => {
+      cb.onActivity?.();
+      if (!stopping) arm(initialMs);
+    };
     rec.onerror = (e) => {
       const code = mapError(e.error);
       if (code === 'aborted') return;
       if (code === 'no-speech' && heardAnything) return;
+      failed = true;
       cb.onError(code);
     };
     rec.onend = () => {
-      clearTimeout(timer);
       if (finished) return;
+      if (!stopping && !failed && !aborted && restarts < 2) {
+        restarts++;
+        previous.push(...finals);
+        if (interim.trim()) previous.push({ text: interim.trim(), conf: 0 });
+        finals = [];
+        interim = '';
+        try {
+          cb.onSessionBreak?.();
+          rec.start();
+          return; // keep the existing silence deadline across browser sessions
+        } catch { /* deliver the accumulated turn */ }
+      }
+      clearTimeout(timer);
       finished = true;
       if (!aborted) {
-        const text = [...finals.map((f) => f.text), interim.trim()].join(' ').replace(/\s+/g, ' ').trim();
-        const confs = finals.map((f) => f.conf).filter((c) => c > 0);
+        const text = transcript();
+        const confs = segments().map((f) => f.conf).filter((c) => c > 0);
         // Interim-only text (user tapped Done mid-word) counts as unknown confidence.
         const conf = confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : 0;
         if (text) cb.onFinal(text, conf);
@@ -209,6 +239,7 @@ export class WebSpeechService implements SpeechService {
 
     return {
       stop: () => {
+        stopping = true;
         try {
           rec.stop();
         } catch {
@@ -216,7 +247,7 @@ export class WebSpeechService implements SpeechService {
         }
       },
       poke: () => {
-        if (!finished) arm(silenceMs);
+        if (!finished && !stopping) arm(pauseFor(transcript(), silenceMs));
       },
       abort: () => {
         aborted = true;
@@ -244,6 +275,7 @@ export class WebSpeechService implements SpeechService {
   }
 
   private speakId = 0;
+  slowDown() { neuralVoice.rate = 0.8; }
 
   /** Turant's neural voice first (natural Indian voices); the phone's own voice if that is unavailable. */
   async speak(text: string, lang: string): Promise<void> {
@@ -263,7 +295,7 @@ export class WebSpeechService implements SpeechService {
       u.lang = lang;
       const v = this.pickVoice(lang);
       if (v) u.voice = v;
-      u.rate = 0.95;
+    u.rate = 0.95 * neuralVoice.rate;
       let done = false;
       const finish = () => {
         if (done) return;
@@ -316,4 +348,4 @@ export function simulateListen(text: string, cb: ListenCallbacks, wordMs = 170):
   return { stop: () => finish(true), abort: () => finish(false) };
 }
 
-export const speech: SpeechService = new WebSpeechService();
+export const speech = new WebSpeechService();
