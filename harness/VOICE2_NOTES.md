@@ -16,6 +16,10 @@ Three fictional stories from the phase-one bench were replayed in English, Hindi
 
 At −30 dB the old gate discarded all three recordings. Forcing both decoders to read those files gave 52.8% WER on each. The gain in that condition comes from admitting the recordings. Recognition in the two synthetic noise environments stayed level. Hindi and Hinglish script differences count as errors in literal WER.
 
+A wider detection replay covered every recording from the phase-one manifest, including 74 synthesized stories and four human speech clips. Out of 78 recordings, detection went from 78 to 78 for clean speech, 75 to 78 at −20 dB and 0 to 77 at −30 dB. Each of the four noisy mixtures went from 77 to 78. These are detector counts across the full bench. The WER table uses the paired transcription subset. Run `python harness/voice2_asr.py --detect-all` to reproduce. [Full detection results](reports/voice2-detection.json)
+
+The first adaptive threshold also fired on 77 of 78 train backgrounds and 55 of 78 street backgrounds when the speech was removed. The baseline fired on none of those controls. This prompted a further noise-floor check.
+
 Run `python harness/voice2_asr.py` from the repository root. It verifies the original audio hashes against Git object `93c6146`, uses seed 1930 and loopback port 5500, and compares to `e1e1d3f`. The detector replay runs the app's speech-band filters and calibrated threshold on audio frames. The mixtures use generated train rumble and modulated street noise. Physical laptop microphones, actual trains, OS echo suppression, mobile Web Speech and human whispers still need listening tests. Attenuating ordinary speech preserves consonants that a real whisper can lose. On phones using browser recognition, the listening indicator follows recognition activity. The low-input hint requires a measured microphone level. [Raw transcripts and counts](reports/voice2-mic.json)
 
 ## Amounts and recognition hints
