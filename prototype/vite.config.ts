@@ -1,3 +1,4 @@
+import { accountApi } from './server/dev.mjs';
 /// <reference types="vitest" />
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -32,7 +33,7 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   base: '/',
-  plugins: [react(), serviceWorker()],
+  plugins: [accountApi(), react(), serviceWorker()],
   // Cross-origin isolation (same headers as vercel.json / nginx.conf): multi-threaded in-page Whisper.
   server: { headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'credentialless' } },
   preview: { headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'credentialless' } },

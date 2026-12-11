@@ -2,18 +2,7 @@
 import type { FieldKey } from './extract';
 import type { QuestionKey, Source } from './report';
 
-export const TOP_BANKS: string[] = [
-  'State Bank of India (SBI)',
-  'HDFC Bank',
-  'ICICI Bank',
-  'Axis Bank',
-  'Punjab National Bank (PNB)',
-  'Bank of Baroda',
-  'Canara Bank',
-  'Union Bank of India',
-  'Kotak Mahindra Bank',
-  'India Post Payments Bank',
-];
+export { banks as TOP_BANKS } from '../../shared/profile-options.js';
 
 export const PAYMENT_APPS: string[] = ['PhonePe', 'Google Pay', 'Paytm', 'BHIM', 'Bank app'];
 

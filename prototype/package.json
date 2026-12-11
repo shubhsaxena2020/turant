@@ -7,14 +7,17 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",
     "@types/three": "^0.187.0",
     "gsap": "^3.15.1",
     "idb-keyval": "6.2.1",
+    "jose": "^6.3.1",
     "msedge-tts": "2.1.1",
+    "postgres": "^3.4.11",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "three": "^0.187.0"
