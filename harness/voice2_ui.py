@@ -4,6 +4,7 @@ are controlled so no microphone or remote complaint service is needed."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
 import threading
 from playwright.sync_api import sync_playwright, expect
 
@@ -43,10 +44,20 @@ def run():
                 page.route('**/api/auth/refresh', lambda r: r.fulfill(json={'profile': profile}))
                 page.route('**/api/chat',lambda r:r.fulfill(json={'available':True} if r.request.method=='GET'
                                                               else {'reply':'How much money was taken?', 'notes':[]}))
+                question='How much money was taken?'
+                event_lines=[{'t':'say','text':question},{'t':'done','reply':question,'notes':[]}]
+                page.route('**/api/call',lambda r:r.fulfill(content_type='application/x-ndjson',
+                    body=''.join(json.dumps(e)+'\n' for e in event_lines)))
                 page.route('**/api/tts?**',lambda r:r.fulfill(status=503,body=''))
                 page.add_init_script("""window.starts=[];
                   window.addEventListener('turant-voice-start',e=>window.starts.push(e.detail));
-                  window.SpeechRecognition=class {start(){} stop(){this.onend?.()} abort(){this.onend?.()}};
+                  window.SpeechRecognition=class {
+                    start(track){window.rec=this;window.recTrack=track}
+                    stop(){window.rec=null;this.onend?.()} abort(){window.rec=null;this.onend?.()}
+                  };
+                  Object.defineProperty(window,'speechSynthesis',{value:{
+                    getVoices:()=>[],cancel(){},speak(u){queueMicrotask(()=>{u.onstart?.();u.onend?.()})}
+                  }});
                   navigator.mediaDevices.getUserMedia=async c=>{
                     (window.constraints??=[]).push(c.audio);
                     const ac=new AudioContext(); const osc=ac.createOscillator(), vol=ac.createGain();
@@ -98,7 +109,33 @@ def run():
                 page.wait_for_function("starts.filter(x=>x.startsWith('Hi, this is Turant')).length>=2")
                 page.get_by_role('button',name='Close',exact=True).last.click()
                 expect(page.get_by_test_id('call-mic')).to_have_attribute('data-state','listening')
+                def speak_to_call(words):
+                    expect(page.get_by_test_id('call-mic')).to_have_attribute('data-state','listening')
+                    page.wait_for_function('window.rec && window.recTrack?.readyState==="live"')
+                    page.evaluate("""t=>window.rec.onresult({results:[{0:{transcript:t,confidence:.95},length:1,isFinal:true}]})""",words)
+                    page.get_by_test_id('call-mic').click()
+                    expect(page.get_by_test_id('call-you').last).to_contain_text(words)
+                speak_to_call('A caller asked for my OTP.')
+                expect(page.get_by_test_id('call-turant').last).to_contain_text(question)
+                speak_to_call('lengthy')
+                expect(page.get_by_test_id('call-turant').last).to_contain_text('Did you mean ₹10,000?')
+                expect(page.get_by_test_id('card-amount')).to_have_count(0)
+                speak_to_call('yes')
+                expect(page.get_by_test_id('card-amount')).to_contain_text('10,000')
                 page.get_by_test_id('call-end').click()
+                page.goto(BASE+'/report',wait_until='networkidle')
+                if not page.get_by_test_id('chat-typed').is_visible():
+                    page.get_by_role('button',name='Type instead').click()
+                def chat(words):
+                    page.get_by_test_id('chat-typed').fill(words)
+                    page.get_by_test_id('chat-send').click()
+                chat('A caller asked for my OTP.')
+                expect(page.get_by_text(question,exact=True)).to_be_visible()
+                chat('then thousand')
+                expect(page.get_by_text('I may have misheard. Did you mean ₹10,000?',exact=True)).to_be_visible()
+                expect(page.get_by_test_id('card-amount')).to_have_count(0)
+                chat('yes')
+                expect(page.get_by_test_id('card-amount')).to_contain_text('10,000')
                 assert not errors, errors
                 gallery=(ROOT/'harness/voices/index.html').as_uri()
                 page.goto(gallery)
@@ -108,7 +145,7 @@ def run():
                   if(!(a.duration>.15))throw Error(a.src);
                 }}""")
             browser.close()
-            print('Passed profile persistence, selected preview, sustained-low hint, capture constraints, amount rejection and acceptance, call settings, resume and all 63 gallery files.')
+            print('Passed profile persistence, selected preview, sustained-low hint, capture constraints, guided, live-call and chat amount confirmation, shared recognition track, call settings, resume and all 63 gallery files.')
     finally:
         server.shutdown()
         server.server_close()

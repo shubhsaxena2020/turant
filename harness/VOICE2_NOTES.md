@@ -20,6 +20,8 @@ Run `python harness/voice2_asr.py` from the repository root. It verifies the ori
 
 ## Amounts and recognition hints
 
+When an amount or identifier is expected, the listening window allows at least 3.8 seconds of silence. Recognized numeric endings also extend the wait. The existing 45-second recording cap still applies to the metered path. The browser smoke test exercises amount confirmation in guided input, typed chat and a live call with injected recognition results.
+
 The existing number parser normalizes all nine requested English, Hindi and Hinglish forms. Each now has tests for both story extraction and a direct answer. Before this change, three of the four near-misses returned no amount and “ten tousand” returned ₹10 in amount-answer mode. All four now show ₹10,000 as a possible amount only after an amount question. The report receives the value on explicit confirmation. Free-conversation model history omits the proposed number until accepted.
 
 The Web Speech path requests domain phrases at a modest boost where supported and supplies the grammar on legacy implementations. A recognizer that rejects phrase bias retries without it. A browser exposing the property does not prove its speech service uses the hints. Transformers.js 3.8.1 has no native Whisper `prompt_ids` path. The measured Swift decoder retains its language token and unprompted transcription. Phase one's separate prompt experiment measured mixed accuracy. [Previous prompt experiment](VOICE_MODELS.md) · [Web Speech phrase support](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/phrases)
@@ -30,11 +32,13 @@ Chrome ran the production sentence queue against the actual local TTS route. The
 
 | Three-sentence sequence | First sound before → after | Two sentence gaps before → after |
 | --- | ---: | --- |
-| Fresh page, “Okay” then “One moment” then a bank question | 1005 → 29 ms | 1411 / 1152 → 59 / 61 ms |
-| Same lines repeated from memory | 285 → 35 ms | 1411 / 1144 → 51 / 61 ms |
-| Three new sentences requiring synthesis | 1376 → 1115 ms | 1139 / 1120 → 69 / 69 ms |
+| Fresh page, “Okay” then “One moment” then a bank question | 1005 → 37 ms | 1411 / 1152 → 69 / 61 ms |
+| Same lines repeated from memory | 285 → 35 ms | 1411 / 1144 → 51 / 69 ms |
+| Three new sentences requiring synthesis | 1376 → 317 ms | 1139 / 1120 → 72 / 61 ms |
 
-The sub-600 ms target was reached for the packaged opener and memory replay. The first novel sentence missed it. In these single runs the median request for the three novel sentences went from 1085 to 1266 ms. A separate direct upstream probe found that even the first audio packet could take 438–1323 ms on an already-connected socket. A fresh connection took 615 ms before synthesis. Network and Edge latency vary. The app decodes one sentence at a time and can start on the first ready sentence while later sentences are being synthesized.
+The three paired sequences reached first sound within 600 ms in the final run. Two additional sets of new sentences on warm sockets started in 1,037 and 1,155 ms, missing the target. Their first HTTP bytes arrived in 944 and 1,072 ms. In the paired three-request sample the median novel request duration went from 1,085 to 818 ms. The first novel sentence played in 317 ms, before its 356 ms transfer finished. All ten sentence boundaries in the final run measured 51–80 ms. A prior run also captured a 477 ms gap when the second request took 1,841 ms to deliver its first byte. [Earlier streaming trial](reports/voice2-playback-stream-trial1.json)
+
+The API forwards MP3 packets as they arrive. The first uncached sentence can start when the browser decodes a playable prefix. The queue crossfades into the full decode at the matching offset and caches a complete clip for replay. Browsers that require a complete MP3 use the full decode. The Chrome test held back the tail of a real MP3, observed playback start, then released the tail and verified that the two buffers met at the same sample position with an 8 ms overlap.
 
 At baseline the call already prefetched sentences, but restarted HTMLAudio for each MP3 and retained Edge's leading and trailing silence. The new queue uses one AudioContext, keeps two sentences ahead, trims quiet edges and overlaps their envelopes by 8 ms. Stopping the queue silences scheduled sources and discards late loads. A failed sentence can use the device voice. The API leases idle sockets per voice and keeps the existing −4% prosody rate with neutral pitch. [Baseline timings](reports/voice2-playback-before.json) · [Changed timings](reports/voice2-playback-after.json)
 
@@ -43,3 +47,9 @@ All 21 Edge voices in the ten requested locales were returned by msedge-tts, syn
 The audio gallery opens directly from disk. All 63 short clips together occupy 1,290,384 bytes and double as app assets for the greeting, acknowledgement and waiting line. The built-app smoke test verified a selected Hindi male preview, persistence across reload, live call settings, resuming listening, a real low-level signal in the meter, and rejection/acceptance before an amount reached IndexedDB. This revision had no profile screen or server profile settings field, so a small local Profile screen exposes per-language preferences. [Voice gallery](voices/index.html)
 
 Replay from the repo root with `python harness/voice2_playback.py before` and `python harness/voice2_playback.py after`. Recheck the checked-in samples with `node harness/voices/generate.mjs` or regenerate with `--refresh`. For the UI check, build `prototype` then run `python harness/voice2_ui.py`. The browser checks use port 4500 sequentially.
+
+## Licensed human speech
+
+The replay uses 100 seeded utterances from Google FLEURS Hindi (`hi_in` test, 418 recordings, revision `70bb2e84b976b7e960aa89f1c648e09c59f894dd`, CC BY 4.0) and 100 from AI4Bharat NPTEL2020 Indian English (v0.1, the 1,000-clip Pure Set with corrected transcripts). NPTEL2020 identifies the source lectures as YouTube Creative Commons Attribution and does not specify a license version. Each selected English clip retains its source title, uploader and URL in the raw report. The samples contain read Hindi sentences and English technical lectures. [FLEURS dataset card and license](https://huggingface.co/datasets/google/fleurs) · [NPTEL2020 source and license](https://github.com/AI4Bharat/NPTEL2020-Indian-English-Speech-Dataset)
+
+To reproduce, run `python harness/voice2_dataset.py` and then `python harness/voice2_asr.py --dataset harness/audio/voice2-dataset/manifest.json`. Each language uses a fresh RNG seeded with 1930 and samples sorted clip IDs without replacement. The same SHA-256-identified waveform and reference are used for both decodes. Audio and model weights stay in the ignored local cache.
