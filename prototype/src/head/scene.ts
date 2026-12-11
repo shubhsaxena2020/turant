@@ -114,6 +114,11 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
   band.rotation.x = Math.PI / 2;
   band.position.y = 0.074;
   base.add(band);
+  const bloom = new T.Mesh(new T.RingGeometry(1.37,1.54,72),
+    new T.MeshBasicMaterial({color:'#db9dff',transparent:true,opacity:.14,side:T.DoubleSide,depthWrite:false}));
+  bloom.rotation.x = -Math.PI/2;
+  bloom.position.y = .062;
+  base.add(bloom);
   rig.add(base);
 
   const halo = new T.Group();
@@ -133,10 +138,10 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
   dust.setAttribute('position',new T.BufferAttribute(dots,3));
   const specks=new T.Points(dust,new T.PointsMaterial({color:'#e8c9ff',size:.028}));
   halo.add(specks);
-  const props = stageProps(renderer,scene,rig);
+  const props = stageProps(rig);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const pose = { yaw: -0.3, tilt: 0.11, roll: 0, dock: 1, mix: 1 };
-  const travel = { x:0, y:0, zoom:1, squash:1, turn:0, shake:0 };
+  const travel = { x:0, y:0, zoom:1, squash:1, turn:0, shake:0, nod:0 };
   const gaze = new T.Vector2(), target = new T.Vector2();
   function look(x:number,y:number) { target.set(T.MathUtils.clamp(x,-1,1),T.MathUtils.clamp(y,-1,1)); }
   function follow(e: PointerEvent | FocusEvent) {
@@ -152,7 +157,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
   const reaction = (e:Event) => {
     if (motion.matches) return;
     if ((e as CustomEvent<Reaction>).detail === 'success') {
-      gsap.fromTo(travel,{y:.14},{y:0,duration:.58,ease:'bounce.out',overwrite:'auto'});
+      gsap.fromTo(travel,{y:.14,nod:.16},{y:0,nod:0,duration:.58,ease:'bounce.out',overwrite:'auto'});
     } else {
       gsap.fromTo(travel,{shake:-.12},{keyframes:[{shake:.12},{shake:-.075},{shake:.04},{shake:0}],duration:.42,overwrite:'auto'});
     }
@@ -189,7 +194,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     uniforms.uCover.value=covered ? 1 : 0;
     uniforms.uThink.value=activity.thinking ? 1 : 0;
     uniforms.uSpeech.value=activity.speaking ? 1 : 0;
-    pivot.rotation.set(pose.tilt+y*.28+(covered?.18:0), pose.yaw+x*.52+travel.turn+Math.sin(time*.7)*(searching || activity.searching ? .48 : .065), pose.roll+travel.shake);
+    pivot.rotation.set(pose.tilt+y*.28+travel.nod+(covered ? .18 : 0), pose.yaw+x*.52+travel.turn+Math.sin(time*.7)*(searching || activity.searching ? .48 : .065), pose.roll+travel.shake);
     pivot.scale.set(travel.zoom/travel.squash,travel.zoom*travel.squash,travel.zoom);
     rig.position.set(travel.x,travel.y+Math.sin(time)*.016,0);
     halo.visible=activity.busy;
@@ -250,8 +255,8 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
       pose.mix = 0;
       const pageYaw: Record<string, number> = {'/': -0.3, '/signup': -.36, '/signin': .2, '/home': -.18, '/profile': .15, '/cases': -.24};
       const yaw = pageYaw[path] ?? [-0.46, 0.12, 0.34, -0.18][next];
-      gsap.fromTo(travel,{x:motion.matches?0:.10,turn:motion.matches?0:-.32,squash:motion.matches?1:.90},
-        {x:0,turn:0,squash:1,zoom:activity.busy?1.13:path==='/'?1:.94,duration:motion.matches?0:.64,ease:'back.out(1.35)',overwrite:'auto'});
+      gsap.fromTo(travel,{x:motion.matches?0:.22,turn:motion.matches?0:-.45,squash:motion.matches?1:.90},
+        {x:0,turn:0,squash:1,zoom:activity.busy?1.13:path==='/'?1:[.93,.98,.90,.97][next],duration:motion.matches?0:.64,ease:'back.out(1.35)',overwrite:'auto'});
       gsap.to(pose, {
         yaw,
         tilt: path === '/' ? 0.11 : 0.16,

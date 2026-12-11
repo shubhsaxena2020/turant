@@ -626,7 +626,7 @@ fieldset:disabled {
 }
 
 .welcome{padding-top:clamp(38px,6.5vw,100px)}
-.welcome .title{max-width:9ch}.welcome .title em{display:block}
+.welcome .title{max-width:100%;text-wrap:balance;font-size:clamp(3rem,5.6vw,6.4rem)}.welcome .title em{display:inline-block}
 .welcome .kicker{color:#dbcde4}.welcome .account-note{color:#d4cbd7;margin-bottom:0}
 .welcome .inline-links{margin-top:0;color:var(--lilac)}
 .preview-steps{display:flex;max-width:35rem;gap:8px;margin:20px 0 0}
@@ -675,10 +675,8 @@ fieldset:disabled {
 .fact-rail small{display:block;font:500 .8rem/1.35 Archivo,sans-serif;color:#d5c8dc}
 .fact-rail strong{display:block;font:650 .96rem/1.35 Archivo,sans-serif;overflow-wrap:anywhere}
 .fact-rail [data-filled=true]{border-color:#966fb0}
-.model-icon{width:64px;height:64px;display:inline-grid;place-items:center;flex:none;background-position:center;background-repeat:no-repeat;background-size:contain;
- font:600 1.6rem Garamond,serif;color:#e2bbfa}
+.model-icon{width:64px;height:64px;display:inline-block;object-fit:contain;flex:none}
 .fact-rail .model-icon{width:34px;height:34px}
-.model-coin [data-model=coin],.model-clock [data-model=clock],.model-bank [data-model=bank],.model-document [data-model=document],.model-phone [data-model=phone],.model-shield [data-model=shield]{font-size:0}
 .flow-page .fact-row,.flow-page [data-testid=row-amount]{padding:14px 16px;background:#231b2a;border:1px solid #4a3a53;border-radius:16px;margin-bottom:8px}
 .flow-page .fact-row[data-filled=true]:before{color:#b9efdb}
 .flow-page [data-testid=row-amount] .model-icon{float:right}
