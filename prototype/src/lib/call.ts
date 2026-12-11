@@ -4,7 +4,9 @@ import type { LangCode } from './extract';
 import type { Fields } from './report';
 import { reportSummary } from './brain';
 import { speech } from './speech';
-import { neuralVoice } from './voice';
+import { micConstraints } from './micLevel';
+import { voicesFor } from './voiceChoice';
+import { PlaybackQueue } from './voice';
 
 export type CallEvent =
   | { t: 'say'; text: string }
@@ -145,7 +147,7 @@ async function streamOnce(messages: { role: 'user' | 'assistant'; content: strin
 
 /** A short acknowledgement, said when the answer has not started within a second (the person knows they were heard). */
 export function ackFor(lang: string): string {
-  return lang === 'hi-IN' ? 'Achha.' : 'Okay.';
+  return (voicesFor(lang) ?? voicesFor('en-IN'))!.okay;
 }
 
 /** What Turant says while a slow tool runs, if the model did not say anything first. */
@@ -153,69 +155,16 @@ export function fillerFor(tool: string, lang: string): string {
   const hi = lang === 'hi-IN';
   if (tool === 'deep_research') return hi ? 'Main ise theek se dekh leti hoon, ek pal.' : 'Let me look into that properly, one moment.';
   if (tool === 'bank_helpline') return hi ? "Use your bank's official app or the number on your card." : "You can reach your bank through its official website or the number on your card.";
-  return hi ? 'Ek second, main check karti hoon.' : 'One moment, let me check.';
+  return (voicesFor(lang) ?? voicesFor('en-IN'))!.moment;
 }
 
 /**
  * Speaks sentences in order as they are added. Each sentence's audio starts downloading when it is added, so the
  * next one is ready when the current one ends. stop() silences it at once and drops what is queued.
  */
-export class SentenceVoice {
-  private queue: string[] = [];
-  private running = false;
-  private gen = 0;
-  private idleWaiters: (() => void)[] = [];
-  /** Called when the first sentence of the current run starts playing (for time-to-first-word). */
-  onStart?: () => void;
-  onSpeaking?: (speaking: boolean) => void;
-
-  constructor(private lang: string, private enabled = true) {}
-
-  get speaking(): boolean {
-    return this.running;
-  }
-
-  add(text: string): void {
-    const t = text.trim();
-    if (!this.enabled || !t) return;
-    neuralVoice.prefetch(t, this.lang);
-    this.queue.push(t);
-    if (!this.running) void this.run();
-  }
-
-  private async run(): Promise<void> {
-    this.running = true;
-    this.onSpeaking?.(true);
-    const g = this.gen;
-    let first = true;
-    while (this.queue.length && g === this.gen) {
-      const t = this.queue.shift()!;
-      if (first) {
-        first = false;
-        this.onStart?.();
-      }
-      await speech.speak(t, this.lang);
-    }
-    if (g !== this.gen) return;
-    this.running = false;
-    this.onSpeaking?.(false);
-    for (const w of this.idleWaiters.splice(0)) w();
-  }
-
-  /** Resolves when everything queued has been spoken (or stopped). */
-  idle(): Promise<void> {
-    return this.running || this.queue.length ? new Promise((ok) => this.idleWaiters.push(ok)) : Promise.resolve();
-  }
-
-  stop(): void {
-    this.gen++;
-    this.queue = [];
-    speech.cancelSpeech();
-    if (this.running) {
-      this.running = false;
-      this.onSpeaking?.(false);
-    }
-    for (const w of this.idleWaiters.splice(0)) w();
+export class SentenceVoice extends PlaybackQueue {
+  constructor(lang: string) {
+    super(lang, text => speech.deviceSpeak(text, lang), () => speech.cancelDevice());
   }
 }
 
@@ -243,7 +192,7 @@ export class BargeIn {
     if (this.stream) return true;
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return false;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints });
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AC();
       const src = this.ctx.createMediaStreamSource(this.stream);

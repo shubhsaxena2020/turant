@@ -3,6 +3,7 @@
 // Handles Hinglish (romanised Hindi), English, Devanagari Hindi/Marathi and the
 // most common words in Bengali, Tamil, Telugu and Kannada.
 
+import { amountCandidate } from './amountGuess.ts';
 import { findAmountHit, fold, numberGroups, readoutDigit, readoutPair } from './indic/numbers.ts';
 import { joinSpelled, marathiRoman, spokenDigits, unifyScript } from './indic/cleanup.ts';
 import { findTime, hourMinutePhrase, notInFuture, type TimeHit } from './indic/time.ts';
@@ -1025,6 +1026,7 @@ export function splitGluedUtr(text: string): string {
 }
 
 export function extractFields(text: string, opts: ExtractOptions = {}): Extraction {
+  if (amountCandidate(text)) return {}; // only the amount-confirmation flow can interpret a known mishearing
   if (opts.lang?.startsWith('mr')) text = marathiRoman(text);
   // "phone par se 2600 rupe gae": "from phone-par" is PhonePe as the recogniser hears it ("phone par" alone = on the phone)
   text = text.replace(/\bphone\s*(?:par|pe|pay)\s+se\b/gi, 'PhonePe se');

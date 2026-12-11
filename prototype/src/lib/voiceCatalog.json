@@ -1,0 +1,166 @@
+{
+  "en-IN": {
+    "language": "English (India)",
+    "voices": [
+      {
+        "id": "en-IN-NeerjaExpressiveNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "en-IN-NeerjaNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "en-IN-PrabhatNeural",
+        "gender": "Male"
+      }
+    ],
+    "greeting": "Hi, this is Turant. Tell me what happened, or ask me anything.",
+    "okay": "Okay.",
+    "moment": "One moment, let me check."
+  },
+  "hi-IN": {
+    "language": "Hindi",
+    "voices": [
+      {
+        "id": "hi-IN-SwaraNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "hi-IN-MadhurNeural",
+        "gender": "Male"
+      }
+    ],
+    "greeting": "नमस्ते, मैं तुरंत हूँ। बताइए, क्या हुआ?",
+    "okay": "ठीक है।",
+    "moment": "एक पल दीजिए, ज़रा देख लूँ।"
+  },
+  "bn-IN": {
+    "language": "Bengali",
+    "voices": [
+      {
+        "id": "bn-IN-TanishaaNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "bn-IN-BashkarNeural",
+        "gender": "Male"
+      }
+    ],
+    "greeting": "নমস্কার, আমি তুরন্ত। কী হয়েছে বলুন।",
+    "okay": "ঠিক আছে।",
+    "moment": "একটু সময় দিন, আমি দেখে নিচ্ছি।"
+  },
+  "ta-IN": {
+    "language": "Tamil",
+    "voices": [
+      {
+        "id": "ta-IN-PallaviNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "ta-IN-ValluvarNeural",
+        "gender": "Male"
+      }
+    ],
+    "greeting": "வணக்கம், நான் துரந்த். என்ன நடந்தது என்று சொல்லுங்கள்.",
+    "okay": "சரி.",
+    "moment": "ஒரு நிமிடம், நான் பார்க்கிறேன்."
+  },
+  "te-IN": {
+    "language": "Telugu",
+    "voices": [
+      {
+        "id": "te-IN-ShrutiNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "te-IN-MohanNeural",
+        "gender": "Male"
+      }
+    ],
+    "greeting": "నమస్తే, నేను తురంత్. ఏమి జరిగిందో చెప్పండి.",
+    "okay": "సరే.",
+    "moment": "ఒక్క క్షణం, నేను చూస్తాను."
+  },
+  "kn-IN": {
+    "language": "Kannada",
+    "voices": [
+      {
+        "id": "kn-IN-SapnaNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "kn-IN-GaganNeural",
+        "gender": "Male"
+      }
+    ],
+    "greeting": "ನಮಸ್ಕಾರ, ನಾನು ತುರಂತ್. ಏನಾಯಿತು ಎಂದು ಹೇಳಿ.",
+    "okay": "ಸರಿ.",
+    "moment": "ಒಂದು ಕ್ಷಣ, ನಾನು ನೋಡುತ್ತೇನೆ."
+  },
+  "ml-IN": {
+    "language": "Malayalam",
+    "voices": [
+      {
+        "id": "ml-IN-SobhanaNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "ml-IN-MidhunNeural",
+        "gender": "Male"
+      }
+    ],
+    "greeting": "നമസ്കാരം, ഞാൻ തുരന്ത്. എന്താണ് സംഭവിച്ചതെന്ന് പറയൂ.",
+    "okay": "ശരി.",
+    "moment": "ഒരു നിമിഷം, ഞാൻ നോക്കാം."
+  },
+  "mr-IN": {
+    "language": "Marathi",
+    "voices": [
+      {
+        "id": "mr-IN-AarohiNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "mr-IN-ManoharNeural",
+        "gender": "Male"
+      }
+    ],
+    "greeting": "नमस्कार, मी तुरंत आहे. काय झालं ते सांगा.",
+    "okay": "ठीक आहे.",
+    "moment": "एक क्षण द्या, जरा पाहूया."
+  },
+  "gu-IN": {
+    "language": "Gujarati",
+    "voices": [
+      {
+        "id": "gu-IN-DhwaniNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "gu-IN-NiranjanNeural",
+        "gender": "Male"
+      }
+    ],
+    "greeting": "નમસ્તે, હું તુરંત છું. શું થયું તે જણાવો.",
+    "okay": "ઠીક છે.",
+    "moment": "એક ક્ષણ, હું તપાસ કરું છું."
+  },
+  "ur-IN": {
+    "language": "Urdu",
+    "voices": [
+      {
+        "id": "ur-IN-GulNeural",
+        "gender": "Female"
+      },
+      {
+        "id": "ur-IN-SalmanNeural",
+        "gender": "Male"
+      }
+    ],
+    "greeting": "السلام علیکم، میں ترنت ہوں۔ بتائیے، کیا ہوا؟",
+    "okay": "ٹھیک ہے۔",
+    "moment": "ایک لمحہ دیجیے، میں دیکھ لوں۔"
+  }
+}

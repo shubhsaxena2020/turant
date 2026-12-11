@@ -1,0 +1,82 @@
+{
+  "browser": "158.0.8127.108",
+  "results": [
+    {
+      "condition": "cold",
+      "lines": [
+        "Okay.",
+        "One moment, let me check.",
+        "Which bank did you use?"
+      ],
+      "firstAudioMs": 1005,
+      "gapsMs": [
+        1411,
+        1152
+      ],
+      "chunks": 3,
+      "requests": [
+        {
+          "line": "Okay.",
+          "ms": 876,
+          "firstByteMs": 875
+        },
+        {
+          "line": "One moment, let me check.",
+          "ms": 876,
+          "firstByteMs": 874
+        },
+        {
+          "line": "Which bank did you use?",
+          "ms": 1019,
+          "firstByteMs": 1018
+        }
+      ]
+    },
+    {
+      "condition": "warm",
+      "lines": [
+        "Okay.",
+        "One moment, let me check.",
+        "Which bank did you use?"
+      ],
+      "firstAudioMs": 285,
+      "gapsMs": [
+        1411,
+        1144
+      ],
+      "chunks": 3,
+      "requests": []
+    },
+    {
+      "condition": "novel",
+      "lines": [
+        "Tell me about the parcel.",
+        "When did the payment happen?",
+        "Take your time."
+      ],
+      "firstAudioMs": 1376,
+      "gapsMs": [
+        1139,
+        1120
+      ],
+      "chunks": 3,
+      "requests": [
+        {
+          "line": "Tell me about the parcel.",
+          "ms": 1085,
+          "firstByteMs": 1084
+        },
+        {
+          "line": "When did the payment happen?",
+          "ms": 1668,
+          "firstByteMs": 1667
+        },
+        {
+          "line": "Take your time.",
+          "ms": 817,
+          "firstByteMs": 815
+        }
+      ]
+    }
+  ]
+}

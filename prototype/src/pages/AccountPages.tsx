@@ -6,6 +6,7 @@ import { Link, navigate } from '../router';
 import { LANGS } from '../i18n/strings';
 import { TOP_BANKS } from '../lib/choices';
 import { PRIVACY, Title } from './Journey';
+import { VoiceSettings } from '../components/VoiceSettings';
 import { reactHead } from '../head/activity';
 
 function Field(props:InputHTMLAttributes<HTMLInputElement>) {
@@ -222,6 +223,10 @@ export function ProfilePage({ profile, online }: { profile: Profile; online: boo
         </fieldset>
       </form>
       <p role="status">{op.message}</p>
+      <section className="group" aria-label="Voice settings">
+        <h2>Voice settings</h2>
+        <VoiceSettings key={p.speech_lang} lang={p.speech_lang} />
+      </section>
       <fieldset className="group tools" disabled={!online || op.busy}>
         <legend>Account settings</legend>
         <button onClick={() => void op.run(exportProfile)}>Download my data (JSON)</button>

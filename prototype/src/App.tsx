@@ -3,6 +3,7 @@ import { headState } from './head/activity';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LangCode } from './lib/extract';
 import { newReport, pendingQuestions, type Report } from './lib/report';
+import { canMeter } from './lib/useListen';
 import { speech } from './lib/speech';
 import { setCuesEnabled } from './lib/cues';
 import { loadLang, loadReports, saveLang, saveReport } from './lib/storage';
@@ -31,10 +32,10 @@ const SCALES = [1, 1.125, 1.25];
 // Wispr Flow cream on every screen.
 const PAPER = { cls: 'report-stage', hex: '#100d15', tone: 'paper' as const };
 
-/** Everything on screen and everything Turant says is in English. */
+/** The interface stays in English regardless of the chosen speech language. */
 const UI_LANG: LangCode = 'en-IN';
 
-/** The language the person will *speak* (only the recogniser uses it). Default English (India), which also hears Hinglish. */
+/** Language for recognition and spoken replies. Default English (India), which also hears Hinglish. */
 function guessSpeakLang(): LangCode {
   const saved = currentProfile()?.speech_lang ?? loadLang();
   return saved && LANGS.some((l) => l.code === saved) ? saved : 'en-IN';
@@ -253,17 +254,17 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   const say = useCallback(
     async (build: (l: LangCode) => string) => {
       if (quiet || currentProfile()?.voice_on===false || !speech.canSpeak) return;
-      const text = build(voiceLang(lang)).trim();
+      const text = build(voiceLang(speakLang)).trim();
       if (!text) return;
       const id = ++speakCount.current;
       setSpeaking(true);
       try {
-        await speech.speak(text, voiceLang(lang));
+        await speech.speak(text, voiceLang(speakLang));
       } finally {
         if (id === speakCount.current) setSpeaking(false);
       }
     },
-    [quiet, lang, voiceLang],
+    [quiet, speakLang, voiceLang],
   );
 
   const ui: UI = {
@@ -274,7 +275,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     say,
     quiet,
     setQuiet,
-    voice: speech.canListen && !quiet,
+    voice: (speech.canListen || canMeter()) && !quiet,
     speaking,
     online,
   };

@@ -2,7 +2,8 @@
 // Today it is backed by the browser Web Speech API; it can be swapped for
 // Bhashini or another Indic ASR/TTS without touching the screens.
 
-import { neuralVoice } from './voice';
+import { addSpeechHints, type RecognitionHints } from './speechHints';
+import { neuralVoice, PlaybackQueue } from './voice';
 
 export type SpeechErrorCode = 'not-allowed' | 'network' | 'no-speech' | 'unsupported' | 'audio-capture' | 'aborted' | 'other';
 
@@ -18,6 +19,8 @@ export interface ListenCallbacks {
 }
 
 export interface ListenOptions {
+  /** Share the metered, echo-cancelled capture on engines accepting a live audio track. */
+  audioTrack?: MediaStreamTrack;
   /** Stop after this much silence once speech has started. */
   silenceMs?: number;
   /** Give up if nothing is heard at all for this long. */
@@ -57,12 +60,12 @@ interface RecEvent {
   resultIndex: number;
   results: { length: number; [i: number]: RecResult };
 }
-interface Recognition {
+interface Recognition extends RecognitionHints {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
   maxAlternatives: number;
-  start(): void;
+  start(track?: MediaStreamTrack): void;
   stop(): void;
   abort(): void;
   onresult: ((e: RecEvent) => void) | null;
@@ -100,6 +103,8 @@ function mapError(code: string): SpeechErrorCode {
 
 /** A pause after a connective or unfinished ID is often inside the same thought. */
 export function pauseFor(text: string, silenceMs: number): number {
+  if (/(?:^|\s)(?:\d[\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|crore|ek|do|teen|das|bees|paanch|dedh|sau|hazaar|hazar|एक|दो|तीन|दस|बीस|पाँच|सौ|हज़ार|हजार|लाख|करोड़)[,.। …]*$/iu.test(text.trim()))
+    return Math.max(silenceMs, 3800);
   return /(?:^|\s)(?:and|but|because|aur|lekin|phir|और|लेकिन|फिर|क्योंकि|UTR|UPI)[, …]*$/iu.test(text.trim())
     ? Math.max(silenceMs, 3200) : silenceMs;
 }
@@ -107,6 +112,7 @@ export function pauseFor(text: string, silenceMs: number): number {
 export class WebSpeechService implements SpeechService {
   readonly canListen: boolean;
   readonly canSpeak: boolean;
+  private withoutHints = new Set<string>();
   private voices: SpeechSynthesisVoice[] = [];
   private voicesKnown = false;
   private hasSynth: boolean;
@@ -137,10 +143,12 @@ export class WebSpeechService implements SpeechService {
     const silenceMs = opts.silenceMs ?? 2500;
     const initialMs = opts.initialSilenceMs ?? 8000;
     const rec = new Ctor();
+    const startRecognition = () => opts.audioTrack ? rec.start(opts.audioTrack) : rec.start();
     rec.lang = lang;
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
+    let hinted = !this.withoutHints.has(lang) && addSpeechHints(rec);
 
     let finals: { text: string; conf: number }[] = [];
     let interim = '';
@@ -195,6 +203,12 @@ export class WebSpeechService implements SpeechService {
       if (!stopping) arm(initialMs);
     };
     rec.onerror = (e) => {
+      if (hinted && e.error === 'phrases-not-supported') {
+        hinted = false;
+        this.withoutHints.add(lang);
+        rec.phrases = [];
+        return; // onend uses the existing bounded restart and silence deadline
+      }
       const code = mapError(e.error);
       if (code === 'aborted') return;
       if (code === 'no-speech' && heardAnything) return;
@@ -211,7 +225,7 @@ export class WebSpeechService implements SpeechService {
         interim = '';
         try {
           cb.onSessionBreak?.();
-          rec.start();
+          startRecognition();
           return; // keep the existing silence deadline across browser sessions
         } catch { /* deliver the accumulated turn */ }
       }
@@ -228,7 +242,7 @@ export class WebSpeechService implements SpeechService {
     };
 
     try {
-      rec.start();
+      startRecognition();
       arm(initialMs);
     } catch {
       setTimeout(() => {
@@ -274,38 +288,37 @@ export class WebSpeechService implements SpeechService {
     return !!this.pickVoice(lang);
   }
 
-  private speakId = 0;
+  private finishDevice?: () => void;
   slowDown() { neuralVoice.rate = 0.8; }
 
-  /** Turant's neural voice first (natural Indian voices); the phone's own voice if that is unavailable. */
-  async speak(text: string, lang: string): Promise<void> {
-    if (!text) return;
-    const id = ++this.speakId;
-    if (neuralVoice.usable() && (await neuralVoice.play(text, lang, () => id !== this.speakId))) return;
-    if (id !== this.speakId) return;
-    return this.deviceSpeak(text, lang);
+  speak(text: string, lang: string): Promise<void> {
+    const queue = new PlaybackQueue(lang, t => this.deviceSpeak(t, lang), () => this.cancelDevice());
+    queue.add(text);
+    return queue.idle();
   }
 
-  private deviceSpeak(text: string, lang: string): Promise<void> {
+  deviceSpeak(text: string, lang: string): Promise<void> {
     if (!this.hasSynth) return Promise.resolve();
     return new Promise((resolve) => {
       const synth = window.speechSynthesis;
-      synth.cancel();
+      this.cancelDevice();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
       const v = this.pickVoice(lang);
       if (v) u.voice = v;
-    u.rate = 0.95 * neuralVoice.rate;
+      u.rate = 0.95 * neuralVoice.rate;
       let done = false;
       const finish = () => {
         if (done) return;
         done = true;
         clearTimeout(guard);
+        this.finishDevice = undefined;
         resolve();
       };
       // Some devices never fire onend (or have no voice): never block the flow.
       const guard = setTimeout(finish, Math.min(30000, 2500 + text.length * 90));
-      u.onstart = () => window.dispatchEvent(new Event('turant-voice-start'));
+      this.finishDevice = finish;
+      u.onstart = () => window.dispatchEvent(new CustomEvent('turant-voice-start', { detail: text }));
       u.onend = finish;
       u.onerror = finish;
       try {
@@ -317,8 +330,12 @@ export class WebSpeechService implements SpeechService {
   }
 
   cancelSpeech(): void {
-    this.speakId++;
     neuralVoice.stop();
+    this.cancelDevice();
+  }
+
+  cancelDevice(): void {
+    this.finishDevice?.();
     if (this.hasSynth) window.speechSynthesis.cancel();
   }
 }

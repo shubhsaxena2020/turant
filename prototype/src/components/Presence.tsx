@@ -3,6 +3,7 @@
 // so the person always knows where to tap.
 import { useEffect } from 'react';
 import { headState } from '../head/activity';
+import { InputLevelMeter } from './InputLevelMeter';
 
 export type PresenceState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'off';
 
@@ -19,6 +20,7 @@ export function Presence(props: {
   state: PresenceState;
   /** Waveform bar heights 0..1 (from useListen). */
   bars?: number[];
+  tooLow?: boolean;
   /** Kept for callers that only know a speech-activity level (1 .. 1.18). */
   level?: number;
   label: string;
@@ -56,11 +58,7 @@ export function Presence(props: {
         ) : null}
         {state === 'listening' ? (
           <>
-            <span className="wave" aria-hidden>
-              {bars.map((h, i) => (
-                <i key={i} style={{ ['--h' as string]: String(h) }} />
-              ))}
-            </span>
+            <InputLevelMeter bars={bars} />
             <span className="stop" aria-hidden>
               <svg viewBox="0 0 24 24" className="w-5 h-5">
                 <rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor" />
@@ -94,6 +92,7 @@ export function Presence(props: {
       {state !== 'idle' ? (
         <p className="text-base font-medium text-ink/70 text-center" aria-live="polite">
           {state === 'thinking' ? null : label}
+          {props.tooLow && state === 'listening' ? <span className="block text-sm">Speak a little louder or closer.</span> : null}
           {props.hint && state === 'listening' ? <span className="block text-sm text-ink/60">{props.hint}</span> : null}
         </p>
       ) : null}

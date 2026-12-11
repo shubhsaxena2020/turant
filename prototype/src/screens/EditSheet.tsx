@@ -11,6 +11,7 @@ import { toLocalInput } from '../lib/format';
 import { useListen } from '../lib/useListen';
 import { scamLabel, t as tr, type StrKey } from '../i18n/strings';
 import { Presence } from '../components/Presence';
+import { amountCandidate, guessPrompt } from '../lib/amountGuess';
 import { Keypad } from '../components/Keypad';
 import { Row, Sheet } from '../components/Sheet';
 import { CheckIcon, KeyboardIcon, MicIcon, SpeakerIcon } from '../components/icons';
@@ -35,6 +36,7 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
   const mic = useListen();
   const [mode, setMode] = useState<Mode>('menu');
   const [pending, setPending] = useState<{ ext: Extraction; keys: FieldKey[] } | null>(null);
+  const [guessed, setGuessed] = useState(false);
   const [miss, setMiss] = useState(false);
   const [typed, setTyped] = useState(field === 'time' && report.fields.time ? toLocalInput(String(report.fields.time.value)) : '');
   const kp = keypadField(field);
@@ -45,14 +47,17 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
     setMode('listen');
     setMiss(false);
     mic.start({
-      lang: ui.lang,
+      lang: ui.speakLang,
       silenceMs: 2000,
+      numberAnswer: field === 'amount' || field === 'utr' || SUSPECT_FIELDS.includes(field),
       onOutcome: (o) => {
         if (o.kind !== 'heard') {
           setMiss(true);
           return;
         }
-        const r = interpretFor(field, o.text);
+        const candidate = field === 'amount' && amountCandidate(o.text);
+        setGuessed(!!candidate);
+        const r = candidate ? { ext: candidate, keys: [field] } : interpretFor(field, o.text);
         if (!r) {
           setMiss(true);
           void ui.say((l) => tr(l, 'reprompt'));
@@ -60,7 +65,7 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
         }
         setPending(r);
         setMode('confirm');
-        void ui.say((l) => tr(l, 'confirmQ', { v: spokenValues(r.ext, r.keys, l) }));
+        void ui.say((l) => candidate && l === 'en-IN' ? guessPrompt : tr(l, 'confirmQ', { v: spokenValues(r.ext, r.keys, l) }));
       },
     });
   };
@@ -126,13 +131,13 @@ export function EditSheet(props: { ui: UI; report: Report; field: FieldKey; onSa
       {mode === 'listen' ? (
         <div className="mt-3 rounded-[16px] bg-sand px-5 py-6 text-ink flex flex-col items-center gap-3">
           <p className="min-h-[3rem] self-stretch text-title break-words">{mic.live || (miss ? t('reprompt') : '')}</p>
-          <Presence state={mic.listening ? 'listening' : 'idle'} bars={mic.bars} label={mic.listening ? t('state_listening') : t('state_idle')} onPress={() => (mic.listening ? mic.stop() : listen())} small />
+          <Presence state={mic.listening ? 'listening' : 'idle'} bars={mic.bars} tooLow={mic.tooLow} label={mic.listening ? t('state_listening') : t('state_idle')} onPress={() => (mic.listening ? mic.stop() : listen())} small />
         </div>
       ) : null}
 
       {mode === 'confirm' && pending ? (
         <div className="mt-3">
-          <p className="text-lg text-muted">{t('iHeard')}</p>
+          <p className="text-lg text-muted">{guessed ? 'Possible amount · please confirm' : t('iHeard')}</p>
           <p className="text-hero font-display tabular-nums break-words">{shownValues(pending.ext, pending.keys, ui.lang)}</p>
           <button className="btn-main mt-4" onClick={() => props.onSave(pending.ext, pending.keys, 'voice')} data-testid="edit-confirm">
             <CheckIcon className="w-6 h-6" /> {t('yesRight')}
@@ -209,7 +214,7 @@ export function FixSheet(props: { ui: UI; onFix: (field: FieldKey, value: string
     <Sheet title={t('fixByVoiceLink')} closeLabel={t('closeSheet')} onClose={() => (mic.abort(), props.onClose())} testId="sheet-fix">
       <div className="mt-2 rounded-[16px] bg-sand px-5 py-6 text-ink flex flex-col items-center gap-4">
         <p className="self-stretch text-title break-words min-h-[3rem]">{mic.live || msg}</p>
-        <Presence state={mic.listening ? 'listening' : 'idle'} bars={mic.bars} label={mic.listening ? t('state_listening') : t('state_idle')} onPress={() => (mic.listening ? mic.stop() : listen())} small />
+        <Presence state={mic.listening ? 'listening' : 'idle'} bars={mic.bars} tooLow={mic.tooLow} label={mic.listening ? t('state_listening') : t('state_idle')} onPress={() => (mic.listening ? mic.stop() : listen())} small />
       </div>
       <form className="mt-3" onSubmit={(e) => {
         e.preventDefault();

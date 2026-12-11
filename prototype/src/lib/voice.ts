@@ -1,123 +1,217 @@
-// Turant's own voice: natural Indian neural voices from the site's /api/tts (Microsoft neural voices), one sentence
-// group at a time, the next one fetched while the current one plays. Any failure (no /api in the Docker build, no
-// network, autoplay blocked) returns false and the phone's built-in voice speaks instead. `?voice=device` turns it off.
+// Neural speech uses one output clock. The current sentence and the next two
+// can synthesize/decode concurrently, but only schedule in transcript order.
+import { currentProfile } from './account';
+import { selectedVoice, stockLine } from './voiceChoice';
 
 const MAX_CHARS = 380;
+const FADE = 0.008;
 
-/** Split into pieces of whole sentences, each short enough for one request. */
 export function voiceChunks(text: string): string[] {
-  const sentences = text.replace(/\s+/g, ' ').trim().split(/(?<=[.?!।])\s+/);
-  const out: string[] = [];
-  for (const s of sentences) {
-    if (!s) continue;
-    const last = out[out.length - 1];
-    // the first sentence goes alone: Turant starts speaking sooner while the rest is fetched
-    if (last && out.length > 1 && last.length + s.length + 1 <= MAX_CHARS) out[out.length - 1] = last + ' ' + s;
-    else if (last && out.length === 1 && last.length < 25 && last.length + s.length + 1 <= MAX_CHARS) out[0] = last + ' ' + s;
-    else for (let i = 0; i < s.length; i += MAX_CHARS) out.push(s.slice(i, i + MAX_CHARS));
+  const chunks: string[] = [];
+  for (let sentence of text.trim().replace(/\s+/g, ' ').split(/(?<=[?!।.؟۔])\s+/u)) {
+    while (sentence.length > MAX_CHARS) {
+      const space = sentence.lastIndexOf(' ', MAX_CHARS);
+      const cut = space > 0 ? space : MAX_CHARS;
+      chunks.push(sentence.slice(0, cut));
+      sentence = sentence.slice(cut).trimStart();
+    }
+    if (sentence) chunks.push(sentence);
   }
-  return out;
+  return chunks;
 }
 
-const forcedOff = () => {
-  try {
-    return new URLSearchParams(location.search).get('voice') === 'device';
-  } catch {
-    return false;
+type Clip = { buffer: AudioBuffer; from: number; length: number };
+
+/** Edge adds substantial digital silence around standalone MP3s. Keep breath
+ * and release, trimming only quiet leading/trailing frames, never inner pauses. */
+function trimEdges(buffer: AudioBuffer): Clip {
+  const x = buffer.getChannelData(0);
+  const frame = Math.ceil(buffer.sampleRate * 0.005);
+  let first = -1;
+  let last = 0;
+  for (let i = 0; i < x.length; i += frame) {
+    let sum = 0;
+    const end = Math.min(i + frame, x.length);
+    for (let j = i; j < end; j++) sum += x[j] * x[j];
+    if (sum / (end - i) > 0.000001) {
+      if (first < 0) first = i;
+      last = end;
+    }
   }
-};
+  const from = Math.max(0, first / buffer.sampleRate - 0.015);
+  const end = first < 0 ? buffer.duration : Math.min(buffer.duration, last / buffer.sampleRate + 0.045);
+  return { buffer, from, length: end - from };
+}
 
 class NeuralVoice {
   rate = 1;
-  private off = false;
-  private fails = 0;
-  private el: HTMLAudioElement | null = null;
-  private cache = new Map<string, Promise<string | null>>();
-  private stopCurrent: (() => void) | null = null;
+  active: PlaybackQueue | null = null;
+  private ctx: AudioContext | null = null;
+  private clips = new Map<string, Promise<Clip | null>>();
 
-  usable(): boolean {
-    return !this.off && typeof window !== 'undefined' && typeof Audio !== 'undefined' && /^https?:$/.test(location.protocol) && !forcedOff();
+  usable() {
+    return typeof window !== 'undefined' && !!window.AudioContext && /^https?:$/.test(location.protocol)
+      && new URLSearchParams(location.search).get('voice') !== 'device';
   }
 
-  private url(text: string, lang: string): Promise<string | null> {
-    const key = lang + '|' + text;
-    const hit = this.cache.get(key);
+  context() {
+    return this.ctx ??= new AudioContext();
+  }
+
+  async load(text: string, lang: string): Promise<Clip | null> {
+    if (!this.usable()) return null;
+    const voice = selectedVoice(lang);
+    if (!voice) return null;
+    const key = voice + '|' + text;
+    const hit = this.clips.get(key);
     if (hit) return hit;
-    const p = fetch(`/api/tts?l=${encodeURIComponent(lang)}&t=${encodeURIComponent(text)}`, { headers: { 'x-turant': '1' }, signal: AbortSignal.timeout(7000) })
-      .then(async (r) => {
-        // the Docker build has no /api: nginx answers with the app's index.html
-        if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('audio/')) return null;
-        return URL.createObjectURL(await r.blob());
-      })
-      .catch(() => null);
-    this.cache.set(key, p);
-    p.then((u) => {
-      if (!u) this.cache.delete(key);
-    });
-    if (this.cache.size > 40) {
-      const [oldKey, oldUrl] = this.cache.entries().next().value as [string, Promise<string | null>];
-      this.cache.delete(oldKey);
-      void oldUrl.then((u) => u && URL.revokeObjectURL(u));
-    }
-    return p;
+    const fetchClip = async () => {
+      const ctx = this.context();
+      const line = stockLine(lang, text);
+      const request = { headers: { 'x-turant': '1' }, signal: AbortSignal.timeout(9500) };
+      const asset = line && await fetch(new URL('/voices/' + voice + '/' + line + '.mp3', document.baseURI), request).catch(() => null);
+      const r = asset && asset.ok && asset.headers.get('content-type')?.startsWith('audio/')
+        ? asset : await fetch('/api/tts?' + new URLSearchParams({ l: lang, v: voice, t: text }), request);
+      if (!r.ok || !r.headers.get('content-type')?.startsWith('audio/')) return null;
+      return trimEdges(await ctx.decodeAudioData(await r.arrayBuffer()));
+    };
+    const job = fetchClip().catch(() => null);
+    this.clips.set(key, job);
+    if (this.clips.size > 40) this.clips.delete(this.clips.keys().next().value!);
+    const clip = await job;
+    if (!clip && this.clips.get(key) === job) this.clips.delete(key);
+    return clip;
   }
 
-  private playUrl(src: string): Promise<boolean> {
-    return new Promise((resolve) => {
-      const el = (this.el ??= new Audio());
-      let done = false;
-      const finish = (ok: boolean) => {
-        if (done) return;
-        done = true;
-        clearTimeout(guard);
-        el.onended = el.onerror = null;
-        this.stopCurrent = null;
-        resolve(ok);
-      };
-      const guard = setTimeout(() => finish(true), 45000);
-      this.stopCurrent = () => {
-        el.pause();
-        finish(true);
-      };
-      // the voice call measures time to Turant's first audible word from this
-      el.onplaying = () => window.dispatchEvent(new Event('turant-voice-start'));
-      el.onended = () => finish(true);
-      el.onerror = () => finish(false);
-      el.src = src;
-      el.playbackRate = this.rate;
-      el.play().catch(() => finish(false)); // autoplay blocked: let the device voice try
-    });
+  /** Called on a user gesture as well as before playback. Autoplay rejection
+   * must release the queue so the device-voice fallback can run. */
+  async unlock(): Promise<boolean> {
+    if (!this.usable()) return false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const ctx = this.context();
+      if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise<void>(ok => { timer = setTimeout(ok, 750); })]);
+      return ctx.state === 'running';
+    } catch { return false; }
+    finally { clearTimeout(timer); }
   }
 
-  /** Speak `text`. Resolves true when spoken (or cancelled), false when the device voice should speak instead. */
-  async play(text: string, lang: string, cancelled: () => boolean): Promise<boolean> {
-    const parts = voiceChunks(text);
-    if (!parts.length) return true;
-    let next = this.url(parts[0], lang);
-    for (let i = 0; i < parts.length; i++) {
-      const src = await next;
-      if (cancelled()) return true;
-      if (!src) {
-        if (++this.fails >= 2) this.off = true;
-        return i > 0;
-      }
-      if (i + 1 < parts.length) next = this.url(parts[i + 1], lang);
-      const ok = await this.playUrl(src);
-      if (cancelled()) return true;
-      if (!ok) return i > 0;
-    }
-    this.fails = 0;
-    return true;
+  prefetch(text: string, lang: string) {
+    for (const part of (stockLine(lang, text) ? [text.trim()] : voiceChunks(text)).slice(0, 3)) void this.load(part, lang);
   }
 
-  stop(): void {
-    this.stopCurrent?.();
-  }
-
-  /** Start fetching the audio for `text` now (the voice call queues sentences before they are spoken). */
-  prefetch(text: string, lang: string): void {
-    if (this.usable()) for (const p of voiceChunks(text)) void this.url(p, lang);
-  }
+  stop() { this.active?.stop(); }
 }
 
 export const neuralVoice = new NeuralVoice();
+
+type Part = {
+  text: string;
+  state: 'waiting' | 'loading' | 'ready' | 'playing';
+  clip?: Clip | null;
+  source?: AudioBufferSourceNode;
+  startTimer?: ReturnType<typeof setTimeout>;
+};
+
+export class PlaybackQueue {
+  private parts: Part[] = [];
+  private waiters: (() => void)[] = [];
+  private until = 0;
+  private unlocked: Promise<boolean> = Promise.resolve(false);
+  onStart?: () => void;
+  onSpeaking?: (value: boolean) => void;
+
+  constructor(private lang: string, private fallback: (text: string) => Promise<void>, private stopFallback: () => void) {}
+
+  get speaking() { return this.parts.length > 0; }
+
+  add(text: string) {
+    if (currentProfile()?.voice_on === false) return;
+    const chunks = stockLine(this.lang, text) ? [text.trim()] : voiceChunks(text);
+    if (!chunks.length) return;
+    const first = !this.speaking;
+    if (first) {
+      neuralVoice.active?.stop();
+      neuralVoice.active = this;
+      this.unlocked = neuralVoice.unlock();
+    }
+    this.parts.push(...chunks.map(t => ({ text: t, state: 'waiting' as const })));
+    if (first) { this.onStart?.(); this.onSpeaking?.(true); }
+    this.pump();
+  }
+
+  private pump() {
+    const ahead = this.parts.slice(0, 3);
+    for (const part of ahead) {
+      if (part.state !== 'waiting') continue;
+      if (!neuralVoice.usable()) { part.state = 'ready'; continue; }
+      part.state = 'loading';
+      void Promise.all([this.unlocked, neuralVoice.load(part.text, this.lang)]).then(([ok, clip]) => {
+        if (!this.parts.includes(part)) return;
+        part.clip = ok ? clip : null;
+        part.state = 'ready';
+        this.pump();
+      });
+    }
+    for (const part of ahead) {
+      if (part.state === 'playing' && part.source) continue;
+      if (part.state !== 'ready') break;
+      if (!part.clip) {
+        if (part === this.parts[0]) {
+          part.state = 'playing';
+          void this.fallback(part.text).then(() => this.finish(part), () => this.finish(part));
+        }
+        break;
+      }
+      const ctx = neuralVoice.context();
+      const source = ctx.createBufferSource(), gain = ctx.createGain();
+      const rate = neuralVoice.rate;
+      source.buffer = part.clip.buffer;
+      source.playbackRate.value = rate;
+      const duration = part.clip.length / rate;
+      const fade = Math.min(FADE, duration / 2);
+      const start = Math.max(ctx.currentTime + 0.005, this.until - fade);
+      this.until = start + duration;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(1, start + fade);
+      gain.gain.setValueAtTime(1, this.until - fade);
+      gain.gain.linearRampToValueAtTime(0, this.until);
+      source.connect(gain).connect(ctx.destination);
+      part.state = 'playing';
+      part.source = source;
+      source.onended = () => { source.disconnect(); gain.disconnect(); this.finish(part); };
+      part.startTimer = setTimeout(() => window.dispatchEvent(new CustomEvent('turant-voice-start', { detail: part.text })), (start - ctx.currentTime) * 1000);
+      source.start(start, part.clip.from, part.clip.length);
+    }
+  }
+
+  private finish(part: Part) {
+    const at = this.parts.indexOf(part);
+    if (at < 0) return;
+    this.parts.splice(at, 1);
+    if (this.speaking) this.pump();
+    else this.settle();
+  }
+
+  private settle() {
+    this.until = 0;
+    if (neuralVoice.active === this) neuralVoice.active = null;
+    this.onSpeaking?.(false);
+    for (const done of this.waiters.splice(0)) done();
+  }
+
+  idle(): Promise<void> {
+    return this.speaking ? new Promise(done => this.waiters.push(done)) : Promise.resolve();
+  }
+
+  stop() {
+    if (!this.speaking) return;
+    const parts = this.parts.splice(0);
+    for (const part of parts) {
+      clearTimeout(part.startTimer);
+      part.source?.stop();
+      if (part.state === 'playing' && !part.source) this.stopFallback();
+    }
+    this.settle();
+  }
+}

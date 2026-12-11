@@ -382,6 +382,13 @@ fieldset:disabled {
 .group p {
   font-size: 1rem;
 }
+.page.light .group .btn-line {
+  color: var(--cream);
+  border-color: var(--violet);
+}
+.page.light .group .btn-line:active {
+  background: var(--teal);
+}
 .case-row {
   padding: 14px 0;
   display: flex;

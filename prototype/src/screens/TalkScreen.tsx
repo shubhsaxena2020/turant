@@ -25,7 +25,10 @@ import { ModelIcon } from '../head/ModelIcon';
 import { reactHead } from '../head/activity';
 import { modelSizeMb } from '../lib/whisper';
 
+import { acceptsGuess, guessPrompt } from '../lib/amountGuess';
+
 interface Pending {
+  guessed?: boolean;
   q: QuestionKey;
   ext: Extraction;
   keys: FieldKey[];
@@ -99,6 +102,7 @@ export function TalkScreen(props: {
       lang: ui.speakLang,
       simulate: sampleRun ? SAMPLE_ANSWERS[question] ?? null : null,
       silenceMs: 2000,
+      numberAnswer: question === 'amount' || question === 'utr' || question === 'suspect',
       onOutcome: (o) => onAnswerOutcome(question, o),
     });
   const listenYesNo = (p: Pending) =>
@@ -246,12 +250,12 @@ export function TalkScreen(props: {
     const r = interpret(text, question, new Date(), ui.speakLang);
     if (r.kind === 'skip') return skip(question);
     if (r.kind === 'miss') return miss(question);
-    if (EXPLICIT.includes(question) && via !== 'typed') {
-      const p: Pending = { q: question, ext: r.ext, keys: r.keys, via, conf };
+    if (r.kind === 'guess' || (EXPLICIT.includes(question) && via !== 'typed')) {
+      const p: Pending = { guessed: r.kind === 'guess', q: question, ext: r.ext, keys: r.keys, via, conf };
       setConfirm(p);
       const alts = bigger(r.ext);
       void ui
-        .say((l) => [tr(l, 'confirmQ', { v: spokenValues(r.ext, r.keys, l) }), alts[0] ? tr(l, 'orMaybe', { v: spokenValues(alts[0], ['amount'], l) }) : ''].filter(Boolean).join(' '))
+        .say((l) => p.guessed && l === 'en-IN' ? guessPrompt : [tr(l, 'confirmQ', { v: spokenValues(r.ext, r.keys, l) }), alts[0] ? tr(l, 'orMaybe', { v: spokenValues(alts[0], ['amount'], l) }) : ''].filter(Boolean).join(' '))
         .then(() => {
         if (canMic || sampleRun) listenYesNo(p);
       });
@@ -265,7 +269,7 @@ export function TalkScreen(props: {
     if (handleRequest(o.text, p.q, p)) return;
     if (requestKind(o.text) === 'correction') return answer(p.q, o.text, o.confidence, o.simulated ? 'sample' : 'voice');
     const intent = detectIntent(o.text);
-    if (intent === 'yes') return commit(p.ext, p.keys, p.via, p.conf);
+    if (intent === 'yes' && (!p.guessed || acceptsGuess(o.text))) return commit(p.ext, p.keys, p.via, p.conf);
     if (intent === 'no') return retryConfirm(p.q);
     answer(p.q, o.text, o.confidence, o.simulated ? 'sample' : 'voice'); // they just said the right value
   }
@@ -413,7 +417,7 @@ export function TalkScreen(props: {
         {confirm ? (
           <section className="pt-8 fade-in" data-testid="confirm">
             {line && dialogue.current[dialogue.current.length - 1]?.content === line ? <p className="mb-3">{line}</p> : null}
-            <p className="eyebrow">{t('iHeard')}</p>
+            <p className="eyebrow">{confirm.guessed ? 'Possible amount · please confirm' : t('iHeard')}</p>
             <p className="mt-2 font-serif text-[3rem] leading-none tracking-[-0.02em] tabular-nums break-words">{shownValues(confirm.ext, confirm.keys, ui.lang)}</p>
             <p className="mt-4 text-title">{t('isThisRight')}</p>
             {bigger(confirm.ext).length ? (
@@ -485,7 +489,7 @@ export function TalkScreen(props: {
             {state === 'off' ? (
               <p className="text-base font-medium text-ink/70">{label}</p>
             ) : (
-              <Presence state={state} bars={mic.bars} label={label} hint={t('tapToStop')} onPress={onPresence} small={!storyMode} />
+              <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} hint={t('tapToStop')} onPress={onPresence} small={!storyMode} />
             )}
             {!canMic && !sampleRun ? (
               <div className="w-full mt-2">
