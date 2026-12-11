@@ -1,18 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
-import ReportFlow from './App';
+import ReportFlow, { useOnline } from './App';
+import { Credentials, ProfilePage } from './pages/AccountPages';
+import { Home, Welcome, Missing, INTRO } from './pages/Journey';
+import { restore, signout, useAccount } from './lib/account';
 import { Head } from './head/Head';
-import { Link, useUrl } from './router';
+import { Link, navigate, useUrl } from './router';
 import './shell.css';
 
-export const INTRO = 'https://turant-intro.vercel.app/';
+
 export default function Shell() {
   const url = useUrl();
   const path = location.pathname;
   const report = path === '/report' || path === '/' && new URLSearchParams(location.search).has('case');
+  const {profile,checked}=useAccount();
+  const online=useOnline();
+  const [error,setError]=useState('');
+  const secure=path==='/profile' || path==='/home';
+  const credentials=path==='/signup' || path==='/signin';
+  const caseId=/^\/cases\/([^/]+)$/.exec(path)?.[1];
+  useEffect(()=>{void restore();},[]);
+  useEffect(()=>{
+    if (checked && secure && !profile) navigate('/signin',true);
+    else if (checked && credentials && profile) navigate('/home',true);
+  },[checked,secure,credentials,profile]);
   const [menu, setMenu] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const nav = useRef<HTMLElement>(null);
-  useEffect(() => { setMenu(false); }, [url]);
+  useEffect(() => { setMenu(false); setError(''); document.title=(path==='/'?'Welcome':path.slice(1).split('/')[0])+' · Turant'; }, [url]);
   useEffect(() => {
     if (!menu) return;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenu(false); toggle.current?.focus(); } };
@@ -24,8 +38,13 @@ export default function Shell() {
     <Link className="brand" href="/"><img src="/head/mark.svg" alt=""/>TURANT</Link>
     <a className="pill" href="tel:1930" data-testid="call-1930-top">Call 1930</a>
     <button className="pill menu-button" ref={toggle} aria-controls="navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu <span aria-hidden>☰</span></button>
-    {menu && <nav className="drawer" id="navigation" aria-label="Main navigation">{[['/','Welcome'],['/report','Report'],['/cases','My cases'],['/signin','Sign in']].map(([to,label])=><Link key={to} href={to} aria-current={path === to ? 'page' : undefined}>{label}</Link>)}<a href={INTRO + '#how'}>How it works ↗</a></nav>}
+    {menu && <nav className="drawer" id="navigation" aria-label="Main navigation">{[profile?['/home','Home']:['/','Welcome'],['/report','Report'],['/cases','My cases'],profile?['/profile','Profile']:['/signin','Sign in']].map(([to,label])=><Link key={to} href={to} aria-current={path === to ? 'page' : undefined}>{label}</Link>)}<a href={INTRO + '#how'}>How it works ↗</a>{profile && <button disabled={!online} onClick={()=>void signout().then(()=>navigate('/')).catch(()=>setError('Could not sign out. Please try again.'))}>Sign out</button>}{error && <p role="alert">{error}</p>}</nav>}
   </header><div className="layout"><Head path={path} mode={0}/><div className="content" key={url}>
-    {report ? <ReportFlow/> : <main className="page"><h1 className="title">Report a <em>fraud.</em></h1><Link href="/report">Report a fraud now</Link></main>}
+     {!online && secure && <p className="offline" role="status">You're offline. Changes will save when you're back online.</p>}
+    {report || path==='/cases' || caseId ? <ReportFlow casesPage={path==='/cases'} caseId={caseId}/>
+      : path==='/' ? <Welcome profile={profile}/>
+      : credentials ? <Credentials signup={path==='/signup'} online={online}/>
+      : secure ? profile ? path==='/home' ? <Home profile={profile}/> : <ProfilePage key={profile.id} profile={profile} online={online}/> : <p role="status">Opening account…</p>
+      : <Missing/>}
   </div></div></div>;
 }

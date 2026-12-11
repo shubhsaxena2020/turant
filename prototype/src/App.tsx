@@ -17,6 +17,8 @@ import { DocumentScreen } from './screens/DocumentScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { ChatScreen } from './screens/ChatScreen';
 import { CallScreen } from './screens/CallScreen';
+import { navigate } from './router';
+import { Missing } from './pages/Journey';
 import { brainAvailable } from './lib/brain';
 import { LanguageSheet } from './screens/LanguageSheet';
 import type { UI } from './ui';
@@ -90,7 +92,7 @@ function loadScale(): number {
   }
 }
 
-function useOnline() {
+export function useOnline() {
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
   useEffect(() => {
     const on = () => setOnline(true);
@@ -105,10 +107,11 @@ function useOnline() {
   return online;
 }
 
-export default function App() {
+export default function App({ casesPage = false, caseId }: { casesPage?: boolean; caseId?: string }) {
+  const [missing,setMissing]=useState(false);
   const lang = UI_LANG;
   const [speakLang, setSpeakLang] = useState<LangCode>(guessSpeakLang);
-  const [stage, setStage] = useState<Stage>('talk');
+  const [stage, setStage] = useState<Stage>(casesPage ? 'history' : 'talk');
   const [home, setHome] = useState<'talk' | 'chat'>('talk');
   const [report, setReport] = useState<Report>(() => newReport(guessSpeakLang()));
   const [sample, setSample] = useState<string | null>(null);
@@ -134,20 +137,26 @@ export default function App() {
   // Opened from a version link: show that version and never refresh it.
   useEffect(() => {
     const link = pinnedLink();
-    if (!link) return;
-    void Promise.all([loadReports(), loadCase(link.id)]).then(([list, c]) => {
-      const r = list.find((x) => x.id === link.id);
-      if (!r || !c) return;
-      const known = revision(c, link.rev);
+    const id=link?.id ?? caseId;
+    if (!id) return;
+    let active=true;
+    void Promise.all([loadReports(), loadCase(id)]).then(([list, c]) => {
+      if (!active) return;
+      const r = list.find((x) => x.id === id);
+      if (!r) { setMissing(true); return; }
+      if (!c) { if (link) setMissing(true); else open(r); return; }
+      const requested=link?.rev ?? c.currentRev;
+      const known = revision(c, requested);
       setReport(r);
       setCaseRec(c);
       // A version number the case never had opens the live case instead.
-      setPinned(known ? link.rev : undefined);
-      baseRev.current = known ? link.rev : c.currentRev;
+      setPinned(known ? requested : undefined);
+      baseRev.current = known ? requested : c.currentRev;
       if (!known) clearPinLink();
       setDecided(true);
       setStage('doc');
     });
+    return () => { active=false; };
   }, []);
 
   /** Reload this report and its case together (another tab may have changed both); ignores results for other cases. */
@@ -327,11 +336,12 @@ export default function App() {
     done: () => go('check'),
     // A pinned old version is read-only: Back leaves it for the current version instead of editing old facts.
     doc: pinned !== undefined ? () => leavePin() : () => go('done'),
-    history: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
+    history: () => navigate('/'),
     chat: home === 'chat' ? undefined : () => go('talk'),
     call: () => go('chat'),
   };
 
+  if (missing) return <Missing local/>;
   const bg = PAPER;
 
   return (
@@ -357,7 +367,7 @@ export default function App() {
             onCheck={() => go('check')}
             onSample={() => fresh({ sample: true })}
             onDraft={() => draft && open(draft)}
-            onHistory={() => go('history')}
+            onHistory={() => navigate('/cases')}
             onChat={canChat ? () => go('chat') : undefined}
           />
         ) : null}
@@ -414,7 +424,7 @@ export default function App() {
             ui={ui}
             report={report}
             onChange={persist}
-            onNew={() => fresh()}
+            onNew={() => caseId ? navigate('/report') : fresh()}
             record={caseRec}
             viewRev={pinned}
             pinned={pinned !== undefined}
@@ -440,7 +450,7 @@ export default function App() {
           />
         ) : null}
         {stage === 'call' ? <CallScreen key={report.id} ui={ui} report={report} onChange={persist} onPrepare={() => go('check')} onEnd={() => go('chat')} /> : null}
-        {stage === 'history' ? <HistoryScreen ui={ui} onOpen={open} onDeleted={refreshDraft} /> : null}
+        {stage === 'history' ? <HistoryScreen ui={ui} onOpen={r=>navigate('/cases/'+encodeURIComponent(r.id))} onDeleted={refreshDraft} /> : null}
       </div>
       {langSheet ? <LanguageSheet ui={ui} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}
     </div>
