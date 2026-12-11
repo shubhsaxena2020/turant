@@ -1,5 +1,6 @@
 // The voice call's plumbing: the streamed brain turn (/api/call), a queue that speaks sentences as they arrive (the
 // next one's audio is fetched while the current one plays), and barge-in (the person talks over Turant: it stops).
+import { turnProposals, type ActionProposal } from './actionProposals';
 import { brainResolver } from './brainResolver';
 import type { LangCode } from './extract';
 import type { Fields } from './report';
@@ -11,7 +12,7 @@ export type CallEvent =
   | { t: 'say'; text: string }
   | { t: 'tool'; name: string; said: boolean }
   | { t: 'card'; title: string; text: string }
-  | { t: 'done'; reply: string; tools: string[]; sources: { title: string; url: string }[]; notes: string[]; action?: 'prepare'; guarded: boolean }
+  | { t: 'done'; reply: string; tools: string[]; sources: { title: string; url: string }[]; notes: string[]; action?: 'prepare'; proposals?: ActionProposal[]; guarded: boolean }
   | { t: 'error'; error: string };
 
 export type CallError = 'offline' | 'busy' | 'bad';
@@ -41,6 +42,7 @@ export function parseEvent(line: string): CallEvent | null {
         sources: Array.isArray(j.sources) ? j.sources.filter((x) => x && typeof x.url === 'string').slice(0, 4).map((x) => ({ title: s(x.title, 90), url: s(x.url, 300) })) : [],
         notes: Array.isArray(j.notes) ? j.notes.filter((n): n is string => typeof n === 'string').slice(0, 3).map((n) => n.slice(0, 300)) : [],
         ...(j.action === 'prepare' ? { action: 'prepare' as const } : {}),
+        ...(Array.isArray(j.proposals) ? { proposals: turnProposals({ guarded: j.guarded, proposals: j.proposals, notes: j.notes, action: j.action }) } : {}),
         guarded: j.guarded === true,
       };
     case 'error':

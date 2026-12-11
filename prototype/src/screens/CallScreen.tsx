@@ -3,13 +3,14 @@
 // helpline), fills your fraud report as you talk, and listens again. Talk over it (or tap the bar) to interrupt.
 // Text on screen is plain: what you said, what Turant said, its sources, and any script it prepared for you.
 import { useEffect, useRef, useState } from 'react';
-import { type Extraction, type FieldKey } from '../lib/extract';
-import { mergeExtraction, pendingQuestions, REQUIRED, type Report } from '../lib/report';
-import { localReply, requestKind, spokenFacts } from '../lib/conversation';
+import { type FieldKey } from '../lib/extract';
+import { pendingQuestions, REQUIRED } from '../lib/report';
+import { localReply, requestKind } from '../lib/conversation';
 import { speech } from '../lib/speech';
 import type { StrKey } from '../i18n/strings';
 import { brainAvailable, siteName } from '../lib/brain';
-import { notesToExtraction } from '../lib/agent';
+import { turnProposals } from '../lib/actionProposals';
+import { useActionCards, type ActionCardProps } from '../components/actions/useActionCards';
 import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { BargeIn, SentenceVoice, ackFor, fillerFor, streamCall, type CallError, type CallEvent } from '../lib/call';
@@ -40,9 +41,10 @@ declare global {
   }
 }
 
-export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report) => void; onPrepare: () => void; onEnd: () => void }) {
+export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => void; onEnd: () => void }) {
   const { ui } = props;
   const mic = useListen();
+  const { offer, cards: actionCards } = useActionCards(props, ui.speakLang);
   const [inCall, setInCall] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [cards, setCards] = useState<{ title: string; text: string }[]>([]);
@@ -89,7 +91,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     if (!call.current) return;
     if (o.kind === 'heard') {
       quietTurns.current = 0;
-      return void turn(o.text, o.confidence);
+      return void turn(o.text);
     }
     if (o.kind === 'error' && (o.code === 'not-allowed' || o.code === 'audio-capture')) {
       setProblem('Turant needs the microphone for a call. Allow it in the browser and start the call again.');
@@ -101,31 +103,12 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     setStatus('idle');
   }
 
-  /** Values from your own words (only when they sound like your own loss); agent notes overwrite all but your edits. */
-  function apply(ext: Extraction, text: string | null, conf: number, fromAgent: boolean) {
-    if (!Object.keys(ext).length) return;
-    const r = rep.current;
-    const keys = Object.keys(ext) as FieldKey[];
-    const m = mergeExtraction(r.fields, ext, { source: 'voice', asrConfidence: conf || undefined, mode: 'story', overwrite: fromAgent ? keys.filter((k) => r.fields[k]?.source !== 'edited') : undefined });
-    if (!m.changed.length && !m.conflicts.length) return;
-    const next = { ...r, turns: text ? [...r.turns, text] : r.turns, fields: m.fields, conflicts: [...r.conflicts, ...m.conflicts], updatedAt: new Date().toISOString() };
-    rep.current = next;
-    props.onChange(next);
-  }
-  function captureFields(text: string, conf: number) {
-    const { ext, corrected } = spokenFacts(text, ui.speakLang);
-    const n = Object.keys(ext).length;
-    const started = CARD.some((k) => rep.current.fields[k]);
-    if (n && (corrected || ext.amount || n >= 2 || started)) apply(ext, text, conf, corrected);
-  }
-
-  async function turn(text: string, conf = 0) {
+  async function turn(text: string) {
     const said = text.trim();
     if (!said || !call.current) return;
     const me = ++turnId.current;
     const mine = () => me === turnId.current;
     setProblem(null);
-    captureFields(said, conf);
     // cut in on the previous answer: what Turant had said so far is part of the conversation
     if (inflight.current?.spoken) history.current = [...history.current, { role: 'assistant', content: inflight.current.spoken }];
     const flight = { spoken: '' };
@@ -175,11 +158,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
       });
     const onEvent = (e: CallEvent) => {
       if (!call.current) return;
-      if (!mine()) {
-        // an answer the person talked over: never spoken or shown, but its report notes still count
-        if (e.t === 'done' && e.notes.length && !e.guarded) apply(notesToExtraction(e.notes), null, 0, true);
-        return;
-      }
+      if (!mine() || interrupted.current) return;
       if (e.t === 'say') {
         if (metric.firstAnswerMs === null) metric.firstAnswerMs = Math.round(performance.now() - t0); // text arrived (before its audio)
         spoken = (spoken + ' ' + e.text).trim();
@@ -208,7 +187,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
         metric.usedTools = e.tools;
         metric.reply = e.reply;
         setTurantLine({ text: e.reply || spoken, sources: e.sources });
-        if (e.notes.length) apply(notesToExtraction(e.notes), null, 0, true);
+        offer(turnProposals(e), history.current.filter(m => m.role === 'user').map(m => m.content), 'voice');
       } else if (e.t === 'error') {
         const msg = local();
         spoken = [spoken, msg].filter(Boolean).join(' ');
@@ -239,11 +218,6 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
     await v.idle();
     if (!call.current || !live.current || interrupted.current) return;
     barge.current?.disarm();
-    const ready = REQUIRED.every((k) => rep.current.fields[k]);
-    if ((done as Extract<CallEvent, { t: 'done' }> | null)?.action === 'prepare' && ready) {
-      endCall(false);
-      return props.onPrepare();
-    }
     listen();
   }
 
@@ -307,8 +281,8 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
 
   /** The shareable summary card (what was noted, the 1930 script, next steps), built on the phone from the report. */
   function showSummary() {
-    const title = ui.speakLang === 'hi-IN' ? 'कॉल का सार' : 'Call summary';
-    const text = buildCallSummary(props.report, ui.speakLang, new Date());
+    const title = 'Call summary';
+    const text = buildCallSummary(props.report, ui.lang, new Date());
     setCards((c) => [...c.filter((x) => x.title !== title), { title, text }]);
   }
 
@@ -377,6 +351,7 @@ export function CallScreen(props: { ui: UI; report: Report; onChange: (r: Report
             </section>
           ))}
         </div>
+        {actionCards}
         {problem ? <p className="notice mt-4">{problem}</p> : null}
       </main>
 

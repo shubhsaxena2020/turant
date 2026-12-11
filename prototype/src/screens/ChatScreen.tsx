@@ -1,14 +1,12 @@
 // Turant's home when its AI agent is reachable: a voice conversation, like a call with a helper who knows scams and can
 // look things up. You speak, Turant answers out loud, and (hands-free) it listens again; tap while it speaks to cut in.
-// Your fraud details fill a live report card as you talk: from your own words (the rules extractor) and from the
-// agent's notes (the same extractor reading its English restatement). When the agent has read the details back and you
-// agree, it opens the complaint. The guided step-by-step flow is one tap away, and is the home when the agent is not.
+// Report details and actions are offered on cards for the person to review and confirm. The guided step-by-step flow is one tap away, and is the home when the agent is not.
 import { useEffect, useRef, useState } from 'react';
-import { type Extraction, type FieldKey } from '../lib/extract';
-import { mergeExtraction, pendingQuestions, REQUIRED, type Report } from '../lib/report';
-import { localReply, requestKind, spokenFacts } from '../lib/conversation';
+import { type FieldKey } from '../lib/extract';
+import { pendingQuestions, REQUIRED } from '../lib/report';
+import { localReply, requestKind } from '../lib/conversation';
 import { askBrain, siteName, type BrainError, type ChatMsg } from '../lib/brain';
-import { notesToExtraction } from '../lib/agent';
+import { useActionCards, type ActionCardProps } from '../components/actions/useActionCards';
 import { displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { speech } from '../lib/speech';
@@ -18,10 +16,11 @@ import type { UI } from '../ui';
 
 const CARD: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'utr', 'suspectUpi', 'suspectPhone'];
 
-export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report) => void; onPrepare: () => void; onGuided?: () => void; onCall?: () => void }) {
+export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => void; onGuided?: () => void; onCall?: () => void }) {
   const { ui } = props;
   const { t } = ui;
   const mic = useListen();
+  const { offer, cards } = useActionCards(props, ui.speakLang);
   const [msgs, setMsgs] = useState<ChatMsg[]>([{ role: 'assistant', content: t('chatHello') }]);
   const [thinking, setThinking] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -56,7 +55,7 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
   };
 
   function onOutcome(o: Outcome) {
-    if (o.kind === 'heard') return send(o.text, o.confidence);
+    if (o.kind === 'heard') return send(o.text, 'voice');
     if (o.kind === 'error') {
       if (o.code === 'not-allowed' || o.code === 'audio-capture') setProblem(`${t('micDeniedTitle')}. ${t('micDeniedBody')}`);
       else setProblem(o.code === 'silent' ? t('err_silent') : o.code === 'network' ? t('networkError') : t('noSpeech'));
@@ -64,39 +63,9 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     }
   }
 
-  /** Write values into the report card. Agent notes win over earlier guesses (they carry corrections), never over your own edits. */
-  function apply(ext: Extraction, text: string | null, conf: number, fromAgent: boolean) {
-    if (!Object.keys(ext).length) return;
-    const r = rep.current;
-    const keys = Object.keys(ext) as FieldKey[];
-    const m = mergeExtraction(r.fields, ext, {
-      source: typing ? 'typed' : 'voice',
-      asrConfidence: conf || undefined,
-      mode: 'story',
-      overwrite: fromAgent ? keys.filter((k) => r.fields[k]?.source !== 'edited') : undefined,
-    });
-    if (!m.changed.length && !m.conflicts.length) return;
-    const next = { ...r, turns: text ? [...r.turns, text] : r.turns, fields: m.fields, conflicts: [...r.conflicts, ...m.conflicts], updatedAt: new Date().toISOString() };
-    rep.current = next;
-    props.onChange(next);
-  }
-
-  /**
-   * The person's own words: only confident values, and only when they sound like their own loss (an amount, two or
-   * more details, or an answer once the card has started). A question such as "what is the helpline number?" must
-   * not start a complaint; the agent's notes cover the rest.
-   */
-  function captureFields(text: string, conf: number) {
-    const { ext, corrected } = spokenFacts(text, ui.speakLang);
-    const n = Object.keys(ext).length;
-    const started = CARD.some((k) => rep.current.fields[k]);
-    if (n && (corrected || ext.amount || n >= 2 || started)) apply(ext, text, conf, corrected);
-  }
-
-  async function send(text: string, conf = 0) {
+  async function send(text: string, source: 'typed' | 'voice' = 'typed') {
     const said = text.trim();
     if (!said || thinking) return;
-    captureFields(said, conf);
     const history: ChatMsg[] = [...msgs, { role: 'user', content: said }];
     setMsgs(history);
     setThinking(true);
@@ -106,7 +75,7 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
     const q = pendingQuestions(rep.current.fields, rep.current.skipped)[0];
     const next = q ? t(`q_${q}` as StrKey) : 'Would you like to check your complaint?';
     const last = [...msgs].reverse().find(m => m.role === 'assistant')?.content || '';
-    const local = () => ({ reply: { role: 'assistant' as const, content: localReply(said, last, next) }, notes: [], action: undefined });
+    const local = () => ({ reply: { role: 'assistant' as const, content: localReply(said, last, next) }, proposals: [] });
     if (kind === 'slow') speech.slowDown();
     try {
       // the opening greeting is the app's, not the model's: leave it out of what the model sees
@@ -122,18 +91,15 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
       turn = local();
     }
     if (!live.current) return;
-    if (turn.notes.length) apply(notesToExtraction(turn.notes), null, 0, true);
+    offer(turn.proposals, history.filter(m => m.role === 'user').map(m => m.content), source);
     setThinking(false);
     setMsgs([...history, turn.reply]);
-    const ready = REQUIRED.every((k) => rep.current.fields[k]);
     if (!ui.quiet) {
       setSpeaking(true);
       await speech.speak(turn.reply.content, ui.speakLang);
       if (!live.current) return;
       setSpeaking(false);
     }
-    // the agent opens the complaint once you agreed the details are right (and only if they really are all there)
-    if (turn.action === 'prepare' && ready) return props.onPrepare();
     if (handsFree && ui.voice && !typing && live.current) listen();
   }
 
@@ -181,6 +147,7 @@ export function ChatScreen(props: { ui: UI; report: Report; onChange: (r: Report
           {mic.listening && mic.live ? <p className="max-w-[88%] self-end px-4 text-ink/60">{mic.live}</p> : null}
           {thinking ? <p className="self-start px-4 text-ink/60">{t('state_thinking')}</p> : null}
         </div>
+        {cards}
         {problem ? <p className="notice mt-4">{problem}</p> : null}
       </main>
 

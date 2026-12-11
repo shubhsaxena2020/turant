@@ -1,5 +1,6 @@
 // Client for /api/chat: Turant's two-way conversation (an AI model on the team's server, with web search).
 // The report flow never depends on it: if the brain is down, conversation mode is simply not offered.
+import { turnProposals, type ActionProposal } from './actionProposals';
 import { brainResolver } from './brainResolver';
 import type { FieldKey, LangCode } from './extract';
 import type { Fields } from './report';
@@ -18,6 +19,7 @@ export type BrainError = 'offline' | 'busy' | 'bad';
 export interface BrainTurn {
   reply: ChatMsg;
   notes: string[];
+  proposals: ActionProposal[];
   action?: 'prepare';
 }
 
@@ -61,6 +63,7 @@ async function sendChat(url: string, messages: ChatMsg[], lang: LangCode, fields
   const j = (await r.json().catch(() => ({}))) as { reply?: string; sources?: { title: string; url: string }[]; notes?: unknown; action?: unknown };
   if (typeof j.reply !== 'string' || !j.reply.trim()) throw 'offline' as BrainError;
   return {
+    proposals: turnProposals(j),
     reply: { role: 'assistant', content: String(j.reply ?? ''), sources: Array.isArray(j.sources) ? j.sources.slice(0, 4) : [] },
     notes: Array.isArray(j.notes) ? j.notes.filter((n): n is string => typeof n === 'string').slice(0, 3).map((n) => n.slice(0, 300)) : [],
     ...(j.action === 'prepare' ? { action: 'prepare' as const } : {}),

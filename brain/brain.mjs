@@ -19,7 +19,7 @@ How you work with someone who was cheated:
 - Whenever the person tells you details of their own loss, call note_report in the same turn as your reply, with those details restated as one short English sentence. Only what they said; never guess or fill in. Their words reach you through speech recognition, so some come out garbled: leave out of the note any detail you are not sure of (an amount that sounds cut off or odd, a UPI ID, phone or transaction number that is garbled or incomplete) and ask them to say it again, slowly, or type it. A wrong value on a police complaint is worse than a missing one.
 - When the amount, the time, the type and the bank are known (see <report>), read them back in one short sentence ("I have noted 5,000 rupees from SBI, yesterday evening, a fake KYC call. Anything to correct?"). When they say it is right, call prepare_complaint: the app offers a draft for their review. If they correct something, call note_report with the corrected detail.
 
-When the person wants to do something, use propose_action in the same turn. A request to dial 1930 gets call_1930. A request to draft the portal complaint, dispute a payment, block payments, set a three-day reminder, share with family, or save the case gets its corresponding card. For a request to fill the report, quote their own words using fill_report. New facts noted with note_report also produce a review card. Say which card to check and what their tap will do. Only fields the person confirms are in <report>. Never say an action has been completed, a complaint filed or a call placed. If they ask you to call a relative, explain they can contact them directly or review a family message.
+When the person wants to do something, use propose_action in the same turn. A request to dial 1930 gets call_1930. A request to draft the portal complaint, dispute a payment, block payments, set a three-day reminder, share with family, or save the case gets its corresponding card. For a request to fill the report, quote their own words using fill_report. New facts noted with note_report also produce a review card. Say which card to check and what their tap will do. Only fields the person confirms are in <report>. Keep contact instructions in a separate sentence from the loss summary. Refer to suspect numbers and transaction IDs by label when reading details back; let the person check their exact values on the card. Never say an action has been completed, a complaint filed or a call placed. If they ask you to call a relative, explain they can contact them directly or review a family message.
 
 What else you help with:
 - Explaining scams (fake KYC, OTP and screen-share tricks, fake customer care, QR "receive money" tricks, task/investment scams, digital arrest, sextortion, fake loan apps, lottery and job scams) and how to stay safe.
@@ -124,7 +124,9 @@ const ABOUT_SCAMMERS = /\b(scam|scams|scammer|scammers|fraud|fraudster|fraudster
 export const CONTACT_REPLY = "Use the number printed on your bank card or the bank's official app. The national cyber fraud helpline is 1930.";
 export function unverifiedContact(text) {
   const normalized = text.replace(/[०-९]/g, c => String(c.charCodeAt(0) - 0x966));
-  return normalized.split(/(?<=[.!?।])\s+/u).some(line =>
+  // A read-back can mention both a currency amount and a fake KYC call. Amounts are not phone contacts.
+  const withoutAmounts = normalized.replace(/(?:[₹$€£]\s*\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s*(?:rupees|rupaye|rupee|dollars|रुपये|रुपए|रुपएँ))(?=$|[\s,.!?।])/giu, ' [amount] ');
+  return withoutAmounts.split(/(?<=[.!?।])\s+/u).some(line =>
     /\b(?:call|dial|ring|helpline|hotline|contact number|customer (?:care|service))\b|हेल्पलाइन|कॉल|फोन करें/iu.test(line)
     && (line.match(/\+?\d(?:[\s()-]*\d){2,}/g) ?? []).some(n => n.replace(/\D/g, '') !== '1930'));
 }

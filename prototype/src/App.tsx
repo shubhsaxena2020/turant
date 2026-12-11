@@ -159,7 +159,7 @@ export default function App() {
   const syncCase = useCallback(async (id: string, force = false) => {
     const [list, c] = await Promise.all([loadReports(), loadCase(id)]);
     if (id !== reportId.current) return null;
-    const editing = stageRef.current === 'check' || stageRef.current === 'talk' || stageRef.current === 'chat';
+    const editing = stageRef.current === 'check' || stageRef.current === 'talk' || stageRef.current === 'chat' || stageRef.current === 'call';
     setCaseRec(c);
     if (editing && !force) return c;
     const r = list.find((x) => x.id === id);
@@ -221,7 +221,7 @@ export default function App() {
   }, [stage]);
 
   const refreshDraft = useCallback(() => {
-    void loadReports().then((list) => setDraft(list.find((r) => r.status === 'draft' && r.turns.length > 0) ?? null));
+    void loadReports().then((list) => setDraft(list.find((r) => r.status === 'draft' && (r.turns.length > 0 || Object.keys(r.fields).length > 0)) ?? null));
   }, []);
   useEffect(refreshDraft, [refreshDraft]);
 
@@ -277,8 +277,19 @@ export default function App() {
   /** Save after every answer so a dropped connection or closed tab loses nothing. */
   const persist = (r: Report) => {
     setReport(r);
-    if (r.turns.length > 0 || r.status === 'ready') void saveReport(r);
+    if (r.turns.length > 0 || Object.keys(r.fields).length > 0 || r.status === 'ready') void saveReport(r);
   };
+
+  async function saveActionCase(r: Report) {
+    const { record } = await publishCase(r.id, r.fields, baseRev.current);
+    const ready = { ...r, status: 'ready' as const, updatedAt: new Date().toISOString() };
+    await saveReport(ready);
+    if (r.id === reportId.current) {
+      setReport(ready);
+      setCaseRec(record);
+      baseRev.current = record.currentRev;
+    }
+  }
 
   const fresh = (opts: { sample?: boolean } = {}) => {
     const r = newReport(speakLang, opts);
@@ -444,11 +455,13 @@ export default function App() {
             report={report}
             onChange={persist}
             onPrepare={() => go('check')}
+            baseRev={baseRev.current ?? undefined}
+            onSave={saveActionCase}
             onGuided={() => go('talk')}
             onCall={() => go('call')}
           />
         ) : null}
-        {stage === 'call' ? <CallScreen key={report.id} ui={ui} report={report} onChange={persist} onPrepare={() => go('check')} onEnd={() => go('chat')} /> : null}
+        {stage === 'call' ? <CallScreen key={report.id} onSave={saveActionCase} baseRev={baseRev.current ?? undefined} ui={ui} report={report} onChange={persist} onPrepare={() => go('check')} onEnd={() => go('chat')} /> : null}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={open} onDeleted={refreshDraft} /> : null}
       </div>
       {langSheet ? <LanguageSheet ui={ui} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}
