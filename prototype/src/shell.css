@@ -722,3 +722,15 @@ fieldset:disabled {
 @media(prefers-reduced-motion:no-preference){
 .flow-page :is([data-testid=chat-you],[data-testid=chat-turant],[data-testid=call-you],[data-testid=call-turant],[data-testid=call-card]){animation:receive .28s ease-out both}
 }
+
+.page.light{background:radial-gradient(ellipse at 0 0,#302234,transparent 44rem),var(--ink);color:var(--cream);padding-top:clamp(32px,4vw,66px)}
+.light .title em{color:var(--violet)}.light .kicker{color:#dccae4}
+.light :is(.hint,.privacy){color:#ccbed1}.light .under,.light .tools button{color:#ead2f8}
+.light .form :is(input:not([type=checkbox]),select),.light .tools input:not([type=checkbox]){
+ border-radius:12px;background:#221a29;color:#fff9ef;border-color:#76657d;transition:border-color .15s}
+.light .form input:focus,.light .form select:focus{border-color:var(--lilac)}
+.light .form input[aria-invalid=true]{border-color:#ff9c86}
+.light .form{max-width:34rem}.light :is(.field-error,[role=status]:not(:empty)){color:#ffbaa9}
+.field-error{font-size:.88rem;font-weight:500;animation:receive .2s ease-out}
+.light .tools .danger{color:#ffad99}
+.light .check input{accent-color:#bd92dd}

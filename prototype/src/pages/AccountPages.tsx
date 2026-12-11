@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type InputHTMLAttributes, type FormEvent } from 'react';
 import { authenticate, exportProfile, removeAccount, saveProfile, signout, type Profile } from '../lib/account';
 import { deleteAllCases } from '../lib/caseStore';
 import { deleteAllReports } from '../lib/storage';
@@ -6,6 +6,22 @@ import { Link, navigate } from '../router';
 import { LANGS } from '../i18n/strings';
 import { TOP_BANKS } from '../lib/choices';
 import { PRIVACY, Title } from './Journey';
+import { reactHead } from '../head/activity';
+
+function Field(props:InputHTMLAttributes<HTMLInputElement>) {
+  const id=useId();
+  const [error,setError]=useState('');
+  const validate=(el:HTMLInputElement)=>setError(el.validationMessage);
+  return <>
+    <input {...props}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={[props['aria-describedby'],error ? id : ''].filter(Boolean).join(' ') || undefined}
+      onBlur={e=>{if(e.currentTarget.value || error) validate(e.currentTarget);}}
+      onInvalid={e=>{validate(e.currentTarget);reactHead('error');}}
+      onChange={e=>{if(error) validate(e.currentTarget);props.onChange?.(e);}} />
+    {error && <small id={id} className="field-error" role="alert">{error}</small>}
+  </>;
+}
 function useAction() {
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState('');
@@ -15,7 +31,9 @@ function useAction() {
     setMessage('');
     try {
       await job();
+      reactHead('success');
     } catch (e) {
+      reactHead('error');
       setMessage(e instanceof Error ? e.message : 'Please try again.');
     } finally {
       setBusy(false);
@@ -49,16 +67,16 @@ export function Credentials({ signup, online }: { signup: boolean; online: boole
           {signup && (
             <label>
               Name
-              <input name="name" autoComplete="name" required maxLength={80} />
+              <Field name="name" autoComplete="name" required maxLength={80} />
             </label>
           )}
           <label>
             Email
-            <input name="email" type="email" autoComplete="email" required maxLength={254} />
+            <Field name="email" type="email" autoComplete="email" required maxLength={254} />
           </label>
           <label>
             Password
-            <input
+            <Field
               name="password"
               type="password"
               value={password}
@@ -146,7 +164,7 @@ export function ProfilePage({ profile, online }: { profile: Profile; online: boo
           ).map(([key, label, auto]) => (
             <label key={key}>
               {label}
-              <input
+              <Field
                 value={p[key]}
                 onChange={(e) => update(key, e.target.value)}
                 autoComplete={auto}
