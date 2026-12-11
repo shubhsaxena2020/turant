@@ -1,5 +1,5 @@
 // Run once per rate-limit window with the demo brain running. Inputs are fictional.
-// node harness/brain_live.mjs <output.json>
+// node harness/brain_live.mjs <output.json> [one-based pair numbers for a targeted rerun]
 import { writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 
@@ -19,8 +19,11 @@ const pairs = [
   ['en-IN', 'Mujhe UTR ka matlab simple words mein batao.', 'Agar UTR nahi mil raha toh kya hum baaki report bana sakte hain?'],
 ];
 
+const selected = process.argv.slice(3).map(Number);
+if (selected.some(n => !Number.isInteger(n) || n < 1 || n > pairs.length)) throw new Error('Invalid pair number.');
 const results = [];
-for (const [lang, ...prompts] of pairs) {
+for (const [index, [lang, ...prompts]] of pairs.entries()) {
+  if (selected.length && !selected.includes(index + 1)) continue;
   const report = { amount: '₹2,000', paymentApp: 'PhonePe' };
   const messages = [
     { role: 'user', content: 'I lost 2,000 rupees through PhonePe and want help writing a report.' },
@@ -30,14 +33,19 @@ for (const [lang, ...prompts] of pairs) {
     const route = results.length % 2 ? 'call' : 'chat';
     messages.push({ role: 'user', content: prompt });
     const start = performance.now();
-    let reply = '', error = '', firstSentenceMs = null;
+    let reply = '', error = '', firstSentenceMs = null, actions = [], guarded = false;
+    const record = turn => {
+      reply = turn.reply;
+      actions = (turn.proposals ?? []).map(p => p.kind);
+      guarded = turn.guarded === true;
+    };
     try {
       const r = await fetch('http://127.0.0.1:8791/v1/' + route, {
         method: 'POST', headers: { origin: 'http://localhost:4400', 'content-type': 'application/json' },
         body: JSON.stringify({ messages, report, lang }), signal: AbortSignal.timeout(90_000),
       });
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      if (route === 'chat') reply = (await r.json()).reply;
+      if (route === 'chat') record(await r.json());
       else {
         let buffer = '';
         for await (const chunk of r.body.pipeThrough(new TextDecoderStream())) {
@@ -48,14 +56,14 @@ for (const [lang, ...prompts] of pairs) {
             const event = JSON.parse(line);
             if (event.t === 'say' && firstSentenceMs === null) firstSentenceMs = Math.round(performance.now() - start);
             if (event.t === 'error') throw new Error('Brain unavailable');
-            if (event.t === 'done') reply = event.reply;
+            if (event.t === 'done') record(event);
           }
         }
       }
       if (!reply) throw new Error('No final reply');
     } catch (e) { error = e.message; }
     const ms = Math.round(performance.now() - start);
-    results.push({ prompt, lang, route, reply, error, ms, firstSentenceMs });
+    results.push({ prompt, lang, route, reply, error, ms, firstSentenceMs, actions, guarded });
     if (reply) messages.push({ role: 'assistant', content: reply });
     await writeFile(output, JSON.stringify(results, null, 2));
     console.log(results.length, route, ms, error || 'reply received');

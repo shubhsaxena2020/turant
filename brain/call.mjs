@@ -167,7 +167,8 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
         }
         continue;
       }
-      needAnswer = true;
+      // The guide has already provided its on-screen card. A substantive spoken answer can end there.
+      if (name !== 'turant_guide') needAnswer = true;
       if (SLOW.has(name)) emit({ t: 'tool', name, said: saidThisRound });
       let out;
       if (name === 'web_search') {
