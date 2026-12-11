@@ -127,7 +127,7 @@ export function Home({ profile: p }: { profile: Profile }) {
   const items = useOpenCases(),
     filled = [p.name, p.phone, p.city, p.state, p.bank, p.speech_lang].filter(Boolean).length;
   return (
-    <main className="page">
+    <main className="page dashboard">
       <p className="kicker">
         <i /> Your dashboard
       </p>
@@ -144,10 +144,16 @@ export function Home({ profile: p }: { profile: Profile }) {
           My cases →
         </Link>
       </section>
-      <section className="group">
+      <section className="group profile-summary">
+        <svg viewBox="0 0 72 72" className="profile-ring" aria-hidden>
+          <circle cx="36" cy="36" r="30" fill="none" stroke="#47394f" strokeWidth="5"/>
+          <circle className="completion-arc" cx="36" cy="36" r="30" fill="none" stroke="#c3a0e8" strokeWidth="5" strokeLinecap="round"
+            pathLength="6" strokeDasharray={filled+' 6'} transform="rotate(-90 36 36)"/>
+          <text x="36" y="41" textAnchor="middle" fill="currentColor" fontSize="15">{Math.round(filled/6*100)}%</text>
+        </svg>
         <h2>Your profile</h2>
         <p>{filled} of 6 details filled in</p>
-        <progress value={filled} max={6} aria-label="Profile completeness" />
+        <progress className="sr-only" value={filled} max={6} aria-label="Profile completeness" />
         <Link href="/profile" className="under">
           Edit profile →
         </Link>
@@ -162,7 +168,7 @@ export function Home({ profile: p }: { profile: Profile }) {
 }
 export function Missing({ local = false }: { local?: boolean }) {
   return (
-    <main className="page">
+    <main className="page missing">
       <p className="kicker">404</p>
       <Title lead={local ? 'Case' : 'Page'} accent="missing." />
       <p>{local ? 'This report could not be found on this phone.' : 'There is no Turant page at this address.'}</p>

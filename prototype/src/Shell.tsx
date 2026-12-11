@@ -137,7 +137,7 @@ export default function Shell() {
         <Head
           path={path}
           step={report || caseId ? step.stage : ''}
-          mode={report || caseId ? (mic ? 1 : step.mode) : path === '/cases' || path === '/profile' ? 2 : 0}
+          mode={report || caseId ? (mic ? 1 : step.mode) : path === '/cases' || path === '/profile' ? 2 : path === '/home' ? 3 : 0}
         />
         <div className="content" key={path}>
           {!online && secure && (

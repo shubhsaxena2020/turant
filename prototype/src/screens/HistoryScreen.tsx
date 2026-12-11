@@ -33,7 +33,7 @@ export function HistoryScreen(props: { ui: UI; onOpen: (r: Report) => void; onDe
       {list && list.length === 0 ? <p className="mt-8 text-lg text-body">{t('noReports')}</p> : null}
       <div className="rows mt-6">
         {(list ?? []).map((r) => (
-          <button key={r.id} className="flex w-full items-center gap-4 py-5 text-left" onClick={() => props.onOpen(r)}>
+          <button key={r.id} data-tilt className="history-card flex w-full items-center gap-4 py-5 text-left" onClick={() => props.onOpen(r)}>
             <span className="flex-1 min-w-0">
               <span className="block text-title font-display tabular-nums">{r.sample && 'DEMO · Fictional · '}{displayValue('amount', cases[r.id] ? currentRevision(cases[r.id]).fields : r.fields, ui.lang) ?? '—'}</span>
               <span className="block text-label text-muted">{formatDateTime(r.updatedAt, ui.lang)}</span>
