@@ -1,11 +1,7 @@
-// HTTP front for the brain. Runs on the laptop next to 9Router; reached from the Turant site's /api/chat through a
-// Tailscale Funnel. Only POST /chat (with the shared secret) and GET /health exist.
-//
-//   TURANT_BRAIN_SECRET=...  NINEROUTER_API_KEY=...  node brain/server.mjs
-//
-// Optional: NINEROUTER_URL (default http://127.0.0.1:20128/v1), BRAIN_MODEL (cc/claude-sonnet-5-5), BRAIN_PORT (8791).
+// Loopback HTTP front for the demo browser and the authenticated site proxy.
 import { createServer } from 'node:http';
-import { timingSafeEqual } from 'node:crypto';
+import { browserOrigins, browserAccess } from './origins.mjs';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { cleanRequest, converse, routerLLM } from './brain.mjs';
 import { converseCall, routerStream } from './call.mjs';
 import { turnRunner } from './turns.mjs';
@@ -15,7 +11,7 @@ const runTurn = turnRunner();
 
 const SECRET = process.env.TURANT_BRAIN_SECRET ?? '';
 const PORT = Number(process.env.BRAIN_PORT ?? 8791);
-if (SECRET.length < 24) throw new Error('set TURANT_BRAIN_SECRET (24+ characters)');
+const origins = browserOrigins(process.env.BRAIN_ALLOWED_ORIGINS);
 if (!process.env.NINEROUTER_API_KEY) throw new Error('set NINEROUTER_API_KEY');
 const llm = routerLLM({
   baseUrl: process.env.NINEROUTER_URL ?? 'http://127.0.0.1:20128/v1',
@@ -48,7 +44,7 @@ function allowed(ip) {
 const secretOk = (got) => {
   const a = Buffer.from(String(got ?? ''));
   const b = Buffer.from(SECRET);
-  return a.length === b.length && timingSafeEqual(a, b);
+  return b.length >= 24 && a.length === b.length && timingSafeEqual(a, b);
 };
 
 const send = (res, code, obj) => {
@@ -61,25 +57,33 @@ let busy = 0;
 // instead of an agent that cannot answer. Cleared by the next good reply, or after two minutes (the next probe).
 let modelDownUntil = 0;
 const server = createServer((req, res) => {
-  const url = new URL(req.url ?? '/', 'http://x');
-  if (req.method === 'GET' && url.pathname === '/health') return Date.now() < modelDownUntil ? send(res, 503, { ok: false, model: 'unavailable' }) : send(res, 200, { ok: true });
-  if (url.pathname !== '/chat' && url.pathname !== '/call') return send(res, 404, { error: 'not found' });
+  const path = (req.url ?? '/').split('?')[0];
+  const browser = ['/v1/health', '/v1/chat', '/v1/call'].includes(path);
+  const route = browser ? path.slice(3) : path;
+  if (browser) {
+    const status = browserAccess(req, res, origins, route === '/health' ? 'GET' : 'POST');
+    if (status === 204) { res.writeHead(204); return res.end(); }
+    if (status !== 200) return send(res, status, { error: 'browser request denied' });
+  }
+  if (req.method === 'GET' && route === '/health') return Date.now() < modelDownUntil ? send(res, 503, { ok: false, model: 'unavailable' }) : send(res, 200, { ok: true });
+  if (route !== '/chat' && route !== '/call') return send(res, 404, { error: 'not found' });
   const tIn = Date.now();
   // a request id from the site (x-turant-rid), so a slow call can be traced through Vercel, the Funnel and the brain
   const rid = String(req.headers['x-turant-rid'] ?? '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
-  const streamed = url.pathname === '/call';
+  const streamed = route === '/call';
   if (req.method !== 'POST') return send(res, 405, { error: 'method' });
-  if (!secretOk(req.headers['x-turant-key'])) return send(res, 401, { error: 'unauthorised' });
-  const ip = String(req.headers['x-client-ip'] ?? 'unknown').slice(0, 64);
+  if (!browser && !secretOk(req.headers['x-turant-key'])) return send(res, 401, { error: 'unauthorised' });
+  const ip = browser ? req.socket.remoteAddress : String(req.headers['x-client-ip'] ?? 'unknown').slice(0, 64);
   if (!allowed(ip)) return send(res, 429, { error: 'slow down' });
   if (busy >= 6) return send(res, 503, { error: 'busy' });
   let size = 0;
   const chunks = [];
   req.on('data', (c) => {
     size += c.length;
+    if (res.writableEnded) return;
     if (size > 64_000) {
       send(res, 413, { error: 'too large' });
-      req.destroy();
+      chunks.length = 0;
     } else chunks.push(c);
   });
   req.on('end', async () => {
@@ -90,8 +94,9 @@ const server = createServer((req, res) => {
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
       turn = typeof body?.turn === 'string' ? body.turn.replace(/[^a-z0-9-]/gi, '').slice(0, 40) : '';
       input = cleanRequest(body);
+      if (turn) turn = createHash('sha256').update(JSON.stringify([req.headers.origin, turn, input])).digest('hex');
     } catch (e) {
-      return send(res, 400, { error: String(e.message ?? 'bad request').slice(0, 60) });
+      return send(res, 400, { error: 'bad request' });
     }
     busy++;
     const t0 = Date.now();
@@ -113,7 +118,7 @@ const server = createServer((req, res) => {
       try {
         await runTurn(turn, (out) => converseCall(input, llmStream, out), emit);
         modelDownUntil = 0;
-        console.log(new Date().toISOString(), 'call', ip.replace(/\d+$/, 'x'), input.lang, `first ${first}ms`, `total ${Date.now() - t0}ms`, tools.join(','), rid ? `rid ${rid} body ${t0 - tIn}ms` : '', turn ? `turn ${turn}` : '');
+        console.log(new Date().toISOString(), 'call', ip.replace(/\d+$/, 'x'), input.lang, `first ${first}ms`, `total ${Date.now() - t0}ms`, tools.join(','), rid ? `rid ${rid} body ${t0 - tIn}ms` : '', '');
       } catch (e) {
         console.error(new Date().toISOString(), 'call error', String(e.message ?? e).slice(0, 120));
         if (/llm (429|5\d\d)|fetch failed|timeout|aborted/i.test(String(e.message ?? e))) modelDownUntil = Date.now() + 120_000;
