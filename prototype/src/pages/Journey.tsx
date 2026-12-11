@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { previewFace } from '../head/activity';
 import { Link } from '../router';
 import { loadReports } from '../lib/storage';
 import { loadCase, onCaseChange } from '../lib/caseStore';
@@ -88,6 +89,7 @@ function CaseLink({ item, welcome = false }: { item: Item; welcome?: boolean }) 
 }
 export function Welcome({ profile }: { profile: Profile | null }) {
   const items = useOpenCases();
+  const [preview,setPreview] = useState<number | null>(null);
   return (
     <main className="page welcome">
       <p className="kicker">
@@ -107,6 +109,15 @@ export function Welcome({ profile }: { profile: Profile | null }) {
           <Link href="/signup">Create account</Link>
         </div>
       )}
+      <div className="preview-steps" role="group" aria-label="Preview the reporting steps">
+        {['Speak','Check','Report'].map((name,i) => (
+          <button key={name} type="button" data-tilt aria-pressed={preview===i}
+            onClick={() => {setPreview(i); previewFace(i+1);}}>
+            <img src={'/head/mode-'+(i+1)+'.webp'} alt="" />
+            <span>{name}</span>
+          </button>
+        ))}
+      </div>
       {items[0] && <CaseLink item={items[0]} welcome />}
       <p className="privacy">{PRIVACY}</p>
     </main>

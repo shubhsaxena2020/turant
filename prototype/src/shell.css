@@ -624,3 +624,21 @@ fieldset:disabled {
 .mast .pill{font-size:.84rem;padding:0 10px;white-space:nowrap}.mast .menu-button{justify-content:center;width:44px;padding:0}
 .brand{gap:5px;font-size:1.12rem}.brand img{width:22px}.account-pill{max-width:95px}
 }
+
+.welcome{padding-top:clamp(38px,6.5vw,100px)}
+.welcome .title{max-width:9ch}.welcome .title em{display:block}
+.welcome .kicker{color:#dbcde4}.welcome .account-note{color:#d4cbd7;margin-bottom:0}
+.welcome .inline-links{margin-top:0;color:var(--lilac)}
+.preview-steps{display:flex;max-width:35rem;gap:8px;margin:20px 0 0}
+.preview-steps button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 8px;
+ border:1px solid #544458;border-radius:16px;color:#f4e7fa;background:linear-gradient(145deg,#322738,#18131c);
+ box-shadow:inset 0 1px #ffffff0e,0 3px 0 #08070b;font-weight:650}
+.preview-steps img{width:clamp(32px,3.6vw,56px);height:44px;object-fit:cover}
+.preview-steps button[aria-pressed=true],.preview-steps button:hover{border-color:#b995c8;background:#392b40}
+.shell:has(.welcome) .art{background:radial-gradient(ellipse at 50% 66%,#715078 0,#392c44 19%,#1c1623 46%,var(--ink) 74%)}
+.welcome .privacy{border-color:#453749;font-size:.88rem}
+@media(max-width:760px){
+.welcome{padding-top:22px}.welcome .title{max-width:11ch;font-size:clamp(3rem,13vw,4.5rem)}
+.welcome .title em{display:inline}.welcome .kicker{margin-bottom:12px}
+.preview-steps{margin-top:12px;gap:6px}.preview-steps button{padding:4px;gap:3px;font-size:.88rem}
+}
