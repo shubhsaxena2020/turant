@@ -1,7 +1,6 @@
 import catalog from './voiceCatalog.json' with { type: 'json' };
 
 export type VoiceLocale = keyof typeof catalog;
-export const voiceLocales = Object.keys(catalog) as VoiceLocale[];
 export const sampleLines = ['greeting', 'okay', 'moment'] as const;
 
 export function voicesFor(lang: string) {
@@ -17,15 +16,19 @@ export function allowedVoice(lang: string, choice?: string | null) {
 const sessionChoices = new Map<string, string>();
 
 export function selectedVoice(lang: string) {
+  const session = sessionChoices.get(lang);
+  if (session) return session;
   let choice: string | null = null;
-  try { choice = localStorage.getItem('turant.voice.' + lang); } catch { choice = sessionChoices.get(lang) ?? null; }
+  try { choice = localStorage.getItem('turant.voice.' + lang); } catch { /* use the default */ }
   return allowedVoice(lang, choice) ?? allowedVoice(lang);
 }
 
 export function saveVoice(lang: string, voice: string) {
   if (allowedVoice(lang, voice)) {
-    sessionChoices.set(lang, voice);
-    try { localStorage.setItem('turant.voice.' + lang, voice); } catch { /* storage unavailable */ }
+    try {
+      localStorage.setItem('turant.voice.' + lang, voice);
+      sessionChoices.delete(lang);
+    } catch { sessionChoices.set(lang, voice); }
   }
 }
 

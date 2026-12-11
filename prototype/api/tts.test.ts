@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { GET } from './tts';
 import { synthesize } from '../server/edgeSpeech';
-import { selectedVoice, voicesFor } from '../src/lib/voiceChoice';
+import { saveVoice, selectedVoice, voicesFor } from '../src/lib/voiceChoice';
 
 vi.mock('../server/edgeSpeech.ts', () => ({ synthesize: vi.fn(async () => Buffer.alloc(600)) }));
 
@@ -27,5 +27,13 @@ it('ignores stale stored choices and unknown locales', () => {
   try {
     expect(selectedVoice('hi-IN')).toBe('hi-IN-SwaraNeural');
     expect(voicesFor('constructor')).toBeUndefined();
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it('keeps the selected voice for the session if storage becomes read-only', () => {
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw new Error('read-only'); } });
+  try {
+    saveVoice('mr-IN', 'mr-IN-ManoharNeural');
+    expect(selectedVoice('mr-IN')).toBe('mr-IN-ManoharNeural');
   } finally { vi.unstubAllGlobals(); }
 });
