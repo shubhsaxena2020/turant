@@ -32,7 +32,11 @@ export async function kaggleUrl({ env = process.env, fetchFn = fetch, now = Date
 }
 
 /** Context for the recogniser: the domain words plus the question the agent just asked. */
-export function sttPrompt(question = '') {
+// Measured on 60 real FLEURS clips x 4 conditions (harness/kaggle_stt_bench.py): any initial prompt made Whisper worse
+// (English in babble: 35% -> 106% WER, it repeats the prompt into noise). So no prompt by default; domain words are
+// fixed after recognition by the normaliser and the repair pass. TURANT_STT_PROMPT=1 turns it back on for experiments.
+export function sttPrompt(question = '', env = process.env) {
+  if (env.TURANT_STT_PROMPT !== '1') return '';
   return (DOMAIN_PROMPT + (question ? ' ' + String(question).slice(0, 200) : '')).slice(0, 400);
 }
 

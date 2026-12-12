@@ -26,9 +26,10 @@ test('sends audio with the key and the context prompt; returns text', async () =
   const out = await transcribeRemote(Buffer.from('audio'), { lang: 'hi-IN', question: 'Which bank?' }, { env, fetchFn });
   assert.equal(out.text, 'ICICI bank tha');
   assert.match(seen[0].u, /\.trycloudflare\.com\/stt\?lang=hi&prompt=/);
-  assert.match(decodeURIComponent(seen[0].u.replace(/\+/g, ' ')), /Which bank\?/);
+  assert.doesNotMatch(decodeURIComponent(seen[0].u.replace(/\+/g, ' ')), /Which bank\?/); // no prompt by default (it hurt accuracy)
   assert.equal(seen[0].key, env.KAGGLE_SPEECH_KEY);
-  assert.ok(sttPrompt('x'.repeat(999)).length <= 400);
+  assert.equal(sttPrompt('Which bank?'), '');
+  assert.ok(sttPrompt('x'.repeat(999), { TURANT_STT_PROMPT: '1' }).length <= 400);
 });
 
 test('server down: null so the app falls back', async () => {
