@@ -10,7 +10,7 @@ import { displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { cue } from '../lib/cues';
 import { speech } from '../lib/speech';
-import { localReply, requestKind, spokenFacts } from '../lib/conversation';
+import { applyHeard, localReply, requestKind, spokenFacts } from '../lib/conversation';
 import { askBrain, type ChatMsg } from '../lib/brain';
 import { SAMPLE_ANSWERS } from '../i18n/samples';
 import { scamLabel, t as tr, type StrKey } from '../i18n/strings';
@@ -67,6 +67,7 @@ export function TalkScreen(props: {
   const [askRound, setAskRound] = useState(0);
   const [confirm, setConfirm] = useState<Pending | null>(null);
   const [line, setLine] = useState<string | null>(null);
+  const [heard, setHeard] = useState('');
   const [sheet, setSheet] = useState<SheetKind>(null);
   const [fresh, setFresh] = useState<FieldKey[]>([]);
   const [typed, setTyped] = useState('');
@@ -141,7 +142,8 @@ export function TalkScreen(props: {
     acceptStory(o.text, o.confidence, o.simulated ? 'sample' : 'voice');
   }
 
-  function handleRequest(text: string, question?: QuestionKey, confirmation?: Pending) {
+  function handleRequest(text: string, via: Via, question?: QuestionKey, confirmation?: Pending) {
+    setHeard('');
     const kind = requestKind(text);
     if (kind === 'statement' || kind === 'correction') return false;
     if (kind === 'skip' && question) { skip(question); return true; }
@@ -151,12 +153,22 @@ export function TalkScreen(props: {
     const history: ChatMsg[] = [...dialogue.current, { role: 'user', content: text }];
     if (kind === 'slow') speech.slowDown();
     setThinking(true);
-    const offline = () => localReply(text, previous, next);
+    const offline = () => ({ reply: { content: localReply(text, previous, next) }, heard: undefined });
     const response = kind === 'question' && props.onChat
-      ? askBrain(history, ui.speakLang, rep.current.fields).then(turn => turn.reply.content).catch(offline)
+      ? askBrain(history, ui.speakLang, rep.current.fields).catch(offline)
       : Promise.resolve(offline());
-    void response.then(async message => {
+    void response.then(async turn => {
       if (!mounted.current) return;
+      const message = turn.reply.content;
+      if (turn.heard) {
+        history[history.length - 1] = { role: 'user', content: turn.heard };
+        setHeard(turn.heard);
+        const repaired = applyHeard(rep.current, turn.heard, ui.speakLang, viaToSource(via));
+        if (repaired !== rep.current) {
+          rep.current = repaired;
+          props.onChange(repaired);
+        }
+      }
       dialogue.current = [...history, { role: 'assistant' as const, content: message }].slice(-20);
       setThinking(false);
       setLine(message);
@@ -170,7 +182,7 @@ export function TalkScreen(props: {
   }
 
   function acceptStory(text: string, conf: number, via: Via) {
-    if (handleRequest(text)) return;
+    if (handleRequest(text, via)) return;
     if (via === 'voice' && (wordCount(text) < 3 || (conf > 0 && conf < 0.6))) {
       setMisses((m) => ({ ...m, story: (m.story ?? 0) + 1 }));
       setLine(`${t('reprompt')} ${t('openQ')}`);
@@ -242,7 +254,7 @@ export function TalkScreen(props: {
   }
 
   function answer(question: QuestionKey, text: string, conf: number, via: Via) {
-    if (handleRequest(text, question)) return;
+    if (handleRequest(text, via, question)) return;
     if (requestKind(text) === 'correction') {
       const { ext, corrected } = spokenFacts(text, ui.speakLang);
       if (corrected) return commit(ext, Object.keys(ext) as FieldKey[], via, conf);
@@ -266,7 +278,7 @@ export function TalkScreen(props: {
 
   function onConfirmOutcome(p: Pending, o: Outcome) {
     if (o.kind !== 'heard') return; // stay on the confirm screen; buttons still work
-    if (handleRequest(o.text, p.q, p)) return;
+    if (handleRequest(o.text, o.simulated ? 'sample' : 'voice', p.q, p)) return;
     if (requestKind(o.text) === 'correction') return answer(p.q, o.text, o.confidence, o.simulated ? 'sample' : 'voice');
     const intent = detectIntent(o.text);
     if (intent === 'yes' && (!p.guessed || acceptsGuess(o.text))) return commit(p.ext, p.keys, p.via, p.conf);
@@ -352,6 +364,7 @@ export function TalkScreen(props: {
   return (
     <div className="flex flex-1 flex-col">
       <main className="talk-content flex-1 px-5 pb-2">
+        {heard && <p className="ml-auto mt-4 w-fit max-w-[88%] rounded-[12px] border border-ink px-4 py-3 break-words" aria-label="Your transcript">{heard}</p>}
         {storyMode && !mic.listening && !thinking && !mic.transcribing ? (
           <section className="pt-9 fade-in" data-testid="greeting">
             <p className="eyebrow">{t('greetHello')}</p>

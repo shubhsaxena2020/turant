@@ -40,7 +40,7 @@ describe('/api/call', () => {
     let sent: RequestInit | undefined;
     vi.stubGlobal('fetch', async (_u: string, init: RequestInit) => {
       sent = init;
-      return new Response('{"t":"say","text":"Hello."}\n{"t":"done","reply":"Hello."}\n', { status: 200, headers: { 'content-type': 'application/x-ndjson' } });
+      return new Response('{"t":"say","text":"Hello."}\n{"t":"heard","text":"Axis Bank","raw":"ex is bank"}\n{"t":"done","reply":"Hello."}\n', { status: 200, headers: { 'content-type': 'application/x-ndjson' } });
     });
     const api = await load({ TURANT_BRAIN_URL: 'https://brain.example', TURANT_BRAIN_SECRET: 's'.repeat(32) });
     const r = await api.POST(post('https://turant.example'));
@@ -48,7 +48,8 @@ describe('/api/call', () => {
     expect(r.headers.get('content-type')).toContain('ndjson');
     const events = (await r.text()).split('\n').filter(Boolean).map((l) => JSON.parse(l));
     // a trace line first (when the function got the request and the brain's first bytes), then the brain's events unchanged
-    expect(events.map((e) => e.t)).toEqual(['trace', 'say', 'done']);
+    expect(events.map((e) => e.t)).toEqual(['trace', 'say', 'heard', 'done']);
+    expect(events[2]).toEqual({ t: 'heard', text: 'Axis Bank', raw: 'ex is bank' });
     expect(events[0]).toMatchObject({ at: 'fn' });
     expect(events[0].first).toBeGreaterThanOrEqual(events[0].in);
     expect((sent?.headers as Record<string, string>)['x-turant-key']).toBe('s'.repeat(32));

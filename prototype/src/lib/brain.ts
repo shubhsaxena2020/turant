@@ -18,6 +18,7 @@ export type BrainError = 'offline' | 'busy' | 'bad';
 /** One agent turn: the spoken reply, the facts it noted for the report card, and what it asked the app to do. */
 export interface BrainTurn {
   reply: ChatMsg;
+  heard?: string;
   notes: string[];
   proposals: ActionProposal[];
   action?: 'prepare';
@@ -60,10 +61,11 @@ async function sendChat(url: string, messages: ChatMsg[], lang: LangCode, fields
   if (!r.ok) {
     throw 'offline' as BrainError;
   }
-  const j = (await r.json().catch(() => ({}))) as { reply?: string; sources?: { title: string; url: string }[]; notes?: unknown; action?: unknown };
+  const j = (await r.json().catch(() => ({}))) as { reply?: string; heard?: unknown; sources?: { title: string; url: string }[]; notes?: unknown; action?: unknown };
   if (!j || typeof j.reply !== 'string' || !j.reply.trim()) throw 'offline' as BrainError;
   return {
     proposals: turnProposals(j),
+    ...(typeof j.heard === 'string' && j.heard.trim() ? { heard: j.heard } : {}),
     reply: { role: 'assistant', content: String(j.reply ?? ''), sources: Array.isArray(j.sources) ? j.sources.slice(0, 4) : [] },
     notes: Array.isArray(j.notes) ? j.notes.filter((n): n is string => typeof n === 'string').slice(0, 3).map((n) => n.slice(0, 300)) : [],
     ...(j.action === 'prepare' ? { action: 'prepare' as const } : {}),

@@ -39,4 +39,13 @@ describe('/api/chat without keys or brain', () => {
     expect((await api.POST(post('https://evil.example'))).status).toBe(403);
     expect((await api.POST(post())).status).toBe(403);
   });
+
+  it('passes the repaired transcript through with the reply', async () => {
+    const body = { reply: 'Okay.', heard: 'My Axis Bank account.' };
+    vi.stubGlobal('fetch', async () => Response.json(body));
+    try {
+      const api = await load({ TURANT_BRAIN_URL: 'https://brain.example', TURANT_BRAIN_SECRET: 'test' });
+      expect(await (await api.POST(post('https://turant.example'))).json()).toEqual(body);
+    } finally { vi.unstubAllGlobals(); }
+  });
 });

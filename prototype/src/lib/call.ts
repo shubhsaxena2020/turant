@@ -11,6 +11,7 @@ import { voicesFor } from './voiceChoice';
 import { PlaybackQueue } from './voice';
 
 export type CallEvent =
+  | { t: 'heard'; text: string; raw: string }
   | { t: 'say'; text: string }
   | { t: 'tool'; name: string; said: boolean }
   | { t: 'card'; title: string; text: string }
@@ -30,6 +31,9 @@ export function parseEvent(line: string): CallEvent | null {
   if (!j || typeof j !== 'object') return null;
   const s = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '');
   switch (j.t) {
+    case 'heard':
+      return typeof j.text === 'string' && j.text.trim() && typeof j.raw === 'string' && j.raw.trim()
+        ? { t: 'heard', text: j.text, raw: j.raw } : null;
     case 'say':
       return s(j.text, 600) ? { t: 'say', text: s(j.text, 600) } : null;
     case 'tool':
@@ -78,7 +82,10 @@ export async function streamCall(messages: { role: 'user' | 'assistant'; content
       const stall = new AbortController();
       const timer = setTimeout(() => !got && stall.abort(), firstEventMs);
       try {
-        return await streamOnce(url, messages, lang, fields, turn, (e) => ((got = true), onEvent(e)), signal ? AbortSignal.any([signal, stall.signal]) : stall.signal, tailMs);
+        return await streamOnce(url, messages, lang, fields, turn, (e) => {
+          if (e.t !== 'heard') got = true;
+          onEvent(e);
+        }, signal ? AbortSignal.any([signal, stall.signal]) : stall.signal, tailMs);
       } catch (e) {
         // stuck or failed (the function could not reach the brain) before anything arrived: one more try is safe, the
         // brain runs a turn id once

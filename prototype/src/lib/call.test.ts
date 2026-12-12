@@ -30,6 +30,7 @@ describe('parseEvent', () => {
     expect((parseEvent(JSON.stringify({ t: 'say', text: 'a'.repeat(5000) })) as { text: string }).text.length).toBe(600);
   });
   it('drops junk', () => {
+    expect(parseEvent('{"t":"heard","text":"","raw":"ex is bank"}')).toBeNull();
     expect(parseEvent('not json')).toBeNull();
     expect(parseEvent('{"t":"hack"}')).toBeNull();
     expect(parseEvent('{"t":"say","text":""}')).toBeNull();
@@ -73,6 +74,16 @@ describe('SentenceVoice', () => {
 });
 
 describe('streamCall', () => {
+  it('delivers a repair even if the reply finished first', async () => {
+    const heard = { t: 'heard', text: 'Axis bank', raw: 'ex is bank' };
+    vi.stubGlobal('fetch', async () => new Response('{"t":"done","reply":"Okay."}\n' + JSON.stringify(heard) + '\n'));
+    try {
+      const events: CallEvent[] = [];
+      await streamCall([{ role: 'user', content: heard.raw }], 'en-IN', {}, e => events.push(e));
+      expect(events.map(e => e.t)).toEqual(['done', 'heard']);
+      expect(events[1]).toEqual(heard);
+    } finally { vi.unstubAllGlobals(); }
+  });
   it('sends once more when the first request never answers', async () => {
     let n = 0;
     vi.stubGlobal('fetch', (_u: string, init: RequestInit) => {
