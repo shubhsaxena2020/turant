@@ -27,10 +27,11 @@ export function createBrainResolver(localUrl: string, request: (url: string, ini
     return backend;
   }
   async function healthy(backend: 'site' | 'local') {
+    const site = backend === 'site';
     try {
-      const site = backend === 'site';
       const r = await request(site ? '/api/chat' : local + '/health', {
-        signal: AbortSignal.timeout(1500), cache: 'no-store', credentials: 'omit',
+        // the site check crosses Vercel + the tunnel (1-1.5 s cold, more on mobile data); loopback answers at once
+        signal: AbortSignal.timeout(site ? 6000 : 1500), cache: 'no-store', credentials: 'omit',
       });
       if (!r.ok) return false;
       const body = await r.json();
