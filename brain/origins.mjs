@@ -14,7 +14,18 @@ export function browserOrigins(extra = '') {
   }));
 }
 
+/** True when the request did not come straight from this machine (a tunnel or proxy in front of the brain). */
+export function viaProxy(req) {
+  const h = req.headers ?? {};
+  if (h['cf-connecting-ip'] || h['cf-ray'] || h['cdn-loop'] || h['x-forwarded-for'] || h['forwarded']) return true;
+  const host = String(h.host ?? '').toLowerCase();
+  return host !== '' && !/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host);
+}
+
+// The keyless browser routes are for a browser on this laptop only. Through a public tunnel the Origin header can be
+// forged by any non-browser client, so tunnelled traffic must use the secret-protected /chat and /call routes.
 export function browserAccess(req, res, origins, method) {
+  if (viaProxy(req)) return 403;
   res.setHeader('vary', 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network');
   const origin = req.headers.origin;
   if (!origins.has(origin)) return 403;
