@@ -11,6 +11,11 @@ $line = Get-Content (Join-Path $env:USERPROFILE '.turant-brain.env') | Where-Obj
 $secret = ($line -replace '^TURANT_BRAIN_SECRET=', '').Trim()
 if ($secret.Length -lt 24) { throw 'TURANT_BRAIN_SECRET in %USERPROFILE%\.turant-brain.env is missing or shorter than 24 characters.' }
 $env:TURANT_BRAIN_SECRET = $secret
+# Optional: the Kaggle GPU speech-to-text server (kaggle-speech\push.ps1). Without it the app uses in-browser speech.
+$kaggleEnv = Join-Path $env:USERPROFILE '.turant-kaggle.env'
+if (Test-Path $kaggleEnv) {
+    foreach ($l in Get-Content $kaggleEnv) { if ($l -match '^(KAGGLE_SPEECH_KEY|KAGGLE_SPEECH_TOPIC)=(.+)$') { Set-Item "env:$($Matches[1])" $Matches[2].Trim() } }
+}
 
 try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 'http://127.0.0.1:20128/v1/models' | Out-Null } catch { throw '9Router is not answering on 127.0.0.1:20128. Open 9Router first.' }
 

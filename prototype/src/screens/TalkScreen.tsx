@@ -1,5 +1,6 @@
 // The call. A calm helper listens, writes the complaint while you talk, asks only
 // for what is missing (one breath, one question), and reads numbers back.
+import { sttContext } from '../lib/whisper';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { detectIntent, extractFields, SCAM_TYPES, wordCount, type Extraction, type FieldKey } from '../lib/extract';
 import { hasReportDetails, mergeExtraction, pendingQuestions, setField, type QuestionKey, type Report } from '../lib/report';
@@ -170,6 +171,7 @@ export function TalkScreen(props: {
         }
       }
       dialogue.current = [...history, { role: 'assistant' as const, content: message }].slice(-20);
+      sttContext.question = message.slice(-200);
       setThinking(false);
       setLine(message);
       await ui.say(() => message);

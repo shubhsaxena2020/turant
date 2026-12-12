@@ -8,6 +8,7 @@ import { PROXY_PROVIDERS, searchChain } from './search.mjs';
 import { readPage } from './tools.mjs';
 import { turnRunner } from './turns.mjs';
 import { repairUtterance, routerRepair } from './repair.mjs';
+import { transcribeRemote } from './stt.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
 const runTurn = turnRunner();
@@ -73,9 +74,36 @@ function modelError(error) {
   return /^llm (?:[0-9]{3}|empty)$/.test(error?.message) ? error.message : 'upstream request failed';
 }
 
+// Speech-to-text on the Kaggle GPU: raw audio in, { text, ms } out; 503 when the GPU server is not up (the app then
+// uses its own recogniser). Its own limiter, so a call's audio does not eat into the chat budget.
+const sttHits = new Map();
+function stt(req, res, browser) {
+  if (req.method !== 'POST') return send(res, 405, { error: 'method' });
+  if (!browser && !secretOk(req.headers['x-turant-key'])) return send(res, 401, { error: 'unauthorised' });
+  const ip = browser ? req.socket.remoteAddress : String(req.headers['x-client-ip'] ?? 'unknown').slice(0, 64);
+  const now = Date.now();
+  const mine = (sttHits.get(ip) ?? []).filter((t) => now - t < 60_000);
+  if (mine.length >= 40) return send(res, 429, { error: 'slow down' });
+  mine.push(now);
+  sttHits.set(ip, mine);
+  if (sttHits.size > 5000) sttHits.clear();
+  const q = new URL(req.url ?? '/', 'http://x').searchParams;
+  const chunks = [];
+  let size = 0;
+  req.on('data', (c) => {
+    size += c.length;
+    if (size <= 3_000_000) chunks.push(c);
+  });
+  req.on('end', async () => {
+    if (size > 3_000_000) return send(res, 413, { error: 'too large' });
+    const out = await transcribeRemote(Buffer.concat(chunks), { lang: q.get('lang') ?? 'en', question: (q.get('q') ?? '').slice(0, 200) });
+    send(res, out ? 200 : 503, out ?? { error: 'unavailable' });
+  });
+}
+
 const server = createServer(async (req, res) => {
   const path = (req.url ?? '/').split('?')[0];
-  const browser = ['/v1/health', '/v1/chat', '/v1/call'].includes(path);
+  const browser = ['/v1/health', '/v1/chat', '/v1/call', '/v1/stt'].includes(path);
   const route = browser ? path.slice(3) : path;
   if (browser) {
     const status = browserAccess(req, res, origins, route === '/health' ? 'GET' : 'POST');
@@ -86,6 +114,7 @@ const server = createServer(async (req, res) => {
     const ok = Date.now() >= modelDownUntil && (!browser || await routerHealthy());
     return send(res, ok ? 200 : 503, ok ? { ok } : { ok, model: 'unavailable' });
   }
+  if (route === '/stt') return stt(req, res, browser);
   if (route !== '/chat' && route !== '/call') return send(res, 404, { error: 'not found' });
   const tIn = Date.now();
   // a request id from the site (x-turant-rid), so a slow call can be traced through Vercel, the Funnel and the brain

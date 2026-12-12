@@ -2,6 +2,7 @@
 // loud while its reply is still being written, looks things up (web search, deep research, a bank's official
 // helpline), fills your fraud report as you talk, and listens again. Talk over it (or tap the bar) to interrupt.
 // Text on screen is plain: what you said, what Turant said, its sources, and any script it prepared for you.
+import { sttContext } from '../lib/whisper';
 import { useEffect, useRef, useState } from 'react';
 import { type FieldKey } from '../lib/extract';
 import { pendingQuestions, REQUIRED } from '../lib/report';
@@ -240,6 +241,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     inflight.current = null;
     const reply = (done as Extract<CallEvent, { t: 'done' }> | null)?.reply || spoken;
     if (reply) history.current = [...history.current, { role: 'assistant', content: reply }];
+    if (reply) sttContext.question = reply.slice(-200);
     if (interrupted.current) return; // barge-in already handed the turn back to the person
     await v.idle();
     if (!mine() || !call.current || !live.current || interrupted.current) return;

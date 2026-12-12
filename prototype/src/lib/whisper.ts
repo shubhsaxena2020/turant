@@ -9,6 +9,7 @@
 // Indian English is better on it too, so English (India) uses it as well.
 
 import { normalizeMicGain } from './micLevel';
+import { brainFetch, brainResolver } from './brainResolver';
 
 type Asr = (audio: Float32Array, opts: Record<string, unknown>) => Promise<{ text: string } | { text: string }[]>;
 
@@ -171,8 +172,31 @@ async function toPcm16k(blob: Blob): Promise<Float32Array> {
   }
 }
 
+/** The question the agent asked last: context for the GPU recogniser (like Wispr Flow's screen context). */
+export const sttContext = { question: '' };
+let remoteDownUntil = 0;
+
+/** Speech-to-text on the Kaggle GPU (Whisper large-v3 class) through the brain. null when it is not reachable. */
+export async function transcribeRemote(blob: Blob, lang: string): Promise<string | null> {
+  if (Date.now() < remoteDownUntil) return null;
+  const backend = await brainResolver.resolve().catch(() => null);
+  if (!backend) return null;
+  const base = backend === 'site' ? '/api' : (import.meta.env.VITE_LOCAL_BRAIN_URL || 'http://127.0.0.1:8791').replace(/\/+$/, '') + '/v1';
+  const qs = new URLSearchParams({ lang: lang.startsWith('hi') ? 'hi' : lang.startsWith('en') ? 'en' : 'auto', q: sttContext.question.slice(0, 200) });
+  try {
+    const r = await brainFetch(`${base}/stt?${qs}`, { method: 'POST', headers: { 'content-type': blob.type || 'application/octet-stream' }, body: blob, signal: AbortSignal.timeout(9000) });
+    if (!r.ok) throw new Error(String(r.status));
+    return String((await r.json()).text ?? '').trim();
+  } catch {
+    remoteDownUntil = Date.now() + 60_000; // try again in a minute; meanwhile the in-page model answers at once
+    return null;
+  }
+}
+
 /** Transcribe a recording in the given speaking language. Resolves to '' if nothing was understood. */
 export async function transcribe(blob: Blob, lang: string, onProgress?: Progress): Promise<string> {
+  const remote = await transcribeRemote(blob, lang);
+  if (remote !== null) return remote;
   const [asr, pcm] = await Promise.all([loadWhisper(lang, onProgress), toPcm16k(blob)]);
   const opts = { language: WHISPER_LANG[lang] ?? 'english', task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 };
   let out: Awaited<ReturnType<Asr>>;

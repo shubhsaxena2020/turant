@@ -49,7 +49,7 @@ test('HTTP or network failure retries the fallback once with the same deadline',
     const bodies = requests.map(r => JSON.parse(r.body));
     assert.deepEqual(bodies.map(b => b.model), ['ocg/claude-haiku-5-5', 'cc/claude-haiku-5-5']);
     assert.deepEqual(bodies[0].messages[1], { role: 'user', content: 'Question asked: Which bank?\nHeard: my ex is bank' });
-    assert.deepEqual([bodies[0].stream, bodies[0].temperature, bodies[0].max_tokens], [false, 0, 200]);
+    assert.deepEqual([bodies[0].stream, bodies[0].temperature, bodies[0].max_tokens], [false, 0, 400]);
     assert.equal(requests[0].signal, requests[1].signal);
     fetch.mock.restore();
   }
@@ -65,6 +65,6 @@ test('a timeout during the fallback yields null under the original three-second 
     return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
   });
   assert.equal(await routerRepair(router)(input), null);
-  assert.deepEqual(timeout.mock.calls.map(c => c.arguments), [[3000]]);
+  assert.deepEqual(timeout.mock.calls.map(c => c.arguments), [[4500]]);
   assert.equal(fetch.mock.callCount(), 2);
 });

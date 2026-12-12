@@ -3,7 +3,7 @@ const prompt = 'You repair speech-recognition errors in what a cyber-fraud victi
 /** Return the model's JSON content, or null when neither provider answers in time. */
 export function routerRepair({ baseUrl, apiKey }) {
   return async ({ question, heard }) => {
-    const signal = AbortSignal.timeout(3000);
+    const signal = AbortSignal.timeout(4500);
     const messages = [
       { role: 'system', content: prompt },
       { role: 'user', content: `Question asked: ${question || 'none'}\nHeard: ${heard}` },
@@ -13,7 +13,7 @@ export function routerRepair({ baseUrl, apiKey }) {
         const res = await fetch(baseUrl.replace(/(?:\/v1)?\/?$/, '') + '/v1/chat/completions', {
           method: 'POST',
           headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-          body: JSON.stringify({ model, messages, stream: false, temperature: 0, max_tokens: 200 }),
+          body: JSON.stringify({ model, messages, stream: false, temperature: 0, max_tokens: 400 }),
           signal,
         });
         if (res.status === 200) {

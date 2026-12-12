@@ -82,7 +82,11 @@ const BARS = 28;
  *  (machines where Chrome's recogniser misbehaves, and demo recordings that feed a voice clip as the microphone). */
 const whisperOnly = () => {
   try {
-    return new URLSearchParams(location.search).get('speech') === 'whisper';
+    // `?speech=gpu`: the same recorder path, transcribed by the Kaggle GPU model first (remembered on this device;
+    // `?speech=browser` switches back)
+    const q = new URLSearchParams(location.search).get('speech');
+    if (q === 'gpu' || q === 'browser') localStorage.setItem('turant.speech', q);
+    return q === 'whisper' || (q ?? localStorage.getItem('turant.speech')) === 'gpu';
   } catch {
     return false;
   }
