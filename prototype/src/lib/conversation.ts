@@ -1,4 +1,7 @@
-import { detectIntent, extractFields, parseCorrection, type Extraction } from './extract';
+import { detectIntent, extractFields, FIELD_ORDER, parseCorrection, type Extraction } from './extract';
+import { findTime } from './indic/time';
+import { toLocalInput } from './format';
+import type { Fields, Report, Source } from './report';
 import { asksSomething } from './useListen';
 
 export const OFFLINE = "I can't answer that right now, but I can still write your complaint.";
@@ -13,7 +16,7 @@ export function requestKind(text: string) {
 }
 
 /** Keep a stated loss before a question; never treat the question's examples as report facts. */
-export function spokenFacts(text: string, lang: string, now = new Date()): { ext: Extraction; corrected: boolean } {
+export function spokenFacts(text: string, lang: string, now = new Date(), minConfidence = 0.7): { ext: Extraction; corrected: boolean } {
   const kind = requestKind(text);
   if (kind === 'correction') {
     const c = parseCorrection(text, { now, lang });
@@ -21,7 +24,36 @@ export function spokenFacts(text: string, lang: string, now = new Date()): { ext
   }
   const statements = text.split(/(?<=[.!?।])\s+/u).filter(s => requestKind(s) === 'statement').join(' ');
   const hits = statements ? extractFields(statements, { now, lang }) : {};
-  return { ext: Object.fromEntries(Object.entries(hits).filter(([,v]) => v.confidence >= 0.7)), corrected: false };
+  return { ext: Object.fromEntries(Object.entries(hits).filter(([,v]) => v.confidence >= minConfidence)), corrected: false };
+}
+
+/** Extract report fields from a transcript or a quoted part of it, preserving day-only dates. */
+export function transcriptFields(text: string, lang: string, source: Source, now: Date, minConfidence = 0.7): Fields {
+  const phrase = text.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$3/$2/$1');
+  const { ext } = spokenFacts(phrase, lang, now, minConfidence);
+  const kind = requestKind(phrase);
+  if (kind === 'statement' || kind === 'correction') {
+    const day = findTime(phrase, now);
+    if (day && (day.kind === 'day' || (day.kind === 'date' && day.tolerance === 720))) {
+      ext.time = { value: toLocalInput(day.date.toISOString()).slice(0, 10), confidence: 0.85 };
+    }
+  }
+  const fields: Fields = {};
+  for (const key of FIELD_ORDER) {
+    const hit = ext[key];
+    if (hit) fields[key] = { ...hit, source };
+  }
+  return fields;
+}
+
+export function applyHeard(report: Report, text: string, lang: string, source: Source, before = report.fields): Report {
+  const now = new Date();
+  const extracted = transcriptFields(text, lang, source, now, 0.5);
+  const keys = FIELD_ORDER.filter(k => (extracted[k]?.confidence ?? 0) >= 0.5 && before[k] === report.fields[k]);
+  if (!keys.length) return report;
+  const fields = { ...report.fields };
+  for (const k of keys) fields[k] = extracted[k];
+  return { ...report, fields, conflicts: report.conflicts.filter(c => !keys.includes(c.field)), updatedAt: now.toISOString() };
 }
 
 /** Local, source-limited help. Unknown questions explicitly identify the unavailable answer. */

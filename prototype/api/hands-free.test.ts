@@ -33,3 +33,27 @@ it('keeps the first exchange when the next hands-free result arrives', async () 
   ]);
   await act(async () => app.unmount());
 });
+
+it('uses the repair in its bubble, the next request, and confident report fields', async () => {
+  vi.stubGlobal('window', { scrollTo() {} });
+  vi.stubGlobal('document', { documentElement: { scrollHeight: 0 } });
+  const heard = 'I lost 5 rupees from my Axis Bank account.';
+  const reply = { reply: { role: 'assistant', content: 'When did that happen?' }, notes: [], proposals: [] };
+  askBrain.mockResolvedValueOnce({ ...reply, heard }).mockResolvedValueOnce(reply);
+  const ui = { lang: 'en-IN', speakLang: 'en-IN', voice: true, quiet: true, t: key => key };
+  const report = newReport('en-IN');
+  report.fields.amount = { value: 4500, confidence: 1, source: 'typed' };
+  report.fields.bank = { value: 'SBI', confidence: 1, source: 'voice' };
+  const onChange = vi.fn();
+  let app;
+  await act(async () => { app = create(React.createElement(ChatScreen, { ui, report, onChange, onPrepare() {} })); });
+  await act(async () => { app.root.findByProps({ 'data-testid': 'chat-mic' }).props.onClick(); });
+  for (const text of ['I lost five rupees from ex is bank.', 'Yesterday afternoon.']) {
+    await act(async () => { await mock.start.mock.lastCall[0].onOutcome({ kind: 'heard', text, confidence: 1 }); });
+  }
+  expect(app.root.findAllByProps({ 'data-testid': 'chat-you' }).map(b => b.findByType('p').children[0])).toEqual([heard, 'Yesterday afternoon.']);
+  expect(askBrain.mock.lastCall[0][0].content).toBe(heard);
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange.mock.lastCall[0].fields).toMatchObject({ bank: { value: 'Axis Bank', source: 'voice' }, amount: report.fields.amount });
+  await act(async () => app.unmount());
+});

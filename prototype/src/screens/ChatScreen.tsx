@@ -4,10 +4,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { type FieldKey } from '../lib/extract';
 import { pendingQuestions, REQUIRED } from '../lib/report';
-import { localReply, requestKind } from '../lib/conversation';
+import { applyHeard, localReply, requestKind } from '../lib/conversation';
 import { currentProfile } from '../lib/account';
 import { amountDialogue, askedForAmount, confirmedAmountReport, withoutAmountGuesses } from '../lib/amountGuess';
-import { askBrain, siteName, type BrainError, type ChatMsg } from '../lib/brain';
+import { askBrain, siteName, type BrainError, type BrainTurn, type ChatMsg } from '../lib/brain';
 import { useActionCards, type ActionCardProps } from '../components/actions/useActionCards';
 import { displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
@@ -80,7 +80,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       rep.current = confirmedAmountReport(rep.current, said, source);
       props.onChange(rep.current);
     }
-    const history: ChatMsg[] = [...msgs, { role: 'user', content: said }];
+    let history: ChatMsg[] = [...msgs, { role: 'user', content: said }];
     setMsgs(history);
     setThinking(true);
     setProblem(null);
@@ -88,7 +88,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     const kind = requestKind(said);
     const q = pendingQuestions(rep.current.fields, rep.current.skipped)[0];
     const next = q ? t(`q_${q}` as StrKey) : 'Would you like to check your complaint?';
-    const local = () => ({ reply: { role: 'assistant' as const, content: check ? [check.reply, check.confirmed ? next : ''].filter(Boolean).join(' ') : localReply(said, last, next) }, proposals: [] });
+    const local = (): BrainTurn => ({ reply: { role: 'assistant', content: check ? [check.reply, check.confirmed ? next : ''].filter(Boolean).join(' ') : localReply(said, last, next) }, proposals: [], notes: [] });
     if (kind === 'slow') speech.slowDown();
     try {
       // the opening greeting is the app's, not the model's: leave it out of what the model sees
@@ -104,6 +104,14 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       turn = local();
     }
     if (!live.current) return;
+    if (turn.heard) {
+      history = [...msgs, { role: 'user', content: turn.heard }];
+      const repaired = applyHeard(rep.current, turn.heard, ui.speakLang, source);
+      if (repaired !== rep.current) {
+        rep.current = repaired;
+        props.onChange(repaired);
+      }
+    }
     offer(turn.proposals, withoutAmountGuesses(history).filter(m => m.role === 'user').map(m => m.content), source);
     setThinking(false);
     lastReply.current = turn.reply.content;

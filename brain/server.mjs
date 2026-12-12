@@ -7,6 +7,7 @@ import { converseCall, routerStream } from './call.mjs';
 import { PROXY_PROVIDERS, searchChain } from './search.mjs';
 import { readPage } from './tools.mjs';
 import { turnRunner } from './turns.mjs';
+import { repairUtterance, routerRepair } from './repair.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
 const runTurn = turnRunner();
@@ -22,6 +23,7 @@ const router = {
 };
 const llm = routerLLM(router);
 const llmStream = routerStream(router);
+const repair = routerRepair(router);
 const proxyResearch = {
   search: query => searchChain(query, PROXY_PROVIDERS),
   read: url => readPage(url, undefined, undefined, process.env.JINA_API_KEY),
@@ -119,6 +121,9 @@ const server = createServer(async (req, res) => {
     if (busy >= 6) return send(res, 503, { error: 'busy' });
     busy++;
     const t0 = Date.now();
+    const raw = input.messages.at(-1).content;
+    const question = input.messages.findLast(m => m.role === 'assistant')?.content;
+    const repairLast = () => repairUtterance({ question, heard: raw, lang: input.lang }, repair);
     if (streamed) {
       // the voice call: one JSON event per line, flushed as it happens
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' });
@@ -136,7 +141,19 @@ const server = createServer(async (req, res) => {
       const beat = setInterval(() => !res.writableEnded && res.write('{"t":"ping"}\n'), 3000);
       try {
         const research = browser || process.argv.includes('--demo') ? undefined : proxyResearch;
-        await runTurn(turn, (out) => converseCall(input, llmStream, out, research), emit);
+        await runTurn(turn, async out => {
+          const pending = repairLast().then(text => { if (text) out({ t: 'heard', text, raw }); });
+          let done;
+          try {
+            await converseCall(input, llmStream, event => {
+              if (event.t === 'done') done = event;
+              else out(event);
+            }, research);
+          } finally {
+            await pending;
+          }
+          if (done) out(done);
+        }, emit);
         modelDownUntil = 0;
         console.log(new Date().toISOString(), 'call', ip.replace(/\d+$/, 'x'), input.lang, `first ${first}ms`, `total ${Date.now() - t0}ms`, tools.join(','), rid ? `rid ${rid} body ${t0 - tIn}ms` : '');
       } catch (e) {
@@ -151,10 +168,10 @@ const server = createServer(async (req, res) => {
       return;
     }
     try {
-      const out = await converse(input, llm);
+      const [out, heard] = await Promise.all([converse(input, llm), repairLast()]);
       modelDownUntil = 0;
       console.log(new Date().toISOString(), ip.replace(/\d+$/, 'x'), input.lang, `${Date.now() - t0}ms`, out.sources.length ? 'searched' : '', out.guarded ? 'GUARDED' : '');
-      send(res, 200, out);
+      send(res, 200, heard ? { ...out, heard } : out);
     } catch (e) {
       console.error(new Date().toISOString(), 'error', modelError(e));
       if (/llm (?:\d{3}|empty)|fetch failed|timeout|aborted/i.test(String(e.message ?? e))) modelDownUntil = Date.now() + 120_000;

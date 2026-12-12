@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { type FieldKey } from '../lib/extract';
 import { pendingQuestions, REQUIRED } from '../lib/report';
-import { localReply, requestKind } from '../lib/conversation';
+import { applyHeard, localReply, requestKind } from '../lib/conversation';
 import { speech } from '../lib/speech';
 import { t as tr, type StrKey } from '../i18n/strings';
 import { brainAvailable, siteName } from '../lib/brain';
@@ -126,8 +126,11 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     }
     const flight = { spoken: '' };
     inflight.current = flight;
-    history.current = [...history.current, { role: 'user', content: said }];
-    setLines((l) => [...l, { who: 'you', text: said }, { who: 'turant', text: '' }]);
+    const userMessage = { role: 'user' as const, content: said };
+    const userLine: Line = { who: 'you', text: said };
+    const before = rep.current.fields;
+    history.current = [...history.current, userMessage];
+    setLines((l) => [...l, userLine, { who: 'turant', text: '' }]);
     setStatus('thinking');
     interrupted.current = false;
     const t0 = performance.now();
@@ -170,6 +173,18 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       });
     const onEvent = (e: CallEvent) => {
       if (!call.current) return;
+      if (e.t === 'heard') {
+        // Identity also distinguishes repeated utterances, retries and previous calls.
+        if (!history.current.includes(userMessage)) return;
+        history.current = history.current.map(m => m === userMessage ? { ...m, content: e.text } : m);
+        setLines(lines => lines.map(line => line === userLine ? { ...line, text: e.text } : line));
+        const repaired = applyHeard(rep.current, e.text, ui.speakLang, 'voice', mine() ? rep.current.fields : before);
+        if (repaired !== rep.current) {
+          rep.current = repaired;
+          props.onChange(repaired);
+        }
+        return;
+      }
       if (!mine() || interrupted.current) return;
       if (e.t === 'say') {
         if (metric.firstAnswerMs === null) metric.firstAnswerMs = Math.round(performance.now() - t0); // text arrived (before its audio)
