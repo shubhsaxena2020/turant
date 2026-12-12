@@ -33,11 +33,9 @@ def tunnel(topic):
 
 
 def read_wav(path):
-    with wave.open(path, "rb") as w:
-        sr, ch, n = w.getframerate(), w.getnchannels(), w.getnframes()
-        x = np.frombuffer(w.readframes(n), dtype=np.int16).astype(np.float32) / 32768
-    if ch > 1:
-        x = x.reshape(-1, ch).mean(axis=1)
+    import soundfile as sf
+    x, sr = sf.read(path, dtype="float32", always_2d=True)
+    x = x.mean(axis=1)
     if sr != 16000:  # linear resample is enough for a benchmark
         x = np.interp(np.linspace(0, len(x) - 1, int(len(x) * 16000 / sr)), np.arange(len(x)), x).astype(np.float32)
     return x
@@ -64,6 +62,19 @@ def babble(x, others, snr_db, rng):
     return x + noise
 
 
+def far(x, rng):
+    """Phone held away from the mouth: room echo (0.4 s decay), voice 20 dB quieter, fan/room noise at 10 dB SNR."""
+    r = np.random.default_rng(rng.randrange(1 << 30))
+    t = np.arange(int(0.4 * 16000)) / 16000
+    ir = r.standard_normal(len(t)) * np.exp(-t / 0.08)
+    ir[0] = 1.0
+    y = np.convolve(x, ir)[: len(x)]
+    y = y / (np.max(np.abs(y)) + 1e-9) * np.max(np.abs(x)) * 0.1
+    n = np.cumsum(r.standard_normal(len(y))) ; n -= np.convolve(n, np.ones(400) / 400, "same")  # low rumble + hiss
+    n = n / (np.sqrt(np.mean(n ** 2)) + 1e-9) * np.sqrt(np.mean(y ** 2)) / (10 ** 0.5)
+    return (y + n).astype(np.float32)
+
+
 def norm(s):
     s = unicodedata.normalize("NFC", s.lower())
     s = "".join(" " if unicodedata.category(c).startswith(("P", "S")) else c for c in s)
@@ -86,9 +97,10 @@ def main():
     ap.add_argument("--n", type=int, default=40, help="clips per language")
     ap.add_argument("--snr", type=float, default=5)
     ap.add_argument("--out", default=os.path.join(HERE, "reports", "kaggle-stt.json"))
+    ap.add_argument("--url", default="", help="server base URL (default: the Kaggle tunnel from ntfy)")
     a = ap.parse_args()
     e = env()
-    url = tunnel(e["KAGGLE_SPEECH_TOPIC"])
+    url = a.url or tunnel(e["KAGGLE_SPEECH_TOPIC"])
     man = json.load(open(os.path.join(DATA, "manifest.json"), encoding="utf-8"))
     rng = random.Random(1930)
     rows = []
@@ -97,10 +109,12 @@ def main():
         audio = {c["id"]: read_wav(os.path.join(DATA, c["file"])) for c in clips}
         for c in clips:
             others = [audio[o["id"]] for o in rng.sample([o for o in clips if o["id"] != c["id"]], 3)]
-            for cond, x in (("clean", audio[c["id"]]), (f"babble{a.snr:g}dB", babble(audio[c["id"]], others, a.snr, rng))):
+            x0 = audio[c["id"]]
+            for cond, x in (("clean", x0), (f"babble{a.snr:g}dB", babble(x0, others, a.snr, rng)),
+                            ("far-mic", far(x0, rng)), ("fast1.2x", np.interp(np.arange(0, len(x0) - 1, 1.2), np.arange(len(x0)), x0).astype(np.float32))):
                 body = to_wav(x)
                 for model in a.models.split(","):
-                    qs = urllib.parse.urlencode({"lang": lang, "prompt": PROMPT, "model": model})
+                    qs = urllib.parse.urlencode({"lang": lang, "prompt": "" if model.endswith("-noprompt") else PROMPT, "model": model.replace("-noprompt", "")})
                     req = urllib.request.Request(f"{url}/stt?{qs}", data=body, headers={"x-key": e["KAGGLE_SPEECH_KEY"], "content-type": "audio/wav"})
                     t = time.time()
                     try:

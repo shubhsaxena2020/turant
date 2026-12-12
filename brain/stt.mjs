@@ -36,13 +36,38 @@ export function sttPrompt(question = '') {
   return (DOMAIN_PROMPT + (question ? ' ' + String(question).slice(0, 200) : '')).slice(0, 400);
 }
 
+const LOCAL = process.env.TURANT_STT_URL || 'http://127.0.0.1:8792';
+let localState = { ok: false, at: 0 };
+
+/** Is the laptop's own speech server (brain/local_stt.py, Arc GPU) answering? Cached for 20 s. */
+export async function localSttReady({ fetchFn = fetch, now = Date.now() } = {}) {
+  if (now - localState.at < 20_000) return localState.ok;
+  let ok = false;
+  try { ok = (await fetchFn(`${LOCAL}/health`, { signal: AbortSignal.timeout(1500) })).ok; } catch {}
+  localState = { ok, at: now };
+  return ok;
+}
+
 /**
  * Transcribe one utterance (wav / webm bytes). Resolves to { text, ms } or null when the GPU server is not reachable,
  * so the caller falls back to the in-browser recogniser.
  */
 export async function transcribeRemote(audio, { lang = 'en', question = '' } = {}, { env = process.env, fetchFn = fetch } = {}) {
-  if (!sttConfigured(env) || !audio?.length) return null;
+  if (!env.KAGGLE_SPEECH_KEY || !audio?.length) return null;
   const l = /^hi/i.test(lang) ? 'hi' : /^en/i.test(lang) ? 'en' : 'auto';
+  // 1. this laptop's GPU: no tunnel, no queue
+  if (await localSttReady({ fetchFn })) {
+    const t0 = Date.now();
+    try {
+      const res = await fetchFn(`${LOCAL}/stt?${new URLSearchParams({ lang: l, prompt: sttPrompt(question) })}`, {
+        method: 'POST', headers: { 'x-key': env.KAGGLE_SPEECH_KEY, 'content-type': 'audio/wav' }, body: audio, signal: AbortSignal.timeout(8000),
+      });
+      if (res.ok) return { text: String((await res.json())?.text ?? '').trim(), ms: Date.now() - t0 };
+    } catch {}
+    localState = { ok: false, at: Date.now() };
+  }
+  // 2. the Kaggle GPU, when its session is running
+  if (!sttConfigured(env)) return null;
   for (const force of [false, true]) {
     const url = await kaggleUrl({ env, fetchFn, force });
     if (!url) return null;

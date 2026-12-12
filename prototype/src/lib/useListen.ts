@@ -1,3 +1,4 @@
+import { brainResolver } from './brainResolver';
 // One listening turn: mic (or a simulated transcript for the demo), live words,
 // a live waveform from the microphone, earcons, and a single outcome callback.
 //
@@ -86,7 +87,9 @@ const whisperOnly = () => {
     // `?speech=browser` switches back)
     const q = new URLSearchParams(location.search).get('speech');
     if (q === 'gpu' || q === 'browser') localStorage.setItem('turant.speech', q);
-    return q === 'whisper' || (q ?? localStorage.getItem('turant.speech')) === 'gpu';
+    const pick = q ?? localStorage.getItem('turant.speech');
+    // by default every phone and laptop uses the brain's big model whenever it is up (Chrome's recogniser garbles far or fast speech)
+    return q === 'whisper' || pick === 'gpu' || (pick !== 'browser' && brainResolver.sttReady());
   } catch {
     return false;
   }

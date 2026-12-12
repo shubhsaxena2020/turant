@@ -38,7 +38,8 @@ export async function GET(): Promise<Response> {
   if (!BRAIN || !SECRET) return json(200, { available: false });
   try {
     const r = await fetch(BRAIN + '/health', { signal: AbortSignal.timeout(4000) });
-    return json(200, { available: r.ok });
+    const stt = r.ok && (await r.json().catch(() => ({})))?.stt === true;
+    return json(200, { available: r.ok, stt });
   } catch {
     return json(200, { available: false });
   }

@@ -16,6 +16,14 @@ $kaggleEnv = Join-Path $env:USERPROFILE '.turant-kaggle.env'
 if (Test-Path $kaggleEnv) {
     foreach ($l in Get-Content $kaggleEnv) { if ($l -match '^(KAGGLE_SPEECH_KEY|KAGGLE_SPEECH_TOPIC)=(.+)$') { Set-Item "env:$($Matches[1])" $Matches[2].Trim() } }
 }
+# The laptop's own speech-to-text (Whisper large-v3-turbo on the Arc GPU): every phone and laptop on the site uses it.
+$sttPy = 'C:\Users\shubh\Projects\clipping\.venv-asr\Scripts\python.exe'
+$sttUp = $false; try { $sttUp = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:8792/health').StatusCode -eq 200 } catch {}
+if (!$sttUp -and $env:KAGGLE_SPEECH_KEY -and (Test-Path $sttPy)) {
+    Write-Output 'Starting the speech-to-text server (Arc GPU) in a new window...'
+    $p = Start-Process $sttPy -ArgumentList '-u', (Join-Path $PSScriptRoot 'local_stt.py') -WorkingDirectory $PSScriptRoot -WindowStyle Normal -PassThru
+    Start-Sleep 1; try { $p.PriorityClass = 'BelowNormal' } catch {}
+}
 
 try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 'http://127.0.0.1:20128/v1/models' | Out-Null } catch { throw '9Router is not answering on 127.0.0.1:20128. Open 9Router first.' }
 

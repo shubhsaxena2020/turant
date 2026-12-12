@@ -8,7 +8,7 @@ import { PROXY_PROVIDERS, searchChain } from './search.mjs';
 import { readPage } from './tools.mjs';
 import { turnRunner } from './turns.mjs';
 import { repairUtterance, routerRepair } from './repair.mjs';
-import { transcribeRemote } from './stt.mjs';
+import { localSttReady, transcribeRemote } from './stt.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
 const runTurn = turnRunner();
@@ -112,7 +112,8 @@ const server = createServer(async (req, res) => {
   }
   if (req.method === 'GET' && route === '/health') {
     const ok = Date.now() >= modelDownUntil && (!browser || await routerHealthy());
-    return send(res, ok ? 200 : 503, ok ? { ok } : { ok, model: 'unavailable' });
+    // stt: the laptop's speech server is up, so every phone and laptop can use it instead of its own recogniser
+    return send(res, ok ? 200 : 503, ok ? { ok, stt: await localSttReady() } : { ok, model: 'unavailable' });
   }
   if (route === '/stt') return stt(req, res, browser);
   if (route !== '/chat' && route !== '/call') return send(res, 404, { error: 'not found' });

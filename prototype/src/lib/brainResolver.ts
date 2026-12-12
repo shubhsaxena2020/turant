@@ -16,6 +16,8 @@ export function brainFetch(url: string, init: RequestInit) {
 export function createBrainResolver(localUrl: string, request: (url: string, init: RequestInit) => Promise<Response> = brainFetch) {
   const local = localUrl.replace(/\/+$/, '') + '/v1';
   let cached: { backend: Backend; until: number } | undefined;
+  /** The brain's big speech-to-text model (laptop GPU) is up: every device can use it instead of its own recogniser. */
+  let stt = false;
   let pending: Promise<Backend> | undefined;
   const listeners = new Set<() => void>();
 
@@ -30,7 +32,11 @@ export function createBrainResolver(localUrl: string, request: (url: string, ini
       const r = await request(site ? '/api/chat' : local + '/health', {
         signal: AbortSignal.timeout(1500), cache: 'no-store', credentials: 'omit',
       });
-      return r.ok && (await r.json())[site ? 'available' : 'ok'] === true;
+      if (!r.ok) return false;
+      const body = await r.json();
+      if (body[site ? 'available' : 'ok'] !== true) return false;
+      stt = body.stt === true;
+      return true;
     } catch {
       return false;
     }
@@ -60,6 +66,7 @@ export function createBrainResolver(localUrl: string, request: (url: string, ini
   }
   return {
     resolve, run,
+    sttReady: () => stt && !!cached?.backend,
     online: () => cached ? cached.backend !== null : undefined,
     subscribe: (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify); }; },
   };
