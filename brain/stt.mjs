@@ -3,7 +3,7 @@
 // KAGGLE_SPEECH_KEY / KAGGLE_SPEECH_TOPIC come from %USERPROFILE%\.turant-kaggle.env (loaded by the start scripts).
 
 const DOMAIN_PROMPT =
-  'Cyber fraud helpline call in India. SBI, HDFC, ICICI, Axis Bank, Kotak, PNB, Bank of Baroda, PhonePe, Google Pay, Paytm, UPI, KYC, OTP, 1930, rupees, hazaar, lakh.';
+  'Indian English, Hindi and Hinglish. SBI, HDFC, ICICI, Axis Bank, Kotak, PNB, Bank of Baroda, PhonePe, Google Pay, Paytm, UPI, KYC, OTP, UTR, rupees.';
 
 let cached = { url: '', at: 0 };
 
@@ -31,9 +31,23 @@ export async function kaggleUrl({ env = process.env, fetchFn = fetch, now = Date
   return cached.url;
 }
 
-/** Context for the recogniser: the domain words plus the question the agent just asked. */
+/** Give follow-up questions vocabulary context. An opening can be about anything. */
 export function sttPrompt(question = '') {
-  return (DOMAIN_PROMPT + (question ? ' ' + String(question).slice(0, 200) : '')).slice(0, 400);
+  const context = String(question).trim().slice(0, 200);
+  return context ? `${DOMAIN_PROMPT} ${context}` : '';
+}
+
+/** Whisper can loop on prompt vocabulary. A brief spoken repetition is valid. */
+function isSttLoop(text) {
+  const words = text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  if (words.length < 16) return false;
+  for (let width = 1; width <= Math.min(12, Math.floor(words.length / 4)); width++) {
+    const length = width * Math.max(4, Math.ceil(16 / width));
+    if (words.length < length) continue;
+    const tail = words.slice(-length);
+    if (tail.every((word, i) => word === tail[i % width])) return true;
+  }
+  return false;
 }
 
 const LOCAL = process.env.TURANT_STT_URL || 'http://127.0.0.1:8792';
@@ -54,15 +68,24 @@ export async function localSttReady({ fetchFn = fetch, now = Date.now() } = {}) 
  */
 export async function transcribeRemote(audio, { lang = 'en', question = '' } = {}, { env = process.env, fetchFn = fetch } = {}) {
   if (!env.KAGGLE_SPEECH_KEY || !audio?.length) return null;
-  const l = /^hi/i.test(lang) ? 'hi' : /^en/i.test(lang) ? 'en' : 'auto';
+  // The usual English UI is also used by Hindi and Hinglish speakers.
+  const l = /^hi/i.test(lang) ? 'hi' : 'auto';
+  const prompt = sttPrompt(question);
   // 1. this laptop's GPU: no tunnel, no queue
   if (await localSttReady({ fetchFn })) {
     const t0 = Date.now();
-    try {
-      const res = await fetchFn(`${LOCAL}/stt?${new URLSearchParams({ lang: l, prompt: sttPrompt(question) })}`, {
-        method: 'POST', headers: { 'x-key': env.KAGGLE_SPEECH_KEY, 'content-type': 'audio/wav' }, body: audio, signal: AbortSignal.timeout(8000),
+    const signal = AbortSignal.timeout(8000);
+    const read = async (prompt) => {
+      const res = await fetchFn(`${LOCAL}/stt?${new URLSearchParams({ lang: l, prompt })}`, {
+        method: 'POST', headers: { 'x-key': env.KAGGLE_SPEECH_KEY, 'content-type': 'audio/wav' }, body: audio, signal,
       });
-      if (res.ok) return { text: String((await res.json())?.text ?? '').trim(), ms: Date.now() - t0 };
+      if (!res.ok) throw new Error(String(res.status));
+      return String((await res.json())?.text ?? '').trim();
+    };
+    try {
+      let text = await read(prompt);
+      if (prompt && isSttLoop(text)) text = await read('').catch(() => '');
+      return { text: isSttLoop(text) ? '' : text, ms: Date.now() - t0 };
     } catch {}
     localState = { ok: false, at: Date.now() };
   }
@@ -73,7 +96,7 @@ export async function transcribeRemote(audio, { lang = 'en', question = '' } = {
     if (!url) return null;
     const t0 = Date.now();
     try {
-      const qs = new URLSearchParams({ lang: l, prompt: sttPrompt(question) });
+      const qs = new URLSearchParams({ lang: l, prompt });
       const res = await fetchFn(`${url}/stt?${qs}`, {
         method: 'POST',
         headers: { 'x-key': env.KAGGLE_SPEECH_KEY, 'content-type': 'application/octet-stream' },
@@ -83,7 +106,7 @@ export async function transcribeRemote(audio, { lang = 'en', question = '' } = {
       if (res.ok) {
         const out = await res.json();
         const text = String(out?.text ?? '').trim();
-        return text ? { text, ms: Date.now() - t0 } : null;
+        return text && !isSttLoop(text) ? { text, ms: Date.now() - t0 } : null;
       }
       if (res.status === 401) return null;
     } catch {}

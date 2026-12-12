@@ -16,6 +16,11 @@ it('recognizes a real correction and never treats it as a bare no', () => {
   expect(new Date(String(fixed.ext.time?.value)).getHours()).toBe(15);
   expect(Object.keys(fixed.ext)).toEqual(['time']);
 });
+it('keeps a correction spoken as a second sentence in the same turn', () => {
+  const { ext } = spokenFacts('I lost Rs.1000 from my SBI account. Actually it was Rs.1500 paid through Google Pay.', 'en-IN');
+  expect(ext.amount?.value).toBe(1500);
+  expect(ext.paymentApp?.value).toBe('Google Pay');
+});
 it('repeats the actual previous words and changes the playback speed', () => {
   expect(localReply('Please repeat that', 'Which bank did you use?', 'When?')).toBe('Which bank did you use?');
   expect(requestKind('धीरे बोलिए')).toBe('slow');

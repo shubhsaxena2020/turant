@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { kaggleUrl, sttPrompt, transcribeRemote } from './stt.mjs';
+import { kaggleUrl, localSttReady, sttPrompt, transcribeRemote } from './stt.mjs';
 
 const env = { KAGGLE_SPEECH_KEY: 'k'.repeat(32), KAGGLE_SPEECH_TOPIC: 'topic' };
 const ntfy = (urls) => ({ ok: true, text: async () => urls.map((u) => JSON.stringify({ message: u })).join('\n') });
@@ -34,4 +34,28 @@ test('sends audio with the key and the context prompt; returns text', async () =
 test('server down: null so the app falls back', async () => {
   const fetchFn = async (u) => (String(u).startsWith('https://ntfy.sh/') ? ntfy(['https://gpu-box.trycloudflare.com']) : { ok: false, status: 502 });
   assert.equal(await transcribeRemote(Buffer.from('audio'), { lang: 'en' }, { env, fetchFn }), null);
+});
+
+test('a repeated Whisper prompt tail triggers one retry without prompt words', async () => {
+  const loop = 'Bank of Baroda, PhonePe, Paytm, '.repeat(8);
+  const prompts = [];
+  const question = 'Which bank?';
+  await localSttReady({ now: Date.now() + 25_000, fetchFn: async () => ({ ok: true }) });
+  const out = await transcribeRemote(Buffer.from('audio'), { lang: 'hi', question }, { env, fetchFn: async url => {
+    prompts.push(new URL(url).searchParams.get('prompt'));
+    return { ok: true, json: async () => ({ text: prompts.length === 1 ? loop : 'मुझे नहीं नहीं पता।' }) };
+  } });
+  assert.equal(out.text, 'मुझे नहीं नहीं पता।');
+  assert.deepEqual(prompts, [sttPrompt(question), '']);
+});
+
+test('an opening from an English UI can contain Hindi and has no domain prompt', async () => {
+  let params;
+  const out = await transcribeRemote(Buffer.from('audio'), { lang: 'en' }, { env, fetchFn: async url => {
+    params = new URL(url).searchParams;
+    return { ok: true, json: async () => ({ text: 'मेरे खाते से पैसे कट गए।' }) };
+  } });
+  assert.equal(params.get('lang'), 'auto');
+  assert.equal(params.get('prompt'), '');
+  assert.equal(out?.text, 'मेरे खाते से पैसे कट गए।');
 });

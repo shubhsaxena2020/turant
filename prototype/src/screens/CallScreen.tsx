@@ -66,7 +66,6 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   const barge = useRef<BargeIn | null>(null);
   const turnAbort = useRef<AbortController | null>(null);
   const interrupted = useRef(false);
-  const quietTurns = useRef(0);
   /** The current turn; an older turn still streaming (after a barge-in) may only add its report notes. */
   const turnId = useRef(0);
   /** What the turn in flight has said so far (goes into the history if the person cuts in). */
@@ -98,15 +97,17 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   function onOutcome(o: Outcome) {
     if (!call.current) return;
     if (o.kind === 'heard') {
-      quietTurns.current = 0;
       return void turn(o.text);
     }
     if (o.kind === 'error' && (o.code === 'not-allowed' || o.code === 'audio-capture')) {
       setProblem('Turant needs the microphone for a call. Allow it in the browser and start the call again.');
       return endCall(false);
     }
-    // silence: listen again a couple of times, then wait for a tap
-    if (++quietTurns.current <= 2) return listen();
+    if (o.kind === 'error' && ['model', 'network', 'unsupported', 'no-words'].includes(o.code)) {
+      setProblem('Turant could not transcribe that. Tap to try again, or go back to type your report.');
+      setStatus('idle');
+      return;
+    }
     setProblem('Still there? Tap the bar and talk when you are ready.');
     setStatus('idle');
   }
@@ -124,6 +125,12 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     if (check?.confirmed) {
       rep.current = confirmedAmountReport(rep.current, said, 'voice');
       props.onChange(rep.current);
+    } else {
+      const heard = applyHeard(rep.current, said, ui.speakLang, 'voice');
+      if (heard !== rep.current) {
+        rep.current = heard;
+        props.onChange(heard);
+      }
     }
     const flight = { spoken: '' };
     inflight.current = flight;
@@ -241,7 +248,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     inflight.current = null;
     const reply = (done as Extract<CallEvent, { t: 'done' }> | null)?.reply || spoken;
     if (reply) history.current = [...history.current, { role: 'assistant', content: reply }];
-    if (reply) sttContext.question = reply.slice(-200);
+    sttContext.question = reply?.match(/[^.!?।]*[?？]/gu)?.pop()?.trim() ?? '';
     if (interrupted.current) return; // barge-in already handed the turn back to the person
     await v.idle();
     if (!mine() || !call.current || !live.current || interrupted.current) return;
@@ -276,7 +283,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       return;
     }
     setInCall(true);
-    quietTurns.current = 0;
+    sttContext.question = '';
     interrupted.current = false;
     history.current = [];
     voice.current?.stop();
@@ -444,7 +451,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
           </p>
         ) : null}
         <div className="flex flex-col items-center gap-2">
-          <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} onPress={onPresence} testId="call-mic" />
+          <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} hint={mic.listening ? 'Tap when finished' : undefined} onPress={onPresence} testId="call-mic" />
           <div className="flex flex-wrap items-center justify-center gap-x-5 text-sm">
             {inCall ? (
               <button

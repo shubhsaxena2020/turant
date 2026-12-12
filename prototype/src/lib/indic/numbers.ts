@@ -578,6 +578,7 @@ export function foldParts(raw: string, allowed: (v: number) => boolean = () => t
  */
 export function wordParts(raw: string, minRepair = 4): Part[] | undefined {
   const w = raw.normalize('NFC').toLowerCase();
+  if (w === 'accounts') return undefined; // the Hindi sound match otherwise adds 34 to a following amount
   return exactParts(w) ?? soundAlike(w, minRepair);
 }
 

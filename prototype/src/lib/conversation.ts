@@ -22,8 +22,12 @@ export function spokenFacts(text: string, lang: string, now = new Date(), minCon
     const c = parseCorrection(text, { now, lang });
     if (c) return { ext: { [c.field]: { value: c.value, confidence: c.confidence } }, corrected: true };
   }
-  const statements = text.split(/(?<=[.!?।])\s+/u).filter(s => requestKind(s) === 'statement').join(' ');
-  const hits = statements ? extractFields(statements, { now, lang }) : {};
+  const statements: string[] = [];
+  for (const sentence of text.split(/(?<=[.!?।])\s+/u)) {
+    const kind = requestKind(sentence);
+    if (kind === 'statement' || (kind === 'correction' && statements.length && !asksSomething(sentence))) statements.push(sentence);
+  }
+  const hits = statements.length ? extractFields(statements.join(' '), { now, lang }) : {};
   return { ext: Object.fromEntries(Object.entries(hits).filter(([,v]) => v.confidence >= minConfidence)), corrected: false };
 }
 
