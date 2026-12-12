@@ -11,7 +11,10 @@ export class MicLevel {
   private calibration: number[] = [];
   private started: number | undefined;
   private above = 0;
+  private voice = false;
   private lastSignal = 0;
+
+  constructor(private readonly recorder = false) {}
 
   observe(rms: number, ms: number): boolean {
     this.started ??= ms;
@@ -26,9 +29,11 @@ export class MicLevel {
     // Train rumble and traffic can fluctuate by more than 4 dB over a syllable.
     // Keep the absolute threshold low for distant voices, but require ~8 dB
     // above a measured background before calling that fluctuation speech.
-    const above = rms > Math.max(0.00045, this.floor * 2.5);
+    const release = this.recorder && this.voice;
+    const above = rms > Math.max(release ? 0.00035 : 0.00045, this.floor * (release ? 1.8 : 2.5));
     this.above = above ? this.above + 1 : 0;
     const voice = this.above >= 2;
+    this.voice = voice;
     this.heard ||= voice;
     if (rms >= 0.001 || voice) this.lastSignal = ms;
     this.tooLow = !this.heard && ms - Math.max(this.started, this.lastSignal) > 2400;

@@ -10,7 +10,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get("VOICE2_DATA") or os.path.join(HERE, "..", "..", "bfb-voice2", "harness", "audio", "voice2-dataset")
-PROMPT = "Cyber fraud helpline call in India. SBI, HDFC, ICICI, Axis Bank, PhonePe, Google Pay, Paytm, UPI, KYC, OTP, 1930, rupees, hazaar, lakh."
+PROMPT = "Cyber fraud helpline call in India. SBI, HDFC, ICICI, Axis Bank, Kotak, PNB, Bank of Baroda, PhonePe, Google Pay, Paytm, UPI, KYC, OTP, 1930, rupees, hazaar, lakh."
+SHORT_PROMPT = "Indian English, Hindi and Hinglish. SBI, HDFC, ICICI, Axis Bank, Kotak, PNB, Bank of Baroda, PhonePe, Google Pay, Paytm, UPI, KYC, OTP, UTR, rupees."
 
 
 def env():
@@ -98,40 +99,52 @@ def main():
     ap.add_argument("--snr", type=float, default=5)
     ap.add_argument("--out", default=os.path.join(HERE, "reports", "kaggle-stt.json"))
     ap.add_argument("--url", default="", help="server base URL (default: the Kaggle tunnel from ntfy)")
+    ap.add_argument("--prepared", help="voice_e2e_audio.py manifest with pre-rendered conditions")
+    ap.add_argument("--only", help="comma-separated IDs from the prepared manifest")
     a = ap.parse_args()
     e = env()
     url = a.url or tunnel(e["KAGGLE_SPEECH_TOPIC"])
-    man = json.load(open(os.path.join(DATA, "manifest.json"), encoding="utf-8"))
     rng = random.Random(1930)
     rows = []
-    for lang in ("en", "hi"):
-        clips = [c for c in man if c["lang"] == lang][: a.n]
-        audio = {c["id"]: read_wav(os.path.join(DATA, c["file"])) for c in clips}
-        for c in clips:
-            others = [audio[o["id"]] for o in rng.sample([o for o in clips if o["id"] != c["id"]], 3)]
-            x0 = audio[c["id"]]
-            for cond, x in (("clean", x0), (f"babble{a.snr:g}dB", babble(x0, others, a.snr, rng)),
-                            ("far-mic", far(x0, rng)), ("fast1.2x", np.interp(np.arange(0, len(x0) - 1, 1.2), np.arange(len(x0)), x0).astype(np.float32))):
-                body = to_wav(x)
-                for model in a.models.split(","):
-                    qs = urllib.parse.urlencode({"lang": lang, "prompt": "" if model.endswith("-noprompt") else PROMPT, "model": model.replace("-noprompt", "")})
-                    req = urllib.request.Request(f"{url}/stt?{qs}", data=body, headers={"x-key": e["KAGGLE_SPEECH_KEY"], "content-type": "audio/wav"})
-                    t = time.time()
-                    try:
-                        with urllib.request.urlopen(req, timeout=30) as r:
-                            got = json.loads(r.read()).get("text", "")
-                    except Exception as ex:
-                        got = ""
-                        print("ERR", model, c["id"], str(ex)[:80], file=sys.stderr)
-                    ms = (time.time() - t) * 1000
-                    ref, hyp = norm(c["text"]), norm(got)
-                    rows.append({"id": c["id"], "lang": lang, "cond": cond, "model": model, "ms": round(ms),
-                                 "w_err": edits(ref.split(), hyp.split()), "w_n": len(ref.split()),
-                                 "c_err": edits(ref.replace(" ", ""), hyp.replace(" ", "")), "c_n": len(ref.replace(" ", "")),
-                                 "ref": c["text"], "hyp": got})
-        print(f"{lang}: {len(clips)} clips done", flush=True)
-    os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    json.dump(rows, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if a.prepared:
+        with open(a.prepared, encoding="utf-8") as fh:
+            prepared = json.load(fh)
+        only = set(a.only.split(",")) if a.only else None
+        cases = ((c, c["condition"], read_wav(os.path.join(os.path.dirname(a.prepared), c["file"])))
+                 for c in prepared if c["source"] != "edge" and (only is None or c["id"] in only))
+    else:
+        with open(os.path.join(DATA, "manifest.json"), encoding="utf-8") as fh:
+            man = json.load(fh)
+        cases = human_cases(man, a.n, a.snr, rng)
+    for c, cond, x in cases:
+        body = to_wav(x)
+        for model in a.models.split(","):
+            language = "auto" if model.endswith("-auto") else "en" if model.endswith("-en") else c["lang"]
+            prompt = "" if model.endswith("-noprompt") else SHORT_PROMPT if model.endswith("-short") else PROMPT
+            model_name = model.removesuffix("-noprompt").removesuffix("-auto").removesuffix("-en").removesuffix("-short")
+            qs = urllib.parse.urlencode({"lang": language, "prompt": prompt, "model": model_name})
+            req = urllib.request.Request(f"{url}/stt?{qs}", data=body, headers={"x-key": e["KAGGLE_SPEECH_KEY"], "content-type": "audio/wav"})
+            t = time.perf_counter()
+            got, error, model_ms = "", None, None
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    result = json.loads(r.read())
+                    got, model_ms = result.get("text", ""), result.get("ms")
+            except Exception as ex:
+                error = str(ex)[:80]
+                print("ERR", model, c["id"], error, file=sys.stderr)
+            ms = (time.perf_counter() - t) * 1000
+            ref, hyp = norm(c["text"]), norm(got)
+            rows.append({"id": c["id"], "lang": c["lang"], "cond": cond, "model": model, "ms": round(ms),
+                         "model_ms": model_ms, "error": error, "source": c.get("source"),
+                         "w_err": edits(ref.split(), hyp.split()), "w_n": len(ref.split()),
+                         "c_err": edits(ref.replace(" ", ""), hyp.replace(" ", "")), "c_n": len(ref.replace(" ", "")),
+                         "ref": c["text"], "hyp": got})
+    if not rows:
+        ap.error("no cases match the manifest and selection")
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    with open(a.out, "w", encoding="utf-8") as fh:
+        json.dump(rows, fh, ensure_ascii=False, indent=1)
     print("| model | lang | condition | WER % | CER % | median ms | p90 ms |")
     print("|---|---|---|---|---|---|---|")
     for model in a.models.split(","):
@@ -143,6 +156,19 @@ def main():
                 ms = sorted(r["ms"] for r in rs)
                 print(f"| {model} | {lang} | {cond} | {100 * sum(r['w_err'] for r in rs) / sum(r['w_n'] for r in rs):.1f} | "
                       f"{100 * sum(r['c_err'] for r in rs) / sum(r['c_n'] for r in rs):.1f} | {statistics.median(ms):.0f} | {ms[int(0.9 * (len(ms) - 1))]:.0f} |")
+
+
+def human_cases(man, count, snr, rng):
+    for lang in ("en", "hi"):
+        pool = [c for c in man if c["lang"] == lang]
+        clips = pool[:count]
+        audio = {c["id"]: read_wav(os.path.join(DATA, c["file"])) for c in pool[:max(4, count)]}
+        for c in clips:
+            others = rng.sample([x for key, x in audio.items() if key != c["id"]], 3)
+            x0 = audio[c["id"]]
+            for cond, x in (("clean", x0), (f"babble{snr:g}dB", babble(x0, others, snr, rng)),
+                            ("far-mic", far(x0, rng)), ("fast1.2x", np.interp(np.arange(0, len(x0) - 1, 1.2), np.arange(len(x0)), x0).astype(np.float32))):
+                yield c, cond, x
 
 
 if __name__ == "__main__":

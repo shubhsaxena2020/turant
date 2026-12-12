@@ -1,0 +1,32 @@
+import { expect, it } from 'vitest';
+import { MicLevel } from './micLevel';
+import { recorderTurnEnded } from './useListen';
+import { splitRemoteAudio } from './whisper';
+
+it('keeps a recorder turn open through a 2.1 second thinking pause', () => {
+  expect(recorderTurnEnded(2100, 11_000, 1350)).toBe(false);
+  expect(recorderTurnEnded(2500, 11_400, 1350)).toBe(true);
+  expect(recorderTurnEnded(2500, 11_400, 3800)).toBe(false);
+  expect(recorderTurnEnded(200, 52_000, 1350)).toBe(false);
+  expect(recorderTurnEnded(200, 90_000, 1350)).toBe(true);
+});
+
+it('lets quiet syllables sustain a recorder turn after speech is confirmed', () => {
+  const detector = new MicLevel(true);
+  for (let t = 0; t < 1000; t += 40) detector.observe(0.001, t);
+  expect(detector.observe(0.003, 1000)).toBe(false);
+  expect(detector.observe(0.003, 1040)).toBe(true);
+  expect(detector.observe(0.0019, 1080)).toBe(true);
+  expect(detector.observe(0.001, 1120)).toBe(false);
+});
+
+it('splits long remote input at a quiet boundary without losing any samples', () => {
+  const pcm = new Float32Array(54 * 16_000).fill(0.1);
+  pcm.fill(0, 22 * 16_000, 22.4 * 16_000);
+  const chunks = splitRemoteAudio(pcm);
+  expect(chunks.map(x => x.length).reduce((a, b) => a + b)).toBe(pcm.length);
+  expect(chunks[0].length / 16_000).toBeGreaterThanOrEqual(22);
+  expect(chunks[0].length / 16_000).toBeLessThanOrEqual(22.4);
+  expect(chunks.every(x => x.length <= 25 * 16_000)).toBe(true);
+  expect(chunks.every(x => x.buffer === pcm.buffer)).toBe(true);
+});

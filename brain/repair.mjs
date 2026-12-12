@@ -1,4 +1,4 @@
-const prompt = 'You repair speech-recognition errors in what a cyber-fraud victim in India told a helpline. Fix misheard bank names, amounts, UPI app names, words and dates; when the speaker corrects themselves keep only the final value; keep the speaker\'s language and script; never add facts. Reply with JSON {"text": "..."} only.';
+const prompt = 'Repair clear speech-recognition errors in an Indian cyber-fraud report. Preserve the speaker\'s language, script, negations, amounts, currency words, dates and identifiers. If the speaker explicitly corrects a value, keep the corrected value and its currency or unit. Leave uncertain audio as heard. Use the question only to clarify vocabulary. Reply with JSON {"text": "..."} only.';
 
 /** Return the model's JSON content, or null when neither provider answers in time. */
 const unfence = (s) => s.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1');

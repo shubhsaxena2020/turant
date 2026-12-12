@@ -186,31 +186,68 @@ function toWav16k(pcm: Float32Array): Blob {
 /** The question the agent asked last: context for the GPU recogniser (like Wispr Flow's screen context). */
 export const sttContext = { question: '' };
 let remoteDownUntil = 0;
+export const remoteSttReady = () => Date.now() >= remoteDownUntil && brainResolver.sttReady();
 
-/** Speech-to-text on the Kaggle GPU (Whisper large-v3 class) through the brain. null when it is not reachable. */
-export async function transcribeRemote(blob: Blob, lang: string): Promise<string | null> {
-  if (Date.now() < remoteDownUntil) return null;
-  const backend = await brainResolver.resolve().catch(() => null);
-  if (!backend) return null;
+/** Whisper's input window is 30 s. Split longer speech at a quiet point before each limit. */
+export function splitRemoteAudio(pcm: Float32Array): Float32Array[] {
+  const max = 25 * 16000;
+  const window = 1600;
+  const chunks: Float32Array[] = [];
+  let start = 0;
+  while (pcm.length - start > max) {
+    const limit = start + max;
+    let cut = limit, quietest = Infinity;
+    for (let candidate = limit; candidate >= limit - 3 * 16000; candidate -= window) {
+      let energy = 0;
+      for (let i = candidate - window; i < candidate; i++) energy += pcm[i] * pcm[i];
+      if (energy < quietest) { quietest = energy; cut = candidate; }
+    }
+    chunks.push(pcm.subarray(start, cut));
+    start = cut;
+  }
+  chunks.push(pcm.subarray(start));
+  return chunks;
+}
+
+/** GPU STT through the brain. A failed chunk falls back on the entire recording. */
+async function transcribeRemote(pcm: Float32Array, lang: string): Promise<string | null> {
+  if (!remoteSttReady()) return null;
+  const backend = await brainResolver.resolve();
+  if (!backend || !remoteSttReady()) return null;
   const base = backend === 'site' ? '/api' : (import.meta.env.VITE_LOCAL_BRAIN_URL || 'http://127.0.0.1:8791').replace(/\/+$/, '') + '/v1';
   const qs = new URLSearchParams({ lang: lang.startsWith('hi') ? 'hi' : lang.startsWith('en') ? 'en' : 'auto', q: sttContext.question.slice(0, 200) });
   try {
-    // 16 kHz mono WAV with the quiet-microphone boost applied: every browser (iOS records AAC, Chrome Opus) sends the same thing
-    const wav = toWav16k(await toPcm16k(blob));
-    const r = await brainFetch(`${base}/stt?${qs}`, { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: wav, signal: AbortSignal.timeout(9000) });
-    if (!r.ok) throw new Error(String(r.status));
-    return String((await r.json()).text ?? '').trim();
+    const chunks = splitRemoteAudio(pcm);
+    const deadline = performance.now() + (chunks.length === 1 ? 5500 : 16_000);
+    const transcript: string[] = [];
+    for (const chunk of chunks) {
+      const remaining = Math.floor(deadline - performance.now());
+      if (remaining <= 0) throw new Error('Speech request timed out');
+      const r = await brainFetch(`${base}/stt?${qs}`, { method: 'POST', headers: { 'content-type': 'audio/wav' },
+        body: toWav16k(chunk), signal: AbortSignal.timeout(Math.min(5500, remaining)) });
+      if (!r.ok) throw new Error(String(r.status));
+      const { text } = await r.json();
+      if (typeof text !== 'string') throw new Error('Missing STT transcript');
+      if (text.trim()) transcript.push(text.trim());
+    }
+    return transcript.join(' ');
   } catch {
-    remoteDownUntil = Date.now() + 60_000; // try again in a minute; meanwhile the in-page model answers at once
+    remoteDownUntil = Date.now() + 15_000;
     return null;
   }
 }
 
 /** Transcribe a recording in the given speaking language. Resolves to '' if nothing was understood. */
 export async function transcribe(blob: Blob, lang: string, onProgress?: Progress): Promise<string> {
-  const remote = await transcribeRemote(blob, lang);
+  // AAC and Opus follow the same path. Reuse the decoded audio if the server goes away.
+  const pcm = await toPcm16k(blob);
+  const remote = await transcribeRemote(pcm, lang);
   if (remote !== null) return remote;
-  const [asr, pcm] = await Promise.all([loadWhisper(lang, onProgress), toPcm16k(blob)]);
+  // First-download time depends on the connection. Return control even when model assets stall.
+  const model = loadWhisper(lang, onProgress);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Speech model download timed out')), 12_000); });
+  const asr = await Promise.race([model, deadline]).finally(() => clearTimeout(timer));
   const opts = { language: WHISPER_LANG[lang] ?? 'english', task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 };
   let out: Awaited<ReturnType<Asr>>;
   try {

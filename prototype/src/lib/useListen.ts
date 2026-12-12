@@ -1,4 +1,3 @@
-import { brainResolver } from './brainResolver';
 // One listening turn: mic (or a simulated transcript for the demo), live words,
 // a live waveform from the microphone, earcons, and a single outcome callback.
 //
@@ -11,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { pauseFor, simulateListen, speech, type ListenHandle, type SpeechErrorCode } from './speech';
 import { MicLevel, micConstraints } from './micLevel';
 import { cue } from './cues';
-import { loadWhisper, transcribe } from './whisper';
+import { loadWhisper, remoteSttReady, transcribe } from './whisper';
 
 /** 'no-words': sound reached the mic but the speech service returned nothing. 'silent': the mic gave no sound.
  * 'model': the person spoke, but the in-page speech model could not download (a weak connection). */
@@ -42,6 +41,11 @@ export interface ListenRequest {
 /** After a statement (no question yet) the turn ends after this much silence; never longer than PAUSE_CEILING_MS. */
 export const STATEMENT_PAUSE_MS = 2450;
 export const PAUSE_CEILING_MS = 3200;
+
+/** With remote STT, send one finalized recording after a natural thinking pause. */
+export function recorderTurnEnded(quietFor: number, listeningFor: number, silenceMs: number) {
+  return listeningFor >= 90_000 || quietFor >= Math.max(STATEMENT_PAUSE_MS, silenceMs);
+}
 
 /** Do the words so far ask something (a question or a request)? Then a short pause means they have finished. */
 export function asksSomething(text: string): boolean {
@@ -89,7 +93,7 @@ const whisperOnly = () => {
     if (q === 'gpu' || q === 'browser') localStorage.setItem('turant.speech', q);
     const pick = q ?? localStorage.getItem('turant.speech');
     // by default every phone and laptop uses the brain's big model whenever it is up (Chrome's recogniser garbles far or fast speech)
-    return q === 'whisper' || pick === 'gpu' || (pick !== 'browser' && brainResolver.sttReady());
+    return q === 'whisper' || pick === 'gpu' || (pick !== 'browser' && remoteSttReady());
   } catch {
     return false;
   }
@@ -115,13 +119,13 @@ interface Meter {
 }
 
 /** Open the microphone and feed a rolling waveform. Rejects with the getUserMedia error. */
-async function openMeter(onBars: (b: number[], tooLow: boolean) => void): Promise<Meter> {
+async function openMeter(onBars: (b: number[], tooLow: boolean) => void, recorder: boolean): Promise<Meter> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints });
   let ctx: AudioContext | undefined;
   try {
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx = new Ctx();
-    return await attachMeter(ctx, stream, onBars);
+    return await attachMeter(ctx, stream, onBars, recorder);
   } catch (error) {
     stream.getTracks().forEach(track => track.stop());
     void ctx?.close().catch(() => undefined);
@@ -129,7 +133,7 @@ async function openMeter(onBars: (b: number[], tooLow: boolean) => void): Promis
   }
 }
 
-async function attachMeter(ctx: AudioContext, stream: MediaStream, onBars: (b: number[], low: boolean) => void): Promise<Meter> {
+async function attachMeter(ctx: AudioContext, stream: MediaStream, onBars: (b: number[], low: boolean) => void, recorder: boolean): Promise<Meter> {
   // Keep a recording too: if the browser's speech service returns nothing, Whisper reads this instead.
   const chunks: Blob[] = [];
   let rec: MediaRecorder | null = null;
@@ -157,7 +161,7 @@ async function attachMeter(ctx: AudioContext, stream: MediaStream, onBars: (b: n
   lp.connect(an);
   const buf = new Float32Array(an.fftSize);
   let bars = quietBars();
-  const detector = new MicLevel();
+  const detector = new MicLevel(recorder);
   // one RMS reading every ~43 ms (16 render quanta), measured on the audio thread
   let level: AudioWorkletNode | null = null;
   try {
@@ -293,6 +297,8 @@ export function useListen() {
     setListening(true);
     const turn = ++generation.current;
     const current = () => alive.current && generation.current === turn;
+    const recorderOnly = whisperOnly();
+    const remoteRecorder = recorderOnly && remoteSttReady();
     cue('open');
     let result: { text: string; conf: number } | null = null;
     let voiceAfterServiceEnd = false;
@@ -390,7 +396,7 @@ export function useListen() {
       let firstVoice = 0;
       let gotWords = false;
       let prefetched = false;
-      let srDone = whisperOnly() || !speech.canListen;
+      let srDone = recorderOnly || !speech.canListen;
       let awaitingNewWords = false;
       let ended = false;
       let closing: ReturnType<typeof setTimeout> | undefined;
@@ -464,15 +470,23 @@ export function useListen() {
         if (lastVoice && now - lastTick > 400) lastVoice += now - lastTick - 150;
         lastTick = now;
         const quietFor = lastVoice ? now - lastVoice : 0;
+        if (!lastVoice && now - t0 > 9000) return wrapUp();
+        if (remoteRecorder) {
+          if (recorderTurnEnded(quietFor, now - t0, silenceMs)) {
+            mark('turn-end', quietFor);
+            wrapUp();
+          }
+          return;
+        }
         // ~2 s of voice and still no words from the browser: it is probably failing. Start fetching the in-page
         // model now, while the person is still talking, instead of after they finish (first use: ~100 MB).
-        if (!prefetched && firstVoice && (whisperOnly() || (!gotWords && now - firstVoice > 2000))) {
+        if (!prefetched && firstVoice && (recorderOnly || (!gotWords && now - firstVoice > 2000))) {
           prefetched = true;
           void loadWhisper(req.lang).catch(() => undefined);
         }
-        if ((!lastVoice && now - t0 > 9000) || now - t0 > 45000) return wrapUp();
+        if (now - t0 > 45000) return wrapUp();
         if (!lastVoice) return;
-        const textPath = gotWords && !whisperOnly();
+        const textPath = gotWords && !recorderOnly;
         if (!req.smartPause || textPath) {
           if (quietFor > (textPath ? turnWait() : Math.max(silenceMs, STATEMENT_PAUSE_MS))) wrapUp();
           return;
@@ -530,7 +544,7 @@ export function useListen() {
     };
     openMeter((b, low) => {
       if (current()) { setBars(b); setTooLow(low); }
-    })
+    }, remoteRecorder)
       .then((m) => {
         if (!current()) { m.close(); return; }
         meter.current = m;

@@ -10,3 +10,4 @@ harness/models/
 deck/preview/
 .perf/
 harness/.call_profile/
+harness/.voice-e2e/

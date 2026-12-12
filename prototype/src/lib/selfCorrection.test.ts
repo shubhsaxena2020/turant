@@ -25,4 +25,8 @@ describe('spoken self-corrections: the value after the correction word wins', ()
     expect(v('I did not share my OTP but they took 5000 rupees from HDFC')).toMatchObject({ amount: 5000, bank: 'HDFC Bank' });
     expect(v('yesterday at 7 actually 8 pm').amount).toBeUndefined();
   });
+
+  it('keeps an explicit amount on a noisy Hinglish KYC transcript', () => {
+    expect(v('SBI, accounts 5,000 rupees, KYC update, call came.', 'hi-IN')).toMatchObject({ amount: 5000 });
+  });
 });
