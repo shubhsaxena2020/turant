@@ -62,3 +62,14 @@ test('an opening from an English UI can contain Hindi and has no domain prompt',
   assert.equal(params.get('prompt'), '');
   assert.equal(out?.text, 'मेरे खाते से पैसे कट गए।');
 });
+
+test('Urdu-script output from auto detection is re-read as Hindi', async () => {
+  const langs = [];
+  await localSttReady({ now: Date.now() + 50_000, fetchFn: async () => ({ ok: true }) });
+  const out = await transcribeRemote(Buffer.from('audio'), { lang: 'en' }, { env, fetchFn: async url => {
+    langs.push(new URL(url).searchParams.get('lang'));
+    return { ok: true, json: async () => ({ text: langs.length === 1 ? 'چار ہزار روپے گئے' : 'चार हज़ार रुपये गए' }) };
+  } });
+  assert.deepEqual(langs, ['auto', 'hi']);
+  assert.equal(out.text, 'चार हज़ार रुपये गए');
+});

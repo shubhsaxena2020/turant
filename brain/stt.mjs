@@ -79,8 +79,8 @@ export async function transcribeRemote(audio, { lang = 'en', question = '' } = {
   if (await localSttReady({ fetchFn })) {
     const t0 = Date.now();
     const signal = AbortSignal.timeout(8000);
-    const read = async (prompt) => {
-      const res = await fetchFn(`${LOCAL}/stt?${new URLSearchParams({ lang: l, prompt })}`, {
+    const read = async (prompt, lang = l) => {
+      const res = await fetchFn(`${LOCAL}/stt?${new URLSearchParams({ lang, prompt })}`, {
         method: 'POST', headers: { 'x-key': env.KAGGLE_SPEECH_KEY, 'content-type': 'audio/wav' }, body: audio, signal,
       });
       if (!res.ok) throw new Error(String(res.status));
@@ -89,6 +89,8 @@ export async function transcribeRemote(audio, { lang = 'en', question = '' } = {
     try {
       let text = await read(prompt);
       if (prompt && isSttLoop(text)) text = await read('').catch(() => '');
+      // In noise, language detection can pick Urdu and write Hindi speech in Arabic script, which nothing downstream reads.
+      if (l === 'auto' && /[\u0600-\u06FF]/.test(text)) text = await read(prompt, 'hi').catch(() => text);
       return { text: isSttLoop(text) ? '' : text, ms: Date.now() - t0 };
     } catch {}
     localState = { ok: false, at: Date.now() };
