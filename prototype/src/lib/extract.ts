@@ -1025,7 +1025,39 @@ export function splitGluedUtr(text: string): string {
   return text.replace(/(^|\D)(\d{12})([1-9]0{2,4})(?=\s?(?:rs|rupe|rupa|रुप|रूप|টাকা|ரூ|ரு|రూ|ರೂ))/gi, '$1$2 $3');
 }
 
+// A spoken self-correction ("5000, actually 4500", "Google Pay, I mean PhonePe", "paanch hazaar nahi saade chaar"):
+// the value said right after the last correction word replaces the one said before it.
+const SELF_FIX = /(?:^|[\s,.;])(?:actually|i mean|i meant|no sorry|sorry|no wait|wait no|rather|correction|scratch that|my mistake|nahi nahi|nahin?|matlab|नहीं नहीं|नहीं|नही|मतलब|सॉरी)(?=[\s,.;!?]|$)[\s,.;!?]*|(?:^|[\s,.;])not\s[^,.;]{1,40}[,.;]\s*(?:it\s+was\s+|it's\s+|its\s+)?/giu;
+const SELF_FIX_FIELDS = ['amount', 'bank', 'paymentApp'] as const;
+
+/** What was said before the last self-correction marker, and the words right after it. */
+export function selfCorrection(text: string): { head: string; tail: string } | null {
+  let last: RegExpExecArray | null = null;
+  for (const m of text.matchAll(SELF_FIX)) last = m as RegExpExecArray;
+  if (!last || last.index === undefined) return null;
+  // "not 5000, it was 4500": the negated value is inside the marker itself
+  const head = /not\s/i.test(last[0]) ? text.slice(0, last.index + last[0].length).trim() : text.slice(0, last.index).trim();
+  const tail = text.slice(last.index + last[0].length).trim().split(/\s+/).slice(0, 8).join(' ');
+  return head && tail ? { head, tail } : null;
+}
+
 export function extractFields(text: string, opts: ExtractOptions = {}): Extraction {
+  const all = extractCore(text, opts);
+  const fix = selfCorrection(text);
+  if (!fix) return all;
+  // "phone pe" after a correction word names the app ("Google Pay, I mean phone pe"), not "on the phone"
+  const tail = fix.tail.replace(/^phone\s*(?:pe|pay|par)\b/i, 'PhonePe');
+  const fixed = extractCore(tail, opts);
+  // a bare number replacing an amount ("5000, actually 4500") is the amount
+  if (!fixed.amount && (extractCore(fix.head, { ...opts, hint: 'amount' }).amount?.value ?? 0) >= 100) {
+    const amt = extractCore(tail, { ...opts, hint: 'amount' }).amount;
+    if (amt) fixed.amount = amt;
+  }
+  for (const f of SELF_FIX_FIELDS) if (fixed[f] && fixed[f]!.confidence >= 0.5) (all as Record<string, unknown>)[f] = fixed[f];
+  return all;
+}
+
+function extractCore(text: string, opts: ExtractOptions): Extraction {
   if (amountCandidate(text)) return {}; // only the amount-confirmation flow can interpret a known mishearing
   if (opts.lang?.startsWith('mr')) text = marathiRoman(text);
   // "phone par se 2600 rupe gae": "from phone-par" is PhonePe as the recogniser hears it ("phone par" alone = on the phone)
