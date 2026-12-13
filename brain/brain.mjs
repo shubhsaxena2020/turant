@@ -7,6 +7,7 @@
 
 import { trailSummary, trailTool } from './trailRouting.mjs';
 import { actionTool, proposal, reviewActions, missionContext } from './actions.mjs';
+import { commsTool, commsStatus } from './comms/status.mjs';
 
 export const LIMITS = { messages: 24, chars: 2000, totalChars: 16000, toolRounds: 3, replyTokens: 700, notes: 3, noteChars: 300 };
 
@@ -49,6 +50,7 @@ How to speak:
 export const TOOLS = [
   trailTool,
   actionTool,
+  commsTool,
   {
     type: 'function',
     function: {
@@ -108,7 +110,7 @@ export function cleanRequest(body) {
 }
 
 export function contextBlock(lang, report, mission) {
-  if (mission) return '<lang>' + LANG_NAME[lang] + '</lang>\nThe browser owns this confirmed case. Offer a mission review using propose_action. Resolve all facts, recipients and external actions on the device. Rows are numbered 1 through ' + mission.rowCount + '. Current case summary: ' + JSON.stringify(mission);
+  if (mission) return '<lang>' + LANG_NAME[lang] + '</lang>\nThe browser owns this confirmed case. Offer a mission review using propose_action. For portal status, describe only the supplied mode and phase. Direct the person to type their OTP or captcha privately in the card. At preview they review and submit on their laptop themselves. Resolve all facts, recipients and external actions on the device. Rows are numbered 1 through ' + mission.rowCount + '. Current case summary: ' + JSON.stringify(mission);
   const known = Object.entries(report).map(([k, v]) => `${FIELD_NAMES[k]}: ${v}`);
   const missing = ['amount', 'time', 'scamType', 'bank'].filter((k) => !(k in report)).map((k) => FIELD_NAMES[k]);
   return `<lang>${LANG_NAME[lang]}</lang>\n<report>\nKnown so far: ${known.length ? known.join('; ') : 'nothing'}.\nStill missing for a complaint: ${missing.length ? missing.join(', ') : 'nothing, the key details are complete'}.\n</report>`;
@@ -318,6 +320,10 @@ export async function converse({ messages, lang, report, mission }, llm, search 
       if (name === 'money_trail') {
         searched = true;
         convo.push({ role: 'tool', tool_call_id: c.id, content: trailSummary(mission?.trailHandle ?? report.suspectUpi?.split('@')[1]?.toLowerCase()) });
+      } else if (name === 'communications_status') {
+        convo.push({ role: 'tool', tool_call_id: c.id, content: commsStatus(mission) });
+        if (mission) actions.push({ kind: 'mission', intent: 'communications' });
+        searched = true;
       } else if (name === 'propose_action') {
         const offer = proposal(args(c), messages, mission);
         if (offer) actions.push(offer);

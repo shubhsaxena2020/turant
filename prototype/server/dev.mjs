@@ -1,22 +1,22 @@
 import { handler, handles } from './http.mjs';
 import { pipeline } from 'node:stream/promises';
 import { GET as speech } from '../api/tts.ts';
-import { POST as agent } from '../api/agent.ts';
-import { Readable } from 'node:stream';
+import * as agent from '../api/agent.ts';
 
 export function accountApi() {
   function install(server) {
     server.middlewares.use(async (req, res, next) => {
       if (req.url.split('?')[0] !== '/api/agent') return next();
-      if (req.method !== 'POST') { res.writeHead(405); return res.end(); }
+      if (!['GET','POST'].includes(req.method)) { res.writeHead(405); return res.end(); }
       try {
-        const reply = await agent(new Request('http://' + req.headers.host + '/api/agent', {
-          method: 'POST', headers: req.headers, body: Readable.toWeb(req), duplex: 'half',
-        }));
-        res.writeHead(reply.status, Object.fromEntries(reply.headers));
-        if (reply.body) await pipeline(reply.body, res);
+        const request = new Request('http://' + req.headers.host + req.url, {
+          method: req.method, headers: req.headers, ...(req.method === 'POST' && { body: req, duplex: 'half' }),
+        });
+        const response = await agent[req.method](request);
+        res.writeHead(response.status, Object.fromEntries(response.headers));
+        if (response.body) await pipeline(response.body, res);
         else res.end();
-      } catch { if (!res.headersSent) res.writeHead(502); res.end(); }
+      } catch { if (!res.headersSent) res.writeHead(503); res.end(); }
     });
     // The local demo uses Vite preview, so it needs the same voice endpoint as the hosted app.
     server.middlewares.use(async (req, res, next) => {

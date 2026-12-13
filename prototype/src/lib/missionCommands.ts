@@ -30,6 +30,7 @@ export function missionSteps(c: CaseRecord): MissionStep[] {
   return c.steps.flatMap(s => {
     if (snap.transactions.length !== 1 && (s.key === 'block' || s.key === 'followup')) return [];
     if (s.key === 'block') return [contact(s, { channel: 'block', bank: banks[0] })];
+    if (s.key === 'portal') return [{ ...contact(s, { channel: s.key }), kind: 'portal_autopilot' as const }];
     if (s.key !== 'bank') return [contact(s, { channel: s.key })];
     for (const old of s.contacts ?? []) {
       if (!banks.includes(old.recipient.bank ?? '')) banks.push(old.recipient.bank ?? '');
@@ -63,6 +64,12 @@ export function planNext(c: CaseRecord): { step?: MissionStep; reason: string; q
   const compromised = /(?:card|upi|account).{0,30}(?:compromised|stolen|blocked by someone)|(?:stolen|compromised).{0,20}(?:card|upi|account)/i.test(snapshot.narrative.join(' '));
   const next = (compromised && open.find(s => s.recipient.channel === 'bank')) || open[0];
   if (next) {
+    if (next.recipient.channel === 'bank') {
+      const name = directoryEntry(next.recipient.bank)?.name ?? next.recipient.bank;
+      const reply = c.communications?.slice().reverse().find(s => s.kind === 'email' && s.provider === 'gmail' &&
+        !s.selfOnly && s.state === 'reply' && s.bank === name && s.rev === c.currentRev);
+      if (reply) return { step: next, reason: reply.bank + ' · ' + reply.message, question };
+    }
     const reason = next.state === 'busy' ? 'Retry ' + recipientName(next.recipient) + ' after the busy line.'
       : next.recipient.channel === 'call1930' ? 'Report the loss on 1930 now.'
       : next.recipient.channel === 'bank' ? 'Contact ' + recipientName(next.recipient) + ' through its official fraud or customer care channel.'
@@ -92,7 +99,7 @@ function saveContact(c: CaseRecord, step: MissionStep, now: Date) {
   if (reported.length) summary.usedRev = Math.min(...reported.map(s => s.reportedRev!));
   if (contacts.length === 1 && step.recipient.reference) {
     summary.ref = step.recipient.reference;
-    summary.refSource = 'self-reported';
+    summary.refSource = step.recipient.referenceSource ?? 'self-reported';
   }
   return withEvent({ ...c, steps: c.steps.map(s => s.key === channel ? summary : s) }, 'step',
     recipientName(step.recipient) + ' · ' + step.reason + ' (version ' + (step.usedRev ?? c.currentRev) + ')', now);
@@ -127,7 +134,7 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   if (op.baseRev !== c.currentRev) return finish('stale', 'The case changed. Review the current version.');
   const args = op.args ?? {};
   const allowed = op.intent === 'review_row' ? ['decision', 'reference', 'referenceLabel']
-    : op.intent === 'record_outcome' ? ['outcome', 'reference', 'contactTime'] : [];
+    : op.intent === 'record_outcome' ? ['outcome', 'reference', 'contactTime', 'referenceSource'] : [];
   if (typeof args !== 'object' || Array.isArray(args) || Object.keys(args).some(k => !allowed.includes(k))) return finish('blocked', 'Unknown command arguments.');
   if ([args.reference, args.contactTime].some(s => typeof s === 'string' && containsCredential(s))) return finish('blocked', 'Remove the secret code before saving.');
   if (args.reference !== undefined && (typeof args.reference !== 'string' || !/^[\p{L}\d][\p{L}\d /._-]{0,63}$/u.test(args.reference))) return finish('needs-review', 'Check the reference and its label.');
@@ -153,6 +160,8 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   if (!step || !op.expectedState) return finish('needs-review', 'Choose the reporting channel.');
   if (step.state !== op.expectedState || (step.sequence ?? 0) !== (op.expectedSequence ?? 0)) return finish('stale', 'This reporting step changed. Review its latest outcome.');
   const next: MissionStep = { ...step, recipient: { ...step.recipient }, recordedAt: now.toISOString(), sequence: (step.sequence ?? 0) + 1 };
+  if (args.referenceSource !== undefined && (args.referenceSource !== 'portal-confirmation' || step.id !== 'portal'
+    || args.outcome !== 'reported' || !/^\d{6,24}$/.test(args.reference ?? ''))) return finish('blocked', 'Check the portal acknowledgement.');
   if (op.intent === 'next_field' || op.intent === 'previous_field') {
     if (step.id !== 'portal' || !currentRevision(c).ledger?.singleDebit) return finish('blocked', 'Open the portal guide first.');
     const guide = portalGuide(missionSnapshot(c)!);
@@ -186,14 +195,20 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
     }
     if (args.contactTime !== undefined && (typeof args.contactTime !== 'string' || args.contactTime.length > 64 || !args.contactTime.trim() || /[<>\r\n]/.test(args.contactTime))) return finish('needs-review', 'Check the time you contacted them.');
     next.usedRev = ['reported', 'reference_recorded', 'handoff_requested'].includes(step.state) ? step.usedRev ?? c.currentRev : c.currentRev;
-    if (args.reference) next.recipient.reference = args.reference;
+    if (args.reference) {
+      next.recipient.reference = args.reference;
+      if (args.referenceSource || args.reference !== step.recipient.reference) next.recipient.referenceSource = args.referenceSource;
+    }
+    if (args.referenceSource === 'portal-confirmation') next.usedRev = op.baseRev;
     next.state = args.outcome === 'busy' ? 'busy' : next.recipient.reference ? 'reference_recorded' : 'reported';
     if (args.outcome === 'reported') next.reportedRev = next.usedRev;
-    next.reason = args.outcome === 'busy' ? 'Line busy' : 'Contact self-reported';
+    next.reason = args.referenceSource === 'portal-confirmation' ? 'Acknowledgement confirmed from the portal'
+      : args.outcome === 'busy' ? 'Line busy' : 'Contact self-reported';
     if (step.id === 'block') next.reason = args.outcome === 'busy' ? 'Could not get through to the bank' : 'Block confirmed by you';
     if (step.id === 'followup' && args.outcome === 'reported') next.reason = 'Follow-up confirmed by you';
     if (args.contactTime) next.contactTime = args.contactTime;
     if (next.state === step.state && next.reportedRev === step.reportedRev && next.recipient.reference === step.recipient.reference
+      && next.recipient.referenceSource === step.recipient.referenceSource
       && next.contactTime === step.contactTime) return finish('duplicate', 'This outcome is already recorded.');
   }
   let saved = saveContact(c, next, now);

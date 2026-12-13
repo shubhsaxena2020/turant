@@ -16,6 +16,7 @@ import { CALL_TOOLS, CALL_PROMPT, runCallTool, withTimeout } from './tools.mjs';
 import { proposal, reviewActions } from './actions.mjs';
 import { trailSummary } from './trailRouting.mjs';
 import { searchChain } from './search.mjs';
+import { commsStatus } from './comms/status.mjs';
 
 export const ALL_CALL_TOOLS = [...TOOLS, ...CALL_TOOLS];
 const NAMES = ALL_CALL_TOOLS.map((t) => t.function.name);
@@ -174,6 +175,9 @@ export async function converseCall({ messages, lang, report, mission }, llmStrea
       let out;
       if (name === 'money_trail') {
         out = { content: trailSummary(mission?.trailHandle ?? report.suspectUpi?.split('@')[1]?.toLowerCase()) };
+      } else if (name === 'communications_status') {
+        out = { content: commsStatus(mission) };
+        if (mission) actions.push({ kind: 'mission', intent: 'communications' });
       } else if (name === 'web_search') {
         const query = privateFree(String(a.query ?? ''), report);
         const res = await withTimeout(search(query), 12000).catch(() => ({ results: [], canned: null }));

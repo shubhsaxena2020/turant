@@ -71,6 +71,9 @@ export function parseMissionTurn(c: CaseRecord, said: string, rows: Transaction[
   }
   if (/^(?:what(?:’|')?s left|what is left|resume|where were we|next|क्या बाकी है)[?!. ]*$/i.test(text)) return { message: planNext(c).reason };
   const steps = missionSteps(c);
+  if (/\bportal autopilot\b|\bfill\b.*\bportal\b/i.test(text)) {
+    return { message: 'Review the portal details and choose Start on the autopilot card.', preview: steps.find(s => s.kind === 'portal_autopilot') };
+  }
   const channel = /\bbank\b|बैंक/i.test(text) ? 'bank' : /\b1930\b/.test(text) ? 'call1930' : /portal|cybercrime/i.test(text) ? 'portal' : undefined;
   const choices = channel ? steps.filter(s => s.recipient.channel === channel) : [];
   const named = choices.filter(s => s.recipient.bank && text.toLowerCase().includes(s.recipient.bank.toLowerCase()));

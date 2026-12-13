@@ -2,9 +2,10 @@
 // The rule the stage demo proves: only the current version can be used. An older draft refuses.
 import type { FieldKey } from './extract';
 import type { Fields } from './report';
-import type { MissionLedger, MissionStep, MissionReceipt } from './mission';
+import type { CommunicationStep, MissionLedger, MissionStep, MissionReceipt } from './mission';
 import { projectedFields } from './missionLedger';
 import { inspectTrail, publicInputs, type PublicChecks, type TrailLeads, type TrailStep } from './trail';
+import type { PortalMode, PortalPhase } from './portalAutopilot';
 
 export type StepKey = 'call1930' | 'bank' | 'portal' | 'block' | 'followup';
 /** 1930: todo → called (reference pending) → reference recorded. Bank and portal: todo → done (self-reported). */
@@ -13,9 +14,9 @@ export type StepStatus = 'todo' | 'called_pending' | 'reference_recorded' | 'don
 export interface CaseStep {
   key: StepKey;
   status: StepStatus;
-  /** A reference the victim tells us. Turant never checks it with anyone. */
+  /** A self-reported reference or a confirmation-page receipt reviewed by the person. */
   ref?: string;
-  refSource?: 'self-reported';
+  refSource?: 'self-reported' | 'portal-confirmation';
   at?: string;
   /** The version the victim used for this step, when known. */
   usedRev?: number;
@@ -52,6 +53,8 @@ export interface CaseRecord {
   /** Set when a version used for a reported step was later corrected. */
   followUp?: string;
   operations?: MissionReceipt[];
+  communications?: CommunicationStep[];
+  portalActivity?: { rev: number; mode: PortalMode; phase: PortalPhase; at: string };
 }
 
 export const STEP_ORDER: StepKey[] = ['call1930', 'bank', 'portal'];

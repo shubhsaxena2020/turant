@@ -62,8 +62,8 @@ export function useActionCards(props: ActionCardProps, lang: LangCode) {
       if (p.kind === 'fill_report') setFields({});
     };
     if (mission?.enabled) return <button key={p.kind} className="btn-line my-2" onClick={() => { mission.openOffer(p); dismiss(); }}>
-      {p.intent === 'review_row' || p.kind === 'fill_report' ? 'Review a payment' : p.intent === 'record_outcome' ? 'Review reporting outcome'
-        : p.kind === 'call_1930' ? 'Review 1930 script' : p.kind === 'bank_dispute' ? 'Review bank packet' : p.kind === 'portal_complaint' ? 'Review portal worksheet' : 'Open case for review'}
+      {p.intent === 'portal_autopilot' ? 'Review portal autopilot' : p.intent === 'review_row' || p.kind === 'fill_report' ? 'Review a payment' : p.intent === 'record_outcome' ? 'Review reporting outcome'
+        : p.intent === 'communications' ? 'Review email or phone activity' : p.kind === 'call_1930' ? 'Review 1930 script' : p.kind === 'bank_dispute' ? 'Review bank packet' : p.kind === 'portal_complaint' ? 'Review portal worksheet' : 'Open case for review'}
     </button>;
     if (p.kind === 'mission') return null;
     return <ActionCard key={p.kind} {...props} proposal={p} fields={fields} onDismiss={dismiss} />;

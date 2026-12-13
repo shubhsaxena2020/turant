@@ -104,19 +104,9 @@ export async function investigate(input, emit, { search = publicSearch, request 
   emit({ step: 'done', result: { checked, ...(rdap && { rdap }), mentions } });
 }
 
-export async function trailRoute(req, res, { send, allowed, secretOk }) {
-  if (req.method !== 'POST') return send(res, 405, { error: 'method' });
-  if (!secretOk(req.headers['x-turant-key'])) return send(res, 401, { error: 'unauthorised' });
+export async function trailRoute(req, res, body, { send, allowed }) {
   if (!allowed(String(req.headers['x-client-ip'] ?? 'unknown').slice(0, 64))) return send(res, 429, { error: 'slow down' });
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > 2048) return send(res, 413, { error: 'too large' });
-    chunks.push(chunk);
-  }
-  let input;
-  try { input = readTrailRequest(JSON.parse(Buffer.concat(chunks).toString())); } catch { /* invalid JSON */ }
+  const input = readTrailRequest(body);
   if (!input) return send(res, 400, { error: 'invalid trail lookup' });
   res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store, no-transform', 'x-accel-buffering': 'no' });
   try { await investigate(input, event => { if (!res.destroyed) res.write(JSON.stringify(event) + '\n'); }); }

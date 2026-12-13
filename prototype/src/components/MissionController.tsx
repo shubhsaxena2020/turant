@@ -10,6 +10,9 @@ import type { Fields, Report, Source } from '../lib/report';
 import { publicInputs, reportLeads } from '../lib/trail';
 import { runTrail } from '../lib/trailRun';
 import { singleDebitDraft, supportedNoteFields } from '../lib/singleDebit';
+import { useCommsFeed } from './useCommsFeed';
+import { buildPacket } from '../lib/filings';
+import { missionSnapshot } from '../lib/missionLedger';
 
 interface HostProps {
   report: Report;
@@ -27,7 +30,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
   const [pending, setPending] = useState<{ command: MissionCommand; message: string }>();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<'evidence' | 'plan' | 'packet'>('plan');
+  const [view, setView] = useState<'evidence' | 'plan' | 'packet' | 'comms'>('plan');
   const live = useRef(true);
   const running = useRef(false);
   const priorNotes = useRef<Fields>({});
@@ -41,6 +44,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
   const activeStep = selected ?? next?.step;
   const anchor = activeStep ? activeStep.id + ':' + (activeStep.sequence ?? 0) : '';
   const sessionOnly = !!preview && !record && !intake;
+  const comms = useCommsFeed(record?.id, pinned === undefined && (view === 'comms' || !!record?.communications?.length));
   const version = c?.currentRev ?? null;
   const stamp = useRef({ version, anchor, pending });
   stamp.current = { version, anchor, pending };
@@ -189,6 +193,11 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     if (stamp.current.version !== version || stamp.current.anchor !== anchor || stamp.current.pending !== pending) {
       return Promise.resolve('The review changed. Repeat that request against the current case.');
     }
+    if (/\b(?:email (?:my|the) (?:bank|letter|dispute)|call (?:my|the) bank for me|communications|are you (?:still )?on hold|did (?:my |the )?bank reply|check (?:my |the )?(?:bank )?repl(?:y|ies))\b/i.test(text)) {
+      cancel(); setView('comms'); onOpen();
+      const last = c.communications?.slice(-1)[0];
+      return Promise.resolve(last ? (last.provider === 'outbox' || last.provider === 'ivr' ? 'Simulation. ' : last.selfOnly ? 'Your own contact. ' : '') + last.bank + '. ' + last.message : 'Review the letter or phone destination in Communications.');
+    }
     const turn = parseMissionTurn(c, text, rev.ledger.transactions, selected);
     if (turn?.confirm && pending) return confirm();
     cancel();
@@ -204,7 +213,8 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     if (!enabled || !c) return;
     cancel();
     onOpen();
-    const channel = p.kind === 'call_1930' ? 'call1930' : p.kind === 'portal_complaint' ? 'portal'
+    if (p.intent === 'communications') { setView('comms'); return; }
+    const channel = p.kind === 'call_1930' ? 'call1930' : p.kind === 'portal_complaint' || p.intent === 'portal_autopilot' ? 'portal'
       : p.kind === 'block_steps' && rev?.ledger?.singleDebit ? 'block'
       : p.kind === 'block_steps' || p.kind === 'bank_dispute' ? 'bank' : undefined;
     const matches = channel ? steps.filter(s => s.recipient.channel === channel) : [];
@@ -217,7 +227,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     choose(step);
     void execute(commandFor(c, 'prepare_packet', step));
   }
-  return { record: c, enabled, intake, sessionOnly, version, draft, edit, confirmLedger, lookup, steps, selected, next, view, setView,
+  return { record: c, enabled, intake, sessionOnly, version, draft, edit, confirmLedger, lookup, steps, selected, next, view, setView, comms,
     rememberNotes(notes: string[], words: string[], source: Source) {
       if (!c && notes.length && live.current) Object.assign(priorNotes.current, supportedNoteFields(notes, words, report, source));
     },
@@ -229,5 +239,17 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
 const Context = createContext<ReturnType<typeof useController> | null>(null);
 export const useMission = () => useContext(Context);
 export function MissionController({ children, ...props }: HostProps & { children: ReactNode }) {
-  return <Context.Provider value={useController(props)}>{children}</Context.Provider>;
+  const controller = useController(props);
+  const call = props.pinned === undefined && props.record?.communications?.find(s => s.kind === 'phone' && ['bridging','bridged'].includes(s.state));
+  const snapshot = call && props.record && missionSnapshot(props.record, call.rev);
+  return <Context.Provider value={controller}>
+    {call && snapshot && <aside className="panel mx-auto max-w-[560px] p-4" aria-label="Call handover">
+      <strong>{call.provider === 'ivr' ? 'Simulated call' : 'Bank call'} · {call.bank}</strong>
+      <p role="status">{call.message}</p>
+      <details open><summary>Case summary · version {call.rev}</summary><p className="whitespace-pre-wrap break-words">
+        {buildPacket(snapshot, { channel: 'bank', bank: call.bank }, props.report.lang === 'hi-IN' ? 'hi' : 'en').draft}
+      </p></details>
+    </aside>}
+    {children}
+  </Context.Provider>;
 }
