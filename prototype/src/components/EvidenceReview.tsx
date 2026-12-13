@@ -3,6 +3,7 @@ import { canDispute, correctEvidenceReference, currencyDigits, enterPayment, evi
   reconcileEvidence, recoveryChoices, REFERENCE_LABELS, reviewEvidence } from '../lib/evidence';
 import type { EvidenceReviewProps, MissionLedger, Transaction } from '../lib/mission';
 import sample from '../lib/fixtures/evidence-alerts.txt?raw';
+import { EvidenceImage } from './EvidenceImage';
 
 const inputClass = 'mt-1 block w-full rounded-lg border border-line bg-white p-2 text-base text-ink';
 const buttonClass = 'min-h-11 rounded-lg border border-line px-3 py-2 text-base font-semibold text-ink';
@@ -17,7 +18,7 @@ function rowName(row: Transaction) {
 /** All changes are draft callbacks. The parent owns case identity, revision
  * confirmation and durable storage. No receipt or file leaves this component. */
 export function EvidenceReview({ ledger, onChange }: EvidenceReviewProps) {
-  const [mode, setMode] = useState<'text' | 'csv' | 'manual'>('text');
+  const [mode, setMode] = useState<'text' | 'csv' | 'manual' | 'image'>('text');
   const [text, setText] = useState('');
   const [notice, setNotice] = useState('');
   const [manualKey, setManualKey] = useState(0);
@@ -33,7 +34,7 @@ export function EvidenceReview({ ledger, onChange }: EvidenceReviewProps) {
     return true;
   };
   const paste = () => {
-    if (mode === 'manual') return;
+    if (mode !== 'text' && mode !== 'csv') return;
     add(parseEvidence({ text, kind: mode, label: text === sample ? 'Fictional sample alert' : undefined }));
   };
   const totals = evidenceTotals(ledger);
@@ -42,10 +43,10 @@ export function EvidenceReview({ ledger, onChange }: EvidenceReviewProps) {
     <h3 id={id} className="text-lg font-semibold text-ink">Review payment evidence</h3>
     <label className="block text-label text-muted">Evidence source
       <select className={inputClass} value={mode} onChange={e => { setMode(e.target.value as typeof mode); setNotice(''); setText(''); }}>
-        <option value="text">Payment alerts</option><option value="csv">Bank CSV</option><option value="manual">Enter a posted payment</option>
+        <option value="text">Payment alerts</option><option value="csv">Bank CSV</option><option value="manual">Enter a posted payment</option><option value="image">Review a receipt image</option>
       </select>
     </label>
-    {mode === 'manual' ? <ManualPayment key={manualKey} onAdd={fields => {
+    {mode === 'image' ? <EvidenceImage onAdd={add} /> : mode === 'manual' ? <ManualPayment key={manualKey} onAdd={fields => {
       const incoming = enterPayment(fields, 'manual-' + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)));
       if (add(incoming)) setManualKey(k => k + 1);
     }} /> : <>
