@@ -7,7 +7,7 @@ import { missionProjection } from '../lib/missionProjection';
 import { parseMissionTurn } from '../lib/missionSpeech';
 import type { ActionProposal } from '../lib/actionProposals';
 import type { Fields, Report, Source } from '../lib/report';
-import { publicInputs, reportLeads } from '../lib/trail';
+import { inspectTrail, publicInputs, reportLeads } from '../lib/trail';
 import { runTrail } from '../lib/trailRun';
 import { singleDebitDraft, supportedNoteFields } from '../lib/singleDebit';
 import { useCommsFeed } from './useCommsFeed';
@@ -186,9 +186,10 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
       onOpen();
       return Promise.resolve(planNext(draft).reason);
     }
-    if (live.current && pinned === undefined && rev?.trail && /where (?:did|has) (?:my |the )?money (?:go|gone)|trace (?:my |the )?(?:payment|money)|receiving bank|पैस[ेा] कहाँ/i.test(text)) {
+    if (live.current && pinned === undefined && (rev?.trail || rev?.ledger) && /where (?:did|has) (?:my |the )?money (?:go|gone)|trace (?:my |the )?(?:payment|money)|receiving bank|पैस[ेा] कहाँ/i.test(text)) {
       const hindi = report.lang === 'hi-IN' || /[\u0900-\u097f]/.test(text);
-      const reply = [rev.trail.routing, rev.trail.beneficiary, ...(rev.trail.payments ?? [])]
+      const trail = rev.trail ?? inspectTrail(rev.fields, {}, undefined, rev.ledger);
+      const reply = [trail.routing, trail.beneficiary, ...(trail.payments ?? [])]
         .map(f => hindi ? f?.hi ?? f?.text : f?.text).filter(Boolean).join(' ');
       if (enabled) openOffer({ kind: 'mission', intent: 'money_trail' });
       setMessage(reply);

@@ -69,3 +69,12 @@ it('routes a trail question and brain proposals to the same review cards', async
     expect(region(name)).toHaveLength(1);
   }
 });
+
+it('opens the trail from a spoken request in a saved case that predates trail findings', async () => {
+  const props = tree.root.findByType(MissionController).props;
+  const record = structuredClone(props.record);
+  delete record.revisions[0].trail;
+  act(() => tree.update(<MissionController {...props} record={record} />));
+  await act(async () => { expect(await mission.hear('where did my money go')).toContain('Yes Bank'); });
+  expect(region('Where your money went')).toHaveLength(1);
+});
