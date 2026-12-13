@@ -127,7 +127,7 @@ export function PortalAutopilot({ snapshot, step, say, startLabel }: { snapshot:
   return <section className="space-y-3 border-t pt-3" aria-label="Portal autopilot">
     <h3 className="font-semibold">Portal autopilot</h3>
     {!session && <>
-      <label className="block">Destination <select value={mode} onChange={e => setMode(e.target.value as PortalMode)}>
+      <label className="block">Destination <select className="line-input" value={mode} onChange={e => setMode(e.target.value as PortalMode)}>
         <option value="sim">Local practice portal</option><option value="live">National Cyber Crime Reporting Portal</option>
       </select></label>
       {draft ? <>
@@ -136,7 +136,7 @@ export function PortalAutopilot({ snapshot, step, say, startLabel }: { snapshot:
           <ol>{draft.rows.map((r,i) => <li key={i}>Payment {i+1} · ₹{r.amount} · {r.bank || 'bank missing'} · {r.date || 'date missing'} · {r.reference || 'reference missing'}</li>)}</ol>
           {draft.suspectPhone && <p>Suspect number · {draft.suspectPhone}</p>}
         </details>
-        <p>{mode === 'sim' ? 'Practise with a saved sample case in the laptop simulator. It ends at preview.'
+        <p>{mode === 'sim' ? 'Use these case details in the local practice portal. The rehearsal ends at preview.'
           : 'Send the details above to your laptop to fill the complaint on cybercrime.gov.in. The portal may save intermediate steps. Review and submit in the same laptop browser yourself.'}</p>
         <button className={startLabel ? 'btn-main' : button} disabled={sending} onClick={() => void act('start')}>{mode === 'sim' ? startLabel ?? 'Start portal rehearsal' : 'Share these details and start autopilot'}</button>
       </> : <p>Confirm the disputed INR payments before starting the portal session.</p>}

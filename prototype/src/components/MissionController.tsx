@@ -146,6 +146,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
       reply = result.receipt.message;
       if (rev?.ledger?.singleDebit && result.receipt.status === 'applied' && (command.intent === 'record_outcome' || command.intent === 'skip')) {
         setStepId(undefined);
+        setView('plan');
         reply += ' ' + planNext(result.record).reason;
       }
     } catch {
@@ -215,7 +216,9 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
   }
   function openComms(provider: 'outbox' | 'ivr') {
     cancel();
-    if (rev?.ledger?.singleDebit) setStepId(steps.find(s => s.recipient.channel === 'bank')?.id);
+    if (rev?.ledger?.singleDebit && selected?.recipient.channel !== 'bank') {
+      setStepId(steps.find(s => s.recipient.channel === 'bank')?.id);
+    }
     setCommsProvider(provider);
     setView('comms');
   }

@@ -117,21 +117,20 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
     </section>}
     {channel === 'portal' && <section className="space-y-2">
       {saved && <PortalAutopilot key={snapshot.caseId} snapshot={snapshot} step={step} say={say} startLabel="Let Turant fill the portal" />}
-      <details open={!!step.portalField || !saved}><summary className="link cursor-pointer">Fill it myself</summary>
-      <div className="space-y-2 py-2">
-      <p>Follow the <a className="link" href={PORTAL_MANUAL} target="_blank" rel="noreferrer">NCRP citizen manual</a> and <a className="link" href={PORTAL_CHECKLIST} target="_blank" rel="noreferrer">filing checklist</a>. Complete each screen as shown on the portal.</p>
-      <button className={button} disabled={m.busy || m.sessionOnly || step.state === 'handoff_requested'} onClick={() => void openPortal()}>Open official portal</button>
-      <h2 className="text-title">{field.screen}</h2><p><strong>{field.label}</strong></p><p>{field.value || field.hint}</p>
-      <div className="flex flex-wrap gap-2">{field.value && <button className={button} onClick={async () => {
-        if (await onCopy(snapshot.rev, field.value)) m.setMessage('Copied ' + field.label + '.');
-      }}>Copy {field.label}</button>}
-      <button className={button} onClick={() => say(field.label + '. ' + (field.value || field.hint))}>Read field</button>
-      {!!step.portalField && <button className={button} onClick={() => turn('previous')}>Previous field</button>}
-      {(step.portalField ?? 0) < guide.length - 1 && <button className={button} onClick={() => turn('next')}>Next field</button>}</div>
-      </div></details>
+      <details className="space-y-2" open={step.portalField !== undefined || !saved}><summary className="link cursor-pointer">Fill it myself</summary>
+        <p>Follow the <a className="link" href={PORTAL_MANUAL} target="_blank" rel="noreferrer">NCRP citizen manual</a> and <a className="link" href={PORTAL_CHECKLIST} target="_blank" rel="noreferrer">filing checklist</a>. Complete each screen as shown on the portal.</p>
+        <button className={button} disabled={m.busy || m.sessionOnly || step.state === 'handoff_requested'} onClick={() => void openPortal()}>Open official portal</button>
+        <h2 className="text-title">{field.screen}</h2><p><strong>{field.label}</strong></p><p>{field.value || field.hint}</p>
+        <div className="flex flex-wrap gap-2">{field.value && <button className={button} onClick={async () => {
+          if (await onCopy(snapshot.rev, field.value)) m.setMessage('Copied ' + field.label + '.');
+        }}>Copy {field.label}</button>}
+        <button className={button} onClick={() => say(field.label + '. ' + (field.value || field.hint))}>Read field</button>
+        {!!step.portalField && <button className={button} onClick={() => turn('previous')}>Previous field</button>}
+        {(step.portalField ?? 0) < guide.length - 1 && <button className={button} onClick={() => turn('next')}>Next field</button>}</div>
+      </details>
     </section>}
     {channel === 'bank' && <section className="space-y-2">
-      <label>Letter language <select value={language} onChange={e => setLanguage(e.target.value as typeof language)}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+      <label>Letter language <select className="line-input" value={language} onChange={e => setLanguage(e.target.value as typeof language)}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
       <FilingPacket snapshot={snapshot} recipient={step.recipient} language={language}
         prior={step.reportedRev && step.reportedRev < snapshot.rev ? missionSnapshot(c, step.reportedRev) : undefined}
         times={{ alertReceivedAt: snapshot.alertReceivedAt, reportedAt: step.contactTime }} onCopy={onCopy} onHandoff={onHandoff}/>
