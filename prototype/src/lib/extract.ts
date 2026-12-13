@@ -641,21 +641,29 @@ const KYC_NOT_CALLER = SCAM_RULES.find(([t]) => t === 'fake_kyc')![1].filter((w)
 const OTHER_WORDS = ['other', 'kuch aur', 'kuch or', 'dusra', 'something else', 'अन्य', 'कुछ और', 'दूसरा', 'অন্য', 'மற்றவை', 'ఇతర', 'इतर', 'ಇತರೆ'];
 
 // A mention of a code supplies the topic. The complaint also needs a statement of disclosure.
-function disclosedCode(text: string, codeAt: number): boolean {
-  const before = text.slice(0, codeAt).split(/[.!?।]/u).pop() ?? '';
-  const after = text.slice(codeAt).split(/[.!?।]/u, 1)[0].slice(0, 110);
-  if (/\b(?:shared|gave|sent|told|read)(?: (?:him|her|them|the caller))? (?:an? |my |our |the )?$/i.test(before)
-    && !/\b(?:never|not)\s+\w+(?:\s+\w+){0,4}\s*$/i.test(before)) return true;
-  return /\bi (?:shared it|gave it|told (?:him|her|them)\b|sent it)|\b(?:bata diya|bataya|de diya|share kar diya|share kiya|sanghitlavar)\b/i.test(after)
-    || /बता दिया|दे दिया|शेयर कर दिया|बताते ही|सांगितल|सांगताच|বলে দি|বলতেই|சொன்ன|சொல்லிட்டேன்|చెప్పాను|చెప్పేశాను|చెప్పగానే|ಹೇಳಿದೆ|ಹೇಳಿಬಿಟ್ಟೆ|ಹೇಳಿದ ತಕ್ಷಣ/u.test(after);
+function disclosedCode(text: string, words: string[], first: number): number {
+  for (let at = first; at >= 0;) {
+    const before = text.slice(0, at);
+    const tail = text.slice(at);
+    if (/\b(?:i|we) (?:shared|gave|sent|told|read)(?: (?:him|her|them|the caller))? (?:an? |my |our |the )?$/.test(before)
+      && !/\b(?:if|whether) (?:i|we) [^,.!?।]*$/.test(before)) return at;
+    if (/^[^\s.,!?।]+[.,]?\s+(?:(?:and|so|then) )?i (?:shared it|gave (?:it|them it)|sent it|read it out)\b/.test(tail)) return at;
+    if (/^\S+ (?:bata diya|bataya|de diya|share kar diya|share kiya|sanghitlavar)\b/.test(tail)
+      || /^\S+ (?:बता दिया|दे दिया|शेयर कर दिया|बताते ही|सांगितल|सांगताच|বলে দি|বলতেই|சொன்ன|சொல்லிட்டேன்|చెప్పాను|చెప్పేశాను|చెప్పగానే|ಹೇಳಿದೆ|ಹೇಳಿಬಿಟ್ಟೆ|ಹೇಳಿದ ತಕ್ಷಣ)/u.test(tail)) return at;
+    const rest = at + (/^\S+/.exec(tail)?.[0].length || 1);
+    const next = hasPhrase(text.slice(rest), words);
+    at = next < 0 ? -1 : rest + next;
+  }
+  return -1;
 }
 
 function extractScamType(text: string, opts: ExtractOptions): Extracted<ScamType> | undefined {
   const hits: { type: ScamType; idx: number; rank: number }[] = [];
   text = text.replace(/(\.|\bdot\s+)refund(?=\s*(?:at|@))/gi, '$1rfnd'); // "priya dot refund at oksbi" is a UPI ID, not a refund
   SCAM_RULES.forEach(([type, words], rank) => {
-    const idx = hasPhrase(text, words);
-    if (idx >= 0 && (type !== 'otp_shared' || disclosedCode(text, idx))) hits.push({ type, idx, rank });
+    const first = hasPhrase(text, words);
+    const idx = type === 'otp_shared' ? disclosedCode(text, words, first) : first;
+    if (idx >= 0) hits.push({ type, idx, rank });
   });
   // "she video called, recorded it and threatened to make it viral": a video call plus a recording / viral / threat word, not adjacent
   const vc = hasPhrase(text, VIDEO_CALL);

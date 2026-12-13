@@ -206,6 +206,10 @@ describe('scam type, bank, app', () => {
   it('records OTP disclosure only when the speaker reports sharing it', () => {
     expect(ext('Nobody took any money yet. A caller is asking for my OTP. What should I do?').scamType).toBeUndefined();
     expect(ext('I did not share my OTP.').scamType).toBeUndefined();
+    expect(ext('The bank sent my OTP.').scamType).toBeUndefined();
+    expect(ext('He asked for the OTP and I told him no.').scamType).toBeUndefined();
+    expect(ext('What if I gave them my OTP?').scamType).toBeUndefined();
+    expect(ext('He asked for the OTP and I gave it to him.').scamType?.value).toBe('otp_shared');
     expect(ext('They asked for my OTP and I gave them my OTP.').scamType?.value).toBe('otp_shared');
     expect(ext('The caller asked for an OTP to update my KYC.').scamType?.value).toBe('fake_kyc');
   });
