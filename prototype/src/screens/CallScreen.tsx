@@ -56,6 +56,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   const settingsOpen = useRef(false);
   const { offer, cards: actionCards, reset } = useActionCards(props, ui.speakLang);
   const [inCall, setInCall] = useState(false);
+  const [canTalkOver, setCanTalkOver] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [cards, setCards] = useState<{ title: string; text: string }[]>([]);
   const [status, setStatus] = useState<'idle' | 'thinking' | 'tool' | 'speaking'>('idle');
@@ -324,6 +325,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     barge.current = monitor;
     const monitorReady = await monitor.open();
     if (!call.current || !live.current || voice.current !== v) { monitor.close(); return; }
+    setCanTalkOver(monitorReady);
     if (settingsOpen.current) return;
     if (voiceEnabled) {
       neuralVoice.prefetch(ackFor(ui.speakLang), ui.speakLang);
@@ -401,7 +403,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
           : status === 'thinking'
             ? 'Thinking'
             : status === 'speaking'
-              ? 'Speaking · talk or tap to interrupt'
+              ? (canTalkOver ? 'Speaking · talk or tap to interrupt' : 'Speaking · tap to interrupt')
               : 'Tap to talk';
   const known = CARD.filter((k) => props.report.fields[k]);
   const missing = REQUIRED.filter((k) => !props.report.fields[k]);
