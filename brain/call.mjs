@@ -125,7 +125,7 @@ export async function converseCall({ messages, lang, report, mission }, llmStrea
   const opening = openingAdvice({ messages, lang, report, mission });
   if (opening) {
     say(opening);
-    convo[0].content += '\nThe caller has already heard this first sentence: ' + opening + ' Continue without repeating it, using the normal tools.';
+    convo[0].content += '\nThe app already has this first sentence for the caller: ' + opening + ' Continue without repeating it, using the normal tools.';
   }
   const openingCount = spoken.length;
   for (let round = 0; round <= LIMITS.toolRounds; round++) {
