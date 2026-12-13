@@ -12,6 +12,7 @@ import { turnRunner } from './turns.mjs';
 import { repairUtterance, routerRepair } from './repair.mjs';
 import { localSttReady, transcribeRemote } from './stt.mjs';
 import { evidenceVision } from './evidenceVision.mjs';
+import { portalRoute } from './portalAgent.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
 const runTurn = turnRunner();
@@ -126,6 +127,7 @@ const server = createServer(async (req, res) => {
     return send(res, ok ? 200 : 503, ok ? { ok, stt: await localSttReady(), sttGzip: true } : { ok, model: 'unavailable' });
   }
   if (route === '/stt') return stt(req, res, browser);
+  if (path === '/agent/portal') return portalRoute(req, res, { secretOk, send, allowed });
   if (route === '/evidence') return evidenceVision(req, res, { browser, secretOk, allowed, router, send });
   if (route !== '/chat' && route !== '/call') return send(res, 404, { error: 'not found' });
   const tIn = Date.now();

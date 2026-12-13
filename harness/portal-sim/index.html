@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turant · Local portal simulator</title>
+<style>
+body{font:17px system-ui;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#182833} header,aside{color:#37596c}
+label{display:block;margin:.8rem 0} input,textarea,select,button{font:inherit;padding:.4rem}button{margin:.4rem} pre{white-space:pre-wrap}
+</style>
+<header>Turant · Local rehearsal</header><main></main>
+<script>
+const main = document.querySelector('main')
+let payments = [], story = '', when = '', suspect = ''
+function home(){ main.innerHTML = '<h1>Financial fraud</h1><button onclick="terms()">Register a Complaint</button>' }
+function terms(){ main.innerHTML = '<h1>Filing a Complaint on National Cyber Crime Reporting Portal</h1><p>Rehearse with sample details. Nothing leaves this simulator. You will stop at preview.</p><button onclick="login()">I Accept</button>' }
+function login(){ main.innerHTML = '<h1>Citizen Login</h1><label>Mobile number <input type="tel"></label><button onclick="challenge()">Get OTP</button>' }
+function challenge(){
+ main.innerHTML = '<h1>Citizen Login</h1><p>Choose a practice code yourself. No SMS is sent.</p><label>OTP <input type="password" autocomplete="off"></label><canvas aria-label="Captcha image" width="200" height="56"></canvas><label>Enter captcha <input autocomplete="off"></label><button>Login</button>'
+ const bytes=crypto.getRandomValues(new Uint8Array(5))
+ const challenge=Array.from(bytes, n => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[n%24]).join('')
+ const ctx=main.querySelector('canvas').getContext('2d')
+ ctx.font='30px monospace'; ctx.fillText(challenge,10,38)
+ main.querySelector('button').onclick=()=>{ const [code,answer]=main.querySelectorAll('input'); if (/^[0-9]{4,8}$/.test(code.value) && answer.value.trim().toUpperCase()===challenge) incident() }
+}
+function incident(){
+ main.innerHTML='<h1>Incident details</h1><label for="category">Category of complaint</label><select id="category"><option></option><option>Online Financial Fraud</option></select><label>Incident date and time <input></label><label>Incident description <textarea></textarea></label><button>Save and Next</button>'
+ main.querySelector('button').onclick=()=>{story=main.querySelector('textarea').value;when=main.querySelector('input').value;transactions()}
+}
+function transactions(){
+ main.innerHTML='<h1>Transaction details</h1><div></div><button onclick="row()">Add transaction</button><button id="next">Save and Next</button>'
+ row()
+ document.querySelector('#next').onclick=()=>{payments=Array.from(main.querySelectorAll('fieldset'), f=>Array.from(f.querySelectorAll('input'),i=>i.value));suspects()}
+}
+function row(){ const f=document.createElement('fieldset'); f.innerHTML='<legend>Transaction '+(main.querySelectorAll('fieldset').length+1)+'</legend>'+['Bank / wallet / merchant','Transaction ID / UTR No.','Date of transaction','Fraud amount'].map(l=>'<label>'+l+' <input></label>').join(''); main.querySelector('div').append(f) }
+function suspects(){
+ main.innerHTML='<h1>Suspect details</h1><label>Suspect mobile number <input></label><button>Save and Next</button>'
+ main.querySelector('button').onclick=()=>{suspect=main.querySelector('input').value;complainant()}
+}
+function complainant(){
+ main.innerHTML='<h1>Complainant details</h1><p>Identity and evidence uploads are represented here as a manual checkpoint.</p><button onclick="preview()">Preview</button>'
+}
+function preview(){
+ main.innerHTML='<h1>Complaint preview</h1><pre></pre><p>Rehearsal complete. Submission is disabled.</p><button disabled>Confirm &amp; Submit</button>'
+ main.querySelector('pre').textContent=[when,story,...payments.map(p=>p.join(' · ')),suspect].join('\n')
+}
+home()
+</script></html>
