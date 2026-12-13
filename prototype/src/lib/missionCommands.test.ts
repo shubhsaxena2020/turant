@@ -18,7 +18,11 @@ function bankCommand(c: CaseRecord, intent: MissionCommand['intent']) {
 describe('recovery mission', () => {
   it('records an unanswered 1930 call as an unsuccessful attempt and keeps reporting open', () => {
     const c = fresh();
-    for (const text of ['I called 1930 but nobody answered.', 'I already called 1930. No one picked up.']) {
+    for (const text of [
+      'I called 1930 but nobody answered.', 'I already called 1930. No one picked up.',
+      'I called 1930 but they didn’t answer.', 'I called 1930 and the line kept ringing.',
+      '1930 पर फोन किया लेकिन किसी ने नहीं उठाया।',
+    ]) {
       const turn = parseMissionTurn(c, text, sample.transactions)!;
       expect(turn.message).toMatch(/unsuccessful attempt for 1930/);
       const next = applyCommand(c, turn.command!).record;
