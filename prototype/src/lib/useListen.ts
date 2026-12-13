@@ -43,7 +43,8 @@ export interface ListenRequest {
 /** After a statement (no question yet) the turn ends after this much silence; never longer than PAUSE_CEILING_MS. */
 export const STATEMENT_PAUSE_MS = 2450;
 export const PAUSE_CEILING_MS = 3200;
-export const CONVERSATION_PAUSE_MS = 1280;
+/** A free-form turn ends after this much real silence; 1.28 s cut a long question at its first breath (the thinking pause after "...hear me properly?"). */
+export const CONVERSATION_PAUSE_MS = 2000;
 
 /** Recognisers sometimes punctuate the helpline as a clock time, e.g. "I already called 19.30". */
 export function heardOutcome(text: string, confidence: number, simulated = false) {
