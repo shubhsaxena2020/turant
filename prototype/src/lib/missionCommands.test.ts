@@ -24,6 +24,7 @@ describe('recovery mission', () => {
       const next = applyCommand(c, turn.command!).record;
       const helpline = missionSteps(next).find(s => s.id === 'call1930')!;
       expect(helpline.state).toBe('busy');
+      expect(helpline.reason).toBe('Could not get through');
       expect(helpline.reportedRev).toBeUndefined();
     }
     expect(parseMissionTurn(c, 'I already called 1930', sample.transactions)?.command?.args?.outcome).toBe('reported');

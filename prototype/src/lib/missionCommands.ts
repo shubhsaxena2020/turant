@@ -70,7 +70,7 @@ export function planNext(c: CaseRecord): { step?: MissionStep; reason: string; q
         !s.selfOnly && s.state === 'reply' && s.bank === name && s.rev === c.currentRev);
       if (reply) return { step: next, reason: reply.bank + ' · ' + reply.message, question };
     }
-    const reason = next.state === 'busy' ? 'Retry ' + recipientName(next.recipient) + ' after the busy line.'
+    const reason = next.state === 'busy' ? 'Try contacting ' + recipientName(next.recipient) + ' again.'
       : next.recipient.channel === 'call1930' ? 'Report the loss on 1930 now.'
       : next.recipient.channel === 'bank' ? 'Contact ' + recipientName(next.recipient) + ' through its official fraud or customer care channel.'
       : 'Prepare your complaint for cybercrime.gov.in.';
@@ -203,7 +203,7 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
     next.state = args.outcome === 'busy' ? 'busy' : next.recipient.reference ? 'reference_recorded' : 'reported';
     if (args.outcome === 'reported') next.reportedRev = next.usedRev;
     next.reason = args.referenceSource === 'portal-confirmation' ? 'Acknowledgement confirmed from the portal'
-      : args.outcome === 'busy' ? 'Line busy' : 'Contact self-reported';
+      : args.outcome === 'busy' ? 'Could not get through' : 'Contact self-reported';
     if (step.id === 'block') next.reason = args.outcome === 'busy' ? 'Could not get through to the bank' : 'Block confirmed by you';
     if (step.id === 'followup' && args.outcome === 'reported') next.reason = 'Follow-up confirmed by you';
     if (args.contactTime) next.contactTime = args.contactTime;
