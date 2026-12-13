@@ -40,7 +40,7 @@ async function matches(password, encoded) {
 }
 async function publicProfile(tx, u) {
   const { user_id, ...p } = await tx.profile(u.id);
-  return { id: u.id, email: u.email, name: u.name, created_at: u.created_at, ...p };
+  return { id: u.id, email: u.email, name: u.name, created_at: u.created_at, recent_signins: u.recent_signins ?? [], ...p };
 }
 /** @param {import('./store.js').AccountStore} store */
 export function createAccounts(store, secret, { now = () => new Date(), ttl = 900 } = {}) {
@@ -66,7 +66,7 @@ export function createAccounts(store, secret, { now = () => new Date(), ttl = 90
     });
     return { status: 200, refresh: token, body: { access, profile: await publicProfile(tx, u) } };
   }
-  return async function dispatch(action, { body: b = {}, ip = '', refresh = '', access = '' } = {}) {
+  return async function dispatch(action, { body: b = {}, ip = '', refresh = '', access = '', userAgent = '' } = {}) {
     const date = now();
     if (action === 'signup' || action === 'signin') {
       const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
@@ -102,7 +102,12 @@ export function createAccounts(store, secret, { now = () => new Date(), ttl = 90
           await tx.hit(emailKey, date);
           return fail(401, wrong);
         }
-        return session(tx, u, date);
+        const device = !userAgent ? 'Unknown device' : /iPad|Tablet|Android(?!.*Mobile)/i.test(userAgent)
+          ? 'Tablet' : /Mobile|iPhone/i.test(userAgent) ? 'Phone' : /Windows|Macintosh|Linux|CrOS/i.test(userAgent)
+          ? 'Computer' : 'Unknown device';
+        const entries = [{ at: date.toISOString(), device }, ...(u.recent_signins ?? [])].slice(0, 5);
+        await tx.saveSignins(u.id, entries);
+        return session(tx, { ...u, recent_signins: entries }, date);
       });
     }
     if (action === 'refresh' || action === 'signout') {

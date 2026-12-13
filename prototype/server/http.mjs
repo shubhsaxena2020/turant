@@ -71,6 +71,7 @@ export async function handler(req, res) {
     const r = await service(action, {
       body,
       ip,
+      userAgent: req.headers['user-agent'],
       refresh,
       access: req.headers.authorization?.replace(/^Bearer /, ''),
     });

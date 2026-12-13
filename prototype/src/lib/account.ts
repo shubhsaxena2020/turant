@@ -12,6 +12,7 @@ export interface Profile {
   voice_on: boolean;
   created_at: string;
   updated_at: string;
+  recent_signins?: { at: string; device: string }[];
 }
 const cache = 'turant.profile';
 function read(): Profile | null {
