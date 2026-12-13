@@ -11,6 +11,19 @@ it('keeps a recorder turn open through a 2.1 second thinking pause', () => {
   expect(recorderTurnEnded(200, 90_000, 1350)).toBe(true);
 });
 
+it('does not close a conversation turn on a 1.5 s breath between sentences (founder bug 13 Dec)', () => {
+  expect(CONVERSATION_PAUSE_MS).toBeGreaterThanOrEqual(1800);
+  const detector = new MicLevel(true);
+  let ended = false;
+  // "Hey, can you hear me properly?" [1.5 s pause] "Explain to me about yourself..."
+  for (let ms = 0; ms < 8000; ms += 40) {
+    const speaking = (ms >= 1000 && ms < 3000) || (ms >= 4500 && ms < 7500);
+    detector.observe(speaking ? 0.004 : 0.001, ms);
+    if (ms < 4500 && detector.quietFor >= CONVERSATION_PAUSE_MS) ended = true;
+  }
+  expect(ended).toBe(false);
+});
+
 it('lets quiet syllables sustain a recorder turn after speech is confirmed', () => {
   const detector = new MicLevel(true);
   for (let t = 0; t < 1000; t += 40) detector.observe(0.001, t);
@@ -24,13 +37,13 @@ it.each([800, 1200])('keeps a softer second phrase after %i ms of silence and en
   const detector = new MicLevel(true);
   const resumedAt = 2000 + pause;
   const endOfSpeech = resumedAt + 1200;
-  for (let ms = 0; ms <= endOfSpeech + 1400; ms += 40) {
+  for (let ms = 0; ms <= endOfSpeech + CONVERSATION_PAUSE_MS + 200; ms += 40) {
     const first = ms >= 1000 && ms < 2000;
     const second = ms >= resumedAt && ms < endOfSpeech;
     detector.observe(first ? 0.004 : second ? 0.002 : 0.001, ms);
     if (detector.quietFor >= CONVERSATION_PAUSE_MS) {
-      expect(ms - endOfSpeech).toBeGreaterThanOrEqual(1200);
-      expect(ms - endOfSpeech).toBeLessThanOrEqual(1300);
+      expect(ms - endOfSpeech).toBeGreaterThanOrEqual(CONVERSATION_PAUSE_MS);
+      expect(ms - endOfSpeech).toBeLessThanOrEqual(CONVERSATION_PAUSE_MS + 100);
       return;
     }
   }
