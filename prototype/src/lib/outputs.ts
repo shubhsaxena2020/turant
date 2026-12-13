@@ -142,8 +142,8 @@ export function buildPortalDescription(report: Report): string {
     `I wish to report an online financial fraud.`,
     time ? `On ${incidentWhen(time)}, ${lowerFirst(story)}` : story,
     amount !== undefined
-      ? `An amount of ${f.amount?.currency ?? 'Rs.'} ${amount} (${CURRENCY_NAME[f.amount?.currency ?? 'INR']} ${amountInWords(amount)} only) was debited from my ${bank ?? 'bank'} account${app ? ` through ${app}` : ''} without my consent.`
-      : `Money was debited from my ${bank ?? 'bank'} account without my consent.`,
+      ? `An amount of ${f.amount?.currency ?? 'Rs.'} ${amount} (${CURRENCY_NAME[f.amount?.currency ?? 'INR']} ${amountInWords(amount)} only) was debited from my ${bank ?? 'bank'} account${app ? ` through ${app}` : ''}.`
+      : 'Please investigate the payment details in this report.',
     utr ? `The UTR or transaction ID is ${utr}.` : `I will add the UTR or transaction ID from the bank SMS.`,
     upi || phone || acct
       ? `The fraudster used ${[upi && 'the UPI ID given in the suspect details', phone && `mobile number ${phone}`, acct && `bank account ending ${maskAccount(acct).slice(-4)}`].filter(Boolean).join(', ')}.`
@@ -151,7 +151,7 @@ export function buildPortalDescription(report: Report): string {
     `I request you to freeze the amount in the beneficiary account and help me get my money back.`,
   ];
   let text = sentences.join(' ').replace(PORTAL_BANNED, '').replace(/\s{2,}/g, ' ').trim();
-  if (text.length < 200) text += ' I did not share this payment willingly and came to know of the fraud only after the debit. Kindly take urgent action.';
+  if (text.length < 200) text += ' Please acknowledge this report and tell me how to provide further evidence.';
   return text;
 }
 
@@ -230,10 +230,11 @@ export function buildBankMessage(report: Report): string {
     `${amount} was debited from my account${time ? ` on ${incidentWhen(time)}` : ''} in an online fraud (${label}).`,
     utr ? `UTR / Transaction ID: ${utr}.` : 'UTR / Transaction ID: I will share it from the SMS.',
     beneficiary ? `Beneficiary: ${beneficiary}.` : '',
-    'I did not authorise this transaction. Please:',
+    'Please investigate the payment and take the following steps.',
     '1. Block my UPI / debit card and net banking immediately.',
     '2. Raise a fraud dispute and request the beneficiary bank to freeze the amount.',
-    `3. Note that I am reporting it on the 1930 helpline / cybercrime.gov.in${report.ack ? ` (acknowledgement no. ${report.ack})` : ''}.`,
+    '3. Please give me a complaint reference and tell me how to follow up.',
+    report.ack ? `Acknowledgement supplied: ${report.ack}.` : '',
     '',
     'Name:',
     'Account number (last 4 digits): XXXX',
