@@ -1062,7 +1062,13 @@ export function selfCorrection(text: string): { head: string; tail: string } | n
   return head && tail ? { head, tail } : null;
 }
 
+/** The dialled helpline and its contact time belong to the reporting step, not the debit. */
+export function withoutHelplineCall(text: string): string {
+  return text.replace(/\b(?:called|calling|(?:to|did|should) call|dial(?:ed|led|ing|ling)?)\s+19[.:]?30\b(?:\s+(?:today|yesterday|last night|this morning|at (?:noon|midnight|\d{1,2}(?:[:.]\d{2})?(?:\s*[ap]\.?m\.?)?))(?=$|[\s.,!?;।]))*/gi, ' ');
+}
+
 export function extractFields(text: string, opts: ExtractOptions = {}): Extraction {
+  text = withoutHelplineCall(text);
   const all = extractCore(text, opts);
   const fix = selfCorrection(text);
   if (!fix) return all;
