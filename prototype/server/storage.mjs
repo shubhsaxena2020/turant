@@ -141,8 +141,19 @@ class PostgresTransaction {
 export class PostgresStore {
   constructor(url) {
     this.sql = postgres(url, { max: 3, prepare: false, onnotice() {} });
+    this.ready = this.ensureSignins();
+  }
+  // Migration 002 (approved 13 Dec): add users.recent_signins once, only if it is missing. Never throws.
+  async ensureSignins() {
+    try {
+      const [{ n }] = await this.sql`select count(*)::int as n from information_schema.columns where table_name='users' and column_name='recent_signins'`;
+      if (n) return;
+      await this.sql`alter table users add column if not exists recent_signins jsonb not null default '[]'::jsonb`;
+      await this.sql`insert into schema_migrations values ('002_recent_signins.sql') on conflict do nothing`.catch(() => {});
+    } catch {}
   }
   async stats(now) {
+    await this.ready;
     const sql = this.sql;
     const first = new Date(+now - 8 * 86400000);
     const [[a], [b], recent, created, [c]] = await Promise.all([
@@ -160,7 +171,8 @@ export class PostgresStore {
     for (const r of created) if (day(r.created_at) in by) by[day(r.created_at)]++;
     return { total: a.n, by_day: by, active_sessions: b.n, signins_24h: signins, recent, rate_limit_hits_1h: c.n };
   }
-  transaction(keys, fn) {
+  async transaction(keys, fn) {
+    await this.ready;
     return this.sql.begin(async (sql) => {
       for (const key of [...new Set(keys)].sort())
         await sql`select pg_advisory_xact_lock(hashtextextended(${key},0))`;

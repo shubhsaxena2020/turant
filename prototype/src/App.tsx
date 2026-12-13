@@ -588,11 +588,10 @@ export default function App({ casesPage = false, caseId, voiceRequested }: {
         {stage === 'call' ? <CallScreen key={report.id} onSave={saveActionCase} baseRev={baseRev.current ?? undefined} ui={ui} report={report} onChange={persist} onPrepare={() => go(caseRec && currentRevision(caseRec).ledger ? 'mission' : 'check')} onEnd={() => go('chat')} /> : null}
         {caseRec && pinned === undefined && !missionDoc && (stage === 'doc' || stage === 'preview') &&
           <div className="mx-5 my-2"><CaseAgents /></div>}
-        {['talk','call','chat'].includes(stage) && <button className="link mx-5 mb-4 self-center" onClick={() => go('mission')}>Review payment evidence and reporting steps</button>}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={r=>navigate('/cases/'+encodeURIComponent(r.id)+'?view=detail')} onDeleted={refreshDraft} /> : null}
         <div className="report-support">
-          {stage !== 'history' && pinned === undefined && <UrgentContacts bank={String(report.fields.bank?.value || '')} />}
-          {canChat !== undefined && ['talk', 'chat', 'call'].includes(stage) ? (
+          {stage !== 'history' && !['talk', 'chat', 'call'].includes(stage) && pinned === undefined && <UrgentContacts bank={String(report.fields.bank?.value || '')} />}
+          {canChat === false && ['talk', 'chat', 'call'].includes(stage) ? (
             <AssistantStatus online={canChat} onConnect={() => { setHome('chat'); go('chat'); }} />
           ) : null}
         </div>

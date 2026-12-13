@@ -423,7 +423,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
         <div className="chat-intro"><ModelIcon name="phone"/><h1>Call Turant</h1>
           <button className="link-quiet" onClick={openSettings}>Voice settings</button></div>
         {settings && <Sheet title="Voice settings" closeLabel="Close" onClose={closeSettings}><VoiceSettings lang={ui.speakLang} /></Sheet>}
-        {!inCall && <button className="link-quiet" onClick={ui.onSpeakLang}>Change speech languages</button>}
+        {!inCall && <button className="link-quiet speak-lang" onClick={ui.onSpeakLang}>Change speech languages</button>}
         {!inCall && !lines.length ? (
           <p className="mt-3 text-lg leading-snug">A hands-free voice call. Tell Turant what happened, ask about a scam, or ask anything: it can search the web, find your bank's official fraud number and write your complaint while you talk.</p>
         ) : null}

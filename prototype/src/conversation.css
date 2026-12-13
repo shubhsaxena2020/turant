@@ -130,3 +130,8 @@
     padding: 2px 4px; border-radius: 12px; font-size: .8125rem; line-height: 1.15;
   }
 }
+
+/* Talk screen: readable helper text and one continuous backdrop (no beige side panel) */
+.conversation-layout .chat-privacy { color: #eadfce; }
+.conversation-layout .speak-lang { color: var(--cream); }
+.warm-ui .conversation-layout .art { background: transparent; border: 0; }

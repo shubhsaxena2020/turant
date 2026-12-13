@@ -180,8 +180,8 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
             </button>
           ) : null}
         </div>
-        <p className="mt-2 text-sm text-ink/70">{t('chatPrivacy')}</p>
-        {!mic.listening && !thinking && <button className="link-quiet" onClick={ui.onSpeakLang}>Change speech languages</button>}
+        <p className="chat-privacy mt-2 text-sm">{t('chatPrivacy')}</p>
+        {!mic.listening && !thinking && <button className="link-quiet speak-lang" onClick={ui.onSpeakLang}>Change speech languages</button>}
         <div className="mt-5 flex flex-col gap-3" aria-live="polite">
           {msgs.map((m, i) =>
             m.role === 'assistant' ? (
