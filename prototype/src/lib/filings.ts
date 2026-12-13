@@ -4,6 +4,7 @@ import { formatINR, formatMoney, maskAccount } from './format';
 import type { MissionSnapshot, Recipient, Transaction } from './mission';
 import { disputed, missionTotals } from './missionLedger';
 import { trailText } from './trail';
+import { scamLabel } from '../i18n/strings';
 
 export const PORTAL_CHECKLIST = 'https://www.cybercrime.gov.in/webform/Crime_AuthoLogin.aspx';
 export type FilingLanguage = 'en' | 'hi';
@@ -131,6 +132,8 @@ export function buildPacket(s: MissionSnapshot, recipient: Recipient, language: 
       add(row.id + '.bank', prefix + bankLabel, row.bank);
       add(row.id + '.amount', prefix + amountLabel, formatINR(row.amountMinor! / 100));
       if (row.rail) add(row.id + '.rail', prefix + tr('Payment method', 'भुगतान का माध्यम'), row.rail);
+      if (row.paymentApp) add(row.id + '.app', prefix + tr('Payment app', 'भुगतान ऐप'), row.paymentApp);
+      if (row.scamType && row.scamType !== 'other') add(row.id + '.scam', prefix + tr('Reported fraud type', 'बताई गई धोखाधड़ी का प्रकार'), scamLabel(language === 'hi' ? 'hi-IN' : 'en-IN', row.scamType));
       add(row.id + '.time', prefix + timeLabel, row.time?.text);
       add(row.id + '.reference', prefix + (publicText(row.reference?.label) || refLabel), row.reference?.value);
       if (portal && (!row.reference || !/^(utr|यूटीआर|transaction id|txn id)$/i.test(row.reference.label) || !/^\d{12}$/.test(foldDigits(row.reference.value)))) {
@@ -143,6 +146,10 @@ export function buildPacket(s: MissionSnapshot, recipient: Recipient, language: 
       if (field('suspectAccount')) add('suspectAccount', tr('Reported account ending', 'बताए गए खाते के अंतिम अंक'), maskAccount(field('suspectAccount')));
     }
     if (recipient.reference) add('complaintReference', tr('Complaint reference supplied for ', 'शिकायत का बताया गया संदर्भ · ') + dest, recipient.reference);
+    if (recipient.channel === 'bank') {
+      if (s.filingReferences?.call1930) add('call1930Reference', tr('1930 acknowledgement supplied by me', 'मेरे द्वारा बताई गई 1930 पावती'), s.filingReferences.call1930);
+      if (s.filingReferences?.portal) add('portalReference', tr('Portal acknowledgement supplied by me', 'मेरे द्वारा बताई गई पोर्टल पावती'), s.filingReferences.portal);
+    }
     add('alertTime', tr('When I received the bank alert', 'बैंक का अलर्ट मिलने का समय'), times.alertReceivedAt);
     add('reportedAt', tr('When I contacted ', 'संपर्क करने का समय · ') + dest, times.reportedAt);
     if (!legacy) {

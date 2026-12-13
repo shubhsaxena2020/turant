@@ -3,7 +3,7 @@ import { currentRevision } from '../lib/case';
 import { guardedCopy, runMissionCommand } from '../lib/caseStore';
 import { emptyLedger, type MissionStep, type Recipient } from '../lib/mission';
 import { commandFor, recipientName, stepId } from '../lib/missionCommands';
-import { missionSnapshot, missionTotals } from '../lib/missionLedger';
+import { disputed, missionSnapshot, missionTotals } from '../lib/missionLedger';
 import { formatMoney, rowLabel } from '../lib/missionSpeech';
 import { useListen } from '../lib/useListen';
 import { urlFor } from '../router';
@@ -14,6 +14,7 @@ import { EvidenceReview } from './EvidenceReview';
 import { FilingPacket } from './FilingPacket';
 import { TrailCard } from './TrailCard';
 import { TrailPermission } from './TrailPermission';
+import { SingleDebitPanel } from './SingleDebitPanel';
 
 const states: Record<MissionStep['state'], string> = {
   todo: 'To do', prepared: 'Draft ready', handoff_requested: 'Handoff requested · outcome unknown', busy: 'Line busy',
@@ -24,6 +25,7 @@ const action = 'btn-line !w-auto !px-4 !py-2 text-sm';
 export function UrgentContacts({ bank = '' }: { bank?: string }) {
   const mission = useMission();
   const entry = blockChecklist(bank);
+  if (mission?.record && currentRevision(mission.record).ledger?.singleDebit) return null;
   if (mission?.enabled && !mission.sessionOnly) return <details className="mx-5 my-2">
     <summary className="link cursor-pointer">Report urgently</summary>
     {mission.steps.filter(s => s.recipient.channel !== 'portal').map(s =>
@@ -91,6 +93,9 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
     else await m.execute(op, open);
     return opened;
   }
+  if (!pinnedView && snapshot?.singleDebit && snapshot.transactions.length === 1 && disputed(snapshot.transactions[0]) && m.view !== 'evidence') {
+    return <SingleDebitPanel ui={ui} snapshot={snapshot} onNew={onNew} onCopy={copy} onHandoff={useDraft} />;
+  }
   return <main className="page-in space-y-4 px-5 py-4" data-testid="mission">
     <h1 className="text-display font-display">Recovery case</h1>
     {m.sessionOnly && <p role="alert" className="notice">This session only · local saving is unavailable.</p>}
@@ -133,14 +138,14 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
         {row.sourceIds.map(id => { const source = snapshot.evidence.find(s => s.id === id);
           return source && <details key={id}><summary>{source.label} · {source.location}</summary><p>{source.excerpt}</p></details>; })}
       </li>)}</ol></details>}
-    {c && !pinnedView && <section className="space-y-2" aria-label="Reporting steps">
+    {c && !pinnedView && (!snapshot?.singleDebit || snapshot.transactions.length !== 1) && <section className="space-y-2" aria-label="Reporting steps">
       <h2 className="text-title">Reporting steps</h2>
       {m.steps.map(s => <button className="btn-line w-full text-left" key={s.id} onClick={() => m.prepare(s)} disabled={m.busy}>
         {recipientName(s.recipient)} · {states[s.state]}{s.recipient.reference ? ' · ' + s.recipient.reference : ''}
       </button>)}
     </section>}
     {pinnedView && <label>Recipient <select value={pinnedStep} onChange={e => setPinnedStep(e.target.value)}>
-      {m.steps.map(s => <option key={s.id} value={s.id}>{recipientName(s.recipient)}</option>)}</select></label>}
+      {m.steps.filter(s => s.id !== 'block' && s.id !== 'followup').map(s => <option key={s.id} value={s.id}>{recipientName(s.recipient)}</option>)}</select></label>}
     {snapshot && c && selection && (pinnedView || m.view === 'packet' || selection.state === 'handoff_requested') && <section className="space-y-3 panel p-4" aria-label="Recipient packet">
       <h2 className="text-title">{recipientName(selection.recipient)}</h2>
       <label>Document language <select value={lang} onChange={e => setLang(e.target.value as 'en' | 'hi')}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>

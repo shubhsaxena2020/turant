@@ -28,6 +28,7 @@ export function projectedFields(fields: Fields, ledger: MissionLedger): Fields {
   delete next.utr;
   delete next.bank;
   delete next.time;
+  if (ledger.singleDebit && rows.length === 1 && rows[0].time && fields.time) next.time = fields.time;
   next.amount = { value: missionTotals(rows).grossMinor / 100, currency: 'INR', source: 'tap', confidence: 1 };
   if (banks.size === 1 && rows[0]?.bank) next.bank = { value: rows[0].bank, source: 'tap', confidence: 1 };
   const ref = rows.length === 1 ? rows[0].reference : null;
@@ -38,5 +39,16 @@ export function projectedFields(fields: Fields, ledger: MissionLedger): Fields {
 export function missionSnapshot(c: CaseRecord, rev = c.currentRev): MissionSnapshot | undefined {
   const r = rev === c.currentRev ? currentRevision(c) : c.revisions.find(item => item.rev === rev);
   if (!r) return undefined;
-  return { ...(r.ledger ?? emptyLedger()), schemaVersion: 1, caseId: c.id, rev, fields: r.fields, trail: r.trail ?? inspectTrail(r.fields, {}, undefined, r.ledger) };
+  const snapshot = { ...(r.ledger ?? emptyLedger()), schemaVersion: 1 as const, caseId: c.id, rev, fields: r.fields, trail: r.trail ?? inspectTrail(r.fields, {}, undefined, r.ledger) };
+  if (rev === c.currentRev && !snapshot.filingReferences) {
+    // Existing cases recorded acknowledgements in their channel summaries before letters included them.
+    const references: NonNullable<MissionLedger['filingReferences']> = {};
+    for (const step of c.steps) {
+      if ((step.key === 'portal' || step.key === 'call1930') && step.ref && step.refSource === 'self-reported') {
+        references[step.key] = step.ref;
+      }
+    }
+    if (Object.keys(references).length) snapshot.filingReferences = references;
+  }
+  return snapshot;
 }

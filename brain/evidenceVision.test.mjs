@@ -9,6 +9,8 @@ test('keeps only legible, bounded receipt fields and preserves leading zeros', (
   assert.deepEqual(result, { amount: { value: '3500.25', box }, utr: { value: '000000000001', box } });
   assert.deepEqual(receiptFields(JSON.stringify({ amount: { value: '3500', box: [0, 0, 490, 1050] }, utr: { value: '123', box } })), { amount: null, utr: null });
   assert.deepEqual(receiptFields('No readable payment details.'), { amount: null, utr: null });
+  assert.deepEqual(receiptFields(JSON.stringify({time:{value:'12/12/2026 10:45 IST', box}})).time, { value:'12/12/2026 10:45 IST', box });
+  assert.equal(receiptFields(JSON.stringify({time:{value:'OTP 987654', box}})).time, undefined);
 });
 test('denies an unauthenticated, oversized or unsupported upload before contacting a model', async () => {
   for (const [auth, mime, length, expect] of [[false, 'image/png', 8, 401], [true, 'image/png', 1500001, 413], [true, 'text/plain', 8, 415]]) {

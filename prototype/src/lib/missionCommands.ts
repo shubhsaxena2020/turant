@@ -3,6 +3,7 @@ import { MISSION_INTENTS, type MissionCommand, type MissionReceipt, type Mission
 import { disputed, missionSnapshot } from './missionLedger';
 import { correctEvidenceReference, evidenceQuestions, reviewEvidence } from './evidence';
 import { directoryEntry } from '../components/actions/builders';
+import { portalGuide } from './singleDebit';
 
 export function stepId(recipient: Recipient) {
   return recipient.channel === 'bank' && recipient.bank ? 'bank:' + recipient.bank : recipient.channel;
@@ -27,6 +28,8 @@ export function missionSteps(c: CaseRecord): MissionStep[] {
   const banks = [...new Map(names.map(b => [(directoryEntry(b)?.name || b).toLowerCase(), b])).values()];
   if (!banks.length) banks.push(String(snap.fields.bank?.value ?? ''));
   return c.steps.flatMap(s => {
+    if (snap.transactions.length !== 1 && (s.key === 'block' || s.key === 'followup')) return [];
+    if (s.key === 'block') return [contact(s, { channel: 'block', bank: banks[0] })];
     if (s.key !== 'bank') return [contact(s, { channel: s.key })];
     for (const old of s.contacts ?? []) {
       if (!banks.includes(old.recipient.bank ?? '')) banks.push(old.recipient.bank ?? '');
@@ -38,6 +41,18 @@ export function missionSteps(c: CaseRecord): MissionStep[] {
 export function planNext(c: CaseRecord): { step?: MissionStep; reason: string; question?: string } {
   const snapshot = missionSnapshot(c)!;
   const steps = missionSteps(c);
+  if (snapshot.singleDebit && snapshot.transactions.length === 1 && disputed(snapshot.transactions[0])) {
+    const open = steps.filter(s => !['skipped', 'reported', 'reference_recorded'].includes(s.state));
+    // A failed block attempt must never hold up the national helpline.
+    const step = open.find(s => s.state === 'handoff_requested') ?? open.find(s => s.state !== 'busy' && s.recipient.channel !== 'followup') ?? open[0];
+    if (!step) return { reason: 'All five steps have a saved outcome.' };
+    const reason = step.recipient.channel === 'block' ? (step.state === 'busy' ? 'Retry the block with your bank.' : 'Block the affected card or account now, then call 1930.')
+      : step.recipient.channel === 'call1930' ? 'Call 1930 and save the acknowledgement they give you.'
+      : step.recipient.channel === 'portal' ? 'Report the debit on cybercrime.gov.in and save the portal acknowledgement.'
+      : step.recipient.channel === 'bank' ? 'Review your bank dispute letter and record what happens when you send it.'
+      : 'Follow up with the bank using your saved complaint references.';
+    return { step, reason };
+  }
   const question = evidenceQuestions(snapshot)[0];
   const pending = steps.find(s => s.state === 'handoff_requested');
   if (pending) return { step: pending, reason: 'What happened when you contacted ' + recipientName(pending.recipient) + '?', question };
@@ -60,6 +75,8 @@ export function planNext(c: CaseRecord): { step?: MissionStep; reason: string; q
 }
 
 export function recipientName(r: Recipient) {
+  if (r.channel === 'block') return 'Block now';
+  if (r.channel === 'followup') return 'Follow-up';
   return r.channel === 'call1930' ? '1930' : r.channel === 'portal' ? 'the cybercrime portal' : r.bank || 'your bank';
 }
 
@@ -82,6 +99,7 @@ function saveContact(c: CaseRecord, step: MissionStep, now: Date) {
 }
 
 const targets: Record<string, readonly string[]> = {
+  next_field: ['stepId', 'expectedState'], previous_field: ['stepId', 'expectedState'],
   resume: [], review_row: ['rowId'], skip: ['stepId', 'expectedState'], prepare_packet: ['stepId', 'expectedState'],
   record_outcome: ['stepId', 'expectedState'], request_handoff: ['stepId', 'expectedState'],
 };
@@ -90,7 +108,7 @@ const envelope = ['schemaVersion', 'caseId', 'baseRev', 'operationId', 'turnId',
 /** Decline credential-bearing free text before it enters durable case history or a filing. */
 export function containsCredential(text: string) {
   return text.split(/[.!?;\n।]/).some(part =>
-    /(?:\b(?:otp|pin|cvv|passcode|one[- ]time (?:code|password))\b|ओटीपी|पिन|सीवीवी)/i.test(part)
+    /(?:\b(?:otp|pin|cvv|passcode|one[- ]time (?:code|password))(?=\b|\p{N})|ओटीपी|पिन|सीवीवी)/iu.test(part)
       && /\p{N}(?:[ -]?\p{N}){2}/u.test(part)
     || /(?:password|पासवर्ड)\s*(?:was|is|था|है|[:=])\s*\S/i.test(part));
 }
@@ -135,7 +153,15 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   if (!step || !op.expectedState) return finish('needs-review', 'Choose the reporting channel.');
   if (step.state !== op.expectedState || (step.sequence ?? 0) !== (op.expectedSequence ?? 0)) return finish('stale', 'This reporting step changed. Review its latest outcome.');
   const next: MissionStep = { ...step, recipient: { ...step.recipient }, recordedAt: now.toISOString(), sequence: (step.sequence ?? 0) + 1 };
-  if (op.intent === 'prepare_packet') {
+  if (op.intent === 'next_field' || op.intent === 'previous_field') {
+    if (step.id !== 'portal' || !currentRevision(c).ledger?.singleDebit) return finish('blocked', 'Open the portal guide first.');
+    const guide = portalGuide(missionSnapshot(c)!);
+    const index = Math.max(0, Math.min((step.portalField ?? 0) + (op.intent === 'next_field' ? 1 : -1), guide.length - 1));
+    const field = guide[index];
+    next.portalField = index;
+    next.reason = 'Reviewed ' + field.label;
+    return finish('applied', field.label + '. ' + (field.value || field.hint), saveContact(c, next, now), [step.id]);
+  } else if (op.intent === 'prepare_packet') {
     if (step.artifact === step.id + '@' + c.currentRev) return finish('duplicate', 'This version is already prepared.');
     if (step.state === 'todo' || step.state === 'skipped') next.state = 'prepared';
     next.artifact = step.id + '@' + c.currentRev;
@@ -164,11 +190,19 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
     next.state = args.outcome === 'busy' ? 'busy' : next.recipient.reference ? 'reference_recorded' : 'reported';
     if (args.outcome === 'reported') next.reportedRev = next.usedRev;
     next.reason = args.outcome === 'busy' ? 'Line busy' : 'Contact self-reported';
+    if (step.id === 'block') next.reason = args.outcome === 'busy' ? 'Could not get through to the bank' : 'Block confirmed by you';
+    if (step.id === 'followup' && args.outcome === 'reported') next.reason = 'Follow-up confirmed by you';
     if (args.contactTime) next.contactTime = args.contactTime;
     if (next.state === step.state && next.reportedRev === step.reportedRev && next.recipient.reference === step.recipient.reference
       && next.contactTime === step.contactTime) return finish('duplicate', 'This outcome is already recorded.');
   }
-  return finish('applied', next.reason + '.', saveContact(c, next, now), [step.id]);
+  let saved = saveContact(c, next, now);
+  const rev = currentRevision(c);
+  if (rev.ledger && args.reference && (step.id === 'portal' || step.id === 'call1930')) {
+    const ledger = { ...rev.ledger, filingReferences: { ...missionSnapshot(c)?.filingReferences, [step.id]: args.reference } };
+    saved = publish(saved, c.id, rev.fields, now, { baseRev: c.currentRev, ledger }).record;
+  }
+  return finish('applied', next.reason + '.', saved, [step.id]);
 }
 
 export function commandFor(c: CaseRecord, intent: MissionCommand['intent'], step?: MissionStep): MissionCommand {

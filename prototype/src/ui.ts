@@ -10,7 +10,7 @@ export interface UI {
   onSpeakLang: () => void;
   t: (key: StrKey, vars?: Record<string, string | number>) => string;
   /** Speak a sentence built for the voice language actually available on the device. Resolves when done. */
-  say: (build: (voiceLang: LangCode) => string) => Promise<void>;
+  say: (build: (voiceLang: LangCode) => string, deviceOnly?: boolean) => Promise<void>;
   /** Quiet mode: no speech, no earcons; typing / tapping instead of the mic. */
   quiet: boolean;
   setQuiet: (q: boolean) => void;

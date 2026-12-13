@@ -336,6 +336,17 @@ export function parseEvidence(input: EvidenceInput | string): MissionLedger {
   return reconcileEvidence(emptyLedger(), out);
 }
 
+/** A labelled UTR copied from the transaction details can supplement an existing debit. */
+export function parseDebitProof(text: string): MissionLedger {
+  const parsed = parseEvidence(text);
+  if (parsed.transactions.length || !/^\s*(?:UTR|यूटीआर)(?:\s+(?:no\.?|number))?\s*[:#-]?\s*\d{12}\s*\.?\s*$/i.test(foldDigits(text))) return parsed;
+  const source: Evidence = { id: 'utr-' + sourceKey(text.trim()), kind: 'text', label: 'Transaction reference supplied by you',
+    location: 'Copied reference', capturedAt: new Date().toISOString(), excerpt: '' };
+  const row = rowFromSource(source);
+  readDetails(row, source, foldDigits(text), source.location, ['reference'], text);
+  return { ...emptyLedger(), evidence: [source], transactions: [row] };
+}
+
 function referenceKey(row: Transaction): string | null {
   if (!row.reference) return null;
   const label = row.reference.label.toLowerCase().replace(/\s+/g, ' ').trim();

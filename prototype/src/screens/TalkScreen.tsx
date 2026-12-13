@@ -146,9 +146,9 @@ export function TalkScreen(props: {
   }
 
   function handleRequest(text: string, via: Via, question?: QuestionKey, confirmation?: Pending) {
-    const handled = mission?.hear(text);
+    const handled = mission?.hear(text, viaToSource(via));
     if (handled) {
-      void handled.then(reply => { if (mounted.current) { setLine(reply); void ui.say(() => reply); } });
+      void handled.then(reply => { if (mounted.current) { setLine(reply); void ui.say(() => reply, true); } });
       return true;
     }
     if (mission?.enabled) {

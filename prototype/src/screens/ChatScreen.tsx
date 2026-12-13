@@ -80,7 +80,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     const said = text.trim();
     if (!said || thinking) return;
     if (mission?.enabled) reset();
-    const handled = mission?.hear(said);
+    const handled = mission?.hear(said, source);
     if (handled) {
       setThinking(true);
       const content = await handled;
@@ -88,7 +88,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       setThinking(false);
       setMsgs(list => [...list, { role: 'user', content: said }, { role: 'assistant', content }]);
       lastReply.current = content;
-      if (!ui.quiet) await ui.say(() => content);
+      if (!ui.quiet) await ui.say(() => content, true);
       if (live.current && handsFree && ui.voice && !typing) listen();
       return;
     }
@@ -132,7 +132,9 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
         props.onChange(repaired);
       }
     }
-    offer(turn.proposals, withoutAmountGuesses(history).filter(m => m.role === 'user').map(m => m.content), source);
+    const words = withoutAmountGuesses(history).filter(m => m.role === 'user').map(m => m.content);
+    mission?.rememberNotes(turn.notes, words, source);
+    offer(turn.proposals, words, source);
     setThinking(false);
     lastReply.current = turn.reply.content;
     setMsgs([...history, turn.reply]);
