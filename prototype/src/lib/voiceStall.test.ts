@@ -8,7 +8,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function waitingForAudio() {
+function waitingForAudio(installed = true) {
   vi.useFakeTimers();
   vi.spyOn(neuralVoice, 'usable').mockReturnValue(true);
   vi.spyOn(neuralVoice, 'unlock').mockResolvedValue(true);
@@ -21,7 +21,7 @@ function waitingForAudio() {
     return new Promise<void>(resolve => { deviceEnds = resolve; });
   });
   const stopDevice = vi.fn(() => deviceEnds());
-  const queue = new PlaybackQueue('en-IN', fallback, stopDevice, () => true);
+  const queue = new PlaybackQueue('en-IN', fallback, stopDevice, () => installed);
   queue.add('Keep the payment alert.');
   return { queue, fallback, stopDevice, deliver, start: () => deviceStarts(), end: () => deviceEnds() };
 }
@@ -33,6 +33,28 @@ it('a stalled front sentence is spoken once by the installed voice and releases 
   run.start();
   run.deliver(null);
   run.end();
+  await run.queue.idle();
+  expect(run.fallback).toHaveBeenCalledTimes(1);
+});
+
+it('keeps waiting for neural audio when the language has no local voice', async () => {
+  const run = waitingForAudio(false);
+  await vi.advanceTimersByTimeAsync(1800);
+  expect(run.fallback).not.toHaveBeenCalled();
+  run.deliver(null);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(run.fallback).toHaveBeenCalledTimes(1);
+  run.end();
+  await run.queue.idle();
+});
+
+it('a device error before start leaves the pending MP3 eligible and releases a failed load', async () => {
+  const run = waitingForAudio();
+  await vi.advanceTimersByTimeAsync(1800);
+  run.end();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(run.queue.speaking).toBe(true);
+  run.deliver(null);
   await run.queue.idle();
   expect(run.fallback).toHaveBeenCalledTimes(1);
 });
@@ -62,4 +84,29 @@ it('a late playable MP3 wins if device speech was requested but has not started'
   expect(source.start).toHaveBeenCalledTimes(1);
   source.onended();
   await run.queue.idle();
+});
+
+it('an unavailable output context goes straight to device speech', async () => {
+  vi.spyOn(neuralVoice, 'usable').mockReturnValue(true);
+  vi.spyOn(neuralVoice, 'unlock').mockResolvedValue(false);
+  const load = vi.spyOn(neuralVoice, 'load');
+  const fallback = vi.fn().mockResolvedValue(undefined);
+  const queue = new PlaybackQueue('en-IN', fallback, vi.fn());
+  queue.add('Keep the alert.');
+  await queue.idle();
+  expect(load).not.toHaveBeenCalled();
+  expect(fallback).toHaveBeenCalledOnce();
+});
+
+it('expires an unresponsive decoder and allows a fresh load of the same sentence', async () => {
+  vi.useFakeTimers();
+  vi.spyOn(neuralVoice, 'usable').mockReturnValue(true);
+  const decode = vi.fn().mockImplementationOnce(() => new Promise(() => {})).mockRejectedValueOnce(new Error('bad audio'));
+  vi.spyOn(neuralVoice, 'context').mockReturnValue({ decodeAudioData: decode } as unknown as AudioContext);
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array([1]), { headers: { 'content-type': 'audio/mpeg' } })));
+  const first = neuralVoice.load('Check the payment.', 'en-IN');
+  await vi.advanceTimersByTimeAsync(9600);
+  expect(await first).toBeNull();
+  expect(await neuralVoice.load('Check the payment.', 'en-IN')).toBeNull();
+  expect(decode).toHaveBeenCalledTimes(2);
 });
