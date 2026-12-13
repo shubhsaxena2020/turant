@@ -146,7 +146,6 @@ export function Home({ profile: p }: { profile: Profile }) {
         </Link>
       </section>
       <nav className="inline-links">
-        <Link href="/dashboard">Your dashboard</Link>
         <a href="tel:1930">Call 1930</a>
         <a href="https://cybercrime.gov.in">Cybercrime portal ↗</a>
         <a href={INTRO + '#how'}>How Turant works ↗</a>
