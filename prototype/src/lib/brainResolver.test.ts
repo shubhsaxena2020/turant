@@ -28,6 +28,19 @@ describe('brain routes', () => {
     expect(request.mock.calls.map(c => c[0])).toEqual(['/api/chat', local + '/v1/health']);
   });
 
+  it('compresses STT only with explicit support on the selected site route', async () => {
+    let health = { available: true, stt: true, sttGzip: false };
+    const resolver = createBrainResolver(local, async url => ok(url === '/api/chat' ? health : { ok: true, stt: true, sttGzip: true }));
+    await resolver.resolve();
+    expect(resolver.sttGzip()).toBe(false);
+    health = { ...health, sttGzip: true };
+    await resolver.resolve(true);
+    expect(resolver.sttGzip()).toBe(true);
+    health = { ...health, available: false };
+    expect(await resolver.resolve(true)).toBe('local');
+    expect(resolver.sttGzip()).toBe(false);
+  });
+
   it('sends nothing offline and retries health on an explicit call-start refresh', async () => {
     let up = false;
     const resolver = createBrainResolver(local, async url => ok(url === '/api/chat' ? { available: false } : { ok: up }));

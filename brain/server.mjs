@@ -1,5 +1,7 @@
 // Loopback HTTP front for the demo browser and the authenticated site proxy.
 import { createServer } from 'node:http';
+import { gunzip } from 'node:zlib';
+import { promisify } from 'node:util';
 import { browserOrigins, browserAccess } from './origins.mjs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { cleanRequest, converse, routerLLM } from './brain.mjs';
@@ -77,6 +79,7 @@ function modelError(error) {
 // Speech-to-text on the Kaggle GPU: raw audio in, { text, ms } out; 503 when the GPU server is not up (the app then
 // uses its own recogniser). Its own limiter, so a call's audio does not eat into the chat budget.
 const sttHits = new Map();
+const unzipAudio = promisify(gunzip);
 function stt(req, res, browser) {
   if (req.method !== 'POST') return send(res, 405, { error: 'method' });
   if (!browser && !secretOk(req.headers['x-turant-key'])) return send(res, 401, { error: 'unauthorised' });
@@ -96,7 +99,13 @@ function stt(req, res, browser) {
   });
   req.on('end', async () => {
     if (size > 3_000_000) return send(res, 413, { error: 'too large' });
-    const out = await transcribeRemote(Buffer.concat(chunks), { lang: q.get('lang') ?? 'en', question: (q.get('q') ?? '').slice(0, 200) });
+    let audio = Buffer.concat(chunks);
+    // The site proxy forwards the opaque body. Limit the decoded WAV as well as the upload.
+    if (audio[0] === 0x1f && audio[1] === 0x8b) {
+      try { audio = await unzipAudio(audio, { maxOutputLength: 3_000_000 }); }
+      catch { return send(res, 400, { error: 'invalid compressed audio' }); }
+    }
+    const out = await transcribeRemote(audio, { lang: q.get('lang') ?? 'en', question: (q.get('q') ?? '').slice(0, 200) });
     send(res, out ? 200 : 503, out ?? { error: 'unavailable' });
   });
 }
@@ -113,7 +122,7 @@ const server = createServer(async (req, res) => {
   if (req.method === 'GET' && route === '/health') {
     const ok = Date.now() >= modelDownUntil && (!browser || await routerHealthy());
     // stt: the laptop's speech server is up, so every phone and laptop can use it instead of its own recogniser
-    return send(res, ok ? 200 : 503, ok ? { ok, stt: await localSttReady() } : { ok, model: 'unavailable' });
+    return send(res, ok ? 200 : 503, ok ? { ok, stt: await localSttReady(), sttGzip: true } : { ok, model: 'unavailable' });
   }
   if (route === '/stt') return stt(req, res, browser);
   if (route !== '/chat' && route !== '/call') return send(res, 404, { error: 'not found' });

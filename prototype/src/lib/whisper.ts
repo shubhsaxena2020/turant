@@ -221,10 +221,17 @@ async function transcribeRemote(pcm: Float32Array, lang: string): Promise<string
     const deadline = performance.now() + (chunks.length === 1 ? 5500 : 16_000);
     const transcript: string[] = [];
     for (const chunk of chunks) {
+      let body = toWav16k(chunk);
+      if (brainResolver.sttGzip() && typeof CompressionStream !== 'undefined') {
+        try {
+          const packed = await new Response(body.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+          if (packed.size < body.size) body = packed;
+        } catch { /* Keep the original WAV if this browser cannot compress it. */ }
+      }
       const remaining = Math.floor(deadline - performance.now());
       if (remaining <= 0) throw new Error('Speech request timed out');
-      const r = await brainFetch(`${base}/stt?${qs}`, { method: 'POST', headers: { 'content-type': 'audio/wav' },
-        body: toWav16k(chunk), signal: AbortSignal.timeout(Math.min(5500, remaining)) });
+      const r = await brainFetch(`${base}/stt?${qs}`, { method: 'POST', headers: { 'content-type': body.type || 'application/octet-stream' },
+        body, signal: AbortSignal.timeout(Math.min(5500, remaining)) });
       if (!r.ok) throw new Error(String(r.status));
       const { text } = await r.json();
       if (typeof text !== 'string') throw new Error('Missing STT transcript');
