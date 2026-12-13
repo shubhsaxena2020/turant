@@ -9,6 +9,7 @@ import { PRIVACY, Title } from './Journey';
 import { VoiceSettings } from '../components/VoiceSettings';
 import { voiceLocales, voicesFor, type VoiceLocale } from '../lib/voiceChoice';
 import { reactHead } from '../head/activity';
+import { WarmIcon } from '../components/WarmIcon';
 
 function Field(props:InputHTMLAttributes<HTMLInputElement>) {
   const id=useId();
@@ -61,13 +62,17 @@ export function Credentials({ signup, online }: { signup: boolean; online: boole
     });
   }
   return (
-    <main className="page light">
+    <main className="page light account-page credentials-page">
+      <header className="warm-cap mail-cap">
       <p className="kicker">
         <i /> Turant account
       </p>
       <Title lead={signup ? 'Create an' : 'Welcome'} accent={signup ? 'account.' : 'back.'} />
+      <p>{signup ? 'Save your profile for future reports.' : 'Sign in to use your saved profile.'}</p>
+      </header>
       <form onSubmit={submit} className="form">
         <fieldset disabled={op.busy || !online}>
+          <h2>{signup ? 'Create your profile' : 'Sign in with email'}</h2>
           {signup && (
             <label>
               Name
@@ -83,6 +88,7 @@ export function Credentials({ signup, online }: { signup: boolean; online: boole
             <span className="pw">
             <Field
               id={pwId}
+              aria-label="Password"
               name="password"
               type={showPw ? 'text' : 'password'}
               value={password}
@@ -130,6 +136,8 @@ export function Credentials({ signup, online }: { signup: boolean; online: boole
           </Link>
         </>
       )}
+      <Link className="quiet-button" href="/report?view=home">Continue without an account</Link>
+      <p className="local-note"><WarmIcon name="lock" />Your cases are saved on this phone.</p>
     </main>
   );
 }
@@ -149,21 +157,20 @@ export function ProfilePage({ profile, online }: { profile: Profile; online: boo
     });
   }
   return (
-    <main className="page light">
-      <p className="kicker">
-        <i /> {profile.email}
-      </p>
-      <Title lead="Your" accent="profile." />
-      <p className="lead">
-        {welcome ? 'Add the details you want in your complaint. You can skip this step.' : PRIVACY}
-      </p>
+    <main className="page light account-page profile-page">
+      <header className="warm-cap"><p className="cap-label">Your profile</p>
+        <div className="profile-id"><span aria-hidden="true">{profile.name.trim().slice(0, 1)}</span>
+          <div><h1>{profile.name}</h1><p>{profile.email}</p></div></div>
+      </header>
+      {welcome && <p className="lead">Add the details you want in your complaint. You can skip this step.</p>}
       {welcome && (
         <Link className="under" href="/home">
           Skip for now →
         </Link>
       )}
       <form
-        className="form"
+        className="form profile-form"
+        onInvalidCapture={e => { const group = (e.target as HTMLElement).closest('details'); if (group) group.open = true; }}
         onSubmit={(e) => {
           e.preventDefault();
           void op.run(async () => {
@@ -173,70 +180,86 @@ export function ProfilePage({ profile, online }: { profile: Profile; online: boo
         }}
       >
         <fieldset disabled={!online || op.busy}>
-          {(
-            [
-              ['name', 'Name', 'name'],
-              ['phone', 'Mobile number (optional)', 'tel'],
-              ['state', 'State (optional)', 'address-level1'],
-              ['city', 'City (optional)', 'address-level2'],
-            ] as const
-          ).map(([key, label, auto]) => (
-            <label key={key}>
-              {label}
-              <Field
-                value={p[key]}
-                onChange={(e) => update(key, e.target.value)}
-                autoComplete={auto}
-                required={key === 'name'}
-                maxLength={key === 'phone' ? 13 : 80}
-                type={key === 'phone' ? 'tel' : 'text'}
-                pattern={key === 'phone' ? '(\\+91)?[6-9][0-9]{9}' : undefined}
-              />
-            </label>
-          ))}
-          <label>
-            Primary bank (optional)
-            <select value={p.bank} onChange={(e) => update('bank', e.target.value)}>
-              <option value="">Choose a bank</option>
-              {TOP_BANKS.map((b) => (
-                <option key={b}>{b}</option>
+          <h2>Preferences</h2>
+          <details className="setting-row" open={welcome || undefined}>
+            <summary><i><WarmIcon name="profile" /></i><span>Personal details<small>{p.name}</small></span></summary>
+            <div className="setting-body">
+              {(
+                [
+                  ['name', 'Name', 'name'],
+                  ['phone', 'Mobile number (optional)', 'tel'],
+                  ['state', 'State (optional)', 'address-level1'],
+                  ['city', 'City (optional)', 'address-level2'],
+                ] as const
+              ).map(([key, label, auto]) => (
+                <label key={key}>
+                  {label}
+                  <Field
+                    value={p[key]}
+                    onChange={(e) => update(key, e.target.value)}
+                    autoComplete={auto}
+                    required={key === 'name'}
+                    maxLength={key === 'phone' ? 13 : 80}
+                    type={key === 'phone' ? 'tel' : 'text'}
+                    pattern={key === 'phone' ? '(\\+91)?[6-9][0-9]{9}' : undefined}
+                  />
+                </label>
               ))}
-            </select>
-          </label>
-          <label>
-            Preferred speech language
-            <select
-              value={p.speech_lang}
-              onChange={(e) => update('speech_lang', e.target.value as Profile['speech_lang'])}
-            >
-              {LANGS.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.code === 'en-IN' ? 'English (India)' : l.english}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={p.voice_on} onChange={(e) => update('voice_on', e.target.checked)} />
-            Voice replies
-          </label>
+            </div>
+          </details>
+          <details className="setting-row">
+            <summary><i><WarmIcon name="bank" /></i><span>Saved bank<small>{p.bank || 'Choose a bank'}</small></span></summary>
+            <div className="setting-body">
+              <label>
+                Primary bank (optional)
+                <select value={p.bank} onChange={(e) => update('bank', e.target.value)}>
+                  <option value="">Choose a bank</option>
+                  {TOP_BANKS.map((b) => <option key={b}>{b}</option>)}
+                </select>
+              </label>
+            </div>
+          </details>
+          <details className="setting-row">
+            <summary><i><WarmIcon name="speak" /></i><span>Language and voice<small>{LANGS.find(l => l.code === p.speech_lang)?.english} · Voice replies {p.voice_on ? 'on' : 'off'}</small></span></summary>
+            <div className="setting-body">
+              <label>
+                Preferred speech language
+                <select
+                  value={p.speech_lang}
+                  onChange={(e) => update('speech_lang', e.target.value as Profile['speech_lang'])}
+                >
+                  {LANGS.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.code === 'en-IN' ? 'English (India)' : l.english}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={p.voice_on} onChange={(e) => update('voice_on', e.target.checked)} />
+                Voice replies
+              </label>
+            </div>
+          </details>
           <button className="action">
             Save profile <span aria-hidden>→</span>
           </button>
         </fieldset>
       </form>
       <p role="status">{op.message}</p>
-      <section className="group" aria-label="Voice settings">
-        <h2>Voice settings</h2>
-        <div className="form">
-          <label>Voice preview language
-            <select value={voiceLocale} onChange={e => setPreviewLocale(e.target.value as VoiceLocale)}>
-              {voiceLocales.map(code => <option key={code} value={code}>{voicesFor(code)!.language}</option>)}
-            </select>
-          </label>
-        </div>
-        <VoiceSettings key={voiceLocale} lang={voiceLocale} />
-      </section>
+      <details className="group voice-settings-group">
+        <summary>Voice settings</summary>
+        <section aria-label="Voice settings">
+          <div className="form">
+            <label>Voice preview language
+              <select value={voiceLocale} onChange={e => setPreviewLocale(e.target.value as VoiceLocale)}>
+                {voiceLocales.map(code => <option key={code} value={code}>{voicesFor(code)!.language}</option>)}
+              </select>
+            </label>
+          </div>
+          <VoiceSettings key={voiceLocale} lang={voiceLocale} />
+        </section>
+      </details>
       <fieldset className="group tools" disabled={!online || op.busy}>
         <legend>Account settings</legend>
         <button onClick={() => void op.run(exportProfile)}>Download my data (JSON)</button>
@@ -268,6 +291,7 @@ export function ProfilePage({ profile, online }: { profile: Profile; online: boo
           </button>
         </details>
       </fieldset>
+      <p className="local-note"><WarmIcon name="lock" />{PRIVACY}</p>
     </main>
   );
 }
