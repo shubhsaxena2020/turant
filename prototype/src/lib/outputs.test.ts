@@ -127,6 +127,13 @@ describe('action outputs', () => {
     expect(msg).not.toContain('50100234567812');
   });
 
+  it('leaves approval and previous reporting to the person, including when they entered a PIN', () => {
+    const corrected = { ...r, turns: ['The caller tricked me into approving the payment.'] };
+    for (const text of [buildBankMessage(corrected), buildPortalDescription(corrected), buildComplaintText(corrected)]) {
+      expect(text).not.toMatch(/without my consent|did not authorise|did not share this payment willingly|I am reporting it on the 1930/i);
+    }
+  });
+
   it('uses suspected fraud in the bank subject', () => {
     const subject = buildBankMessage(r).split('\n').find((line) => line.startsWith('Subject: '));
     expect(subject).toBe('Subject: Suspected fraud involving ₹5,000 - please block and raise dispute');

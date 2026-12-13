@@ -1,0 +1,15 @@
+.filing-packet { min-width: 0; color: inherit; overflow-wrap: anywhere; }
+.filing-packet > * + * { margin-top: 1rem; }
+.filing-preview { padding: 1rem; border: 1px solid currentColor; border-radius: .5rem; font: 1rem/1.65 Georgia, serif; white-space: pre-wrap; }
+.filing-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+.filing-packet button, .filing-packet select { padding: .5rem .75rem; min-height: 44px; border: 1px solid currentColor; border-radius: .4rem; font: inherit; }
+.filing-packet select { display: block; max-width: 100%; }
+.filing-packet button[aria-pressed="true"] { font-weight: bold; text-decoration: underline; text-underline-offset: .2em; }
+.filing-packet summary { cursor: pointer; padding: .5rem 0; }
+.filing-packet ul { padding-inline-start: 1.25rem; list-style: disc; }
+.filing-field { display: flex; justify-content: space-between; align-items: start; gap: .75rem; margin-block: .75rem; }
+.filing-hint { font-size: .9rem; }
+.filing-print-frame { position: fixed; bottom: 0; left: 0; width: 1px; height: 1px; border: 0; pointer-events: none; opacity: 0; }
+@media print {
+  .filing-packet { display: none; }
+}

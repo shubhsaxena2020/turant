@@ -34,14 +34,19 @@ export function disputeDraft(report: Report) {
     'Please investigate this transaction, raise a dispute, and let me know whether a reversal or chargeback is possible.',
     ...reportRows(report.fields).map(r => r.label + ': ' + r.value), '',
     'Please confirm receipt and provide a dispute reference.'].join('\n');
-  return { subject, text, url: 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text) };
+  return { subject, text, url: draftMailUrl(subject, text) };
+}
+
+/** The directory has no verified dispute inboxes. The person fills in To in their mail app. */
+export function draftMailUrl(subject: string, text: string) {
+  return 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
 }
 
 export function callDraft(report: Report) {
   return { url: 'tel:1930', text: build1930Script(report, 'en-IN').join(' ') };
 }
 
-export function blockChecklist(bank = '') {
+export function directoryEntry(bank = '') {
   const normalize = (s: string) => s.trim().toLowerCase().replace(/\s*\([^)]*\)$/, '');
   // Exact aliases only. A similar name may belong to a different bank.
   const aliases: Record<string, string> = {
@@ -50,7 +55,11 @@ export function blockChecklist(bank = '') {
     canara: 'Canara Bank', idfc: 'IDFC FIRST Bank', 'union bank': 'Union Bank of India',
   };
   const name = normalize(bank);
-  const entry = table.entries.find(e => normalize(e.name) === normalize(Object.prototype.hasOwnProperty.call(aliases, name) ? aliases[name] : name));
+  return table.entries.find(e => normalize(e.name) === normalize(Object.prototype.hasOwnProperty.call(aliases, name) ? aliases[name] : name));
+}
+
+export function blockChecklist(bank = '') {
+  const entry = directoryEntry(bank);
   const label = entry?.name || bank || 'your bank';
   return {
     bank: label,
