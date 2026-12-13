@@ -58,3 +58,12 @@ describe('bank email helpers', () => {
     expect(await lookupIfsc('sbin0000691', (async () => ({ ok: true, json: async () => ({ BANK: 'State Bank of India', BRANCH: 'X', CITY: 'Y', STATE: 'Z' }) })) as never)).toMatchObject({ ifsc: 'SBIN0000691', branch: 'X' });
   });
 });
+
+import { parseBranchHints as parseSpoken } from './bankEmail';
+import { it as itSpoken, expect as expectSpoken } from 'vitest';
+itSpoken('reads "my branch is <place>, <city>" in English and Hinglish', () => {
+  expectSpoken(parseSpoken(['Someone took 10000 rupees from my SBI account. My branch is Kakadeo, Kanpur'])).toMatchObject({ bank: 'SBI', place: 'Kakadeo', city: 'Kanpur' });
+  const hinglish = parseSpoken(['mera branch Kakadeo Kanpur hai']);
+  expectSpoken(hinglish).toMatchObject({ place: 'Kakadeo', city: 'Kanpur' });
+  expectSpoken(hinglish.branch).toBeUndefined();
+});

@@ -58,7 +58,12 @@ export function parseBranchHints(words: string[]): BranchHints {
   if (ifsc) out.ifsc = ifsc.toUpperCase();
   const branch = text.match(/\b([A-Za-z]+(?:\s[A-Za-z]+)?)\s+branch\b/i)?.[1]?.replace(/^(?:my|the|at|in|of|from|near|a)\s+/i, '');
   if (branch && !/^(?:my|the|a|this|that|home|main)?$/i.test(branch)) out.branch = branch;
+  if (out.branch && /^(?:mera|meri|mere|hamara|apna|my)$/i.test(out.branch)) delete out.branch;
   Object.assign(out, placeHints(text, out.branch));
+  // "my branch is Kakadeo, Kanpur" / "mera branch Kakadeo Kanpur hai": the place, then the city.
+  const named = text.match(/\bbranch\s+(?:is\s+|hai\s+|:\s*)?(?:in\s+|at\s+)?([A-Za-z]+),?\s+(?:in\s+)?([A-Za-z]+)\b/i);
+  const stop = /^(?:is|hai|in|at|of|and|aur|the|today|me|mein|se|ka|ki|ke|branch)$/i;
+  if (named && !stop.test(named[1]) && !stop.test(named[2])) { out.place = named[1]; out.city = named[2]; }
   const acct = text.match(/\b(?:a\/c|acc(?:oun)?t)(?:\s*(?:no\.?|number|num))?(?:\s*(?:is|ends?(?:\s+(?:in|with))?|ending(?:\s+(?:in|with))?))?\s*[:#-]?\s*((?:X|x|\*|\d)[\dXx* -]{2,22}\d)\b/i)?.[1];
   const digits = acct?.replace(/\D/g, '') ?? '';
   if (digits.length >= 4) out.accountTail = digits.slice(-4);
