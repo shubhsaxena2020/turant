@@ -15,7 +15,7 @@ async function brainTarget(): Promise<Target | null> {
   // so the voice falls back on its own. Only a laptop already known to talk to its own brain goes local.
   const backend = await Promise.race([brainResolver.resolve(), new Promise<null>(done => setTimeout(() => done(null), 300))]);
   if (backend === 'local') return { url: (import.meta.env.VITE_LOCAL_BRAIN_URL || 'http://127.0.0.1:8791').replace(/\/+$/, '') + '/v1/tts', send: brainFetch as typeof fetch };
-  return { url: '/api/tts', send: fetch };
+  return { url: '/api/tts', send: (url, init) => fetch(url, init) };
 }
 
 export async function fetchEleven(text: string, signal: AbortSignal, target: () => Promise<Target | null> = brainTarget): Promise<Response | null> {
