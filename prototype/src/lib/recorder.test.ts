@@ -22,20 +22,33 @@ it('lets quiet syllables sustain a recorder turn after speech is confirmed', () 
 
 it.each([800, 1200])('keeps a softer second phrase after %i ms of silence and ends on final silence', pause => {
   const detector = new MicLevel(true);
-  let lastVoice = 0;
   const resumedAt = 2000 + pause;
   const endOfSpeech = resumedAt + 1200;
   for (let ms = 0; ms <= endOfSpeech + 1400; ms += 40) {
     const first = ms >= 1000 && ms < 2000;
     const second = ms >= resumedAt && ms < endOfSpeech;
-    if (detector.observe(first ? 0.004 : second ? 0.002 : 0.001, ms)) lastVoice = ms;
-    if (lastVoice && ms - lastVoice >= CONVERSATION_PAUSE_MS) {
+    detector.observe(first ? 0.004 : second ? 0.002 : 0.001, ms);
+    if (detector.quietFor >= CONVERSATION_PAUSE_MS) {
       expect(ms - endOfSpeech).toBeGreaterThanOrEqual(1200);
       expect(ms - endOfSpeech).toBeLessThanOrEqual(1300);
       return;
     }
   }
   throw new Error('Turn did not end');
+});
+
+it('waits for the audio thread to distinguish a resumed syllable from a single click', () => {
+  for (const sustained of [true, false]) {
+    const detector = new MicLevel(true);
+    for (let ms = 0; ms < 1000; ms += 40) detector.observe(.001, ms);
+    detector.observe(.004, 1000);
+    detector.observe(.004, 1040);
+    for (let ms = 1080; ms < 2320; ms += 40) detector.observe(.001, ms);
+    expect(detector.observe(.002, 2320)).toBe(false);
+    expect(detector.quietFor).toBe(0);
+    expect(detector.observe(sustained ? .002 : .001, 2360)).toBe(sustained);
+    expect(detector.quietFor).toBe(sustained ? 0 : 1320);
+  }
 });
 
 it('splits long remote input at a quiet boundary without losing any samples', () => {

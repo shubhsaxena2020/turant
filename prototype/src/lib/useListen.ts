@@ -478,7 +478,10 @@ export function useListen() {
         // silence. Without this a turn ended mid-sentence right after the model finished loading.
         if (lastVoice && now - lastTick > 400) lastVoice += now - lastTick - 150;
         lastTick = now;
-        const quietFor = lastVoice ? now - lastVoice : 0;
+        // AudioWorklet frames can arrive after the page's timer. Wait for the
+        // audio clock to confirm the same silence before closing a conversation.
+        const wallQuiet = lastVoice ? now - lastVoice : 0;
+        const quietFor = req.conversation && m.detector.heard ? Math.min(wallQuiet, m.detector.quietFor) : wallQuiet;
         if (!lastVoice && now - t0 > 9000) return wrapUp();
         if (req.conversation && lastVoice && quietFor >= turnWait()) {
           mark('turn-end', quietFor);

@@ -8,6 +8,7 @@ export class MicLevel {
   floor = 0;
   heard = false;
   tooLow = false;
+  quietFor = 0;
   private calibration: number[] = [];
   private started: number | undefined;
   private above = 0;
@@ -30,12 +31,15 @@ export class MicLevel {
     // Keep the absolute threshold low for distant voices, but require ~8 dB
     // above a measured background before calling that fluctuation speech.
     // A quieter second phrase still belongs to the confirmed speaker after a breath.
-    const release = this.recorder && ms - this.lastVoice <= 1300;
+    const release = this.recorder && this.heard && (ms - this.lastVoice <= 1300 || this.above > 0);
     const above = rms > Math.max(release ? 0.00035 : 0.00045, this.floor * (release ? 1.8 : 2.5));
     this.above = above ? this.above + 1 : 0;
     const voice = this.above >= 2;
     if (voice) this.lastVoice = ms;
     this.heard ||= voice;
+    // Only measured quiet counts. The first frame of a possible new syllable
+    // holds the deadline while the second frame confirms or rejects it.
+    this.quietFor = !this.heard || above ? 0 : ms - this.lastVoice;
     if (rms >= 0.001 || voice) this.lastSignal = ms;
     this.tooLow = !this.heard && ms - Math.max(this.started, this.lastSignal) > 2400;
     return voice;
