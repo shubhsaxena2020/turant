@@ -2,6 +2,7 @@ import { handler, handles } from './http.mjs';
 import { pipeline } from 'node:stream/promises';
 import { GET as speech } from '../api/tts.ts';
 import * as agent from '../api/agent.ts';
+import { GET as admin } from '../api/admin.ts';
 
 export function accountApi() {
   function install(server) {
@@ -16,6 +17,15 @@ export function accountApi() {
         res.writeHead(response.status, Object.fromEntries(response.headers));
         if (response.body) await pipeline(response.body, res);
         else res.end();
+      } catch { if (!res.headersSent) res.writeHead(503); res.end(); }
+    });
+    // Local-only: lets the admin console run against the in-memory account store (Vercel serves /api/admin in production).
+    server.middlewares.use(async (req, res, next) => {
+      if (req.url.split('?')[0] !== '/api/admin' || req.method !== 'GET') return next();
+      try {
+        const response = await admin(new Request('http://' + req.headers.host + req.url, { headers: req.headers }));
+        res.writeHead(response.status, Object.fromEntries(response.headers));
+        res.end(await response.text());
       } catch { if (!res.headersSent) res.writeHead(503); res.end(); }
     });
     // The local demo uses Vite preview, so it needs the same voice endpoint as the hosted app.

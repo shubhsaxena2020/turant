@@ -16,10 +16,18 @@ export type Snapshot = {
     total: number; signups_today: number; signups_7d_by_day: { day: string; count: number }[]; active_sessions: number;
     signins_24h: number | null; recent_accounts: { email: string; initial: string; created_at: string }[];
   };
+  console: {
+    users: AdminUser[]; signins: { at: string; name: string; email: string; device: string; result: string }[];
+    signins_recorded: boolean; signins_note: string; cases_stored: boolean; cases_note: string;
+  };
   rate_limit_hits_1h: number; brain: Brain; generated_at: string; db_ms?: number;
 };
+export type AdminUser = {
+  id: string; name: string; email: string; phone: string; city: string; state: string; bank: string; speech_lang: string;
+  created_at: string; last_signin: string | null; signin_count: number | null; active_sessions: number;
+};
 type Level = 'ok' | 'warn' | 'bad' | 'idle';
-const VIEWS = [['overview', 'Overview'], ['agents', 'Agents'], ['accounts', 'Accounts'], ['system', 'System']] as const;
+const VIEWS = [['overview', 'Overview'], ['users', 'Users'], ['signins', 'Sign-ins'], ['cases', 'Cases'], ['agents', 'Agents'], ['outbox', 'Outbox'], ['accounts', 'Accounts'], ['system', 'System']] as const;
 const KIND: Record<string, string> = { comms: 'Bank comms', portal: 'Portal', trail: 'Money trail', email: 'Email', ivr_call: 'IVR call' };
 const kind = (k: string) => KIND[k] ?? k;
 const num = (n: number | null | undefined) => (n == null ? '-' : n.toLocaleString('en-IN'));
@@ -106,6 +114,61 @@ function Agents({ b }: { b: Brain }) {
       <thead><tr><th scope="col">Time</th><th scope="col">Agent</th><th scope="col">Status</th><th scope="col">What happened</th></tr></thead>
       <tbody>{b.events.map((e, i) => <tr key={i}><td className="adm-num">{clock(e.at)}</td><td>{kind(e.kind)}</td><td><Pill status={e.status} /></td><td>{e.summary}</td></tr>)}</tbody>
     </table></div> : <Empty>{`No agent activity since the brain started at ${b.started_at ? clock(b.started_at) : 'start'}.`}</Empty>}</section>;
+}
+
+function Users({ s }: { s: Snapshot }) {
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState<AdminUser>();
+  const all = s.console.users, needle = q.trim().toLowerCase();
+  const rows = (needle ? all.filter((u) => u.name.toLowerCase().includes(needle) || u.email.toLowerCase().includes(needle)) : all).slice(0, 200);
+  return <section className="adm-panel"><h2>Users <small>{rows.length} of {all.length} shown, newest first, unmasked</small></h2>
+    <input className="adm-search" type="search" placeholder="Search by name or email" aria-label="Search users" value={q} onChange={(e) => setQ(e.target.value)} />
+    {rows.length ? <div className="adm-scroll"><table className="adm-table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Created</th><th scope="col">Last sign-in</th>
+        <th scope="col" className="r">Recent sign-ins</th><th scope="col" className="r">Sessions</th><th scope="col" className="r">Cases</th></tr></thead>
+      <tbody>{rows.map((u) => <tr key={u.id} className="adm-click" tabIndex={0} onClick={() => setOpen(u)} onKeyDown={(e) => { if (e.key === 'Enter') setOpen(u); }}>
+        <td>{u.name}</td><td className="adm-num">{u.email}</td><td className="adm-num">{u.phone || '-'}</td><td className="adm-num">{stamp(u.created_at)}</td>
+        <td className="adm-num">{u.last_signin ? stamp(u.last_signin) : s.console.signins_recorded ? 'Never' : 'Not recorded'}</td>
+        <td className="adm-num r">{num(u.signin_count)}</td><td className="adm-num r">{num(u.active_sessions)}</td><td className="adm-num r">on phone</td></tr>)}</tbody>
+    </table></div> : <Empty>{all.length ? 'No user matches that search.' : 'No accounts have been created yet.'}</Empty>}
+    {open && <Drawer title={open.name} onClose={() => setOpen(undefined)} fields={[
+      ['Name', open.name], ['Email', open.email], ['Phone', open.phone || '-'], ['City', open.city || '-'], ['State', open.state || '-'], ['Bank', open.bank || '-'],
+      ['Speech language', open.speech_lang || '-'], ['Created', stamp(open.created_at)], ['Last sign-in', open.last_signin ? stamp(open.last_signin) : '-'],
+      ['Recent sign-ins', num(open.signin_count)], ['Active sessions', num(open.active_sessions)], ['Account id', open.id]]} />}</section>;
+}
+
+function Drawer({ title, fields, onClose }: { title: string; fields: [string, string][]; onClose: () => void }) {
+  return <aside className="adm-drawer" role="dialog" aria-label={title + ' details'}>
+    <header><h3>{title}</h3><button className="adm-btn ghost" onClick={onClose}>Close</button></header>
+    <dl>{fields.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="adm-num">{v}</dd></div>)}</dl>
+  </aside>;
+}
+
+function Signins({ s }: { s: Snapshot }) {
+  const c = s.console;
+  return <section className="adm-panel"><h2>Sign-in activity <small>newest first, up to 200</small></h2>
+    <p className={'adm-banner' + (c.signins_recorded ? '' : ' bad')} role="status">{c.signins_note}</p>
+    {c.signins.length ? <div className="adm-scroll"><table className="adm-table">
+      <thead><tr><th scope="col">Time</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Device</th><th scope="col">Event</th></tr></thead>
+      <tbody>{c.signins.map((e, i) => <tr key={i}><td className="adm-num">{stamp(e.at)}</td><td>{e.name}</td><td className="adm-num">{e.email}</td><td>{e.device}</td><td><span className="adm-pill ok">{e.result}</span></td></tr>)}</tbody>
+    </table></div> : c.signins_recorded ? <Empty>No sign-ins recorded yet.</Empty> : null}</section>;
+}
+
+function Cases({ s }: { s: Snapshot }) {
+  const c = s.console;
+  return <section className="adm-panel"><h2>Cases</h2>
+    <p className="adm-banner" role="status">{c.cases_note}</p>
+    <p className="adm-empty">What the server does hold per person (bank, city, state, language) is under Users. What agents did across cases is under Agents and Outbox. Syncing cases to the server would be a separate change.</p></section>;
+}
+
+function Outbox({ b }: { b: Brain }) {
+  if (!b.online) return <section className="adm-panel"><h2>Outbox</h2><Empty>Brain offline: no outbox data.</Empty></section>;
+  const rows = (b.events ?? []).filter((e) => ['email', 'comms', 'ivr_call'].includes(e.kind));
+  return <section className="adm-panel"><h2>Outbox <small>emails, bank comms and calls (demo mode), newest first</small></h2>
+    {rows.length ? <div className="adm-scroll"><table className="adm-table">
+      <thead><tr><th scope="col">Time</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">What happened</th></tr></thead>
+      <tbody>{rows.map((e, i) => <tr key={i}><td className="adm-num">{clock(e.at)}</td><td>{kind(e.kind)}</td><td><Pill status={e.status} /></td><td>{e.summary}</td></tr>)}</tbody>
+    </table></div> : <Empty>No emails, bank comms or calls since the brain started. The brain keeps a fixed-wording event only, not message bodies.</Empty>}</section>;
 }
 
 function Accounts({ s }: { s: Snapshot }) {
@@ -198,6 +261,10 @@ export default function AdminConsole() {
         {problem && <p className="adm-banner bad" role="alert">{problem} Showing the last good reading.</p>}
         {!snap ? <p role="status">{problem ? '' : 'Loading the first reading…'}</p>
           : view === 'overview' ? <Overview s={snap} rtt={rtt} />
+          : view === 'users' ? <Users s={snap} />
+          : view === 'signins' ? <Signins s={snap} />
+          : view === 'cases' ? <Cases s={snap} />
+          : view === 'outbox' ? <Outbox b={snap.brain} />
           : view === 'agents' ? <Agents b={snap.brain} />
           : view === 'accounts' ? <Accounts s={snap} />
           : <System b={snap.brain} />}

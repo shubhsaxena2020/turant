@@ -72,6 +72,17 @@ export class MemoryStore {
       rate_limit_hits_1h: this.attempts.filter((a) => +now - +a.at <= 3600000).length,
     };
   }
+  // Read-only listing for the admin console: newest 200 accounts with profile fields, sessions and sign-in history.
+  adminData(now) {
+    const sessions = new Map();
+    for (const t of this.tokens.values()) if (!t.revoked_at && !t.used_at && +new Date(t.expires_at) > +now) sessions.set(t.user_id, (sessions.get(t.user_id) ?? 0) + 1);
+    const users = [...this.users.values()].sort((a, b) => +b.created_at - +a.created_at).slice(0, 200).map((u) => {
+      const { phone = '', city = '', state = '', bank = '', speech_lang = '' } = this.profiles.get(u.id) ?? {};
+      return { id: u.id, email: u.email, name: u.name, created_at: u.created_at, phone, city, state, bank, speech_lang, sessions: sessions.get(u.id) ?? 0, recent_signins: u.recent_signins ?? [] };
+    });
+    return { users, signins_recorded: true };
+  }
+
   count(bucket, since) {
     return this.attempts.filter((a) => a.bucket === bucket && a.at >= since).length;
   }
@@ -170,6 +181,19 @@ export class PostgresStore {
     const by = Object.fromEntries(lastDays(now).map((d) => [d, 0]));
     for (const r of created) if (day(r.created_at) in by) by[day(r.created_at)]++;
     return { total: a.n, by_day: by, active_sessions: b.n, signins_24h: signins, recent, rate_limit_hits_1h: c.n };
+  }
+  async adminData(now) {
+    await this.ready;
+    const sql = this.sql;
+    const [rows, sess] = await Promise.all([
+      sql`select u.id, u.email, u.name, u.created_at, p.phone, p.city, p.state, p.bank, p.speech_lang from users u left join profiles p on p.user_id=u.id order by u.created_at desc limit 200`,
+      sql`select user_id, count(*)::int as n from refresh_tokens where revoked_at is null and used_at is null and expires_at>${now} group by user_id`,
+    ]);
+    // Migration 002 may be missing in older databases; sign-in history is then unrecorded.
+    const hist = await sql`select id, recent_signins from users`.then((r) => new Map(r.map((x) => [x.id, x.recent_signins ?? []])), () => null);
+    const n = new Map(sess.map((x) => [x.user_id, x.n]));
+    const users = rows.map((u) => ({ ...u, phone: u.phone ?? '', city: u.city ?? '', state: u.state ?? '', bank: u.bank ?? '', speech_lang: u.speech_lang ?? '', sessions: n.get(u.id) ?? 0, recent_signins: hist?.get(u.id) ?? [] }));
+    return { users, signins_recorded: !!hist };
   }
   async transaction(keys, fn) {
     await this.ready;

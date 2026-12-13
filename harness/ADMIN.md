@@ -25,3 +25,11 @@ No phone numbers, email addresses, message text or full UTRs leave the brain: ev
 - "Sign-ins 24 h" counts each user's last 5 recorded sign-ins (needs migration 002), so it undercounts heavy users.
 - Counters reset on brain restart; the event feed holds the last 30.
 - Dev: `/api/admin` is not wired into the local vite dev plugin; use `harness/admin-shots/shoot.py` (mocked data) to view the UI.
+
+## v2: admin-only dashboard and full monitoring (13 Dec)
+- `/dashboard` is no longer a user page. Admins are sent to `/admin`; everyone else sees "Admins only". The account pill opens `/profile`; the menu has no Dashboard entry.
+- `GET /api/admin` now also returns `console` (admin-only, unmasked, capped at 200 rows): `users` (name, email, phone, city, state, bank, created, last sign-in, recent sign-in count, active sessions), `signins` (newest first), and notes. The role check runs before any user data is read.
+- New tabs: Users (search, detail drawer), Sign-ins, Cases, Outbox (brain events of kind email, comms and ivr_call).
+- Sign-ins: only the last 5 successful sign-ins per account (`users.recent_signins`, migration 002). Without that column the tab says so. Sign-outs and failed sign-ins are not recorded anywhere.
+- Cases: the server stores none (they stay on the phone), so the Cases tab says that instead of listing rows.
+- Local dev: `server/dev.mjs` now serves `/api/admin` from the in-memory store; run vite with `ADMIN_EMAILS` and `JWT_SECRET` set.

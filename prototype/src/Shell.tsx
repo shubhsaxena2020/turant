@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ReportFlow, { useOnline } from './App';
 import { afterLogin, Credentials, ProfilePage } from './pages/AccountPages';
 import { Home, Welcome, Missing, INTRO } from './pages/Journey';
-import { Dashboard } from './pages/Dashboard';
+import { dashboardView } from './lib/adminRoute';
 import { QuickActions, ReportHome } from './pages/ReportHome';
 import { adminSnapshot, restore, signout, useAccount } from './lib/account';
 import { headState } from './head/activity';
@@ -44,8 +44,7 @@ export default function Shell() {
   const [error, setError] = useState('');
   const secure = path === '/profile' || path === '/home';
   const dashboard = path === '/dashboard';
-  const dashboardProfile = checked || !online ? profile : null;
-  const signInPath = dashboard ? '/signin?from=dashboard' : '/signin';
+  const signInPath = dashboard ? '/signin?from=admin' : '/signin';
   const credentials = path === '/signup' || path === '/signin';
   const caseId = /^\/cases\/([^/]+)$/.exec(path)?.[1];
   useEffect(() => {
@@ -59,11 +58,12 @@ export default function Shell() {
   }, [checked, path, secure, credentials, profile]);
   // The console link appears only when /api/admin says this account is on the team list (checked once per sign-in).
   const [isAdmin, setIsAdmin] = useState(false);
+  const [adminKnown, setAdminKnown] = useState(false);
   useEffect(() => {
-    setIsAdmin(false);
+    setIsAdmin(false); setAdminKnown(false);
     if (!profile || !checked || !online) return;
     let live = true;
-    adminSnapshot().then(() => live && setIsAdmin(true), () => {});
+    adminSnapshot().then(() => live && (setIsAdmin(true), setAdminKnown(true)), () => live && setAdminKnown(true));
     return () => { live = false; };
   }, [profile?.id, checked, online]);
   const [menu, setMenu] = useState(false);
@@ -145,7 +145,7 @@ export default function Shell() {
           Turant
         </a>
         {profile ? (
-          <Link className="pill account-pill" href="/dashboard" aria-label={'Dashboard for ' + profile.name}>
+          <Link className="pill account-pill" href="/profile" aria-label={'Profile of ' + profile.name}>
             <span className="avatar" aria-hidden>{profile.name.trim().slice(0, 1)}</span>
             <span>{profile.name.trim().split(/\s+/)[0]}</span>
           </Link>
@@ -170,7 +170,6 @@ export default function Shell() {
           <nav className="drawer" id="navigation" aria-label="Main navigation">
             {[
               profile ? ['/home', 'Home'] : ['/', 'Welcome'],
-              ['/dashboard', 'Dashboard'],
               ['/report', 'Report'],
               ['/cases', 'My cases'],
               profile ? ['/profile', 'Profile'] : [signInPath, 'Sign in'],
@@ -202,7 +201,7 @@ export default function Shell() {
           </nav>
         )}
       </header>
-      <div className={dashboard ? 'dashboard-scroll' : `layout${report && !reportHome && ['talk', 'chat'].includes(step.stage) ? ' conversation-layout' : ''}`} ref={workspace}>
+      <div className={`layout${report && !reportHome && ['talk', 'chat'].includes(step.stage) ? ' conversation-layout' : ''}`} ref={workspace}>
         <div className="content" key={path}>
           {!online && secure && (
             <p className="offline" role="status">
@@ -217,7 +216,7 @@ export default function Shell() {
           ) : path === '/' ? (
             <Welcome profile={profile} />
           ) : dashboard ? (
-            <Dashboard key={dashboardProfile?.id ?? 'guest'} profile={dashboardProfile} online={online} checked={checked} />
+            <AdminOnly view={dashboardView(!!profile, checked, adminKnown ? isAdmin : null)} />
           ) : credentials ? (
             <Credentials signup={path === '/signup'} online={online} />
           ) : secure ? (
@@ -234,14 +233,26 @@ export default function Shell() {
             <Missing />
           )}
         </div>
-        {!dashboard && <Head
+        <Head
           path={path}
           step={report || caseId ? step.stage : ''}
           mode={report || caseId ? (mic ? 1 : step.mode) : path === '/cases' || path === '/profile' ? 2 : path === '/home' ? 3 : 0}
-        />}
+        />
       </div>
       <QuickActions home={reportHome} cases={path.startsWith('/cases')} speak={report && !reportHome && ['talk','chat','call'].includes(step.stage)} micBusy={mic}
         account={credentials || path === '/profile'} signedIn={!!profile} onSpeak={startSpeaking} />
     </div>
+  );
+}
+
+function AdminOnly({ view }: { view: ReturnType<typeof dashboardView> }) {
+  useEffect(() => { if (view === 'to-admin') navigate('/admin', true); }, [view]);
+  if (view === 'wait' || view === 'to-admin') return <p role="status">Opening…</p>;
+  return (
+    <main className="page">
+      <h1>Admins only</h1>
+      <p>{view === 'sign-in' ? 'Sign in with a team account to continue.' : 'This area is for the Turant team. Your own cases and profile are in the menu.'}</p>
+      {view === 'sign-in' ? <Link className="under" href="/signin?from=admin">Sign in</Link> : <Link className="under" href="/report">Report a fraud</Link>}
+    </main>
   );
 }

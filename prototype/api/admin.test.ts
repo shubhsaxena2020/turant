@@ -55,3 +55,41 @@ it('reports the brain as offline instead of failing', async () => {
   expect(r.status).toBe(200);
   expect((await r.json()).brain).toMatchObject({ online: false });
 }, 30000);
+
+it('rejects non-admins before any user data is read', async () => {
+  admin = await account('boss@turant.test', 'Boss');
+  other = await account('someone@gmail.com');
+  const spy = vi.spyOn(getAccounts().store, 'adminData');
+  expect((await ask()).status).toBe(401);
+  expect((await ask(other)).status).toBe(403);
+  expect(spy).not.toHaveBeenCalled();
+  spy.mockRestore();
+}, 30000);
+
+it('gives admins unmasked users, sign-ins and the cases note', async () => {
+  admin = await account('boss@turant.test', 'Boss');
+  other = await account('someone@gmail.com', 'Asha Verma');
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('down'); }));
+  const c = (await (await ask(admin)).json()).console;
+  expect(c.users).toHaveLength(2);
+  expect(c.users.map((u: { email: string }) => u.email).sort()).toEqual(['boss@turant.test', 'someone@gmail.com']);
+  expect(c.users.find((u: { name: string }) => u.name === 'Asha Verma')).toMatchObject({ email: 'someone@gmail.com', active_sessions: 1, phone: '' });
+  expect(JSON.stringify(c)).not.toMatch(/password|scrypt|token_hash/);
+  expect(c.signins_recorded).toBe(true);
+  expect(c.signins).toHaveLength(2);
+  expect(c.signins[0]).toMatchObject({ result: 'Signed in' });
+  expect(c.cases_stored).toBe(false);
+  expect(c.cases_note).toMatch(/stay on each user/);
+}, 30000);
+
+it('says sign-in history is missing when the column is absent', async () => {
+  admin = await account('boss@turant.test', 'Boss');
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('down'); }));
+  const store = getAccounts().store, real = store.adminData.bind(store);
+  store.adminData = (now: Date) => ({ ...real(now), signins_recorded: false });
+  try {
+    const c = (await (await ask(admin)).json()).console;
+    expect(c.signins).toEqual([]);
+    expect(c.signins_note).toContain('needs the recent_signins column');
+  } finally { store.adminData = (now: Date) => real(now); }
+}, 30000);
