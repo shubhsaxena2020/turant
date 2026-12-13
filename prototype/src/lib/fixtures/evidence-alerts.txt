@@ -1,0 +1,4 @@
+SBI: A/c XX4321 debited by Rs.10,000.00 on 12/12/2026 09:14 via UPI. UTR 000000000041. Avl bal Rs.78,900.
+UPI receipt: INR 10000 paid from SBI A/c XX4321 at 09:14 on 12/12/2026. UTR 000000000041.
+SBI: A/c XX4321 debited INR 4,500.00 on 12/12/2026 09:17 via UPI. Available balance INR 74,400.
+SBI: A/c XX4321 credited INR 800.00 on 12/12/2026 10:00. Avl bal INR 75,200.
