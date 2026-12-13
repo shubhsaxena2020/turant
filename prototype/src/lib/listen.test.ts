@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { asksSomething, earlyReadingEnds, STATEMENT_PAUSE_MS } from './useListen';
+import { asksSomething, earlyReadingEnds, heardOutcome, STATEMENT_PAUSE_MS } from './useListen';
+import { extractFields } from './extract';
+
+it('keeps a dialled 1930 out of the incident time and preserves an actual clock time', () => {
+  for (const digits of ['19.30', '19:30', '1930']) {
+    const heard = heardOutcome('I already called ' + digits + '.', 0.9);
+    expect(heard.text).toBe('I already called 1930.');
+    expect(extractFields(heard.text).time).toBeUndefined();
+  }
+  const twoTimes = 'The debit was at 19:30. I called at 19.30 yesterday.';
+  expect(heardOutcome(twoTimes, 0).text).toBe(twoTimes);
+  expect(heardOutcome('Scheduled call 19:30.', 0).text).toBe('Scheduled call 19:30.');
+});
 
 describe('asksSomething (voice call: does a short pause end the turn?)', () => {
   it('a question or a request ends it', () => {
