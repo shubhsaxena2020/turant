@@ -91,6 +91,7 @@
   padding-right: var(--safe-right);
 }
 .content { min-width: 0; }
+.dashboard-scroll { overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
 .mobile-actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0,1fr));
