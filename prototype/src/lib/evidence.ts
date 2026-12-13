@@ -51,7 +51,7 @@ function currencyCode(unit: string): string {
 }
 
 export function currencyDigits(currency: string | null): number {
-  return !currency || currency === 'INR' ? 2 : new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  return !currency || currency === 'INR' || !/^[A-Z]{3}$/i.test(currency) ? 2 : new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
 /** Never round evidence or convert a foreign currency into INR. */
@@ -83,7 +83,10 @@ function transactionMoney(text: string) {
   const tokens = new RegExp('(?:^|[^\\w.,+\\-])(' + UNIT + '\\s*' + AMOUNT + '|' + AMOUNT + '\\s*' + UNIT + ')(?![\\w]|,\\d|\\.\\d)', 'gi');
   // A balance, fee, limit or reward can occur on either side of a debit.
   // Consider each amount's own field role before selecting a payment value.
-  for (const clause of text.split(/[;!\n]|\.(?=\s+(?:[A-Z₹]|$))/)) {
+  let cursor = 0;
+  for (const clause of text.replace(/\n(?=\s*(?:₹|Rs\.?|INR|\d))/gi, ' ').split(/([;!\n]|\.(?=\s+(?:[A-Z₹]|$)))/)) {
+    const base = cursor;
+    cursor += clause.length;
     for (const match of clause.matchAll(tokens)) {
       const before = clause.slice(0, match.index);
       const incidental = [...before.matchAll(INCIDENTAL)].pop()?.index ?? -1;
@@ -92,7 +95,8 @@ function transactionMoney(text: string) {
       // A bare amount in an unrelated sentence does not acquire a transaction
       // role merely because the same alert mentions a debit in another sentence.
       if (!DEBIT.test(clause) && !CREDIT.test(clause) && !/^\s*(?:amount|amt)\b/i.test(clause)) continue;
-      amounts.push(parseMoney(match[1]));
+      const money = parseMoney(match[1]);
+      amounts.push(money && { ...money, at: base + (match.index ?? 0) + match[0].indexOf(match[1]) });
     }
   }
   return amounts.length === 1 ? amounts[0] : null;
@@ -110,11 +114,11 @@ function rowFromSource(source: Evidence): Transaction {
 
 /** Only extracted, allowlisted tokens enter excerpts. Raw messages, free-text
  * CSV columns and full account numbers never enter a ledger or callback. */
-function observe(row: Transaction, source: Evidence, field: string, token: string, location = source.location, original?: string) {
+function observe(row: Transaction, source: Evidence, field: string, token: string, location = source.location, original?: string, offset?: number) {
   if (original) {
     const folded = foldDigits(original);
     const indexOf = (s: string) => folded.toLowerCase().indexOf(s.toLowerCase());
-    let start = indexOf(token);
+    let start = offset ?? indexOf(token);
     let length = token.length;
     // Colons and other punctuation often separate the label from its value.
     const tail = token.split(' ').pop() ?? '';
@@ -173,8 +177,8 @@ const details = ['bank', 'rail', 'time', 'account', 'reference'];
 
 function alertRow(value: string, source: Evidence, issues: string[]): Transaction | null {
   // Mask the credential-bearing clause before inspecting any possible fields.
-  const safe = foldDigits(value).split(/(?:[;!\n]|\.(?=\s+[A-Z₹]))/).filter(part => !SECRET.test(part)).join('; ');
-  const txnParts = safe.replace(/\b(?:credit|debit)\s+card\b/gi, 'card');
+  const safe = foldDigits(value).split(/([;!\n]|\.(?=\s+[A-Z₹]))/).map(part => SECRET.test(part) ? ' '.repeat(part.length) : part).join('');
+  const txnParts = safe.replace(/\b(?:credit|debit)\s+card\b/gi, part => ' '.repeat(part.length - 4) + 'card');
   const debit = DEBIT.exec(txnParts);
   const credit = CREDIT.exec(txnParts);
   if (!debit && !credit) return null;
@@ -182,7 +186,7 @@ function alertRow(value: string, source: Evidence, issues: string[]): Transactio
   const row = rowFromSource(source);
   const direction = (debit ?? credit)!;
   row.direction = debit ? 'debit' : 'credit';
-  const note = (field: string, token: string) => observe(row, source, field, token, source.location, value);
+  const note = (field: string, token: string, offset?: number) => observe(row, source, field, token, source.location, value, offset);
   note('direction', direction[0]);
   const failed = FAILED.exec(txnParts), pending = PENDING.exec(txnParts);
   if (failed) row.status = 'failed';
@@ -193,8 +197,8 @@ function alertRow(value: string, source: Evidence, issues: string[]): Transactio
   if (amount) {
     row.amountMinor = amount.minor;
     row.currency = amount.currency;
-    note('amountMinor', amount.token);
-    note('currency', amount.token);
+    note('amountMinor', amount.token, amount.at);
+    note('currency', amount.token, amount.at);
   }
   readDetails(row, source, safe, source.location, details, value);
   if (row.direction === 'credit' || row.status === 'failed') row.decision = 'excluded';

@@ -118,4 +118,20 @@ describe('offline evidence importer', () => {
     const ledger = parseEvidence('SBI A/c XX1111 debited ₹100 UTR 000000000045\nSBI A/c XX2222 debited ₹100 UTR 000000000045\nSBI debited ₹100 UTR 000000000045');
     expect(ledger.transactions).toHaveLength(3);
   });
+  it('locates the debit even when an earlier balance has exactly the same value', () => {
+    const text = 'Avl bal INR 72. SBI debited INR 72.';
+    const [row] = parseEvidence(text).transactions;
+    const start = text.lastIndexOf('INR') + 1;
+    expect(row.origins.find(o => o.field === 'amountMinor')?.location).toBe('line 1, characters ' + start + '–' + (start + 5));
+  });
+  it('replays the blind amounts from builder B with their missing recovery link', () => {
+    const ledger = disputeDebits(parseEvidence('SBI से ₹३,२५०.५० डेबिट, UTR ०००००००००३०१\nSBI से ₹७९९.२५ डेबिट, RRN ०००००००००३०२\nSBI में ₹८०० जमा'));
+    expect(evidenceTotals(ledger)).toEqual({ grossMinor: 404975, recoveredMinor: 0, outstandingMinor: 404975 });
+    expect(ledger.transactions.map(r => r.reference)).toEqual([{ label: 'UTR', value: '000000000301' }, { label: 'RRN', value: '000000000302' }, null]);
+  });
+  it('retains the declared currency and its minor units without conversion', () => {
+    const ledger = parseEvidence('Debit,Credit,Currency\n25,,JPY\n1.275,,KWD');
+    expect(ledger.transactions.map(r => [r.currency, r.amountMinor])).toEqual([['JPY', 25], ['KWD', 1275]]);
+    expect(evidenceTotals(disputeDebits(ledger)).grossMinor).toBe(0);
+  });
 });
