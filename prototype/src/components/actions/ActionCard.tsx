@@ -12,6 +12,7 @@ const titles: Record<ActionKind, string> = {
   fill_report: 'Add details to your report', call_1930: 'Call 1930', portal_complaint: 'Prepare your complaint',
   bank_dispute: 'Write to your bank', block_steps: 'Block affected payments', reminder: 'Set a follow-up reminder',
   share_family: 'Ask family for help', save_case: 'Save this case',
+  mission: 'Review your recovery case',
 };
 
 function downloadCalendar(text: string) {

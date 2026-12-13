@@ -27,6 +27,7 @@ import { reactHead } from '../head/activity';
 import { modelSizeMb } from '../lib/whisper';
 
 import { acceptsGuess, guessPrompt } from '../lib/amountGuess';
+import { useMission } from '../components/MissionController';
 
 interface Pending {
   guessed?: boolean;
@@ -60,6 +61,7 @@ export function TalkScreen(props: {
   onChat?: () => void;
 }) {
   const { ui, report } = props;
+  const mission = useMission();
   const { t } = ui;
   const mic = useListen();
   const [typing, setTyping] = useState(!ui.voice);
@@ -144,6 +146,15 @@ export function TalkScreen(props: {
   }
 
   function handleRequest(text: string, via: Via, question?: QuestionKey, confirmation?: Pending) {
+    const handled = mission?.hear(text);
+    if (handled) {
+      void handled.then(reply => { if (mounted.current) { setLine(reply); void ui.say(() => reply); } });
+      return true;
+    }
+    if (mission?.enabled) {
+      setLine('Review this payment in your recovery case.');
+      return true;
+    }
     setHeard('');
     const kind = requestKind(text);
     if (kind === 'statement' || kind === 'correction') return false;

@@ -11,6 +11,7 @@ import { readPage } from './tools.mjs';
 import { turnRunner } from './turns.mjs';
 import { repairUtterance, routerRepair } from './repair.mjs';
 import { localSttReady, transcribeRemote } from './stt.mjs';
+import { evidenceVision } from './evidenceVision.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
 const runTurn = turnRunner();
@@ -112,7 +113,7 @@ function stt(req, res, browser) {
 
 const server = createServer(async (req, res) => {
   const path = (req.url ?? '/').split('?')[0];
-  const browser = ['/v1/health', '/v1/chat', '/v1/call', '/v1/stt'].includes(path);
+  const browser = ['/v1/health', '/v1/chat', '/v1/call', '/v1/stt', '/v1/evidence'].includes(path);
   const route = browser ? path.slice(3) : path;
   if (browser) {
     const status = browserAccess(req, res, origins, route === '/health' ? 'GET' : 'POST');
@@ -125,6 +126,7 @@ const server = createServer(async (req, res) => {
     return send(res, ok ? 200 : 503, ok ? { ok, stt: await localSttReady(), sttGzip: true } : { ok, model: 'unavailable' });
   }
   if (route === '/stt') return stt(req, res, browser);
+  if (route === '/evidence') return evidenceVision(req, res, { browser, secretOk, allowed, router, send });
   if (route !== '/chat' && route !== '/call') return send(res, 404, { error: 'not found' });
   const tIn = Date.now();
   // a request id from the site (x-turant-rid), so a slow call can be traced through Vercel, the Funnel and the brain
@@ -162,7 +164,7 @@ const server = createServer(async (req, res) => {
     const t0 = Date.now();
     const raw = input.messages.at(-1).content;
     const question = input.messages.findLast(m => m.role === 'assistant')?.content;
-    const repairLast = () => repairUtterance({ question, heard: raw, lang: input.lang }, repair);
+    const repairLast = () => input.mission ? Promise.resolve(null) : repairUtterance({ question, heard: raw, lang: input.lang }, repair);
     if (streamed) {
       // the voice call: one JSON event per line, flushed as it happens
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' });

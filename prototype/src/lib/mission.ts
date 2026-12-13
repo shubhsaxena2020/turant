@@ -1,0 +1,104 @@
+import type { Fields } from './report';
+import type { StepKey } from './case';
+
+export const MISSION_SCHEMA = 1 as const;
+export type EvidenceKind = 'text' | 'csv' | 'manual' | 'image';
+export interface Evidence {
+  id: string;
+  kind: EvidenceKind;
+  label: string;
+  location: string;
+  capturedAt: string;
+  excerpt: string;
+}
+export interface FieldOrigin {
+  field: string;
+  sourceId: string;
+  location: string;
+  status: 'observed' | 'user-confirmed' | 'contested';
+}
+export interface Transaction {
+  id: string;
+  sourceIds: string[];
+  origins: FieldOrigin[];
+  amountMinor: number | null;
+  currency: string | null;
+  bank: string | null;
+  rail: string | null;
+  direction: 'debit' | 'credit' | 'unknown';
+  status: 'posted' | 'pending' | 'failed' | 'unknown';
+  time: { text: string; precision: 'date' | 'minute' | 'second' | 'unknown' } | null;
+  reference: { label: string; value: string } | null;
+  decision: 'pending' | 'disputed' | 'legitimate' | 'excluded' | 'recovered';
+  /** Explicitly confirmed link from a recovered credit to its disputed debit. */
+  linkedDebitId?: string;
+}
+export interface MissionLedger {
+  evidence: Evidence[];
+  transactions: Transaction[];
+  narrative: string[];
+  issues: string[];
+  /** The person's stated bank alert time, separate from when evidence was imported. */
+  alertReceivedAt?: string;
+}
+export interface MissionSnapshot extends MissionLedger {
+  schemaVersion: 1;
+  caseId: string;
+  rev: number;
+  fields: Fields;
+}
+export type Recipient = { channel: StepKey; bank?: string; reference?: string };
+export type MissionStepState = 'todo' | 'prepared' | 'handoff_requested' | 'busy' | 'reported' | 'reference_recorded' | 'skipped';
+export interface MissionStep {
+  id: string;
+  recipient: Recipient;
+  owner: 'person' | 'agent';
+  state: MissionStepState;
+  reason: string;
+  usedRev?: number;
+  artifact?: string;
+  recordedAt?: string;
+  contactTime?: string;
+  /** Last version the person says actually reached this recipient, retained across retries. */
+  reportedRev?: number;
+  sequence?: number;
+}
+export const MISSION_INTENTS = ['review_row', 'prepare_packet', 'record_outcome', 'resume', 'skip', 'request_handoff'] as const;
+export type MissionIntent = typeof MISSION_INTENTS[number];
+export interface MissionCommand {
+  schemaVersion: 1;
+  caseId: string;
+  baseRev: number;
+  operationId: string;
+  turnId: string;
+  intent: MissionIntent;
+  rowId?: string;
+  stepId?: string;
+  expectedState?: MissionStepState;
+  expectedSequence?: number;
+  args?: { decision?: Transaction['decision']; reference?: string; referenceLabel?: string; outcome?: 'busy' | 'reported' | 'not_reported'; contactTime?: string };
+}
+export interface MissionReceipt {
+  operationId: string;
+  status: 'applied' | 'duplicate' | 'stale' | 'needs-review' | 'blocked';
+  rev: number;
+  changedIds: string[];
+  message: string;
+}
+/** EvidenceReview edits an unsaved draft. The host publishes only after explicit confirmation. */
+export interface EvidenceReviewProps {
+  ledger: MissionLedger;
+  onChange: (ledger: MissionLedger) => void;
+}
+/** The host verifies the revision while holding the case lock before executing a visible tap. */
+export interface FilingPacketProps {
+  snapshot: MissionSnapshot;
+  recipient: Recipient;
+  language: 'en' | 'hi';
+  prior?: MissionSnapshot;
+  onCopy: (rev: number, text: string) => Promise<boolean>;
+  onHandoff: (rev: number, go: () => void) => Promise<boolean>;
+}
+export function emptyLedger(): MissionLedger {
+  return { evidence: [], transactions: [], narrative: [], issues: [] };
+}

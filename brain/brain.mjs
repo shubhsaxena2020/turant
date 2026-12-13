@@ -5,7 +5,7 @@
 // instructions. Search results are fetched only from two fixed search hosts (no user-chosen URL is ever fetched,
 // so nothing here can be pointed at this machine's own services).
 
-import { actionTool, proposal, reviewActions } from './actions.mjs';
+import { actionTool, proposal, reviewActions, missionContext } from './actions.mjs';
 
 export const LIMITS = { messages: 24, chars: 2000, totalChars: 16000, toolRounds: 3, replyTokens: 700, notes: 3, noteChars: 300 };
 
@@ -101,10 +101,12 @@ export function cleanRequest(body) {
       if (typeof v === 'string' || typeof v === 'number') report[k] = String(v).slice(0, 80).replace(/[<>]/g, '');
     }
   }
-  return { messages, lang, report };
+  const mission = missionContext(body.mission);
+  return { messages, lang, report: mission ? {} : report, ...(mission ? { mission } : {}) };
 }
 
-export function contextBlock(lang, report) {
+export function contextBlock(lang, report, mission) {
+  if (mission) return '<lang>' + LANG_NAME[lang] + '</lang>\nThe browser owns this confirmed case. Offer a mission review using propose_action. Resolve all facts, recipients and external actions on the device. Rows are numbered 1 through ' + mission.rowCount + '. Current case summary: ' + JSON.stringify(mission);
   const known = Object.entries(report).map(([k, v]) => `${FIELD_NAMES[k]}: ${v}`);
   const missing = ['amount', 'time', 'scamType', 'bank'].filter((k) => !(k in report)).map((k) => FIELD_NAMES[k]);
   return `<lang>${LANG_NAME[lang]}</lang>\n<report>\nKnown so far: ${known.length ? known.join('; ') : 'nothing'}.\nStill missing for a complaint: ${missing.length ? missing.join(', ') : 'nothing, the key details are complete'}.\n</report>`;
@@ -276,8 +278,8 @@ export function searchBlock(query, results) {
  * One conversation turn. `llm(messages, tools)` returns an OpenAI-style message ({content, tool_calls}).
  * Returns { reply, sources }.
  */
-export async function converse({ messages, lang, report }, llm, search = webSearch) {
-  const convo = [{ role: 'system', content: SYSTEM_PROMPT + '\n\n' + contextBlock(lang, report) }, ...messages];
+export async function converse({ messages, lang, report, mission }, llm, search = webSearch) {
+  const convo = [{ role: 'system', content: SYSTEM_PROMPT + '\n\n' + contextBlock(lang, report, mission) }, ...messages];
   const sources = [];
   const notes = [];
   const actions = [];
@@ -312,7 +314,7 @@ export async function converse({ messages, lang, report }, llm, search = webSear
     for (const c of calls) {
       const name = c.function.name;
       if (name === 'propose_action') {
-        const offer = proposal(args(c), messages);
+        const offer = proposal(args(c), messages, mission);
         if (offer) actions.push(offer);
         convo.push({ role: 'tool', tool_call_id: c.id, content: offer ? 'The card is ready for the user to review. Nothing has been executed.' : 'Unknown action. Ask what they want to prepare.' });
       } else if (name === 'note_report') {

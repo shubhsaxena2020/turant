@@ -1,0 +1,179 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { currentRevision, publish, type CaseRecord } from '../lib/case';
+import { CaseConflict, publishCase, runMissionCommand } from '../lib/caseStore';
+import { emptyLedger, type MissionCommand, type MissionLedger, type MissionStep } from '../lib/mission';
+import { applyCommand, commandFor, containsCredential, missionSteps, planNext } from '../lib/missionCommands';
+import { missionProjection } from '../lib/missionProjection';
+import { parseMissionTurn } from '../lib/missionSpeech';
+import type { ActionProposal } from '../lib/actionProposals';
+import type { Report } from '../lib/report';
+
+interface HostProps {
+  report: Report;
+  record: CaseRecord | null;
+  pinned?: number;
+  onOpen: () => void;
+  onSaved: (record: CaseRecord) => void;
+}
+
+function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
+  const [preview, setPreview] = useState<CaseRecord | null>(null);
+  const [draft, setDraft] = useState<{ baseRev: number | null; ledger: MissionLedger } | null>(null);
+  const [stepId, setStepId] = useState<string>();
+  const [pending, setPending] = useState<{ command: MissionCommand; message: string }>();
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<'evidence' | 'plan' | 'packet'>('plan');
+  const live = useRef(true);
+  const running = useRef(false);
+  const generation = useRef(0);
+  const c = record ?? preview;
+  const rev = c ? currentRevision(c) : null;
+  const enabled = !!rev?.ledger && pinned === undefined;
+  const steps = c ? missionSteps(c) : [];
+  const selected = steps.find(s => s.id === stepId);
+  const next = c ? planNext(c) : null;
+  const sessionOnly = !!preview && !record;
+  const version = c?.currentRev ?? null;
+  const stamp = useRef({ version, stepId, pending });
+  stamp.current = { version, stepId, pending };
+  useEffect(() => {
+    live.current = true;
+    return () => { live.current = false; generation.current++; };
+  }, []);
+  useEffect(() => {
+    generation.current++;
+    setPending(undefined);
+  }, [version, pinned, stepId]);
+
+  function cancel() {
+    generation.current++;
+    setPending(undefined);
+  }
+  function choose(step: MissionStep | undefined) {
+    cancel();
+    setStepId(step?.id);
+    setView('packet');
+    setMessage('');
+  }
+  function edit(ledger: MissionLedger) {
+    cancel();
+    setDraft(d => ({ baseRev: d ? d.baseRev : version, ledger }));
+  }
+  async function confirmLedger() {
+    if (running.current || pinned !== undefined) return;
+    const ledger = draft?.ledger ?? rev?.ledger ?? emptyLedger();
+    if ([...ledger.narrative, ledger.alertReceivedAt ?? ''].some(containsCredential)) {
+      setMessage('Remove the secret code from your description or alert time before saving.');
+      return;
+    }
+    const base = draft ? draft.baseRev : version;
+    if (base !== version) {
+      setMessage('This case changed while you were editing. Reopen the saved evidence to review it.');
+      return;
+    }
+    running.current = true;
+    setBusy(true);
+    cancel();
+    try {
+      const { record: saved } = await publishCase(report.id, rev?.fields ?? report.fields, sessionOnly ? null : base, new Date(), ledger);
+      if (!live.current) return;
+      setPreview(null);
+      onSaved(saved);
+      setMessage('Version ' + saved.currentRev + ' saved on this device.');
+    } catch (e) {
+      if (!live.current) return;
+      if (e instanceof CaseConflict) {
+        onSaved(e.record);
+        setMessage('A newer version was saved. Reopen the saved evidence before confirming.');
+        return;
+      }
+      // Never downgrade a previously durable case to an unchecked writable copy.
+      if (record) { setMessage('Could not verify the saved case. Your edits are still here. Retry saving.'); return; }
+      setPreview(publish(preview, report.id, report.fields, new Date(), { baseRev: base, ledger }).record);
+      setMessage('This session only. You can review the packet here.');
+    } finally {
+      running.current = false;
+      if (live.current) setBusy(false);
+    }
+    if (live.current) { setDraft(null); setView('plan'); }
+  }
+  async function execute(command: MissionCommand, handoff?: () => void) {
+    if (running.current || !c || pinned !== undefined || !live.current) return 'Review the current case first.';
+    if (handoff && sessionOnly) return 'This session only. The packet is available to preview.';
+    running.current = true;
+    setBusy(true);
+    let reply = '';
+    try {
+      const result = sessionOnly ? applyCommand(c, command) : await runMissionCommand(command, handoff && (() => { if (live.current) handoff(); }));
+      if (!live.current) return '';
+      if (sessionOnly) setPreview(result.record);
+      else onSaved(result.record);
+      reply = result.receipt.message;
+    } catch {
+      reply = 'Could not verify the saved case or open the handoff. Review the packet on this device.';
+    } finally {
+      running.current = false;
+      if (live.current) setBusy(false);
+    }
+    if (live.current) setMessage(reply);
+    return reply;
+  }
+  function propose(command: MissionCommand, text: string) {
+    generation.current++;
+    setPending({ command, message: text });
+    setMessage(text);
+  }
+  function confirm() {
+    const op = pending?.command;
+    cancel();
+    return op ? execute(op) : Promise.resolve('Choose a change to review first.');
+  }
+  // Capture when listening starts. Later recognition cannot confirm a different read-back.
+  function capture() {
+    const epoch = generation.current, origin = stamp.current;
+    return () => live.current && epoch === generation.current && origin.version === stamp.current.version
+      && origin.stepId === stamp.current.stepId && origin.pending === stamp.current.pending;
+  }
+  function hear(text: string): Promise<string> | null {
+    if (!enabled || !c || !rev?.ledger || !live.current || pinned !== undefined) return null;
+    if (stamp.current.version !== version || stamp.current.stepId !== stepId || stamp.current.pending !== pending) {
+      return Promise.resolve('The review changed. Repeat that request against the current case.');
+    }
+    const turn = parseMissionTurn(c, text, rev.ledger.transactions, selected);
+    if (turn?.confirm && pending) return confirm();
+    cancel();
+    if (!turn) return null;
+    if (turn.command) propose(turn.command, turn.message);
+    if (turn.preview) choose(turn.preview);
+    const reply = turn.message || 'Choose a change to review first.';
+    setMessage(reply);
+    return Promise.resolve(reply);
+  }
+  function openOffer(p: ActionProposal) {
+    if (!enabled || !c) return;
+    cancel();
+    onOpen();
+    const channel = p.kind === 'call_1930' ? 'call1930' : p.kind === 'portal_complaint' ? 'portal'
+      : p.kind === 'block_steps' || p.kind === 'bank_dispute' ? 'bank' : undefined;
+    const matches = channel ? steps.filter(s => s.recipient.channel === channel) : [];
+    if (matches.length === 1) choose(matches[0]);
+    else if (p.intent === 'prepare_packet' || p.intent === 'record_outcome') choose(selected ?? next?.step);
+    else setView(p.intent === 'review_row' || p.kind === 'fill_report' ? 'evidence' : 'plan');
+  }
+  function prepare(step: MissionStep) {
+    if (!c || pinned !== undefined) return;
+    choose(step);
+    void execute(commandFor(c, 'prepare_packet', step));
+  }
+  return { record: c, enabled, sessionOnly, version, draft, edit, confirmLedger, steps, selected, next, view, setView,
+    pending, message, setMessage, busy, choose, prepare, propose, confirm, execute, capture, cancel, hear, openOffer,
+    resetDraft: () => { setDraft(null); setMessage('Saved evidence reopened.'); },
+    projection: enabled && c ? missionProjection(c) : undefined };
+}
+
+const Context = createContext<ReturnType<typeof useController> | null>(null);
+export const useMission = () => useContext(Context);
+export function MissionController({ children, ...props }: HostProps & { children: ReactNode }) {
+  return <Context.Provider value={useController(props)}>{children}</Context.Provider>;
+}

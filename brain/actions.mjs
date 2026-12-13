@@ -1,4 +1,14 @@
 const kinds = ['fill_report', 'call_1930', 'portal_complaint', 'bank_dispute', 'block_steps', 'reminder', 'share_family', 'save_case'];
+const missionIntents = ['review_row', 'prepare_packet', 'record_outcome', 'resume'];
+const states = ['todo', 'prepared', 'handoff_requested', 'busy', 'reported', 'reference_recorded', 'skipped'];
+
+// Only counts, ordinal labels and enumerated states are needed to offer a local review.
+export function missionContext(value) {
+  if (!value || !Number.isSafeInteger(value.rev) || value.rev < 1 || !Number.isInteger(value.rowCount) || value.rowCount < 0) return undefined;
+  const steps = Array.isArray(value.steps) ? value.steps.slice(0, 12).flatMap(s =>
+    ['call1930', 'bank', 'portal'].includes(s?.channel) && states.includes(s?.state) ? [{ channel: s.channel, state: s.state }] : []) : [];
+  return { rev: value.rev, rowCount: Math.min(value.rowCount, 10000), steps };
+}
 
 export const actionTool = {
   type: 'function',
@@ -8,7 +18,8 @@ export const actionTool = {
     parameters: {
       type: 'object', additionalProperties: false, required: ['kind'],
       properties: {
-        kind: { type: 'string', enum: kinds },
+        kind: { type: 'string', enum: [...kinds, 'mission'] },
+        intent: { type: 'string', enum: missionIntents, description: 'For a current mission only. Offer to open the local review. The browser selects rows and recipients.' },
         quotes: { type: 'array', items: { type: 'string' }, description: 'For fill_report only: exact phrases from the user, in their original language.' },
         bank: { type: 'string', description: 'For block_steps or fill_report: include the exact bank name stated by the user, especially for an unlisted bank.' },
       },
@@ -17,7 +28,8 @@ export const actionTool = {
 };
 
 /** Tool arguments are untrusted. The client supplies every destination and builds drafts locally. */
-export function proposal(args, messages) {
+export function proposal(args, messages, mission) {
+  if (args?.kind === 'mission') return mission && missionIntents.includes(args.intent) ? { kind: 'mission', intent: args.intent } : null;
   if (!kinds.includes(args?.kind)) return null;
   const words = messages.filter(m => m.role === 'user').map(m => m.content);
   const quoted = q => typeof q === 'string' && q.trim() && words.some(s => s.includes(q));

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FIELD_ORDER, type LangCode } from '../../lib/extract';
 import { transcriptFields } from '../../lib/conversation';
 import { sameValue, type Fields, type Report } from '../../lib/report';
 import type { ActionProposal } from '../../lib/actionProposals';
 import { ActionCard } from './ActionCard';
+import { useMission } from '../MissionController';
 
 export interface ActionCardProps {
   report: Report;
@@ -24,10 +25,17 @@ export function proposedFields(quotes: string[], words: string[], lang: LangCode
 }
 
 export function useActionCards(props: ActionCardProps, lang: LangCode) {
+  const mission = useMission();
   const [offers, setOffers] = useState<ActionProposal[]>([]);
   const [fields, setFields] = useState<Fields>({});
+  function reset() { setOffers([]); setFields({}); }
+  useEffect(() => { if (mission?.enabled) reset(); }, [mission?.enabled, mission?.version]);
   function offer(proposals: ActionProposal[], words: string[], source: 'voice' | 'typed') {
     if (!words.length) return;
+    if (mission?.enabled) {
+      setOffers(proposals);
+      return;
+    }
     const next = proposals.map(p => p.bank && !words.some(s => s.includes(p.bank!)) ? { ...p, bank: undefined } : p);
     const fill = next.find(p => p.kind === 'fill_report');
     if (fill) {
@@ -53,7 +61,12 @@ export function useActionCards(props: ActionCardProps, lang: LangCode) {
       setOffers(previous => previous.filter(o => o.kind !== p.kind));
       if (p.kind === 'fill_report') setFields({});
     };
+    if (mission?.enabled) return <button key={p.kind} className="btn-line my-2" onClick={() => { mission.openOffer(p); dismiss(); }}>
+      {p.intent === 'review_row' || p.kind === 'fill_report' ? 'Review a payment' : p.intent === 'record_outcome' ? 'Review reporting outcome'
+        : p.kind === 'call_1930' ? 'Review 1930 script' : p.kind === 'bank_dispute' ? 'Review bank packet' : p.kind === 'portal_complaint' ? 'Review portal worksheet' : 'Open case for review'}
+    </button>;
+    if (p.kind === 'mission') return null;
     return <ActionCard key={p.kind} {...props} proposal={p} fields={fields} onDismiss={dismiss} />;
   });
-  return { offer, cards };
+  return { offer, cards, reset };
 }

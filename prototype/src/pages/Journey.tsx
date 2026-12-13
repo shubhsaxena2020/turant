@@ -4,6 +4,8 @@ import { Link } from '../router';
 import { loadReports } from '../lib/storage';
 import { loadCase, onCaseChange } from '../lib/caseStore';
 import { currentRevision, nextAction } from '../lib/case';
+import { planNext } from '../lib/missionCommands';
+import { UrgentContacts } from '../components/MissionPanel';
 import { displayValue } from '../lib/outputs';
 import type { Profile } from '../lib/account';
 import type { Report } from '../lib/report';
@@ -54,7 +56,7 @@ function useOpenCases() {
           return {
             report: c ? {...report, fields:currentRevision(c).fields} : report,
             next: c
-              ? c.followUp || nextAction(c)
+              ? currentRevision(c).ledger ? planNext(c).reason : c.followUp || nextAction(c)
               : report.status === 'draft'
                 ? 'Finish your report'
                 : 'Review your complaint',
@@ -98,6 +100,7 @@ export function Welcome({ profile }: { profile: Profile | null }) {
       <Title lead="Lost money to a" accent="scam?" />
       <p className="lead">Tell Turant what happened. Get the words to call 1930 and write your complaint.</p>
       <ReportLink welcome />
+      <UrgentContacts />
       <p className="account-note">No account needed.</p>
       {profile ? (
         <Link className="under" href="/home">

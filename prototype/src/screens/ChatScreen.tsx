@@ -9,6 +9,7 @@ import { currentProfile } from '../lib/account';
 import { amountDialogue, askedForAmount, confirmedAmountReport, withoutAmountGuesses } from '../lib/amountGuess';
 import { askBrain, siteName, type BrainError, type BrainTurn, type ChatMsg } from '../lib/brain';
 import { useActionCards, type ActionCardProps } from '../components/actions/useActionCards';
+import { useMission } from '../components/MissionController';
 import { displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { speech } from '../lib/speech';
@@ -21,9 +22,10 @@ const CARD: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'u
 
 export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => void; onGuided?: () => void; onCall?: () => void }) {
   const { ui } = props;
+  const mission = useMission();
   const { t } = ui;
   const mic = useListen();
-  const { offer, cards } = useActionCards(props, ui.speakLang);
+  const { offer, cards, reset } = useActionCards(props, ui.speakLang);
   const [msgs, setMsgs] = useState<ChatMsg[]>([{ role: 'assistant', content: t('chatHello') }]);
   const [thinking, setThinking] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -59,7 +61,10 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     setProblem(null);
     speech.cancelSpeech();
     setSpeaking(false);
-    mic.start({ lang: ui.speakLang, silenceMs: 1600, numberAnswer: askedForAmount(lastReply.current), onOutcome: o => latestOutcome.current(o) });
+    const valid = mission?.capture();
+    mic.start({ lang: ui.speakLang, silenceMs: 1600, numberAnswer: askedForAmount(lastReply.current), onOutcome: o => {
+      if (!valid || valid()) latestOutcome.current(o);
+    } });
   };
 
   function onOutcome(o: Outcome) {
@@ -74,8 +79,22 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   async function send(text: string, source: 'typed' | 'voice' = 'typed') {
     const said = text.trim();
     if (!said || thinking) return;
+    if (mission?.enabled) reset();
+    const handled = mission?.hear(said);
+    if (handled) {
+      setThinking(true);
+      const content = await handled;
+      if (!live.current) return;
+      setThinking(false);
+      setMsgs(list => [...list, { role: 'user', content: said }, { role: 'assistant', content }]);
+      lastReply.current = content;
+      if (!ui.quiet) await ui.say(() => content);
+      if (live.current && handsFree && ui.voice && !typing) listen();
+      return;
+    }
+    const valid = mission?.capture();
     const last = [...msgs].reverse().find(m => m.role === 'assistant')?.content || '';
-    const check = amountDialogue(said, last);
+    const check = mission?.enabled ? null : amountDialogue(said, last);
     if (check?.confirmed) {
       rep.current = confirmedAmountReport(rep.current, said, source);
       props.onChange(rep.current);
@@ -92,7 +111,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     if (kind === 'slow') speech.slowDown();
     try {
       // the opening greeting is the app's, not the model's: leave it out of what the model sees
-      turn = check || kind === 'repeat' || kind === 'slow' ? local() : await askBrain(withoutAmountGuesses(history.slice(1)), ui.speakLang, rep.current.fields);
+      turn = check || kind === 'repeat' || kind === 'slow' ? local() : await askBrain(withoutAmountGuesses(history.slice(1)), ui.speakLang, rep.current.fields, mission?.projection);
     } catch (e) {
       if (!live.current) return;
       const code = e as BrainError;
@@ -104,7 +123,8 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       turn = local();
     }
     if (!live.current) return;
-    if (turn.heard) {
+    if (valid && !valid()) { setThinking(false); return; }
+    if (turn.heard && !mission?.enabled) {
       history = [...msgs, { role: 'user', content: turn.heard }];
       const repaired = applyHeard(rep.current, turn.heard, ui.speakLang, source);
       if (repaired !== rep.current) {
