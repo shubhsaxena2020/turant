@@ -28,6 +28,7 @@ import { modelSizeMb } from '../lib/whisper';
 
 import { acceptsGuess, guessPrompt } from '../lib/amountGuess';
 import { useMission } from '../components/MissionController';
+import { ChatAgents } from '../components/ChatAgents';
 import { intakeTopic } from '../lib/intakeTopics';
 
 interface Pending {
@@ -70,6 +71,7 @@ export function TalkScreen(props: {
   const mic = useListen();
   const [typing, setTyping] = useState(props.typedStart || !ui.voice);
   const [thinking, setThinking] = useState(false);
+  const [said, setSaid] = useState<string[]>([]);
   const [misses, setMisses] = useState<Partial<Record<QuestionKey | 'story', number>>>({});
   const [askRound, setAskRound] = useState(0);
   const [confirm, setConfirm] = useState<Pending | null>(null);
@@ -150,6 +152,7 @@ export function TalkScreen(props: {
   }
 
   function handleRequest(text: string, via: Via, question?: QuestionKey, confirmation?: Pending) {
+    setSaid(s => s[s.length - 1] === text ? s : [...s, text].slice(-12));
     const handled = mission?.hear(text, viaToSource(via));
     if (handled) {
       void handled.then(reply => { if (mounted.current) { setLine(reply); void ui.say(() => reply, true); } });
@@ -403,6 +406,7 @@ export function TalkScreen(props: {
     <div className={`talk-workspace flex flex-1 flex-col ${storyMode ? 'opening-story' : ''}`}>
       <main className="talk-content flex-1 px-5 pb-2">
         {heard && <p className="ml-auto mt-4 w-fit max-w-[88%] rounded-[12px] border border-ink px-4 py-3 break-words" aria-label="Your transcript">{heard}</p>}
+        <ChatAgents report={report} words={said} source="voice" />
         {storyMode && !mic.listening && !thinking && !mic.transcribing ? (
           <section className="voice-intro fade-in" data-testid="greeting">
             <p className="eyebrow">{topic?.label ?? t('greetHello')}</p>
