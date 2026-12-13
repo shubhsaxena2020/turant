@@ -35,7 +35,9 @@ export async function synthesize(text: string, voice: string): Promise<ReadableS
   });
   try {
     await Promise.race([client.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3), deadline]);
-    const { audioStream } = client.toStream(text, { rate: '-4%' });
+    // From Vercel, Edge returned no audio for text with no Latin letter or digit, so non-ASCII goes as character references.
+    const ssml = text.replace(/[^\x00-\x7F]/gu, (ch) => `&#${ch.codePointAt(0)};`);
+    const { audioStream } = client.toStream(ssml, { rate: '-4%' });
     const packets = audioStream[Symbol.asyncIterator]();
     // Wait for actual audio so an upstream failure can still return HTTP 502.
     const first = await Promise.race([packets.next(), deadline]);
