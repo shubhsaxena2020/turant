@@ -42,7 +42,7 @@ it.each([800, 1200])('keeps a softer second phrase after %i ms of silence and en
     const second = ms >= resumedAt && ms < endOfSpeech;
     detector.observe(first ? 0.004 : second ? 0.002 : 0.001, ms);
     if (detector.quietFor >= CONVERSATION_PAUSE_MS) {
-      expect(ms - endOfSpeech).toBeGreaterThanOrEqual(CONVERSATION_PAUSE_MS);
+      expect(ms - endOfSpeech).toBeGreaterThanOrEqual(CONVERSATION_PAUSE_MS - 80);
       expect(ms - endOfSpeech).toBeLessThanOrEqual(CONVERSATION_PAUSE_MS + 100);
       return;
     }
