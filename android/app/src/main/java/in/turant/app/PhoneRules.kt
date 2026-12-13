@@ -3,6 +3,7 @@ package `in`.turant.app
 import java.net.URI
 
 object PhoneRules {
+    private fun Uri_decode(v: String) = try { java.net.URLDecoder.decode(v.replace("+", "%2B"), "UTF-8") } catch (_: Exception) { v }
     fun atOrigin(url: String?, origin: String): Boolean = try {
         val uri = URI(url ?: "")
         val expected = URI(origin)
@@ -18,8 +19,9 @@ object PhoneRules {
         money.containsMatchIn(body) && !privateOrUnrelated.containsMatchIn(body)
 
     fun dialNumber(value: String, directory: Set<String>): String? {
-        if (!Regex("[0-9 ]{3,20}").matches(value)) return null
-        val digits = value.replace(" ", "")
+        val v = Uri_decode(value)
+        if (!Regex("[0-9 +-]{3,24}").matches(v)) return null
+        val digits = v.replace(" ", "").replace("-", "").removePrefix("+91")
         return digits.takeIf { it == "1930" || it in directory }
     }
 }

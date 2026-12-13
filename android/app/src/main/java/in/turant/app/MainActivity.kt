@@ -71,6 +71,7 @@ class MainActivity : Activity() {
             allowContentAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             mediaPlaybackRequiresUserGesture = false
+            @Suppress("DEPRECATION") databaseEnabled = true
         }
         // Android exposes @JavascriptInterface transports in all frames. The unguessable
         // per-document capability is delivered to the trusted main frame only.
@@ -83,11 +84,16 @@ class MainActivity : Activity() {
                     val intent = when (uri.scheme) {
                         "https", "http" -> Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
                         "mailto" -> Intent(Intent.ACTION_SENDTO, uri)
+                        "sms", "smsto" -> Intent(Intent.ACTION_SENDTO, uri)
                         "tel" -> PhoneRules.dialNumber(uri.schemeSpecificPart, directory)?.let { Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", it, null)) }
+                        "intent" -> runCatching { Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME) }.getOrNull()?.let {
+                            it.addCategory(Intent.CATEGORY_BROWSABLE); it.component = null; it.selector = null; it
+                        }
                         else -> null
                     }
                     if (intent != null) {
-                        if (request.hasGesture()) launch(intent)
+                        // tel: only opens the dial pad (ACTION_DIAL, never CALL_PHONE), so launch it directly.
+                        if (request.hasGesture() || uri.scheme == "tel") launch(intent)
                         else AlertDialog.Builder(this@MainActivity).setMessage("Open " + (uri.host ?: uri.scheme) + " in another app?")
                             .setNegativeButton("Cancel", null).setPositiveButton("Open") { _, _ -> launch(intent) }.show()
                     }
