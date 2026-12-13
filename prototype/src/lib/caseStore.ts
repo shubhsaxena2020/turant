@@ -3,6 +3,8 @@
 import { clear, createStore, get, update } from 'idb-keyval';
 import { checkUse, publish, withEvent, type CaseRecord, type CaseRevision } from './case';
 import type { Fields } from './report';
+import type { MissionCommand, MissionLedger, MissionReceipt } from './mission';
+import { applyCommand } from './missionCommands';
 
 let store: ReturnType<typeof createStore> | null | undefined;
 
@@ -95,6 +97,7 @@ export async function publishCase(
   fields: Fields,
   baseRev: number | null,
   now: Date = new Date(),
+  ledger?: MissionLedger,
 ): Promise<{ record: CaseRecord; created: boolean }> {
   const s = idb();
   if (!s) throw new StorageUnavailable();
@@ -104,7 +107,8 @@ export async function publishCase(
       await update<CaseRecord>(
         id,
         (old) => {
-          const r = publish(old ?? null, id, fields, now, { baseRev });
+          if (!old && baseRev !== null) throw new Error('Case is no longer saved');
+          const r = publish(old ?? null, id, fields, now, { baseRev, ledger });
           out = { record: r.record, created: r.created, conflict: r.conflict };
           return r.record;
         },
@@ -144,6 +148,31 @@ export async function changeCase(id: string, fn: (c: CaseRecord) => CaseRecord):
     if (!c) throw new StorageUnavailable();
     announce(id, c.currentRev);
     return c;
+  });
+}
+
+/** Commit the intent, state and receipt before invoking the device, under the same per-case lock.
+ * A replay returns its receipt without repeating the handoff, even if the first tab was suspended. */
+export async function runMissionCommand(op: MissionCommand, handoff?: () => void): Promise<{ record: CaseRecord; receipt: MissionReceipt }> {
+  const s = idb();
+  if (!s || (handoff && (!lockManager() || op.intent !== 'request_handoff'))) throw new StorageUnavailable();
+  return withLock(op.caseId, async () => {
+    let result: ReturnType<typeof applyCommand> | undefined;
+    try {
+      await update<CaseRecord>(op.caseId, old => {
+        if (!old) throw new StorageUnavailable();
+        result = applyCommand(old, op);
+        return result.record;
+      }, s);
+    } catch {
+      throw new StorageUnavailable();
+    }
+    if (!result) throw new StorageUnavailable();
+    if (result.receipt.status === 'applied') {
+      announce(op.caseId, result.record.currentRev);
+      handoff?.();
+    }
+    return result;
   });
 }
 

@@ -2,6 +2,8 @@
 // The rule the stage demo proves: only the current version can be used. An older draft refuses.
 import type { FieldKey } from './extract';
 import type { Fields } from './report';
+import type { MissionLedger, MissionStep, MissionReceipt } from './mission';
+import { projectedFields } from './missionLedger';
 
 export type StepKey = 'call1930' | 'bank' | 'portal';
 /** 1930: todo → called (reference pending) → reference recorded. Bank and portal: todo → done (self-reported). */
@@ -16,6 +18,8 @@ export interface CaseStep {
   at?: string;
   /** The version the victim used for this step, when known. */
   usedRev?: number;
+  /** For a bank there can be one contact per institution. Status above summarizes these contacts. */
+  contacts?: MissionStep[];
 }
 
 export interface CaseRevision {
@@ -25,6 +29,7 @@ export interface CaseRevision {
   fields: Fields;
   /** Fields that differ from the previous version (empty for version 1). */
   changed: FieldKey[];
+  ledger?: MissionLedger;
 }
 
 export type EventKind = 'published' | 'called' | 'reference' | 'step' | 'refused';
@@ -43,6 +48,7 @@ export interface CaseRecord {
   events: CaseEvent[];
   /** Set when a version used for a reported step was later corrected. */
   followUp?: string;
+  operations?: MissionReceipt[];
 }
 
 export const STEP_ORDER: StepKey[] = ['call1930', 'bank', 'portal'];
@@ -112,14 +118,18 @@ export function publish(
   id: string,
   fields: Fields,
   now: Date = new Date(),
-  opts?: { baseRev: number | null },
+  opts?: { baseRev: number | null; ledger?: MissionLedger },
 ): PublishResult {
   const at = now.toISOString();
+  const previousLedger = existing && currentRevision(existing).ledger;
+  const ledger = opts?.ledger ?? previousLedger;
+  if (ledger) fields = projectedFields(fields, ledger);
+  const ledgerFields = ledger ? { ledger: structuredClone(ledger) } : {};
   if (!existing) {
     const record: CaseRecord = {
       id,
       currentRev: 1,
-      revisions: [{ rev: 1, at, fields: snapshot(fields), changed: [] }],
+      revisions: [{ rev: 1, at, fields: snapshot(fields), changed: [], ...ledgerFields }],
       steps: STEP_ORDER.map((key) => ({ key, status: 'todo' })),
       events: [{ at, kind: 'published', text: 'Version 1 confirmed' }],
     };
@@ -127,15 +137,16 @@ export function publish(
   }
   const cur = currentRevision(existing);
   const changed = changedFields(cur.fields, fields);
-  if (!changed.length) return { record: existing, created: false, changed };
+  const ledgerChanged = !!opts?.ledger && JSON.stringify(previousLedger) !== JSON.stringify(opts.ledger);
+  if (!changed.length && !ledgerChanged) return { record: existing, created: false, changed };
   if (opts && opts.baseRev !== existing.currentRev) return { record: existing, created: false, changed, conflict: true };
   const rev = existing.currentRev + 1;
-  const names = changed.map((k) => FIELD_LABEL[k] ?? k).join(', ');
+  const names = [...changed.map((k) => FIELD_LABEL[k] ?? k), ...(ledgerChanged ? ['payment details'] : [])].join(', ');
   const usedOld = existing.steps.filter((s) => s.usedRev !== undefined && s.usedRev < rev && s.status !== 'todo');
   const record: CaseRecord = {
     ...existing,
     currentRev: rev,
-    revisions: [...existing.revisions, { rev, at, fields: snapshot(fields), changed }],
+    revisions: [...existing.revisions, { rev, at, fields: snapshot(fields), changed, ...ledgerFields }],
     events: [...existing.events, { at, kind: 'published', text: `Version ${rev} confirmed (changed: ${names})` }],
     followUp: usedOld.length
       ? `You reported version ${Math.max(...usedOld.map((s) => s.usedRev ?? 0))}. ${usedOld.map((s) => FOLLOW_UP[s.key](names.toLowerCase())).join(' ')}`
