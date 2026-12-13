@@ -38,7 +38,7 @@ def run(label, viewport):
             assert needle.lower() in (text + subject.input_value()).lower(), needle
         print(label, "SUBJECT:", subject.input_value()); print(text)
         page.screenshot(path=SHOTS / f"{label}-2-email.png", full_page=True)
-        page.get_by_role("button", name="Yes, send this email").click()
+        page.get_by_role("button", name="Send from Turant (demo outbox)").click()
         expect(page.get_by_text("Email sent.")).to_be_visible()
         page.get_by_role("button", name="Read outbox letter").click()
         outbox = page.get_by_role("region", name="Communications agent").locator("pre").inner_text()
