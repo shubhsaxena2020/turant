@@ -25,6 +25,7 @@ const { values: opts } = parseArgs({ options: {
   'wait-for-cpu': { type: 'boolean' },
   'speed-trace': { type: 'boolean' },
   'replay-stt': { type: 'string' },
+  'follow-up': { type: 'string' },
   language: { type: 'string' },
   headed: { type: 'boolean' },
 } });
@@ -37,6 +38,9 @@ const clips = wanted.includes('all') ? fixtures : wanted.map(id => {
   return c;
 });
 const targets = opts.device.split(',');
+const followUp = opts['follow-up'] && fixtures.find(f => f.id === opts['follow-up']);
+if (opts['follow-up'] && (!followUp || !opts['speed-trace'] || opts.fault !== 'none' || opts['replay-stt'] ||
+  !['localhost', '127.0.0.1'].includes(new URL(opts.url).hostname))) throw new Error('Choose a known follow-up WAV on an isolated speed trace');
 // Reuse a recorded *raw* recognition only when isolating post-transcript
 // changes. A repaired bubble or the fixture reference would conceal ASR errors.
 const replay = opts['replay-stt'] && JSON.parse(readFileSync(opts['replay-stt'], 'utf8'));
@@ -115,7 +119,13 @@ function instrument({ base64, desktop }) {
     const ctx = stubContext ?? new Ctx();
     stubContext = undefined;
     await ctx.resume();
-    const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+    const recording = Array.isArray(base64) ? base64[state.mic.length] : base64;
+    if (!recording) {
+      const silent = ctx.createMediaStreamDestination();
+      window.addEventListener('pagehide', () => { void ctx.close(); }, { once: true });
+      return silent.stream;
+    }
+    const bytes = Uint8Array.from(atob(recording), char => char.charCodeAt(0));
     const source = ctx.createBufferSource();
     source.buffer = await ctx.decodeAudioData(bytes.buffer);
     const destination = ctx.createMediaStreamDestination();
@@ -162,7 +172,9 @@ async function run(fixture, device) {
     const context = await browser.newContext({ ...(device === 'pixel' ? devices['Pixel 7'] : ios ? devices['iPhone 13'] : genericDevice),
       ...(opts.fault !== 'none' ? { serviceWorkers: 'block' } : {}), ...(ios ? {} : { permissions: ['microphone'] }) });
     await context.addInitScript((lang) => localStorage.setItem('turant.lang', lang), row.language);
-    await context.addInitScript(instrument, { base64: ios ? readFileSync(file).toString('base64') : null, desktop: device === 'desktop' });
+    const streams = followUp ? [file, resolve(dirname(opts.manifest), followUp.file)].map(wav => readFileSync(wav).toString('base64'))
+      : ios ? readFileSync(file).toString('base64') : null;
+    await context.addInitScript(instrument, { base64: streams, desktop: device === 'desktop' });
     if (opts['speed-trace']) {
       if (!['localhost', '127.0.0.1'].includes(new URL(opts.url).hostname)) throw new Error('Speed traces require a local app');
       await context.addInitScript(measureAnswerStages);
@@ -252,6 +264,10 @@ async function run(fixture, device) {
             await page.waitForFunction(() => window.__turantCall.turns.some(t => t.answerAudioMs != null), undefined, { timeout: 12000 }).catch(() => undefined);
             row.reportAtReply = await page.getByTestId('call-report').textContent({ timeout: 300 }).catch(() => null);
             await page.waitForFunction(() => window.__turantCall.turns[0]?.totalMs != null, undefined, { timeout: 8000 }).catch(() => undefined);
+            if (followUp) {
+              row.followUp = followUp.id;
+              await page.waitForFunction(() => window.__turantCall.turns[1]?.totalMs != null, undefined, { timeout: 120000 });
+            }
             if (opts['observe-audio-ms']) await page.waitForTimeout(Number(opts['observe-audio-ms']));
           }
         }
@@ -275,7 +291,12 @@ async function run(fixture, device) {
     row.transcriptMs = end != null && firstTranscript ? Math.round(firstTranscript.t - end) : null;
     row.firstReplyAudioMs = end != null && turn?.firstWordMs != null ? Math.round(turn.at + turn.firstWordMs - end) : null;
     row.answerAudioMs = end != null && turn?.answerAudioMs != null ? Math.round(turn.at + turn.answerAudioMs - end) : null;
-    row.fieldMatch = Object.fromEntries(Object.entries(fixture.fields).map(([key, expected]) => [key, normalize(row.fields[key === 'app' ? 'paymentApp' : key] ?? '').includes(normalize(expected))]));
+    const fieldMatch = Object.fromEntries(Object.entries((followUp || fixture).fields).map(([key, expected]) => [key, normalize(row.fields[key === 'app' ? 'paymentApp' : key] ?? '').includes(normalize(expected))]));
+    if (followUp) {
+      row.followUpExpectedFields = followUp.fields;
+      row.followUpFieldMatch = fieldMatch;
+      row.followUpHeard = row.transcript.at(-1)?.text[1] ?? null;
+    } else row.fieldMatch = fieldMatch;
     return row;
   } finally {
     await browser.close();

@@ -72,7 +72,7 @@ export function measureAnswerStages() {
   if (window.speechSynthesis) {
     const speak = speechSynthesis.speak.bind(speechSynthesis);
     speechSynthesis.speak = utterance => {
-      const entry = { text: utterance.text, requested: performance.now() };
+      const entry = { text: utterance.text, lang: utterance.lang, voiceLang: utterance.voice?.lang, requested: performance.now() };
       trace.device.push(entry);
       for (const event of ['start', 'end', 'error'])
         utterance.addEventListener(event, () => { entry[event] = performance.now(); }, { once: true });
