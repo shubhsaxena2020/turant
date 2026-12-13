@@ -1,6 +1,8 @@
 import { currentRevision, publish, withEvent, type CaseRecord, type CaseStep } from './case';
 import { MISSION_INTENTS, type MissionCommand, type MissionReceipt, type MissionStep, type Recipient } from './mission';
 import { disputed, missionSnapshot } from './missionLedger';
+import { correctEvidenceReference, evidenceQuestions, reviewEvidence } from './evidence';
+import { directoryEntry } from '../components/actions/builders';
 
 export function stepId(recipient: Recipient) {
   return recipient.channel === 'bank' && recipient.bank ? 'bank:' + recipient.bank : recipient.channel;
@@ -15,13 +17,14 @@ function contact(summary: CaseStep, recipient: Recipient): MissionStep {
     : legacy && (summary.status === 'done' || summary.status === 'called_pending') ? 'reported' : 'todo';
   return {
     id, recipient: { ...recipient, ...(legacy && summary.ref ? { reference: summary.ref } : {}) },
-    owner: 'person', state, reason: '', ...(legacy ? { usedRev: summary.usedRev, recordedAt: summary.at } : {}),
+    owner: 'person', state, reason: '', ...(legacy ? { usedRev: summary.usedRev, reportedRev: summary.usedRev, recordedAt: summary.at } : {}),
   };
 }
 
 export function missionSteps(c: CaseRecord): MissionStep[] {
   const snap = missionSnapshot(c)!;
-  const banks = [...new Set(snap.transactions.filter(disputed).map(r => r.bank || ''))];
+  const names = snap.transactions.filter(disputed).map(r => r.bank || '');
+  const banks = [...new Map(names.map(b => [(directoryEntry(b)?.name || b).toLowerCase(), b])).values()];
   if (!banks.length) banks.push(String(snap.fields.bank?.value ?? ''));
   return c.steps.flatMap(s => {
     if (s.key !== 'bank') return [contact(s, { channel: s.key })];
@@ -35,7 +38,7 @@ export function missionSteps(c: CaseRecord): MissionStep[] {
 export function planNext(c: CaseRecord): { step?: MissionStep; reason: string; question?: string } {
   const snapshot = missionSnapshot(c)!;
   const steps = missionSteps(c);
-  const question = snapshot.issues[0] || (snapshot.transactions.some(t => disputed(t) && !t.reference) ? 'Do you have the missing payment reference?' : undefined);
+  const question = evidenceQuestions(snapshot)[0];
   const pending = steps.find(s => s.state === 'handoff_requested');
   if (pending) return { step: pending, reason: 'What happened when you contacted ' + recipientName(pending.recipient) + '?', question };
   if (snapshot.transactions.length && snapshot.transactions.every(r => r.decision !== 'pending' && !disputed(r))) {
@@ -63,13 +66,13 @@ export function recipientName(r: Recipient) {
 function saveContact(c: CaseRecord, step: MissionStep, now: Date) {
   const channel = step.recipient.channel;
   const contacts = missionSteps(c).filter(s => s.recipient.channel === channel).map(s => s.id === step.id ? step : s);
-  const reported = contacts.filter(s => ['reference_recorded', 'reported'].includes(s.state));
+  const reported = contacts.filter(s => s.reportedRev !== undefined);
   const allReported = reported.length === contacts.length;
-  const status = channel === 'call1930' && step.state === 'reference_recorded' ? 'reference_recorded'
-    : channel === 'call1930' && step.state === 'reported' ? 'called_pending'
+  const status = channel === 'call1930' && step.recipient.reference ? 'reference_recorded'
+    : channel === 'call1930' && reported.length ? 'called_pending'
     : allReported ? 'done' : 'todo';
   const summary: CaseStep = { key: channel, status, contacts, at: now.toISOString() };
-  if (reported.length) summary.usedRev = Math.min(...reported.map(s => s.usedRev ?? c.currentRev));
+  if (reported.length) summary.usedRev = Math.min(...reported.map(s => s.reportedRev!));
   if (contacts.length === 1 && step.recipient.reference) {
     summary.ref = step.recipient.reference;
     summary.refSource = 'self-reported';
@@ -92,7 +95,7 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   };
   if (!op || op.schemaVersion !== 1 || op.caseId !== c.id || !MISSION_INTENTS.includes(op.intent)
     || ![op.operationId, op.turnId].every(s => typeof s === 'string' && /^[\w-]{1,100}$/.test(s))
-    || Object.keys(op).some(k => !envelope.includes(k) && !targets[op.intent].includes(k))) return finish('blocked', 'Unknown case or command.');
+    || Object.keys(op).some(k => !envelope.includes(k) && !targets[op.intent].includes(k) && !(k === 'expectedSequence' && targets[op.intent].includes('expectedState')))) return finish('blocked', 'Unknown case or command.');
   const prior = c.operations?.find(r => r.operationId === op.operationId);
   if (prior) return { record: c, receipt: { ...prior, status: 'duplicate' } };
   if (op.baseRev !== c.currentRev) return finish('stale', 'The case changed. Review the current version.');
@@ -107,25 +110,22 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
     const row = rev.ledger?.transactions.find(t => t.id === op.rowId);
     if (!row || !rev.ledger) return finish('needs-review', 'Choose a payment from this version.');
     if (!(args.decision || args.reference) || (args.decision && !['legitimate', 'excluded', 'pending', 'disputed'].includes(args.decision))
-      || (!!args.reference !== !!args.referenceLabel) || (args.referenceLabel && !/^(UTR|RRN|App ID|Transaction ID)$/i.test(args.referenceLabel))) {
+      || (!!args.reference !== !!args.referenceLabel)) {
       return finish('blocked', 'Check the payment decision or transaction reference.');
     }
-    const edited = { ...row, ...(args.decision ? { decision: args.decision } : {}), ...(args.reference ? { reference: { label: args.referenceLabel!, value: args.reference } } : {}) };
-    if (edited.decision === 'disputed' && !disputed(edited)) return finish('needs-review', 'Only a confirmed posted INR debit can count toward the dispute.');
-    if (args.reference && row.reference?.value !== args.reference) {
-      edited.origins = [...row.origins.filter(o => o.field !== 'reference'), { field: 'reference', sourceId: 'manual-' + op.operationId, location: 'reference correction', status: 'user-confirmed' }];
+    let ledger = args.reference ? correctEvidenceReference(rev.ledger, row.id, args.referenceLabel!, args.reference, now) : rev.ledger;
+    if (!ledger) return finish('needs-review', 'Check the transaction reference and its label.');
+    if (args.decision) {
+      ledger = reviewEvidence(ledger, row.id, args.decision);
+      if (ledger.transactions.find(r => r.id === row.id)?.decision !== args.decision) return finish('needs-review', 'Review this payment and its supporting records.');
     }
-    const evidence = edited.origins !== row.origins ? [...rev.ledger.evidence, { id: 'manual-' + op.operationId, kind: 'manual' as const,
-      label: 'Confirmed correction', capturedAt: now.toISOString(), location: 'reference correction', excerpt: args.referenceLabel + ' ' + args.reference }] : rev.ledger.evidence;
-    if (evidence !== rev.ledger.evidence) edited.sourceIds = [...row.sourceIds, 'manual-' + op.operationId];
-    const ledger = { ...rev.ledger, evidence, transactions: rev.ledger.transactions.map(t => t.id === row.id ? edited : t) };
     const result = publish(c, c.id, rev.fields, now, { baseRev: op.baseRev, ledger });
     return finish('applied', 'Payment reviewed in version ' + result.record.currentRev + '.', result.record, [row.id]);
   }
   const step = missionSteps(c).find(s => s.id === op.stepId);
   if (!step || !op.expectedState) return finish('needs-review', 'Choose the reporting channel.');
-  if (step.state !== op.expectedState) return finish('stale', 'This reporting step changed. Review its latest outcome.');
-  const next: MissionStep = { ...step, recipient: { ...step.recipient }, recordedAt: now.toISOString() };
+  if (step.state !== op.expectedState || (step.sequence ?? 0) !== (op.expectedSequence ?? 0)) return finish('stale', 'This reporting step changed. Review its latest outcome.');
+  const next: MissionStep = { ...step, recipient: { ...step.recipient }, recordedAt: now.toISOString(), sequence: (step.sequence ?? 0) + 1 };
   if (op.intent === 'prepare_packet') {
     if (step.state === 'todo' || step.state === 'skipped') next.state = 'prepared';
     next.artifact = step.id + '@' + c.currentRev;
@@ -145,6 +145,7 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
     next.usedRev = ['reported', 'reference_recorded', 'handoff_requested'].includes(step.state) ? step.usedRev ?? c.currentRev : c.currentRev;
     if (args.reference) next.recipient.reference = args.reference;
     next.state = args.outcome === 'busy' ? 'busy' : next.recipient.reference ? 'reference_recorded' : 'reported';
+    if (args.outcome === 'reported') next.reportedRev = next.usedRev;
     next.reason = args.outcome === 'busy' ? 'Line busy' : 'Contact self-reported';
     if (args.contactTime) next.contactTime = args.contactTime;
   }
@@ -154,5 +155,5 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
 export function commandFor(c: CaseRecord, intent: MissionCommand['intent'], step?: MissionStep): MissionCommand {
   const id = () => typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
   return { schemaVersion: 1, caseId: c.id, baseRev: c.currentRev, operationId: id(), turnId: id(), intent,
-    ...(step ? { stepId: step.id, expectedState: step.state } : {}) };
+    ...(step ? { stepId: step.id, expectedState: step.state, expectedSequence: step.sequence ?? 0 } : {}) };
 }

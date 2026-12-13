@@ -38,6 +38,8 @@ export interface MissionLedger {
   transactions: Transaction[];
   narrative: string[];
   issues: string[];
+  /** The person's stated bank alert time, separate from when evidence was imported. */
+  alertReceivedAt?: string;
 }
 export interface MissionSnapshot extends MissionLedger {
   schemaVersion: 1;
@@ -57,6 +59,9 @@ export interface MissionStep {
   artifact?: string;
   recordedAt?: string;
   contactTime?: string;
+  /** Last version the person says actually reached this recipient, retained across retries. */
+  reportedRev?: number;
+  sequence?: number;
 }
 export const MISSION_INTENTS = ['review_row', 'prepare_packet', 'record_outcome', 'resume', 'skip', 'request_handoff'] as const;
 export type MissionIntent = typeof MISSION_INTENTS[number];
@@ -70,6 +75,7 @@ export interface MissionCommand {
   rowId?: string;
   stepId?: string;
   expectedState?: MissionStepState;
+  expectedSequence?: number;
   args?: { decision?: Transaction['decision']; reference?: string; referenceLabel?: string; outcome?: 'busy' | 'reported'; contactTime?: string };
 }
 export interface MissionReceipt {

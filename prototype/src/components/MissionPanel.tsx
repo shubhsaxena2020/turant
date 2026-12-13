@@ -1,7 +1,7 @@
-import { useRef, useState, type ComponentType } from 'react';
+import { useRef, useState } from 'react';
 import { currentRevision } from '../lib/case';
 import { guardedCopy, handOffIfCurrent } from '../lib/caseStore';
-import { emptyLedger, type EvidenceReviewProps, type FilingPacketProps, type MissionStep } from '../lib/mission';
+import { emptyLedger, type MissionStep } from '../lib/mission';
 import { commandFor, recipientName } from '../lib/missionCommands';
 import { missionSnapshot, missionTotals } from '../lib/missionLedger';
 import { formatMoney, rowLabel } from '../lib/missionSpeech';
@@ -10,6 +10,8 @@ import { urlFor } from '../router';
 import type { UI } from '../ui';
 import { blockChecklist } from './actions/builders';
 import { useMission } from './MissionController';
+import { EvidenceReview } from './EvidenceReview';
+import { FilingPacket } from './FilingPacket';
 
 const states: Record<MissionStep['state'], string> = {
   todo: 'To do', prepared: 'Draft ready', handoff_requested: 'Handoff requested · outcome unknown', busy: 'Line busy',
@@ -31,9 +33,8 @@ export function UrgentContacts({ bank = '' }: { bank?: string }) {
   </details>;
 }
 
-export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall, EvidenceEditor, Packet }: {
+export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
   ui: UI; pinned?: number; onCurrent: () => void; onNew: () => void; onChat?: () => void; onCall?: () => void;
-  EvidenceEditor?: ComponentType<EvidenceReviewProps>; Packet?: ComponentType<FilingPacketProps>;
 }) {
   const m = useMission()!;
   const c = m.record;
@@ -90,7 +91,11 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall, Evi
       <button className={action} onClick={() => { m.cancel(); m.setView('plan'); }}>Reporting steps</button>
     </div>}
     {editable && <section className="space-y-3">
-      {EvidenceEditor && <EvidenceEditor ledger={ledger} onChange={m.edit} />}
+      <EvidenceReview ledger={ledger} onChange={m.edit} />
+      <label className="block">When did you receive the bank alert? (optional)
+        <input className="line-input w-full" value={ledger.alertReceivedAt ?? ''} maxLength={64}
+          onChange={e => m.edit({ ...ledger, alertReceivedAt: e.target.value || undefined })} />
+      </label>
       <label className="block">How did you approve or discover the payments? (optional)
         <textarea className="line-input w-full" value={ledger.narrative.join('\n')} maxLength={2000}
           onChange={e => m.edit({ ...ledger, narrative: e.target.value.split('\n') })} />
@@ -116,9 +121,10 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall, Evi
     {snapshot && c && selection && (pinnedView || m.view === 'packet' || selection.state === 'handoff_requested') && <section className="space-y-3 panel p-4" aria-label="Recipient packet">
       <h2 className="text-title">{recipientName(selection.recipient)}</h2>
       <label>Document language <select value={lang} onChange={e => setLang(e.target.value as 'en' | 'hi')}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
-      {Packet && <Packet key={snapshot.caseId + ':' + snapshot.rev + ':' + selection.id} snapshot={snapshot} recipient={selection.recipient} language={lang}
-        prior={selection.usedRev && selection.usedRev < snapshot.rev && ['reported','reference_recorded'].includes(selection.state) ? missionSnapshot(c, selection.usedRev) : undefined}
-        onCopy={copy} onHandoff={useDraft} />}
+      <FilingPacket key={snapshot.caseId + ':' + snapshot.rev + ':' + selection.id} snapshot={snapshot} recipient={selection.recipient} language={lang}
+        times={{ alertReceivedAt: snapshot.alertReceivedAt, reportedAt: selection.contactTime }}
+        prior={selection.reportedRev && selection.reportedRev < snapshot.rev ? missionSnapshot(c, selection.reportedRev) : undefined}
+        onCopy={copy} onHandoff={useDraft} />
       {!pinnedView && <ContactOutcome key={selection.id + ':' + snapshot.rev} step={selection} />}
     </section>}
     {c && !pinnedView && <section className="space-y-2">

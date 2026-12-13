@@ -37,5 +37,5 @@ export function projectedFields(fields: Fields, ledger: MissionLedger): Fields {
 export function missionSnapshot(c: CaseRecord, rev = c.currentRev): MissionSnapshot | undefined {
   const r = rev === c.currentRev ? currentRevision(c) : c.revisions.find(item => item.rev === rev);
   if (!r) return undefined;
-  return { schemaVersion: 1, caseId: c.id, rev, fields: r.fields, ...(r.ledger ?? emptyLedger()) };
+  return { ...(r.ledger ?? emptyLedger()), schemaVersion: 1, caseId: c.id, rev, fields: r.fields };
 }
