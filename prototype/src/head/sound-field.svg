@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="air">
+      <stop stop-color="#16131f"/><stop offset=".49" stop-color="#211b2a"/><stop offset=".78" stop-color="#342934"/><stop offset="1" stop-color="#20232a"/>
+    </linearGradient>
+    <linearGradient id="sound">
+      <stop stop-color="#786b8f" stop-opacity=".14"/><stop offset=".48" stop-color="#c7afde" stop-opacity=".18"/><stop offset=".72" stop-color="#dc9d79" stop-opacity=".5"/><stop offset="1" stop-color="#8bcabe" stop-opacity=".28"/>
+    </linearGradient>
+    <path id="contour" d="M-130 790 C130 540 310 940 620 758 S758 290 1003 172 C1247 54 1380 249 1530 67"/>
+  </defs>
+  <path fill="url(#air)" d="M0 0h1440v900H0z"/>
+  <g stroke="url(#sound)" stroke-width="1.3">
+    <use xlink:href="#contour" transform="translate(-18 -216)"/>
+    <use xlink:href="#contour" transform="translate(-14 -170)"/>
+    <use xlink:href="#contour" transform="translate(-10 -128)"/>
+    <use xlink:href="#contour" transform="translate(-7 -92)"/>
+    <use xlink:href="#contour" transform="translate(-4 -60)"/>
+    <use xlink:href="#contour" transform="translate(-2 -30)"/>
+    <use xlink:href="#contour"/>
+    <use xlink:href="#contour" transform="translate(2 32)"/>
+    <use xlink:href="#contour" transform="translate(5 70)"/>
+    <use xlink:href="#contour" transform="translate(9 116)"/>
+    <use xlink:href="#contour" transform="translate(14 173)"/>
+    <use xlink:href="#contour" transform="translate(20 241)"/>
+    <use xlink:href="#contour" transform="translate(28 325)"/>
+    <use xlink:href="#contour" transform="translate(38 426)"/>
+  </g>
+</svg>

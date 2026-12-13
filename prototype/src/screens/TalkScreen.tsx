@@ -1,7 +1,7 @@
 // The call. A calm helper listens, writes the complaint while you talk, asks only
 // for what is missing (one breath, one question), and reads numbers back.
 import { sttContext } from '../lib/whisper';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { detectIntent, extractFields, SCAM_TYPES, wordCount, type Extraction, type FieldKey } from '../lib/extract';
 import { hasReportDetails, mergeExtraction, pendingQuestions, setField, type QuestionKey, type Report } from '../lib/report';
 import { commitAnswer, interpret, shownValues, spokenValues } from '../lib/answer';
@@ -19,7 +19,8 @@ import { Presence, type PresenceState } from '../components/Presence';
 import { LetterView } from '../components/LetterView';
 import { Keypad } from '../components/Keypad';
 import { Row, Sheet } from '../components/Sheet';
-import { CheckIcon, KeyboardIcon } from '../components/icons';
+import { CheckIcon, KeyboardIcon, MicIcon } from '../components/icons';
+import { ConversationOptions } from '../components/ConversationOptions';
 import type { UI } from '../ui';
 import { useFactPreview } from '../head/useFactPreview';
 import { ModelIcon } from '../head/ModelIcon';
@@ -49,6 +50,7 @@ function bigger(ext: Extraction): Extraction[] {
 
 export function TalkScreen(props: {
   ui: UI;
+  resources: ReactNode;
   report: Report;
   sample: string | null;
   hasDraft: boolean;
@@ -484,8 +486,38 @@ export function TalkScreen(props: {
             </div>
           </section>
         ) : null}
+        {problem && !mic.listening && !mic.transcribing ? (
+          <div className="notice mt-2 fade-in" role="alert" data-testid="mic-problem">{problem}</div>
+        ) : null}
       </main>
-      <div className="action-zone flex flex-col items-center gap-2" data-testid="talk-actions">
+      {storyMode && !mic.listening && !thinking && !mic.transcribing &&
+        <details className="story-example"><summary>See an example</summary><p>{t('openEx')}</p></details>}
+      <ul className="fact-rail" aria-label="Report details">
+          {(Object.keys(icons) as (keyof typeof icons)[]).map(k=>{
+            const value=displayValue(k,facts,ui.lang);
+            return <li key={k} data-filled={!!value}><ModelIcon name={icons[k]}/>
+              <span><small>{t(('f_'+k) as StrKey)}</small>{value && <strong key={value}>{value}</strong>}</span>
+            </li>;
+          })}
+      </ul>
+      {storyMode && !mic.listening && !confirm ? (
+        <nav className="flex flex-wrap justify-center gap-x-5 px-5 pb-6" data-testid="more-links">
+          {!sampleRun && <button className="link" onClick={props.onSample} data-testid="sample">{t('sampleLink')}</button>}
+          {props.hasDraft ? (
+            <button className="link-quiet" onClick={props.onDraft}>
+              {t('draftAgain')}
+            </button>
+          ) : null}
+          <button className="link-quiet" onClick={() => ui.setQuiet(!ui.quiet)}>
+            {ui.quiet ? t('soundBack') : t('quietMode')}
+          </button>
+          <button className="link-quiet" onClick={props.onHistory}>
+            {t('pastReports')}
+          </button>
+        </nav>
+      ) : null}
+
+      <div className="conversation-composer" data-testid="talk-actions">
         {confirm ? (
           <div className="w-full flex flex-col items-center gap-1">
             <button className="btn-main" onClick={() => commit(confirm.ext, confirm.keys, confirm.via, confirm.conf)} data-testid="confirm-yes">
@@ -497,18 +529,11 @@ export function TalkScreen(props: {
           </div>
         ) : (
           <>
-            {problem && !mic.listening && !mic.transcribing ? (
-              <div className="notice w-full mb-2 fade-in" role="alert" data-testid="mic-problem">
-                {problem}
-              </div>
-            ) : null}
-            {state === 'off' ? (
-              <p className="text-base font-medium text-ink/70">{label}</p>
-            ) : (
+            {canMic || sampleRun ? (
               <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} hint={t('tapToStop')} onPress={onPresence} small={!storyMode} />
-            )}
+            ) : null}
             {!canMic && !sampleRun ? (
-              <div className="w-full mt-2">
+              <div className="conversation-entry">
                 <label className="sr-only" htmlFor="typed">
                   {t('typeHere')}
                 </label>
@@ -520,26 +545,32 @@ export function TalkScreen(props: {
                   onChange={(e) => setTyped(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && submitTyped()}
                 />
-                <button className="btn-main mt-3" onClick={submitTyped} disabled={!typed.trim()} data-testid="typed-send">
+                <button className="btn-main" onClick={submitTyped} disabled={!typed.trim()} data-testid="typed-send">
                   {t('send')}
                 </button>
               </div>
             ) : null}
-            {/* While answering a question the keypad / type / skip stay available; only the opening story hides them. */}
-            <nav className={`flex flex-wrap justify-center gap-x-5 ${mic.listening && storyMode ? 'invisible' : ''}`}>
+            {((storyMode && canMic) || switchToMic) && !sampleRun &&
+              <button className="conversation-switch" aria-label={canMic ? t('typeInstead') : t('state_idle')}
+                title={canMic ? t('typeInstead') : t('state_idle')} onClick={() => {
+                  if (switchToMic) return onPresence();
+                  mic.abort();
+                  speech.cancelSpeech();
+                  setTyping(true);
+                  requestAnimationFrame(() => document.getElementById('typed')?.focus({ preventScroll: true }));
+                }}>
+                {canMic ? <KeyboardIcon className="nav-icon" /> : <MicIcon className="nav-icon" />}
+              </button>}
+          </>
+        )}
+        <ConversationOptions>
+            {!confirm && <nav>
               {storyMode ? (
-                <>
-                  {canMic ? (
-                    <button className="link-quiet" onClick={() => setTyping(true)}>
-                      <KeyboardIcon className="w-5 h-5" />{t('typeInstead')}
-                    </button>
-                  ) : null}
-                  {props.onChat && !sampleRun ? (
+                props.onChat && !sampleRun ? (
                     <button className="link" onClick={props.onChat} data-testid="open-chat">
                       {t('chatLink')}
                     </button>
-                  ) : null}
-                </>
+                  ) : null
               ) : q ? (
                 <>
                   {kpField ? (
@@ -573,38 +604,10 @@ export function TalkScreen(props: {
                   ) : null}
                 </>
               ) : null}
-            </nav>
-          </>
-        )}
+            </nav>}
+            {props.resources}
+        </ConversationOptions>
       </div>
-
-      {storyMode && !mic.listening && !thinking && !mic.transcribing &&
-        <details className="story-example"><summary>See an example</summary><p>{t('openEx')}</p></details>}
-      <ul className="fact-rail" aria-label="Report details">
-          {(Object.keys(icons) as (keyof typeof icons)[]).map(k=>{
-            const value=displayValue(k,facts,ui.lang);
-            return <li key={k} data-filled={!!value}><ModelIcon name={icons[k]}/>
-              <span><small>{t(('f_'+k) as StrKey)}</small>{value && <strong key={value}>{value}</strong>}</span>
-            </li>;
-          })}
-      </ul>
-      {/* Less frequent choices sit below the pinned area, so the pinned area stays short on small phones with large text. */}
-      {storyMode && !mic.listening && !confirm ? (
-        <nav className="flex flex-wrap justify-center gap-x-5 px-5 pb-6" data-testid="more-links">
-          {!sampleRun && <button className="link" onClick={props.onSample} data-testid="sample">{t('sampleLink')}</button>}
-          {props.hasDraft ? (
-            <button className="link-quiet" onClick={props.onDraft}>
-              {t('draftAgain')}
-            </button>
-          ) : null}
-          <button className="link-quiet" onClick={() => ui.setQuiet(!ui.quiet)}>
-            {ui.quiet ? t('soundBack') : t('quietMode')}
-          </button>
-          <button className="link-quiet" onClick={props.onHistory}>
-            {t('pastReports')}
-          </button>
-        </nav>
-      ) : null}
 
       {sheet === 'keypad' && q && kpField ? (
         <Sheet title={t(`q_${q}` as StrKey)} closeLabel={t('closeSheet')} onClose={() => setSheet(null)} testId="sheet-keypad">
