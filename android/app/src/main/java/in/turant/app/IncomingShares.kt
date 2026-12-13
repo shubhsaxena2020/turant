@@ -23,7 +23,7 @@ class IncomingShares(private val resolver: ContentResolver) {
             queue.add(Item(id, text, null, mime))
         } else {
             val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: intent.clipData?.takeIf { it.itemCount == 1 }?.getItemAt(0)?.uri ?: return false
-            if (mime !in setOf("image/jpeg", "image/png") || uri.scheme != "content" ||
+            if (!mime.startsWith("image/") || uri.scheme != "content" ||
                 intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION == 0) return false
             queue.add(Item(id, null, uri, mime))
         }
@@ -39,8 +39,7 @@ class IncomingShares(private val resolver: ContentResolver) {
 
     private fun read(item: Item): JSONObject? {
         if (item.text != null) return JSONObject().put("text", item.text)
-        require(resolver.getType(item.image!!) == item.mime)
-        val bytes = resolver.openInputStream(item.image)?.use { stream ->
+        val bytes = resolver.openInputStream(item.image!!)?.use { stream ->
             val data = java.io.ByteArrayOutputStream()
             val buffer = ByteArray(8192)
             while (true) {
@@ -51,10 +50,14 @@ class IncomingShares(private val resolver: ContentResolver) {
             }
             data.toByteArray()
         } ?: return null
-        val signature = if (item.mime == "image/jpeg") intArrayOf(255, 216, 255)
-            else intArrayOf(137, 80, 78, 71, 13, 10, 26, 10)
-        require(bytes.size >= signature.size && signature.indices.all { (bytes[it].toInt() and 255) == signature[it] })
-        return JSONObject().put("base64", Base64.encodeToString(bytes, Base64.NO_WRAP)).put("mime", item.mime)
+        fun startsWith(vararg signature: Int) = bytes.size >= signature.size &&
+            signature.indices.all { (bytes[it].toInt() and 255) == signature[it] }
+        val mime = when {
+            startsWith(255, 216, 255) -> "image/jpeg"
+            startsWith(137, 80, 78, 71, 13, 10, 26, 10) -> "image/png"
+            else -> error("Unsupported receipt image")
+        }
+        return JSONObject().put("base64", Base64.encodeToString(bytes, Base64.NO_WRAP)).put("mime", mime)
     }
 
     fun dismiss(id: String) {

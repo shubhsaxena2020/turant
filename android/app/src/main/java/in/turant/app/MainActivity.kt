@@ -179,10 +179,11 @@ class MainActivity : Activity() {
     }
 
     private fun readInbox(days: Int): JSONObject {
-        val since = System.currentTimeMillis() - days * 86_400_000L
+        val now = System.currentTimeMillis()
+        val since = now - days * 86_400_000L
         val result = JSONArray()
         val uri = Telephony.Sms.Inbox.CONTENT_URI
-        val cursor = contentResolver.query(uri, arrayOf("address", "body", "date"), "date >= ?", arrayOf(since.toString()), "date DESC")
+        val cursor = contentResolver.query(uri, arrayOf("address", "body", "date"), "date >= ? AND date <= ?", arrayOf(since.toString(), now.toString()), "date DESC")
             ?: error("Inbox unavailable")
         cursor.use {
             while (result.length() < 20 && it.moveToNext()) {

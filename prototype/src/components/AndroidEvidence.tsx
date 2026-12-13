@@ -37,10 +37,11 @@ export function AndroidEvidence({ onAdd }: { onAdd: (incoming: MissionLedger) =>
   }
   async function clearShare() {
     if (!shared) return;
-    await dismissShare(shared.id); setPreview(null); setShared(await peekShare());
+    await dismissShare(shared.id); setPreview(null); setNotice(''); setShared(await peekShare());
   }
   async function read() {
     if (!shared) return;
+    setNotice('');
     try {
       const item = await readShare(shared.id);
       if (item === null) throw new Error();
