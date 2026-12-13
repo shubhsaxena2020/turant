@@ -101,6 +101,7 @@ it('requires row review when two payments are spoken together, and keeps each ba
   ]);
   expect(new Set(review.transactions.map(r => r.id)).size).toBe(2);
   expect(review.singleDebit).toBeUndefined();
+  expect(reviewPaymentStory(report, story, 'voice', review, now)).toBe(review);
 });
 
 it('stages a second turn alongside the first payment without inheriting its identifiers or changing the saved case', () => {
@@ -144,4 +145,30 @@ it('separates equal debits from different banks and holds an ambiguous clause fo
   expect(reviewPaymentStory(report, unclear, 'typed', undefined, now)?.transactions).toEqual([]);
   expect(applyHeard(report, unclear, 'en-IN', 'typed')).toBe(report);
   expect(reviewPaymentStory(report, 'The book costs ₹500. The bag costs ₹700.', 'typed')).toBeNull();
+});
+
+it('keeps a bank-only second payment and a repeated charge out of the single-amount script', () => {
+  const original = fresh('I lost ₹500 from SBI using PhonePe.');
+  const { fields, ledger } = currentRevision(original);
+  const earlier = { ...report, fields };
+  const bankOnly = 'The other payment was from HDFC Bank.';
+  expect(applyHeard(earlier, bankOnly, 'en-IN', 'typed')).toBe(earlier);
+  const review = reviewPaymentStory(earlier, bankOnly, 'typed', ledger, now)!;
+  expect(review.transactions).toEqual(ledger!.transactions);
+  expect(review.issues.join(' ')).toMatch(/each unclear payment separately/);
+  const twice = 'My SBI account was debited ₹500 twice.';
+  expect(applyHeard(report, twice, 'en-IN', 'voice')).toBe(report);
+  expect(singleDebitDraft(report, twice, 'voice', now)).toBeNull();
+  expect(reviewPaymentStory(report, twice, 'voice', undefined, now)?.transactions).toEqual([]);
+});
+
+it('stages an explicit amount-only correction against the original debit and preserves its evidence', () => {
+  const original = fresh('I lost ₹500 from SBI using PhonePe. UTR 000000000041.');
+  const { fields, ledger } = currentRevision(original);
+  const draft = reviewPaymentStory({ ...report, fields }, 'Actually the amount was ₹550.', 'voice', ledger, now)!;
+  expect(ledger!.transactions[0].amountMinor).toBe(50000);
+  expect(draft.transactions).toHaveLength(1);
+  expect(draft.transactions[0]).toMatchObject({ id: ledger!.transactions[0].id, amountMinor: 55000, bank: 'SBI',
+    paymentApp: 'PhonePe', reference: { value: '000000000041' } });
+  expect(draft.evidence).toHaveLength(2);
 });

@@ -1,5 +1,5 @@
-import { ambiguousAmounts, differentPayment, paymentStatements, transcriptFields } from './conversation';
-import { enterPayment, reconcileEvidence } from './evidence';
+import { ambiguousAmounts, differentPayment, mentionsOtherPayments, paymentStatements, transcriptFields } from './conversation';
+import { enterPayment, reconcileEvidence, sourceKey } from './evidence';
 import { foldDigits, type ScamType } from './extract';
 import { portalDate, portalTime } from './format';
 import { emptyLedger, type MissionLedger, type MissionSnapshot } from './mission';
@@ -29,7 +29,7 @@ export function singleDebitDraft(report: Report, text: string, source: Source, n
     || /\b(?:if|almost|nearly|might|never|no money|failed|declined|pending|credited|balance|twice|multiple|two payments|two transfers)\b|(?:didn.t|did not|not|wasn.t|was not|haven.t|have not)\s+(?:been\s+)?(?:lose|lost|debited|taken|sent|transferred|paid)|(?:नहीं|नही|nahi)\s*(?:गए|गये|कटे|gaye|kate)|\b(?:gaye|kate) nahi\b/i.test(said)
     || /\d[\d,.]*\s*(?:and|plus|aur|और)\s*(?:₹|Rs\.?)?\s*\d/i.test(said)
     || paymentStatements(text, report.lang, source, now).length > 1
-    || ambiguousAmounts(said)) return null;
+    || ambiguousAmounts(said) || mentionsOtherPayments(said)) return null;
   const heard = transcriptFields(text, report.lang, source, now, 0.5);
   if (!heard.amount || heard.amount.confidence < 0.7 || heard.amount.currency && heard.amount.currency !== 'INR') return null;
   if (report.fields.amount && differentPayment(report.fields, heard)) return null;
@@ -76,16 +76,19 @@ function statedDebit(fields: Fields, said: string, source: Source, id: string, n
 /** Stage possible payments for review. Only facts from the same clause enter a new row. */
 export function reviewPaymentStory(report: Report, text: string, source: Source, prior?: MissionLedger, now = new Date()) {
   const parts = paymentStatements(foldDigits(text), report.lang, source, now);
-  if (!parts.length) return null;
   const existing = prior?.transactions ?? [];
-  const first = parts[0].fields;
   const another = /\b(?:another|separately|second|different payment)\b|दूसर[ाीे]/iu.test(text);
-  const debit = /\b(?:lost|debited|deducted|stolen|taken|sent|transferred|paid|left|took|charge|gaye|kate)\b|कटे|कट गए|गए|गये|निकले/i;
-  const unclear = parts.some(part => ambiguousAmounts(part.text));
+  const debit = /\b(?:lost|debited|deducted|stolen|taken|sent|transferred|paid|left my|took|charged?|gaye|kate)\b|कटे|कट गए|गए|गये|निकले/i;
+  const repeated = parts.length === 1 && /\btwice\b|\b(?:two|both|multiple)\s+(?:payments|debits|transfers|transactions)\b/i.test(text);
   const existingPayment = existing.length > 0 || !!report.fields.amount;
+  const bankOnly = !parts.length && existingPayment && mentionsOtherPayments(text)
+    && !/\b(?:mine|legitimate|rent)\b|मेरा था|मेरी थी/i.test(text) && !!transcriptFields(text, report.lang, source, now).bank;
+  if (!parts.length && !bankOnly) return null;
+  const unclear = bankOnly || repeated || parts.some(part => ambiguousAmounts(part.text));
   const correction = existingPayment && /^(?:actually|correction|sorry|no,? it was)[ ,]/i.test(text.trim());
-  if (!debit.test(text) && !(existingPayment && another) && !correction) return null;
+  if (!debit.test(text) && !bankOnly && !repeated && !(existingPayment && another) && !correction) return null;
   if (parts.length === 1 && !unclear) {
+    const first = parts[0].fields;
     if (existing.length) {
       if (!another && existing.some(row => row.amountMinor === Math.round(Number(first.amount!.value) * 100)
         && (!first.bank || !row.bank || row.bank === first.bank.value)
@@ -101,20 +104,29 @@ export function reviewPaymentStory(report: Report, text: string, source: Source,
       ledger = reconcileEvidence(ledger, previous.ledger);
     }
   }
-  const before = ledger.transactions.length;
-  for (const part of parts) {
-    if (ambiguousAmounts(part.text)) continue;
+  const before = ledger.evidence.length;
+  const storyId = sourceKey(text.trim());
+  for (const [index, part] of parts.entries()) {
+    if (repeated || ambiguousAmounts(part.text)) continue;
     if (/\b(?:balance|credit(?:ed)?|refund(?:ed)?|failed|declined|pending|almost|never|did not|didn't|no money|if)\b|नहीं गए/i.test(part.text)
       || part.fields.amount?.currency && part.fields.amount.currency !== 'INR') continue;
     if (!debit.test(part.text) && !(existingPayment && another) && !correction && !/^(?:₹|inr\b|rs\b|\d)/i.test(part.text.trim())) continue;
-    const candidate = statedDebit(part.fields, part.text, source, report.id + '-payment-' + (ledger.evidence.length + 1), now);
+    const id = report.id + '-payment-' + storyId + '-' + index;
+    const candidate = statedDebit(part.fields, part.text, source, id, now);
     if (!candidate) continue;
+    if (correction && !another && prior?.singleDebit && existing.length === 1 && parts.length === 1
+      && Object.keys(part.fields).every(key => key === 'amount')) {
+      const [old] = existing, [update] = candidate.ledger.transactions;
+      return { ...prior, evidence: [...prior.evidence.filter(e => e.id !== id), ...candidate.ledger.evidence],
+        transactions: [{ ...old, amountMinor: update.amountMinor, sourceIds: [...new Set([...old.sourceIds, ...update.sourceIds])],
+          origins: [...old.origins.filter(o => o.field !== 'amountMinor'), ...update.origins.filter(o => o.field === 'amountMinor')] }] };
+    }
     candidate.ledger.transactions[0].decision = 'pending';
     ledger = reconcileEvidence(ledger, candidate.ledger);
   }
-  if (ledger.transactions.length === before && !unclear) return null;
+  if (ledger.evidence.length === before && !unclear) return parts.length > 1 && prior ? prior : null;
   const reviewed = { ...ledger };
-  if (unclear) reviewed.issues = [...new Set([...ledger.issues, 'Some amounts could not be separated. Enter those payments individually.'])];
+  if (unclear) reviewed.issues = [...new Set([...ledger.issues, 'Enter each unclear payment separately with its own amount and bank.'])];
   delete reviewed.singleDebit;
   return reviewed;
 }

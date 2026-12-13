@@ -284,7 +284,7 @@ function parseCsv(text: string, makeSource: (location: string, original: string)
 
 // Content-derived local identity keeps retry/reload idempotent. This is not
 // an authenticity check. Identical lines within one source retain their line IDs.
-function sourceKey(text: string): string {
+export function sourceKey(text: string): string {
   let a = 2166136261, b = 5381;
   for (let i = 0; i < text.length; i++) {
     a = Math.imul(a ^ text.charCodeAt(i), 16777619);

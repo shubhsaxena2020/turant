@@ -78,10 +78,15 @@ export function ambiguousAmounts(clause: string) {
   return !!amounts && amounts.length > 1 && !selfCorrection(clause);
 }
 
+/** A bank or an amount qualified as belonging to another payment cannot fill the first one. */
+export function mentionsOtherPayments(text: string) {
+  return /\b(?:twice|(?:two|both|multiple|several)\s+(?:payments|transfers|debits|transactions)|(?:another|second|other)\s+(?:payment|transfer|debit|transaction|one))\b|(?:दूसर[ाीे]|दो)\s*(?:पेमेंट|भुगतान|लेनदेन)/iu.test(text);
+}
+
 export function applyHeard(report: Report, text: string, lang: string, source: Source, before = report.fields): Report {
   const now = new Date();
   const parts = paymentStatements(text, lang, source, now);
-  if (parts.length > 1 || parts.some(p => ambiguousAmounts(p.text))) return report;
+  if (mentionsOtherPayments(text) || parts.length > 1 || parts.some(p => ambiguousAmounts(p.text))) return report;
   const extracted = transcriptFields(text, lang, source, now, 0.5);
   if (before.amount !== report.fields.amount) return report;
   if (report.fields.amount && extracted.amount && differentPayment(report.fields, extracted)

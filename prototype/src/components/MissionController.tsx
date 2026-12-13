@@ -172,19 +172,21 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
       && origin.anchor === stamp.current.anchor && origin.pending === stamp.current.pending;
   }
   function hear(text: string, source: Source = 'voice'): Promise<string> | null {
-    if (pinned === undefined && live.current && !containsCredential(text)) {
+    const canReview = pinned === undefined && live.current && !containsCredential(text);
+    if (canReview) {
       const payments = reviewPaymentStory(report, text, source, draft?.ledger ?? rev?.ledger);
       if (payments) {
         edit(payments);
         setView('evidence');
         const message = payments.issues.length ? payments.issues.join(' ')
+          : payments.singleDebit ? 'Review the corrected amount for this payment and confirm your case details.'
           : 'Review each payment separately. Mark the debits you dispute, exclude any earlier amount you corrected, and confirm the details.';
         setMessage(message);
         onOpen();
         return Promise.resolve(message);
       }
     }
-    if (!c && pinned === undefined && live.current && !containsCredential(text)) {
+    if (!c && canReview) {
       const initial = singleDebitDraft({ ...report, fields: { ...priorNotes.current, ...report.fields } }, text, source);
       if (!initial) return null;
       const draft = publish(null, report.id, initial.fields, new Date(), { baseRev: null, ledger: initial.ledger }).record;
