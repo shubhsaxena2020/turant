@@ -10,7 +10,7 @@ export const MODEL = 'eleven_flash_v2_5';
 export const FORMAT = 'mp3_44100_64';
 export const MAX_TEXT = 600;
 export const TIMEOUT_MS = 6000;
-export const BUDGET = { chars: 3000, ms: 60 * 60_000 };
+export const BUDGET = { chars: 8000, ms: 60 * 60_000 };
 const DEFAULT_CACHE = fileURLToPath(new URL('./.tts-cache/', import.meta.url));
 
 export function createTts({ env = process.env, fetchFn = fetch, cacheDir = DEFAULT_CACHE, now = Date.now } = {}) {
