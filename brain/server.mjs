@@ -12,6 +12,8 @@ import { turnRunner } from './turns.mjs';
 import { repairUtterance, routerRepair } from './repair.mjs';
 import { localSttReady, transcribeRemote } from './stt.mjs';
 import { evidenceVision } from './evidenceVision.mjs';
+import { communications } from './comms/service.mjs';
+import { agentRoute } from './comms/http.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
 const runTurn = turnRunner();
@@ -19,6 +21,7 @@ const runTurn = turnRunner();
 const SECRET = process.env.TURANT_BRAIN_SECRET ?? '';
 const PORT = Number(process.env.BRAIN_PORT ?? 8791);
 const origins = browserOrigins(process.env.BRAIN_ALLOWED_ORIGINS);
+const comms = communications(process.env);
 if (!process.env.NINEROUTER_API_KEY) throw new Error('set NINEROUTER_API_KEY');
 const router = {
   baseUrl: process.env.NINEROUTER_URL ?? 'http://127.0.0.1:20128/v1',
@@ -113,6 +116,7 @@ function stt(req, res, browser) {
 
 const server = createServer(async (req, res) => {
   const path = (req.url ?? '/').split('?')[0];
+  if (path === '/agent') return agentRoute(req, res, { service: comms, secretOk, send });
   const browser = ['/v1/health', '/v1/chat', '/v1/call', '/v1/stt', '/v1/evidence'].includes(path);
   const route = browser ? path.slice(3) : path;
   if (browser) {
@@ -223,5 +227,6 @@ const server = createServer(async (req, res) => {
   });
 });
 server.requestTimeout = 90_000;
+comms.phone?.attach(server, secretOk);
 server.headersTimeout = 10_000;
 server.listen(PORT, '127.0.0.1', () => console.log(`turant brain on 127.0.0.1:${PORT}`));

@@ -1,9 +1,23 @@
 import { handler, handles } from './http.mjs';
 import { pipeline } from 'node:stream/promises';
 import { GET as speech } from '../api/tts.ts';
+import * as agent from '../api/agent.ts';
 
 export function accountApi() {
   function install(server) {
+    server.middlewares.use(async (req, res, next) => {
+      if (req.url.split('?')[0] !== '/api/agent') return next();
+      if (!['GET','POST'].includes(req.method)) { res.writeHead(405); return res.end(); }
+      try {
+        const request = new Request('http://' + req.headers.host + req.url, {
+          method: req.method, headers: req.headers, ...(req.method === 'POST' && { body: req, duplex: 'half' }),
+        });
+        const response = await agent[req.method](request);
+        res.writeHead(response.status, Object.fromEntries(response.headers));
+        if (response.body) await pipeline(response.body, res);
+        else res.end();
+      } catch { if (!res.headersSent) res.writeHead(503); res.end(); }
+    });
     // The local demo uses Vite preview, so it needs the same voice endpoint as the hosted app.
     server.middlewares.use(async (req, res, next) => {
       if (req.url.split('?')[0] !== '/api/tts') return next();

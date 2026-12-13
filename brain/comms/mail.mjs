@@ -97,7 +97,7 @@ export function googleMail(env, request = fetch) {
         async replies(sent, to) {
           const thread = await api('/threads/' + encodeURIComponent(sent.threadId) + '?format=full');
           return (thread.messages ?? []).filter(m => {
-            if (m.id === sent.id || !m.labelIds?.includes('INBOX') || m.labelIds.includes('SPAM')) return false;
+            if (m.id === sent.id || m.labelIds?.some(l => ['DRAFT','SPAM','TRASH'].includes(l))) return false;
             const from = m.payload?.headers?.find(h => h.name.toLowerCase() === 'from')?.value ?? '';
             const addr = (/<([^<>]+)>$/.exec(from)?.[1] ?? from).trim().toLowerCase();
             return addr === to;
