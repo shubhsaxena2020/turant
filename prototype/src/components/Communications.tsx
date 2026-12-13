@@ -3,6 +3,7 @@ import { currentProfile } from '../lib/account';
 import { changeCase, handOffIfCurrent } from '../lib/caseStore';
 import { applyCommsEvents, commsRequest, practiceLabel, type Review, type CommsStatus } from '../lib/comms';
 import { bankEmailLetter, buildAmendment, buildPacket, type FilingLanguage } from '../lib/filings';
+import { BANK_CC, lookupIfsc, maskAccount, openInGmail, mailtoUrl, recallBranchHints, sbiBranchEmail, type BranchInfo } from '../lib/bankEmail';
 import { missionSnapshot } from '../lib/missionLedger';
 import { directoryEntry } from './actions/builders';
 import { useMission } from './MissionController';
@@ -20,6 +21,21 @@ export function Communications({ language, initialProvider }: { language: Filing
   const last = c.communications ?? [];
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
+  const hints = useRef(recallBranchHints()).current;
+  const [ifsc, setIfsc] = useState(hints.ifsc || '');
+  const [info, setInfo] = useState<BranchInfo | null>(null);
+  useEffect(() => {
+    setInfo(null);
+    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(ifsc)) return;
+    let live = true;
+    void lookupIfsc(ifsc).then(r => { if (live) setInfo(r); });
+    return () => { live = false; };
+  }, [ifsc]);
+  const code = ifsc.toUpperCase();
+  const branchTo = code.startsWith('SBIN') ? sbiBranchEmail(code) : '';
+  const ccInfo = BANK_CC[code.slice(0, 4)];
+  const branchName = info ? [info.bank, info.branch && info.branch + ' branch', info.city].filter(Boolean).join(', ') : hints.branch ? hints.branch + ' branch' : '';
+  const account = [hints.accountTail && 'Account number: ' + maskAccount(hints.accountTail), code && 'IFSC: ' + code, branchName && 'Branch: ' + branchName].filter(Boolean) as string[];
   return <section aria-label="Communications agent" className="panel space-y-3 p-4">
     <h2 className="text-title" id="agent-heading-communications" tabIndex={-1} ref={heading}>{initialProvider === 'ivr' ? 'Call my bank' : 'Email my bank'}</h2>
     {m.comms.error && <p role="status">{m.comms.error}</p>}
@@ -30,8 +46,9 @@ export function Communications({ language, initialProvider }: { language: Filing
       const prior = bank.reportedRev && missionSnapshot(c, bank.reportedRev);
       const amendment = prior && buildAmendment(prior, snapshot, bank.recipient, language);
       const document = amendment || packet;
-      const letter = !amendment && language === 'en' && initialProvider === 'outbox' && packet.ready ? bankEmailLetter(snapshot, bank.recipient, packet, currentProfile()?.name || '') : null;
-      return <ReviewForm key={JSON.stringify([c.id, c.currentRev, bank.id, language, document.draft, status.address, status.demo])}
+      const letter = !amendment && language === 'en' && initialProvider === 'outbox' && packet.ready ? bankEmailLetter(snapshot, bank.recipient, packet, currentProfile()?.name || '', account) : null;
+      return <ReviewForm key={JSON.stringify([c.id, c.currentRev, bank.id, language, document.draft, letter?.text, status.address, status.demo])}
+        ifsc={ifsc} setIfsc={setIfsc} info={info} branchTo={branchTo} cc={ccInfo?.email || ''} ccSource={ccInfo}
         caseId={c.id} rev={c.currentRev} bank={directoryEntry(bank.recipient.bank)?.name || bank.recipient.bank || 'Your bank'}
         initialProvider={initialProvider} status={status} subject={letter?.subject ?? document.subject} text={letter?.text ?? document.draft} ready={!!amendment || packet.ready} />;
     })()}
@@ -65,7 +82,8 @@ function Activity({ step: s, available }: { step: import('../lib/mission').Commu
   </div>;
 }
 
-function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialProvider }: {
+function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialProvider, ifsc, setIfsc, info, branchTo, cc, ccSource }: {
+  ifsc: string; setIfsc: (v: string) => void; info: BranchInfo | null; branchTo: string; cc: string; ccSource?: { url: string; checked: string };
   caseId: string; rev: number; bank: string; status: CommsStatus; subject: string; text: string; ready: boolean;
   initialProvider: 'outbox' | 'ivr';
 }) {
@@ -73,6 +91,7 @@ function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialPr
   const [to, setTo] = useState(''), [own, setOwn] = useState(''), [pairing, setPairing] = useState('');
   const [preview, setPreview] = useState<Review>();
   const [subj, setSubj] = useState(subject), [body, setBody] = useState(text);
+  const [gTo, setGTo] = useState(branchTo), [gCc, setGCc] = useState(cc);
   const { setReviewingComms } = useMission()!;
   useEffect(() => {
     if (!preview) return;
@@ -141,9 +160,18 @@ function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialPr
       {email && ready && !preview && <div className="space-y-2" aria-label="Your email">
         <label className="block">Subject<input className="line-input w-full" data-testid="email-subject" value={subj} onChange={e => setSubj(e.target.value)} /></label>
         <label className="block">Email<textarea className="line-input w-full" data-testid="email-body" rows={16} value={body} onChange={e => setBody(e.target.value)} /></label>
-        <p className="text-sm text-muted">You can edit anything above. Nothing is sent until you tap Yes.</p>
-        <button className="btn-main !w-auto !px-4 !py-2 text-sm" disabled={!recipient || !subj.trim() || !body.trim()} onClick={sendNow}>Yes, send this email</button>
-        {' '}<a className="link" href={'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body)}>Open in my email app</a>
+        <label className="block">IFSC (optional)<input className="line-input w-full" data-testid="email-ifsc" value={ifsc} maxLength={11} autoCapitalize="characters" onChange={e => setIfsc(e.target.value.trim().toUpperCase())} /></label>
+        {info && <p data-testid="branch-found">{info.bank}, {info.branch} branch, {info.city} <small>(source: IFSC lookup, Razorpay IFSC)</small></p>}
+        <label className="block">To (bank branch email)<input className="line-input w-full" type="email" data-testid="email-to" value={gTo} onChange={e => setGTo(e.target.value)} /></label>
+        {branchTo && gTo === branchTo && <p className="text-sm text-muted">Branch email (SBI's standard pattern; please check).</p>}
+        {!gTo && <p className="text-sm text-muted">Add your branch's email; it is printed on your passbook or the bank's branch locator.</p>}
+        <label className="block">Cc (bank grievance email, optional)<input className="line-input w-full" type="email" data-testid="email-cc" value={gCc} onChange={e => setGCc(e.target.value)} /></label>
+        {gCc && gCc === cc && ccSource && <p className="text-sm text-muted">Official email from <a className="link" href={ccSource.url} target="_blank" rel="noreferrer">the bank's contact page</a>, checked {ccSource.checked}.</p>}
+        <p className="text-sm text-muted">Opens Gmail with the email ready. Check it, then press Send in Gmail.</p>
+        <button className="btn-main !w-auto !px-4 !py-2 text-sm" data-testid="open-gmail" disabled={!subj.trim() || !body.trim()} onClick={() => openInGmail({ to: gTo, cc: gCc, subject: subj, body })}>Open in Gmail</button>
+        {' '}<a className="link" data-testid="other-mail" href={mailtoUrl({ to: gTo, cc: gCc, subject: subj, body })}>Other email app</a>
+        <p className="text-sm text-muted">Demo only: the button below does not email the bank.</p>
+        <button className={button} disabled={!recipient || !subj.trim() || !body.trim()} onClick={sendNow}>Send from Turant (demo outbox)</button>
       </div>}
       {!email && !preview && <button className={button} disabled={provider === 'twilio' && (!own || !pairing)}
         onClick={prepare}>Review call and bridge</button>}
