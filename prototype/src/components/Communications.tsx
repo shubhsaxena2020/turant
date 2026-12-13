@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { changeCase, handOffIfCurrent } from '../lib/caseStore';
 import { applyCommsEvents, commsRequest, practiceLabel, type Review, type CommsStatus } from '../lib/comms';
 import { buildAmendment, buildPacket, type FilingLanguage } from '../lib/filings';
@@ -8,7 +8,7 @@ import { useMission } from './MissionController';
 
 const button = 'btn-line !w-auto !px-4 !py-2 text-sm';
 
-export function Communications({ language }: { language: FilingLanguage }) {
+export function Communications({ language, initialProvider }: { language: FilingLanguage; initialProvider: 'outbox' | 'ivr' }) {
   const m = useMission()!;
   const c = m.record!;
   const banks = m.steps.filter(s => s.recipient.channel === 'bank');
@@ -17,8 +17,10 @@ export function Communications({ language }: { language: FilingLanguage }) {
   const snapshot = missionSnapshot(c)!;
   const status = m.comms.status;
   const last = c.communications ?? [];
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
   return <section aria-label="Communications agent" className="panel space-y-3 p-4">
-    <h2 className="text-title">Communications</h2>
+    <h2 className="text-title" tabIndex={-1} ref={heading}>Communications</h2>
     {m.comms.error && <p role="status">{m.comms.error}</p>}
     {banks.length > 1 && <label>Bank <select value={bank?.id} onChange={e => select(e.target.value)}>
       {banks.map(s => <option key={s.id} value={s.id}>{s.recipient.bank || 'Bank name missing'}</option>)}</select></label>}
@@ -29,7 +31,7 @@ export function Communications({ language }: { language: FilingLanguage }) {
       const document = amendment || packet;
       return <ReviewForm key={JSON.stringify([c.id, c.currentRev, bank.id, language, document.draft, status.address, status.demo])}
         caseId={c.id} rev={c.currentRev} bank={directoryEntry(bank.recipient.bank)?.name || bank.recipient.bank || 'Your bank'}
-        status={status} subject={document.subject} text={document.draft} ready={!!amendment || packet.ready} />;
+        initialProvider={initialProvider} status={status} subject={document.subject} text={document.draft} ready={!!amendment || packet.ready} />;
     })()}
     {!status && !m.comms.error && <p role="status">Connecting to the communications agent…</p>}
     {last.length > 0 && <div className="space-y-2"><h3 className="font-semibold">Communication steps</h3>
@@ -61,10 +63,11 @@ function Activity({ step: s, available }: { step: import('../lib/mission').Commu
   </div>;
 }
 
-function ReviewForm({ caseId, rev, bank, status, subject, text, ready }: {
+function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialProvider }: {
   caseId: string; rev: number; bank: string; status: CommsStatus; subject: string; text: string; ready: boolean;
+  initialProvider: 'outbox' | 'ivr';
 }) {
-  const [provider, choose] = useState<'outbox'|'gmail'|'ivr'|'twilio'>('outbox');
+  const [provider, choose] = useState<'outbox'|'gmail'|'ivr'|'twilio'>(initialProvider);
   const [to, setTo] = useState(''), [own, setOwn] = useState(''), [pairing, setPairing] = useState('');
   const [preview, setPreview] = useState<Review>();
   const [busy, setBusy] = useState(false), running = useRef(false);

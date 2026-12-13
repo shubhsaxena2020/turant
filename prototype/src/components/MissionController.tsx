@@ -7,7 +7,7 @@ import { missionProjection } from '../lib/missionProjection';
 import { parseMissionTurn } from '../lib/missionSpeech';
 import type { ActionProposal } from '../lib/actionProposals';
 import type { Fields, Report, Source } from '../lib/report';
-import { publicInputs, reportLeads } from '../lib/trail';
+import { inspectTrail, publicInputs, reportLeads } from '../lib/trail';
 import { runTrail } from '../lib/trailRun';
 import { singleDebitDraft, supportedNoteFields } from '../lib/singleDebit';
 import { useCommsFeed } from './useCommsFeed';
@@ -30,7 +30,8 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
   const [pending, setPending] = useState<{ command: MissionCommand; message: string }>();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<'evidence' | 'plan' | 'packet' | 'comms'>('plan');
+  const [view, setView] = useState<'evidence' | 'plan' | 'packet' | 'comms' | 'trail'>('plan');
+  const [commsProvider, setCommsProvider] = useState<'outbox' | 'ivr'>('outbox');
   const live = useRef(true);
   const running = useRef(false);
   const priorNotes = useRef<Fields>({});
@@ -88,7 +89,8 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     setBusy(true);
     cancel();
     try {
-      const { record: saved } = await publishCase(report.id, rev?.fields ?? report.fields, sessionOnly || intake ? null : base, new Date(), ledger, reportLeads(report));
+      const leads = ledger.singleDebit ? (!record ? rev?.trail?.leads : undefined) : reportLeads(report);
+      const { record: saved } = await publishCase(report.id, rev?.fields ?? report.fields, sessionOnly || intake ? null : base, new Date(), ledger, leads);
       if (!live.current) return;
       setPreview(null);
       setIntake(false);
@@ -113,7 +115,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
       running.current = false;
       if (live.current) setBusy(false);
     }
-    if (live.current) { setDraft(null); setView('plan'); }
+    if (live.current) { setDraft(null); if (view === 'evidence') setView('plan'); }
   }
   async function execute(command: MissionCommand, handoff?: () => void) {
     if (running.current || !c || pinned !== undefined || !live.current) return 'Review the current case first.';
@@ -124,7 +126,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     try {
       if (intake && rev?.ledger) {
         try {
-          const saved = await publishCase(report.id, rev.fields, null, new Date(), rev.ledger);
+          const saved = await publishCase(report.id, rev.fields, null, new Date(), rev.ledger, rev.trail?.leads);
           if (!live.current) return '';
           onSaved(saved.record);
           setIntake(false);
@@ -144,6 +146,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
       reply = result.receipt.message;
       if (rev?.ledger?.singleDebit && result.receipt.status === 'applied' && (command.intent === 'record_outcome' || command.intent === 'skip')) {
         setStepId(undefined);
+        setView('plan');
         reply += ' ' + planNext(result.record).reason;
       }
     } catch {
@@ -175,17 +178,20 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     if (!c && pinned === undefined && live.current && !containsCredential(text)) {
       const initial = singleDebitDraft({ ...report, fields: { ...priorNotes.current, ...report.fields } }, text, source);
       if (!initial) return null;
-      const draft = publish(null, report.id, initial.fields, new Date(), { baseRev: null, ledger: initial.ledger }).record;
+      const draft = publish(null, report.id, initial.fields, new Date(), { baseRev: null, ledger: initial.ledger,
+        trailLeads: reportLeads({ ...report, turns: [...report.turns, text] }) }).record;
       setPreview(draft);
       setIntake(true);
       setView('plan');
       onOpen();
       return Promise.resolve(planNext(draft).reason);
     }
-    if (live.current && pinned === undefined && rev?.trail && /where (?:did|has) (?:my |the )?money (?:go|gone)|trace (?:my |the )?(?:payment|money)|receiving bank|पैस[ेा] कहाँ/i.test(text)) {
+    if (live.current && pinned === undefined && (rev?.trail || rev?.ledger) && /where (?:did|has) (?:my |the )?money (?:go|gone)|trace (?:my |the )?(?:payment|money)|receiving bank|पैस[ेा] कहाँ/i.test(text)) {
       const hindi = report.lang === 'hi-IN' || /[\u0900-\u097f]/.test(text);
-      const reply = [rev.trail.routing, rev.trail.beneficiary, ...(rev.trail.payments ?? [])]
+      const trail = rev.trail ?? inspectTrail(rev.fields, {}, undefined, rev.ledger);
+      const reply = [trail.routing, trail.beneficiary, ...(trail.payments ?? [])]
         .map(f => hindi ? f?.hi ?? f?.text : f?.text).filter(Boolean).join(' ');
+      if (enabled) openOffer({ kind: 'mission', intent: 'money_trail' });
       setMessage(reply);
       return Promise.resolve(reply);
     }
@@ -193,8 +199,8 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     if (stamp.current.version !== version || stamp.current.anchor !== anchor || stamp.current.pending !== pending) {
       return Promise.resolve('The review changed. Repeat that request against the current case.');
     }
-    if (/\b(?:email (?:my|the) (?:bank|letter|dispute)|call (?:my|the) bank for me|communications|are you (?:still )?on hold|did (?:my |the )?bank reply|check (?:my |the )?(?:bank )?repl(?:y|ies))\b/i.test(text)) {
-      cancel(); setView('comms'); onOpen();
+    if (/\b(?:email (?:my|the|this) (?:bank|letter|dispute)|call (?:my|the) bank for me|communications|are you (?:still )?on hold|did (?:my |the )?bank reply|check (?:my |the )?(?:bank )?repl(?:y|ies))\b/i.test(text)) {
+      openComms(/\bcall (?:my|the) bank for me\b/i.test(text) ? 'ivr' : 'outbox'); onOpen();
       const last = c.communications?.slice(-1)[0];
       return Promise.resolve(last ? (last.provider === 'outbox' || last.provider === 'ivr' ? 'Simulation. ' : last.selfOnly ? 'Your own contact. ' : '') + last.bank + '. ' + last.message : 'Review the letter or phone destination in Communications.');
     }
@@ -204,16 +210,25 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     if (!turn) return null;
     if (turn.command?.intent === 'next_field' || turn.command?.intent === 'previous_field') return execute(turn.command);
     if (turn.command) propose(turn.command, turn.message);
-    if (turn.preview) choose(turn.preview);
+    if (turn.preview) { choose(turn.preview); onOpen(); }
     const reply = turn.message || 'Choose a change to review first.';
     setMessage(reply);
     return Promise.resolve(reply);
+  }
+  function openComms(provider: 'outbox' | 'ivr') {
+    cancel();
+    if (rev?.ledger?.singleDebit && selected?.recipient.channel !== 'bank') {
+      setStepId(steps.find(s => s.recipient.channel === 'bank')?.id);
+    }
+    setCommsProvider(provider);
+    setView('comms');
   }
   function openOffer(p: ActionProposal) {
     if (!enabled || !c) return;
     cancel();
     onOpen();
-    if (p.intent === 'communications') { setView('comms'); return; }
+    if (p.intent === 'communications') { openComms('outbox'); return; }
+    if (p.intent === 'money_trail') { setView('trail'); return; }
     const channel = p.kind === 'call_1930' ? 'call1930' : p.kind === 'portal_complaint' || p.intent === 'portal_autopilot' ? 'portal'
       : p.kind === 'block_steps' && rev?.ledger?.singleDebit ? 'block'
       : p.kind === 'block_steps' || p.kind === 'bank_dispute' ? 'bank' : undefined;
@@ -231,7 +246,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     rememberNotes(notes: string[], words: string[], source: Source) {
       if (!c && notes.length && live.current) Object.assign(priorNotes.current, supportedNoteFields(notes, words, report, source));
     },
-    pending, message, setMessage, busy, choose, prepare, propose, confirm, execute, capture, cancel, hear, openOffer,
+    pending, message, setMessage, busy, choose, prepare, propose, confirm, execute, capture, cancel, hear, openOffer, openComms, commsProvider,
     resetDraft: () => { setDraft(null); setMessage('Saved evidence reopened.'); },
     projection: enabled && c ? missionProjection(c) : undefined };
 }

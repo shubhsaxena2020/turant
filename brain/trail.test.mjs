@@ -61,8 +61,10 @@ test('chat and call read the allowlisted saved routing handle, ignoring model-su
       emit?.(content);
       return { content };
     };
-    if (route === 'chat') await converse(input, model);
-    else await converseCall(input, model, () => {});
+    const events = [];
+    if (route === 'chat') events.push(await converse(input, model));
+    else await converseCall(input, model, e => events.push(e));
+    assert.deepEqual(events.at(-1).proposals, [{ kind: 'mission', intent: 'money_trail' }]);
     assert.equal(rounds, 2);
   }
 });

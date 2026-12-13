@@ -1,7 +1,7 @@
 import handles from '../prototype/shared/trail-handles.json' with { type: 'json' };
 
 const kinds = ['fill_report', 'call_1930', 'portal_complaint', 'bank_dispute', 'block_steps', 'reminder', 'share_family', 'save_case'];
-const missionIntents = ['review_row', 'prepare_packet', 'record_outcome', 'resume', 'communications', 'portal_autopilot'];
+const missionIntents = ['review_row', 'prepare_packet', 'record_outcome', 'resume', 'communications', 'portal_autopilot', 'money_trail'];
 const states = ['todo', 'prepared', 'handoff_requested', 'busy', 'reported', 'reference_recorded', 'skipped'];
 
 // Only counts, ordinal labels and enumerated states are needed to offer a local review.

@@ -1,0 +1,80 @@
+import { act, create } from 'react-test-renderer';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { MissionController, useMission } from './MissionController';
+import { MissionPanel } from './MissionPanel';
+import { publish } from '../lib/case';
+import { newReport } from '../lib/report';
+import { singleDebitDraft } from '../lib/singleDebit';
+
+vi.mock('../lib/useListen', async importOriginal => ({ ...await importOriginal(), useListen: () => ({}) }));
+vi.mock('./useCommsFeed', () => ({ useCommsFeed: () => ({
+  status: { demo: true, simulatedAddress: 'case-owner@example.invalid' }
+}) }));
+
+const ui = { speakLang: 'en-IN', say: vi.fn() };
+let tree, mission;
+function Panel() {
+  mission = useMission();
+  return <MissionPanel ui={ui} onNew={() => {}} onCurrent={() => {}} />;
+}
+function region(name) { return tree.root.findAllByProps({ 'aria-label': name }); }
+function button(name) { return tree.root.findAllByType('button').find(b => b.children.includes(name)); }
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(() => { throw Error('Unexpected network request'); }));
+  vi.stubGlobal('window', {});
+  const report = newReport('en-IN');
+  const { fields, ledger } = singleDebitDraft(report, '₹15,000 debited from my ICICI account to sample@ybl', 'typed');
+  const record = publish(null, report.id, fields, new Date(), { baseRev: null, ledger, trailLeads: { host: 'example.invalid' } }).record;
+  act(() => { tree = create(<MissionController report={report} record={record} onSaved={() => {}} onOpen={() => {}}><Panel /></MissionController>); });
+});
+afterEach(() => {
+  act(() => tree?.unmount());
+  expect(fetch).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
+});
+
+it('keeps blocking and 1930 first and shows one consent card alongside the 1930 script', () => {
+  expect(button('Dial 1930')).toBeDefined();
+  expect(region('Where your money went')).toHaveLength(0);
+  act(() => button('Show 1930 script').props.onClick());
+  expect(region('Where your money went')).toHaveLength(1);
+  expect(button('Allow these public lookups')).toBeDefined();
+  expect(region('Portal autopilot')).toHaveLength(0);
+});
+
+it('opens portal review by speech and retains the manual guide', async () => {
+  await act(async () => { await mission.hear('fill the portal for me'); });
+  expect(region('Portal autopilot')).toHaveLength(1);
+  expect(button('Let Turant fill the portal')).toBeDefined();
+  expect(tree.root.findAllByType('summary').some(s => s.children.includes('Fill it myself'))).toBe(true);
+  expect(button('Read field')).toBeDefined();
+});
+
+it('selects the matching simulator by speech or by tapping a bank-letter action', async () => {
+  await act(async () => { await mission.hear('email my bank'); });
+  expect(region('Communications agent')).toHaveLength(1);
+  expect(button('Review email')).toBeDefined();
+  act(() => button('Call my bank for me').props.onClick());
+  expect(button('Review call and bridge')).toBeDefined();
+  act(() => button('Email this letter').props.onClick());
+  expect(button('Review email')).toBeDefined();
+  expect(region('Exact action for confirmation')).toHaveLength(0);
+});
+
+it('routes a trail question and brain proposals to the same review cards', async () => {
+  await act(async () => { await mission.hear('where did my money go'); });
+  expect(region('Where your money went')).toHaveLength(1);
+  for (const [intent, name] of [['portal_autopilot', 'Portal autopilot'], ['communications', 'Communications agent'], ['money_trail', 'Where your money went']]) {
+    act(() => mission.openOffer({ kind: 'mission', intent }));
+    expect(region(name)).toHaveLength(1);
+  }
+});
+
+it('opens the trail from a spoken request in a saved case that predates trail findings', async () => {
+  const props = tree.root.findByType(MissionController).props;
+  const record = structuredClone(props.record);
+  delete record.revisions[0].trail;
+  act(() => tree.update(<MissionController {...props} record={record} />));
+  await act(async () => { expect(await mission.hear('where did my money go')).toContain('Yes Bank'); });
+  expect(region('Where your money went')).toHaveLength(1);
+});
