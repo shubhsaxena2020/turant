@@ -39,7 +39,7 @@ if (new URL(opts.url).hostname === 'turant-app.vercel.app' && (clips.length * ta
   throw new Error('Keep shared production testing to at most four normal calls per invocation');
 }
 
-function instrument({ base64, desktop }) {
+function instrument({ base64 }) {
   const state = window.__voiceHarness = { mic: [], transcript: [], audio: [], status: [], fetches: [], recorders: [] };
   window.__turantListen = [];
   window.__turantCall = { turns: [] };
@@ -88,11 +88,11 @@ function instrument({ base64, desktop }) {
       if (gum) return gum(constraints);
       throw new DOMException('No stubbed camera', 'NotFoundError');
     }
-    if (desktop && !monitorOpened) {
-      // The desktop barge-in monitor opens before the greeting. Keep it silent so the fake file's
+    if (!monitorOpened) {
+      // The barge-in monitor opens before the greeting. Keep it silent so the fake file's
       // first sample is available to the real microphone recording, rather than consumed during the greeting.
       monitorOpened = true;
-      const ctx = new AudioContext();
+      const ctx = new Ctx();
       const stream = ctx.createMediaStreamDestination().stream;
       window.addEventListener('pagehide', () => { void ctx.close(); }, { once: true });
       return stream;
@@ -152,7 +152,7 @@ async function run(fixture, device) {
     const context = await browser.newContext({ ...(device === 'pixel' ? devices['Pixel 7'] : ios ? devices['iPhone 13'] : genericDevice),
       ...(opts.fault !== 'none' ? { serviceWorkers: 'block' } : {}), ...(ios ? {} : { permissions: ['microphone'] }) });
     await context.addInitScript((lang) => localStorage.setItem('turant.lang', lang), row.language);
-    await context.addInitScript(instrument, { base64: ios ? readFileSync(file).toString('base64') : null, desktop: device === 'desktop' });
+    await context.addInitScript(instrument, { base64: ios ? readFileSync(file).toString('base64') : null });
     if (opts.fault !== 'none') await context.route(/\/(?:api|v1)\/(?:chat|health|call|stt)(?:\?|$)/, async route => {
       const url = new URL(route.request().url());
       const fault = opts.fault;

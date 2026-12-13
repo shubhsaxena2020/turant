@@ -199,17 +199,24 @@ export class BargeIn {
   private floor = 0;
   private above = 0;
   private active = false;
+  private generation = 0;
   /** Last measured level (0..1), for tests and the waveform. */
   level = 0;
 
   constructor(private onBargeIn: () => void) {}
 
-  /** Open the microphone once per call. false if it cannot (phones: tap the pill to interrupt instead). */
+  /** A permission prompt can finish after listening has started or the call has ended. */
   async open(): Promise<boolean> {
     if (this.stream) return true;
-    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return false;
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return false;
+    const generation = this.generation;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints });
+      if (generation !== this.generation) {
+        stream.getTracks().forEach(t => t.stop());
+        return false;
+      }
+      this.stream = stream;
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AC();
       const src = this.ctx.createMediaStreamSource(this.stream);
@@ -240,26 +247,36 @@ export class BargeIn {
       }, 50);
       return true;
     } catch {
+      if (generation === this.generation) this.close();
       return false;
     }
   }
 
   /** Watch for the person talking (while Turant speaks). */
   arm(): void {
-    if (!this.stream || this.active) return;
-    void this.ctx?.resume();
+    if (this.active) return;
     this.active = true;
     this.armedAt = Date.now();
     this.floor = 0;
     this.above = 0;
+    if (this.ctx) void this.ctx.resume().catch(() => undefined);
+    else void this.open().then(opened => {
+      if (opened && this.active) {
+        this.armedAt = Date.now();
+        void this.ctx?.resume().catch(() => undefined);
+      }
+    });
   }
 
   disarm(): void {
     this.active = false;
     this.above = 0;
+    // Phone speech services need exclusive access during the person's turn.
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) this.close();
   }
 
   close(): void {
+    this.generation++;
     this.active = false;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
