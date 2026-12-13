@@ -202,7 +202,7 @@ export default function Shell() {
           </nav>
         )}
       </header>
-      <div className={dashboard ? 'dashboard-scroll' : `layout${report && ['talk', 'chat'].includes(step.stage) ? ' conversation-layout' : ''}`} ref={workspace}>
+      <div className={dashboard ? 'dashboard-scroll' : `layout${report && !reportHome && ['talk', 'chat'].includes(step.stage) ? ' conversation-layout' : ''}`} ref={workspace}>
         <div className="content" key={path}>
           {!online && secure && (
             <p className="offline" role="status">
