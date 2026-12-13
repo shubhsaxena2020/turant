@@ -1,16 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { openPortal, fillComplaint, extractAcknowledgement, acceptTerms, photograph, captchaImage } from './portalBrowser.mjs';
+import { openPortal, fillComplaint, extractAcknowledgement, readReceiptLabel, acceptTerms, photograph, captchaImage } from './portalBrowser.mjs';
 import { portalAgent } from './portalAgent.mjs';
+import { cleanRequest, converse } from './brain.mjs';
+import { converseCall } from './call.mjs';
 
 const token = () => randomBytes(32).toString('hex');
 const draft = { story: 'I am reviewing my sample payments.', time: '2026-12-13 09:20', suspectPhone: '',
   rows: [{ bank: 'Sample bank', date: '2026-12-13', amount: '500.25', reference: '000000000041' },
-    { bank: 'Second sample bank', date: '2026-12-12', amount: '34', reference: '' }] };
+    { bank: 'Second sample bank', date: '2026-12-12', amount: '34', reference: '000000000042' }] };
 const start = () => ({ token: token(), action: 'start', mode: 'sim', confirmed: true, rev: 2, draft });
 
-test('live consent, ownership, retries, expiry and fixed commands', async () => {
+test('voice and chat offer portal review with coarse status and no login data', async () => {
+  const input = cleanRequest({ messages: [{ role: 'user', content: 'Fill the portal' }],
+    mission: { rev: 1, rowCount: 2, portal: { phase: 'otp', mode: 'sim', token: 'private example' } } });
+  assert.deepEqual(input.mission.portal, { phase: 'otp', mode: 'sim' });
+  const offer = { kind: 'mission', intent: 'portal_autopilot' };
+  const reply = { content: 'Review the portal card.', tool_calls: [{ id: 'p', type: 'function',
+    function: { name: 'propose_action', arguments: JSON.stringify({ ...offer, phone: 'discard' }) } }] };
+  const chat = await converse(input, async () => reply);
+  const events = [];
+  await converseCall(input, async () => reply, e => events.push(e));
+  for (const out of [chat, events.at(-1)]) assert.deepEqual(out.proposals, [offer]);
+});
+
+test('live consent, ownership, retries, closed sessions and fixed commands', async () => {
   let launches = 0, closes = 0;
   const agent = portalAgent({ liveEnabled: false, launch: async () => { launches++; return { close: () => closes++ }; } });
   const b = start();
@@ -20,6 +35,7 @@ test('live consent, ownership, retries, expiry and fixed commands', async () => 
   assert.equal((await agent.handle({ ...b, url: 'https://example.org' })).status, 400);
   assert.equal((await agent.handle(b)).status, 202);
   assert.equal((await agent.handle(b)).status, 200);
+  assert.equal((await agent.handle({ ...b, rev: b.rev + 1 })).status, 409);
   assert.equal((await agent.handle(start())).status, 409);
   assert.equal((await agent.handle({ token: token(), action: 'status' })).status, 404);
   assert.equal((await agent.handle({ token: b.token, action: 'submit', confirmed: true })).status, 409);
@@ -31,6 +47,7 @@ test('live consent, ownership, retries, expiry and fixed commands', async () => 
 
 test('acknowledgement requires one labelled receipt and preserves leading zeroes', () => {
   assert.equal(extractAcknowledgement('Complaint submitted\nAcknowledgement No.: 00123456789'), '00123456789');
+  assert.equal(extractAcknowledgement('Complaint ID: 00123456789'), '00123456789');
   for (const text of ['UTR: 123456789012', 'My acknowledgement number: 12345678901', 'Acknowledgement no: pending',
     'Acknowledgement no: 12345678\nAcknowledgement no: 23456789']) assert.equal(extractAcknowledgement(text), null);
 });
@@ -47,16 +64,11 @@ test('isolated Chromium checks public gate and fills both fixture payments throu
   await page.evaluate(() => challenge());
   assert.match(await captchaImage(page, 'sim'), /^data:image\/png;base64,/);
   await page.reload();
-  await page.evaluate(() => incident());
-  const verified = [];
-  await fillComplaint(page, 'sim', draft, title => verified.push(title));
-  const preview = await page.locator('pre').innerText();
-  assert.match(preview, /Sample bank · 000000000041 · 2026-12-13 · 500\.25/);
-  assert.match(preview, /Second sample bank ·  · 2026-12-12 · 34/);
-  assert.equal(verified.filter(t => t === 'fraud amount').length, 2);
-  assert.equal(await page.getByRole('button', { name: 'Confirm & Submit' }).isDisabled(), true);
-  assert.ok(requests.every(url => url === 'https://portal-sim.invalid/'));
-  await fillComplaint(page, 'sim', draft, () => assert.fail('preview should be read-only'));
+  await page.evaluate(() => transactions());
+  const incomplete = structuredClone(draft);
+  incomplete.rows[0].reference = '';
+  await assert.rejects(fillComplaint(page, 'sim', incomplete, () => {}), /required fields/);
+  assert.equal(await page.getByRole('group', { name: 'Transaction 1' }).getByLabel('Transaction ID / UTR No.').inputValue(), '');
 
   await page.evaluate(() => { incident(); document.querySelector('textarea').value = 'Existing different account'; });
   await assert.rejects(fillComplaint(page, 'sim', draft, () => {}), /Review existing/);
@@ -64,5 +76,30 @@ test('isolated Chromium checks public gate and fills both fixture payments throu
   await page.evaluate(() => { incident(); document.querySelector('button').textContent = 'Register complaint'; });
   await assert.rejects(fillComplaint(page, 'sim', draft, () => {}));
   assert.equal(await page.getByRole('heading').innerText(), 'Incident details');
+  await page.evaluate(() => {
+    incident();
+    const button = document.querySelector('button');
+    button.setAttribute('aria-label', 'Next');
+    button.textContent = 'Confirm & Submit';
+  });
+  await assert.rejects(fillComplaint(page, 'sim', draft, () => {}));
+  assert.equal(await page.getByRole('heading').innerText(), 'Incident details');
+  // Independent, read-only DOM fixture for a person who already submitted. No submit is performed.
+  await page.setContent('<h1>Complaint confirmation</h1><dl><dt>Acknowledgement No.</dt><dd>00123456789</dd></dl>');
+  assert.equal(await readReceiptLabel(page), '00123456789');
+  await page.reload();
+  await page.evaluate(() => financial());
+  const verified = [];
+  await fillComplaint(page, 'sim', draft, async title => {
+    verified.push(title);
+    assert.match(await photograph(page, 'sim'), /^data:image\/jpeg;base64,/);
+  });
+  const preview = await page.locator('pre').innerText();
+  assert.match(preview, /Sample bank · 000000000041 · 2026-12-13 · 500\.25/);
+  assert.match(preview, /Second sample bank · 000000000042 · 2026-12-12 · 34/);
+  assert.equal(verified.filter(t => t === 'fraud amount').length, 2);
+  assert.equal(await page.getByRole('button', { name: 'Confirm & Submit' }).isDisabled(), true);
+  assert.ok(requests.every(url => url === 'https://portal-sim.invalid/'));
+  await fillComplaint(page, 'sim', draft, () => assert.fail('preview should be read-only'));
 });
 

@@ -1,4 +1,4 @@
-import { openPortal, photograph, captchaImage, acceptTerms, requestOtp, relayOtp, relayCaptcha, fillComplaint, readConfirmation } from './portalBrowser.mjs';
+import { openPortal, PortalPause, photograph, captchaImage, loginStage, acceptTerms, requestOtp, relayOtp, relayCaptcha, fillComplaint, readConfirmation } from './portalBrowser.mjs';
 
 const MAX_AGE = 20 * 60_000;
 const phases = {
@@ -27,7 +27,7 @@ function validDraft(d) {
 const result = (status, body) => ({ status, body });
 const refused = (status, error) => result(status, { error });
 
-export function portalAgent({ launch = openPortal, liveEnabled = process.env.TURANT_PORTAL_LIVE === '1', now = Date.now } = {}) {
+export function portalAgent({ launch = openPortal, liveEnabled = process.env.TURANT_PORTAL_LIVE === '1' && !process.argv.includes('--demo'), now = Date.now } = {}) {
   let active, lastLiveStart = -Infinity;
   const removed = new Map();
   const view = s => ({ mode: s.mode, rev: s.rev, phase: s.phase, seq: s.seq, message: s.message,
@@ -47,7 +47,7 @@ export function portalAgent({ launch = openPortal, liveEnabled = process.env.TUR
     for (const [key, time] of removed) if (time < now() - MAX_AGE) removed.delete(key);
     // Block new launches until the old context (including an in-flight launch) has closed.
     s.closed = true;
-    s.image = null; s.draft = null; s.audit = [];
+    s.image = null; s.challenge = null; s.mobile = null; s.draft = null; s.audit = [];
     try { await (await s.browser)?.close(); } finally { if (active === s) active = undefined; }
   }
   async function capture(s) {
@@ -60,8 +60,8 @@ export function portalAgent({ launch = openPortal, liveEnabled = process.env.TUR
   async function run(s, task) {
     s.busy = true; s.seq++;
     try { await task(); }
-    catch {
-      if (!s.closed) step(s, 'stuck', s.page ? phases.stuck : 'The laptop browser could not open. End this session and check its Chromium installation.');
+    catch (error) {
+      if (!s.closed) step(s, 'stuck', error instanceof PortalPause ? error.message : s.page ? phases.stuck : 'The laptop browser could not open. End this session and check its Chromium installation.');
     } finally {
       await capture(s);
       s.busy = false;
@@ -71,7 +71,7 @@ export function portalAgent({ launch = openPortal, liveEnabled = process.env.TUR
     step(s, 'filling');
     await fillComplaint(s.page, s.mode, s.draft, async title => {
       if (s.closed) throw Error();
-      s.message = title.startsWith('Filling ') ? title : 'Verified ' + title;
+      s.message = /^(?:Opening|Filling) /.test(title) ? title : 'Verified ' + title;
       log(s, s.message);
       await capture(s);
     });
@@ -84,7 +84,10 @@ export function portalAgent({ launch = openPortal, liveEnabled = process.env.TUR
         || !['sim','live'].includes(b.mode) || !Number.isSafeInteger(b.rev) || b.rev < 1 || !validDraft(b.draft)) return refused(400, 'Review the payment details first.');
       if (b.mode === 'live' && !liveEnabled) return refused(403, 'Live portal access is disabled on this laptop.');
       if (removed.has(b.token)) return refused(410, 'Session ended.');
-      if (active?.token === b.token && !active.closed) return result(200, view(active));
+      if (active?.token === b.token && !active.closed) {
+        if (b.rev !== active.rev || b.mode !== active.mode) return refused(409, 'This session belongs to another draft.');
+        return result(200, view(active));
+      }
       if (active) return refused(409, 'The laptop already has an open portal session.');
       if (b.mode === 'live' && now() - lastLiveStart < 60_000) return refused(429, 'Wait a minute before opening the portal again.');
       if (b.mode === 'live') lastLiveStart = now();
@@ -98,6 +101,7 @@ export function portalAgent({ launch = openPortal, liveEnabled = process.env.TUR
         const browser = await s.browser;
         if (s.closed) return;
         s.page = browser.page;
+        if (!browser.entryReady) throw Error();
         step(s, 'terms');
       });
       return result(202, view(s));
@@ -124,11 +128,15 @@ export function portalAgent({ launch = openPortal, liveEnabled = process.env.TUR
     }
     if (s.busy || s.seq !== b.seq || !s.page) return refused(409, 'The portal step changed. Check the live view.');
     const allowed = { terms: 'accept', phone: 'requestOtp', otp: 'otp', captcha: 'captcha', stuck: 'resume' };
-    if (allowed[s.phase] !== b.action || b.confirmed !== true || !exactKeys(b, ['action','token','seq','confirmed','value'])) return refused(409, 'Unavailable at this step.');
+    if (!Object.hasOwn(allowed, s.phase) || allowed[s.phase] !== b.action || b.confirmed !== true || !exactKeys(b, ['action','token','seq','confirmed','value'])) return refused(409, 'Unavailable at this step.');
     const value = b.value;
     if ((b.action === 'requestOtp' && !(typeof value === 'string' && /^[6-9]\d{9}$/.test(value)))
       || (b.action === 'otp' && !(typeof value === 'string' && /^\d{4,8}$/.test(value)))
       || (b.action === 'captcha' && !(short(value, 24) && /^[^\s\r\n]{1,24}$/.test(value)))) return refused(400, 'Check the value you entered.');
+    if (b.action === 'requestOtp' && s.mode === 'live') {
+      if (now() - (s.lastOtp ?? -Infinity) < 60000) return refused(429, 'Wait a minute before requesting another OTP.');
+      s.lastOtp = now();
+    }
     void run(s, async () => {
       switch (b.action) {
         case 'accept':
@@ -136,16 +144,22 @@ export function portalAgent({ launch = openPortal, liveEnabled = process.env.TUR
           step(s, 'phone'); break;
         case 'requestOtp':
           await requestOtp(s.page, s.mode, value);
+          s.mobile = value;
           step(s, 'otp', s.mode === 'sim' ? 'Enter a practice code of your choice (4–8 digits). No SMS is sent.' : phases.otp); break;
         case 'otp':
           await relayOtp(s.page, s.mode, value);
           step(s, 'captcha'); break;
         case 'captcha':
-          await relayCaptcha(s.page, s.mode, value);
+          await relayCaptcha(s.page, s.mode, value, s.mobile);
           s.formStarted = true;
           await fill(s); break;
         case 'resume':
-          // No credential replay or resend. A person can complete an unfamiliar login directly on the laptop.
+          // Re-detect the public login. A retry never sends another SMS on its own.
+          {
+            const at = await loginStage(s.page, s.mode);
+            if (at) { step(s, at === 'otp' && !s.mobile ? 'phone' : at); break; }
+          }
+          if (!s.mobile) throw Error();
           s.formStarted = true;
           await fill(s); break;
       }

@@ -18,8 +18,9 @@ function challenge(){
  const challenge=Array.from(bytes, n => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[n%24]).join('')
  const ctx=main.querySelector('canvas').getContext('2d')
  ctx.font='30px monospace'; ctx.fillText(challenge,10,38)
- main.querySelector('button').onclick=()=>{ const [code,answer]=main.querySelectorAll('input'); if (/^[0-9]{4,8}$/.test(code.value) && answer.value.trim().toUpperCase()===challenge) incident() }
+ main.querySelector('button').onclick=()=>{ const [code,answer]=main.querySelectorAll('input'); if (/^[0-9]{4,8}$/.test(code.value) && answer.value.trim().toUpperCase()===challenge) financial() }
 }
+function financial(){ main.innerHTML='<h1>Choose a complaint</h1><button onclick="incident()">Report Financial Fraud</button>' }
 function incident(){
  main.innerHTML='<h1>Incident details</h1><label for="category">Category of complaint</label><select id="category"><option></option><option>Online Financial Fraud</option></select><label>Incident date and time <input></label><label>Incident description <textarea></textarea></label><button>Save and Next</button>'
  main.querySelector('button').onclick=()=>{story=main.querySelector('textarea').value;when=main.querySelector('input').value;transactions()}
@@ -29,7 +30,7 @@ function transactions(){
  row()
  document.querySelector('#next').onclick=()=>{payments=Array.from(main.querySelectorAll('fieldset'), f=>Array.from(f.querySelectorAll('input'),i=>i.value));suspects()}
 }
-function row(){ const f=document.createElement('fieldset'); f.innerHTML='<legend>Transaction '+(main.querySelectorAll('fieldset').length+1)+'</legend>'+['Bank / wallet / merchant','Transaction ID / UTR No.','Date of transaction','Fraud amount'].map(l=>'<label>'+l+' <input></label>').join(''); main.querySelector('div').append(f) }
+function row(){ const f=document.createElement('fieldset'); f.innerHTML='<legend>Transaction '+(main.querySelectorAll('fieldset').length+1)+'</legend>'+['Bank / wallet / merchant','Transaction ID / UTR No.','Date of transaction','Fraud amount'].map(l=>'<label>'+l+' <input required></label>').join(''); main.querySelector('div').append(f) }
 function suspects(){
  main.innerHTML='<h1>Suspect details</h1><label>Suspect mobile number <input></label><button>Save and Next</button>'
  main.querySelector('button').onclick=()=>{suspect=main.querySelector('input').value;complainant()}
