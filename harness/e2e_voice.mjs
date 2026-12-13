@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { waitForVoiceCpu } from './voice_cpu.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(process.env.TURANT_PLAYWRIGHT_DIR
@@ -19,6 +20,7 @@ const { values: opts } = parseArgs({ options: {
   speech: { type: 'string' }, timeout: { type: 'string', default: '35000' },
   'stt-upload-kbps': { type: 'string' },
   'observe-audio-ms': { type: 'string' },
+  'wait-for-cpu': { type: 'boolean' },
   language: { type: 'string' },
   headed: { type: 'boolean' },
 } });
@@ -256,6 +258,7 @@ async function run(fixture, device) {
 
 const results = [];
 for (const fixture of clips) for (const device of targets) {
+  if (opts['wait-for-cpu'] || opts['stt-upload-kbps']) await waitForVoiceCpu();
   const row = await run(fixture, device).catch(error => ({ id: fixture.id, device, error: error.message }));
   results.push(row);
   writeFileSync(opts.out, JSON.stringify(results, null, 2));
