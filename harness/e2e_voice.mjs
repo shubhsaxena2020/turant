@@ -24,6 +24,7 @@ const { values: opts } = parseArgs({ options: {
   'observe-audio-ms': { type: 'string' },
   'wait-for-cpu': { type: 'boolean' },
   'speed-trace': { type: 'boolean' },
+  'replay-stt': { type: 'string' },
   language: { type: 'string' },
   headed: { type: 'boolean' },
 } });
@@ -36,6 +37,11 @@ const clips = wanted.includes('all') ? fixtures : wanted.map(id => {
   return c;
 });
 const targets = opts.device.split(',');
+// Reuse a recorded *raw* recognition only when isolating post-transcript
+// changes. A repaired bubble or the fixture reference would conceal ASR errors.
+const replay = opts['replay-stt'] && JSON.parse(readFileSync(opts['replay-stt'], 'utf8'));
+if (replay && (!opts['speed-trace'] || !['localhost', '127.0.0.1'].includes(new URL(opts.url).hostname) || opts.fault !== 'none'))
+  throw new Error('Recorded STT replays require a loopback speed trace without fault injection');
 if (targets.some(t => !['desktop', 'pixel', 'webkit'].includes(t))) throw new Error('Unknown device');
 if (!['none', 'stt-down', 'stt-stall', 'brain-down', 'brain-drop', 'tunnel-down', 'tts-stall'].includes(opts.fault)) throw new Error('Unknown fault');
 if (opts.fault === 'tts-stall' && !['localhost', '127.0.0.1'].includes(new URL(opts.url).hostname)) throw new Error('Inject speech stalls only on loopback');
@@ -174,6 +180,14 @@ async function run(fixture, device) {
       return route.continue();
     });
     const page = await context.newPage();
+    if (replay) {
+      const saved = replay.find(r => r.id === fixture.id && r.device === device);
+      const uploads = saved?.requests.filter(r => /\/stt$/.test(r.path) && r.status === 200);
+      if (uploads?.length !== 1 || !uploads[0].text) throw new Error('Need one recorded STT response for ' + fixture.id);
+      row.replayedStt = true;
+      await page.route(/\/(?:api|v1)\/stt(?:\?|$)/, route =>
+        route.fulfill({ json: { text: uploads[0].text, ms: 0 }, headers: { 'access-control-allow-origin': new URL(opts.url).origin } }));
+    }
     if (opts.fault === 'tts-stall') await page.route('**/api/tts?**', async route => {
       if (await page.evaluate(() => !!window.__voiceHarness?.transcript.length)) return;
       await route.continue();
@@ -270,11 +284,14 @@ async function run(fixture, device) {
 
 const results = [];
 for (const fixture of clips) for (const device of targets) {
+  let startCpu;
   if (opts['speed-trace']) {
     setPriority(0, constants.priority.PRIORITY_BELOW_NORMAL);
-    console.log('Starting serial voice trace at CPU %', await waitForVoiceCpu(0.70));
+    startCpu = await waitForVoiceCpu(0.70);
+    console.log('Starting serial voice trace at CPU %', startCpu);
   } else if (opts['wait-for-cpu'] || opts['stt-upload-kbps']) await waitForVoiceCpu();
   const row = await run(fixture, device).catch(error => ({ id: fixture.id, device, error: error.message }));
+  if (startCpu !== undefined) row.startCpu = startCpu;
   results.push(row);
   writeFileSync(opts.out, JSON.stringify(results, null, 2));
   console.log(JSON.stringify({ id: row.id, device, heard: row.heard, fields: row.fields, transcriptMs: row.transcriptMs,
