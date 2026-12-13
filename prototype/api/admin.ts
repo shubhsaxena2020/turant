@@ -35,7 +35,9 @@ export async function GET(req: Request) {
   if (!admins.includes(String(who.body.email).toLowerCase())) return json(403, { error: 'This console is for the Turant team.' });
   const now = new Date();
   try {
-    const [s, brain] = await Promise.all([store.stats(now), brainStatus()]);
+    const t0 = Date.now();
+    let db_ms = 0;
+    const [s, brain] = await Promise.all([Promise.resolve(store.stats(now)).then((r: any) => { db_ms = Date.now() - t0; return r; }), brainStatus()]);
     const days = lastDays(now);
     return json(200, {
       accounts: {
@@ -50,6 +52,7 @@ export async function GET(req: Request) {
       },
       rate_limit_hits_1h: s.rate_limit_hits_1h,
       brain,
+      db_ms,
       generated_at: now.toISOString(),
     });
   } catch {
