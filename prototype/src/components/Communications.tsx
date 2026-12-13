@@ -34,7 +34,7 @@ export function Communications({ language, initialProvider }: { language: Filing
   const code = ifsc.toUpperCase();
   const branchTo = code.startsWith('SBIN') ? sbiBranchEmail(code) : '';
   const ccInfo = BANK_CC[code.slice(0, 4)];
-  const branchName = info ? [info.bank, info.branch && info.branch + ' branch', info.city].filter(Boolean).join(', ') : hints.branch ? hints.branch + ' branch' : '';
+  const branchName = info ? [info.bank, info.branch && (/branch$/i.test(info.branch) ? info.branch : info.branch + ' branch'), info.city].filter(Boolean).join(', ') : hints.branch ? hints.branch + ' branch' : '';
   const account = [hints.accountTail && 'Account number: ' + maskAccount(hints.accountTail), code && 'IFSC: ' + code, branchName && 'Branch: ' + branchName].filter(Boolean) as string[];
   return <section aria-label="Communications agent" className="panel space-y-3 p-4">
     <h2 className="text-title" id="agent-heading-communications" tabIndex={-1} ref={heading}>{initialProvider === 'ivr' ? 'Call my bank' : 'Email my bank'}</h2>
