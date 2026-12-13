@@ -4,7 +4,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { constants, setPriority } from 'node:os';
 import { waitForVoiceCpu } from './voice_cpu.mjs';
+import { measureAnswerStages } from './voice_speed_browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(process.env.TURANT_PLAYWRIGHT_DIR
@@ -21,6 +23,9 @@ const { values: opts } = parseArgs({ options: {
   'stt-upload-kbps': { type: 'string' },
   'observe-audio-ms': { type: 'string' },
   'wait-for-cpu': { type: 'boolean' },
+  'speed-trace': { type: 'boolean' },
+  'replay-stt': { type: 'string' },
+  'follow-up': { type: 'string' },
   language: { type: 'string' },
   headed: { type: 'boolean' },
 } });
@@ -33,8 +38,17 @@ const clips = wanted.includes('all') ? fixtures : wanted.map(id => {
   return c;
 });
 const targets = opts.device.split(',');
+const followUp = opts['follow-up'] && fixtures.find(f => f.id === opts['follow-up']);
+if (opts['follow-up'] && (!followUp || !opts['speed-trace'] || opts.fault !== 'none' || opts['replay-stt'] ||
+  !['localhost', '127.0.0.1'].includes(new URL(opts.url).hostname))) throw new Error('Choose a known follow-up WAV on an isolated speed trace');
+// Reuse a recorded *raw* recognition only when isolating post-transcript
+// changes. A repaired bubble or the fixture reference would conceal ASR errors.
+const replay = opts['replay-stt'] && JSON.parse(readFileSync(opts['replay-stt'], 'utf8'));
+if (replay && (!opts['speed-trace'] || !['localhost', '127.0.0.1'].includes(new URL(opts.url).hostname) || opts.fault !== 'none'))
+  throw new Error('Recorded STT replays require a loopback speed trace without fault injection');
 if (targets.some(t => !['desktop', 'pixel', 'webkit'].includes(t))) throw new Error('Unknown device');
-if (!['none', 'stt-down', 'stt-stall', 'brain-down', 'brain-drop', 'tunnel-down'].includes(opts.fault)) throw new Error('Unknown fault');
+if (!['none', 'stt-down', 'stt-stall', 'brain-down', 'brain-drop', 'tunnel-down', 'tts-stall'].includes(opts.fault)) throw new Error('Unknown fault');
+if (opts.fault === 'tts-stall' && !['localhost', '127.0.0.1'].includes(new URL(opts.url).hostname)) throw new Error('Inject speech stalls only on loopback');
 if (new URL(opts.url).hostname === 'turant-app.vercel.app' && (clips.length * targets.length > 4 || opts.fault !== 'none')) {
   throw new Error('Keep shared production testing to at most four normal calls per invocation');
 }
@@ -105,7 +119,13 @@ function instrument({ base64, desktop }) {
     const ctx = stubContext ?? new Ctx();
     stubContext = undefined;
     await ctx.resume();
-    const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+    const recording = Array.isArray(base64) ? base64[state.mic.length] : base64;
+    if (!recording) {
+      const silent = ctx.createMediaStreamDestination();
+      window.addEventListener('pagehide', () => { void ctx.close(); }, { once: true });
+      return silent.stream;
+    }
+    const bytes = Uint8Array.from(atob(recording), char => char.charCodeAt(0));
     const source = ctx.createBufferSource();
     source.buffer = await ctx.decodeAudioData(bytes.buffer);
     const destination = ctx.createMediaStreamDestination();
@@ -152,7 +172,13 @@ async function run(fixture, device) {
     const context = await browser.newContext({ ...(device === 'pixel' ? devices['Pixel 7'] : ios ? devices['iPhone 13'] : genericDevice),
       ...(opts.fault !== 'none' ? { serviceWorkers: 'block' } : {}), ...(ios ? {} : { permissions: ['microphone'] }) });
     await context.addInitScript((lang) => localStorage.setItem('turant.lang', lang), row.language);
-    await context.addInitScript(instrument, { base64: ios ? readFileSync(file).toString('base64') : null, desktop: device === 'desktop' });
+    const streams = followUp ? [file, resolve(dirname(opts.manifest), followUp.file)].map(wav => readFileSync(wav).toString('base64'))
+      : ios ? readFileSync(file).toString('base64') : null;
+    await context.addInitScript(instrument, { base64: streams, desktop: device === 'desktop' });
+    if (opts['speed-trace']) {
+      if (!['localhost', '127.0.0.1'].includes(new URL(opts.url).hostname)) throw new Error('Speed traces require a local app');
+      await context.addInitScript(measureAnswerStages);
+    }
     if (opts.fault !== 'none') await context.route(/\/(?:api|v1)\/(?:chat|health|call|stt)(?:\?|$)/, async route => {
       const url = new URL(route.request().url());
       const fault = opts.fault;
@@ -166,6 +192,18 @@ async function run(fixture, device) {
       return route.continue();
     });
     const page = await context.newPage();
+    if (replay) {
+      const saved = replay.find(r => r.id === fixture.id && r.device === device);
+      const uploads = saved?.requests.filter(r => /\/stt$/.test(r.path) && r.status === 200);
+      if (uploads?.length !== 1 || !uploads[0].text) throw new Error('Need one recorded STT response for ' + fixture.id);
+      row.replayedStt = true;
+      await page.route(/\/(?:api|v1)\/stt(?:\?|$)/, route =>
+        route.fulfill({ json: { text: uploads[0].text, ms: 0 }, headers: { 'access-control-allow-origin': new URL(opts.url).origin } }));
+    }
+    if (opts.fault === 'tts-stall') await page.route('**/api/tts?**', async route => {
+      if (await page.evaluate(() => !!window.__voiceHarness?.transcript.length)) return;
+      await route.continue();
+    });
     if (opts['stt-upload-kbps']) {
       const kbps = Number(opts['stt-upload-kbps']);
       if (ios || !['127.0.0.1', 'localhost'].includes(new URL(opts.url).hostname) || !Number.isFinite(kbps) || kbps <= 0)
@@ -226,6 +264,10 @@ async function run(fixture, device) {
             await page.waitForFunction(() => window.__turantCall.turns.some(t => t.answerAudioMs != null), undefined, { timeout: 12000 }).catch(() => undefined);
             row.reportAtReply = await page.getByTestId('call-report').textContent({ timeout: 300 }).catch(() => null);
             await page.waitForFunction(() => window.__turantCall.turns[0]?.totalMs != null, undefined, { timeout: 8000 }).catch(() => undefined);
+            if (followUp) {
+              row.followUp = followUp.id;
+              await page.waitForFunction(() => window.__turantCall.turns[1]?.totalMs != null, undefined, { timeout: 120000 });
+            }
             if (opts['observe-audio-ms']) await page.waitForTimeout(Number(opts['observe-audio-ms']));
           }
         }
@@ -234,7 +276,7 @@ async function run(fixture, device) {
       row.observation = error.message.split('\n')[0];
     }
     Object.assign(row, await page.evaluate(() => ({ ...window.__voiceHarness, turns: window.__turantCall.turns,
-      marks: window.__turantListen, stage: document.querySelector('[data-stage]')?.getAttribute('data-stage'),
+      marks: window.__turantListen, stages: window.__answerStages, stage: document.querySelector('[data-stage]')?.getAttribute('data-stage'),
       fields: Object.fromEntries([
         ...Array.from(document.querySelectorAll('[data-testid^="card-"], [data-testid^="row-"][data-filled="true"]'),
           el => [el.getAttribute('data-testid').replace(/^(?:card|row)-/, ''), el.textContent.trim()]),
@@ -249,7 +291,12 @@ async function run(fixture, device) {
     row.transcriptMs = end != null && firstTranscript ? Math.round(firstTranscript.t - end) : null;
     row.firstReplyAudioMs = end != null && turn?.firstWordMs != null ? Math.round(turn.at + turn.firstWordMs - end) : null;
     row.answerAudioMs = end != null && turn?.answerAudioMs != null ? Math.round(turn.at + turn.answerAudioMs - end) : null;
-    row.fieldMatch = Object.fromEntries(Object.entries(fixture.fields).map(([key, expected]) => [key, normalize(row.fields[key === 'app' ? 'paymentApp' : key] ?? '').includes(normalize(expected))]));
+    const fieldMatch = Object.fromEntries(Object.entries((followUp || fixture).fields).map(([key, expected]) => [key, normalize(row.fields[key === 'app' ? 'paymentApp' : key] ?? '').includes(normalize(expected))]));
+    if (followUp) {
+      row.followUpExpectedFields = followUp.fields;
+      row.followUpFieldMatch = fieldMatch;
+      row.followUpHeard = row.transcript.at(-1)?.text[1] ?? null;
+    } else row.fieldMatch = fieldMatch;
     return row;
   } finally {
     await browser.close();
@@ -258,8 +305,14 @@ async function run(fixture, device) {
 
 const results = [];
 for (const fixture of clips) for (const device of targets) {
-  if (opts['wait-for-cpu'] || opts['stt-upload-kbps']) await waitForVoiceCpu();
+  let startCpu;
+  if (opts['speed-trace']) {
+    setPriority(0, constants.priority.PRIORITY_BELOW_NORMAL);
+    startCpu = await waitForVoiceCpu(0.70);
+    console.log('Starting serial voice trace at CPU %', startCpu);
+  } else if (opts['wait-for-cpu'] || opts['stt-upload-kbps']) await waitForVoiceCpu();
   const row = await run(fixture, device).catch(error => ({ id: fixture.id, device, error: error.message }));
+  if (startCpu !== undefined) row.startCpu = startCpu;
   results.push(row);
   writeFileSync(opts.out, JSON.stringify(results, null, 2));
   console.log(JSON.stringify({ id: row.id, device, heard: row.heard, fields: row.fields, transcriptMs: row.transcriptMs,

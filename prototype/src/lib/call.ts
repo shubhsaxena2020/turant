@@ -181,7 +181,8 @@ export function fillerFor(tool: string, lang: string): string {
  */
 export class SentenceVoice extends PlaybackQueue {
   constructor(lang: string) {
-    super(lang, text => speech.deviceSpeak(text, lang), () => speech.cancelDevice());
+    super(lang, (text, started) => speech.deviceSpeak(text, lang, started),
+      () => speech.cancelDevice(), text => speech.hasLocalVoice(text, lang));
   }
 }
 

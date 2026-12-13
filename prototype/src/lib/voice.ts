@@ -1,7 +1,7 @@
 // Neural speech uses one output clock. The current sentence and the next two
 // can synthesize/decode concurrently, but only schedule in transcript order.
 import { currentProfile } from './account';
-import { selectedVoice, stockLine } from './voiceChoice';
+import { selectedVoice, stockAudioPath, stockLine } from './voiceChoice';
 
 const MAX_CHARS = 380;
 const FADE = 0.008;
@@ -96,18 +96,25 @@ class NeuralVoice {
     const key = voice + '|' + text;
     const hit = this.clips.get(key);
     if (hit) return hit;
-    const fetchClip = async () => {
+    const fetchClip = async (signal: AbortSignal) => {
       const ctx = this.context();
-      const line = stockLine(lang, text);
-      const request = { headers: { 'x-turant': '1' }, signal: AbortSignal.timeout(9500) };
-      const asset = line && await fetch(new URL('/voices/' + voice + '/' + line + '.mp3', document.baseURI), request).catch(() => null);
+      const path = stockAudioPath(lang, voice, text);
+      const request = { headers: { 'x-turant': '1' }, signal };
+      const asset = path && await fetch(new URL(path, document.baseURI), request).catch(() => null);
       const r = asset && asset.ok && asset.headers.get('content-type')?.startsWith('audio/')
         ? asset : await fetch('/api/tts?' + new URLSearchParams({ l: lang, v: voice, t: text }), request);
       if (!r.ok || !r.headers.get('content-type')?.startsWith('audio/')) return null;
-      if (onPrefix && r !== asset && r.body) return readProgressively(r, ctx, onPrefix);
+      if (onPrefix && r !== asset && r.body) return readProgressively(r, ctx, clip => {
+        if (!signal.aborted) onPrefix(clip);
+      });
       return trimEdges(await ctx.decodeAudioData(await r.arrayBuffer()));
     };
-    const job = fetchClip().catch(() => null);
+    // Aborting fetch alone cannot settle a decoder which never returns.
+    const job = new Promise<Clip | null>(resolve => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => { controller.abort(); resolve(null); }, 9500);
+      void fetchClip(controller.signal).then(resolve, () => resolve(null)).finally(() => clearTimeout(timer));
+    });
     this.clips.set(key, job);
     if (this.clips.size > 40) this.clips.delete(this.clips.keys().next().value!);
     const clip = await job;
@@ -139,11 +146,13 @@ export const neuralVoice = new NeuralVoice();
 
 type Part = {
   text: string;
-  state: 'waiting' | 'loading' | 'ready' | 'playing';
+  state: 'waiting' | 'loading' | 'ready' | 'resuming' | 'playing';
   clip?: Clip | null;
   resumeFrom?: number;
   source?: AudioBufferSourceNode;
   startTimer?: ReturnType<typeof setTimeout>;
+  stallTimer?: ReturnType<typeof setTimeout>;
+  device?: 'pending' | 'started' | 'failed';
 };
 
 export class PlaybackQueue {
@@ -154,7 +163,8 @@ export class PlaybackQueue {
   onStart?: () => void;
   onSpeaking?: (value: boolean) => void;
 
-  constructor(private lang: string, private fallback: (text: string) => Promise<void>, private stopFallback: () => void) {}
+  constructor(private lang: string, private fallback: (text: string, started?: () => void) => Promise<void>,
+    private stopFallback: () => void, private hasLocalVoice?: (text: string) => boolean) {}
 
   get speaking() { return this.parts.length > 0; }
 
@@ -181,24 +191,46 @@ export class PlaybackQueue {
       part.state = 'loading';
       // Only the front of an empty output graph benefits from partial decoding.
       const onPrefix = part === this.parts[0] && !this.until ? (clip: Clip) => {
-        void this.unlocked.then(ok => {
-          if (!ok || this.parts[0] !== part || part.state !== 'loading') return;
-          part.resumeFrom = clip.from + clip.length - FADE * neuralVoice.rate;
-          this.parts.unshift({ text: part.text, clip, state: 'ready' });
-          this.pump();
-        });
+        if (this.parts[0] !== part || part.state !== 'loading' || neuralVoice.context().state !== 'running') return;
+        this.preferClip(part);
+        part.resumeFrom = clip.from + clip.length - FADE * neuralVoice.rate;
+        this.parts.unshift({ text: part.text, clip, state: 'ready' });
+        this.pump();
       } : undefined;
-      void Promise.all([this.unlocked, neuralVoice.load(part.text, this.lang, onPrefix)]).then(([ok, clip]) => {
-        if (!this.parts.includes(part)) return;
+      void this.unlocked.then(ok => ok && this.parts.includes(part) ? neuralVoice.load(part.text, this.lang, onPrefix) : null).then(clip => {
+        if (!this.parts.includes(part) || part.device === 'started') return;
+        clearTimeout(part.stallTimer);
+        if (clip) this.preferClip(part);
+        else if (part.device) {
+          part.clip = null;
+          if (part.device === 'failed') this.finish(part);
+          return;
+        }
         if (clip && part.resumeFrom !== undefined) {
           const from = Math.max(clip.from, part.resumeFrom);
           const length = clip.from + clip.length - from;
           if (length <= 0) return this.finish(part);
           part.clip = { ...clip, from, length };
-        } else part.clip = ok ? clip : null;
+        } else part.clip = clip;
         part.state = 'ready';
         this.pump();
       });
+    }
+    const head = ahead[0];
+    // Only race a real installed voice at the front. A prefetched sentence can
+    // wait behind the previous speaker, and a partial MP3 already has audio.
+    if (head?.state === 'loading' && !head.stallTimer && head.resumeFrom === undefined && this.hasLocalVoice?.(head.text)) {
+      head.stallTimer = setTimeout(() => {
+        head.device = 'pending';
+        const started = () => {
+          if (head.device === 'pending') { head.device = 'started'; head.state = 'playing'; }
+        };
+        const ended = () => {
+          if (head.device === 'started' || (head.device === 'pending' && head.clip === null)) this.finish(head);
+          else if (head.device === 'pending') head.device = 'failed'; // the MP3 may still arrive
+        };
+        void this.fallback(head.text, started).then(ended, ended);
+      }, 1500);
     }
     for (const part of ahead) {
       if (part.state === 'playing' && part.source) continue;
@@ -211,6 +243,19 @@ export class PlaybackQueue {
         break;
       }
       const ctx = neuralVoice.context();
+      // The device can suspend its clock while the MP3 is in flight. A timer
+      // would announce a start even though a source on that clock is silent.
+      if (ctx.state !== 'running') {
+        if (part !== this.parts[0]) break;
+        part.state = 'resuming';
+        void neuralVoice.unlock().then(ok => {
+          if (!this.parts.includes(part)) return;
+          if (!ok || ctx.state !== 'running') part.clip = null;
+          part.state = 'ready';
+          this.pump();
+        });
+        break;
+      }
       const source = ctx.createBufferSource(), gain = ctx.createGain();
       const rate = neuralVoice.rate;
       source.buffer = part.clip.buffer;
@@ -232,9 +277,17 @@ export class PlaybackQueue {
     }
   }
 
+  private preferClip(part: Part) {
+    clearTimeout(part.stallTimer);
+    const pending = part.device === 'pending';
+    part.device = undefined;
+    if (pending) this.stopFallback();
+  }
+
   private finish(part: Part) {
     const at = this.parts.indexOf(part);
     if (at < 0) return;
+    clearTimeout(part.stallTimer);
     this.parts.splice(at, 1);
     if (this.speaking) this.pump();
     else this.settle();
@@ -256,8 +309,10 @@ export class PlaybackQueue {
     const parts = this.parts.splice(0);
     for (const part of parts) {
       clearTimeout(part.startTimer);
+      clearTimeout(part.stallTimer);
       part.source?.stop();
-      if (part.state === 'playing' && !part.source) this.stopFallback();
+      if (part.device === 'pending' || (part.state === 'playing' && !part.source)) this.stopFallback();
+      part.device = undefined;
     }
     this.settle();
   }

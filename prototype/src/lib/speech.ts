@@ -274,11 +274,20 @@ export class WebSpeechService implements SpeechService {
     };
   }
 
-  private pickVoice(lang: string): SpeechSynthesisVoice | undefined {
+  private pickVoice(lang: string, localOnly = false): SpeechSynthesisVoice | undefined {
     const norm = (l: string) => l.replace('_', '-').toLowerCase();
     const want = norm(lang);
     const prefix = want.slice(0, 2);
-    return this.voices.find((v) => norm(v.lang) === want) ?? this.voices.find((v) => norm(v.lang).startsWith(prefix));
+    const voices = localOnly ? this.voices.filter(v => v.localService) : this.voices;
+    return voices.find((v) => norm(v.lang) === want) ?? voices.find((v) => norm(v.lang).startsWith(prefix));
+  }
+
+  private voiceLang(text: string, lang: string) {
+    return lang === 'en-IN' && /[\u0900-\u097f]/u.test(text) ? 'hi-IN' : lang;
+  }
+
+  hasLocalVoice(text: string, lang: string) {
+    return !!this.pickVoice(this.voiceLang(text, lang), true);
   }
 
   hasVoice(lang: string): boolean | undefined {
@@ -292,19 +301,20 @@ export class WebSpeechService implements SpeechService {
   slowDown() { neuralVoice.rate = 0.8; }
 
   speak(text: string, lang: string): Promise<void> {
-    const queue = new PlaybackQueue(lang, t => this.deviceSpeak(t, lang), () => this.cancelDevice());
+    const queue = new PlaybackQueue(lang, (t, started) => this.deviceSpeak(t, lang, started),
+      () => this.cancelDevice(), t => this.hasLocalVoice(t, lang));
     queue.add(text);
     return queue.idle();
   }
 
-  deviceSpeak(text: string, lang: string): Promise<void> {
+  deviceSpeak(text: string, lang: string, started?: () => void): Promise<void> {
     if (!this.hasSynth) return Promise.resolve();
     return new Promise((resolve) => {
       const synth = window.speechSynthesis;
       this.cancelDevice();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang;
-      const v = this.pickVoice(lang);
+      u.lang = this.voiceLang(text, lang);
+      const v = this.pickVoice(u.lang, !!started);
       if (v) u.voice = v;
       u.rate = 0.95 * neuralVoice.rate;
       let done = false;
@@ -316,9 +326,13 @@ export class WebSpeechService implements SpeechService {
         resolve();
       };
       // Some devices never fire onend (or have no voice): never block the flow.
-      const guard = setTimeout(finish, Math.min(30000, 2500 + text.length * 90));
+      const guard = setTimeout(() => { finish(); synth.cancel(); }, Math.min(30000, 2500 + text.length * 90));
       this.finishDevice = finish;
-      u.onstart = () => window.dispatchEvent(new CustomEvent('turant-voice-start', { detail: text }));
+      u.onstart = () => {
+        if (done) return;
+        started?.();
+        window.dispatchEvent(new CustomEvent('turant-voice-start', { detail: text }));
+      };
       u.onend = finish;
       u.onerror = finish;
       try {

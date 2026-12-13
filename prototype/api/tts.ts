@@ -1,5 +1,5 @@
 // Render one sentence using a verified Edge voice for the requested locale.
-import { allowedVoice } from '../src/lib/voiceChoice.js';
+import { allowedVoice, renderingVoice } from '../src/lib/voiceChoice.js';
 import { synthesize } from '../server/edgeSpeech.js';
 
 const fail = (status: number) => new Response(null, { status, headers: { 'cache-control': 'no-store' } });
@@ -19,8 +19,7 @@ export async function GET(req: Request): Promise<Response> {
   const chosen = allowedVoice(url.searchParams.get('l') ?? '', url.searchParams.get('v'));
   const rawText = url.searchParams.get('t') ?? '';
   // The English voices return no audio for Devanagari (and may skip Hindi words), so Hindi text gets the Hindi voice.
-  const voice = chosen?.startsWith('en-IN') && /[\u0900-\u097F]/.test(rawText)
-    ? (chosen === 'en-IN-PrabhatNeural' ? 'hi-IN-MadhurNeural' : 'hi-IN-SwaraNeural') : chosen;
+  const voice = chosen && renderingVoice(chosen, rawText);
   const text = rawText.replace(/[<>&]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!voice || !text || text.length > 500) return fail(400);
   // a custom header: another website's page cannot send it without a CORS preflight, which this route never allows

@@ -37,3 +37,21 @@ export function stockLine(lang: string, text: string) {
   const group = voicesFor(lang);
   return group && sampleLines.find(id => group[id] === text.trim());
 }
+
+/** Use the Hindi counterpart of the selected English voice for Devanagari. */
+export function renderingVoice(voice: string, text: string) {
+  if (voice.startsWith('en-IN') && /[\u0900-\u097F]/u.test(text))
+    return voice === 'en-IN-PrabhatNeural' ? 'hi-IN-MadhurNeural' : 'hi-IN-SwaraNeural';
+  return voice;
+}
+
+export function stockAudioPath(lang: string, voice: string, text: string) {
+  const sample = stockLine(lang, text);
+  if (sample) return '/voices/' + voice + '/' + sample + '.mp3';
+  const chosen = renderingVoice(voice, text);
+  const locale = chosen.slice(0, 5);
+  if (locale !== 'en-IN' && locale !== 'hi-IN') return;
+  const group = catalog[locale];
+  const line = (['payment', 'code'] as const).find(id => group[id] === text);
+  if (line) return '/voices/' + chosen + '/' + line + '.mp3';
+}
