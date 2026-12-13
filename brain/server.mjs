@@ -11,6 +11,7 @@ import { readPage } from './tools.mjs';
 import { turnRunner } from './turns.mjs';
 import { repairUtterance, routerRepair } from './repair.mjs';
 import { localSttReady, transcribeRemote } from './stt.mjs';
+import { trailRoute } from './trail.mjs';
 import { evidenceVision } from './evidenceVision.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
@@ -125,6 +126,7 @@ const server = createServer(async (req, res) => {
     // stt: the laptop's speech server is up, so every phone and laptop can use it instead of its own recogniser
     return send(res, ok ? 200 : 503, ok ? { ok, stt: await localSttReady(), sttGzip: true } : { ok, model: 'unavailable' });
   }
+  if (route === '/agent') return trailRoute(req, res, { send, secretOk, allowed }).catch(() => res.destroy());
   if (route === '/stt') return stt(req, res, browser);
   if (route === '/evidence') return evidenceVision(req, res, { browser, secretOk, allowed, router, send });
   if (route !== '/chat' && route !== '/call') return send(res, 404, { error: 'not found' });

@@ -3,7 +3,9 @@ import { missionSteps } from './missionCommands';
 import { missionSnapshot } from './missionLedger';
 
 export function missionProjection(c: CaseRecord) {
-  return { rev: c.currentRev, rowCount: missionSnapshot(c)!.transactions.length,
+  const snapshot = missionSnapshot(c)!;
+  return { rev: c.currentRev, rowCount: snapshot.transactions.length,
+    ...(snapshot.trail?.routing?.source && { trailHandle: snapshot.trail.handle }),
     steps: missionSteps(c).slice(0, 12).map(s => ({ channel: s.recipient.channel, state: s.state })) };
 }
 export type MissionProjection = ReturnType<typeof missionProjection>;

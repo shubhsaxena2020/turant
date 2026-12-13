@@ -7,6 +7,8 @@ import { missionProjection } from '../lib/missionProjection';
 import { parseMissionTurn } from '../lib/missionSpeech';
 import type { ActionProposal } from '../lib/actionProposals';
 import type { Report } from '../lib/report';
+import { publicInputs, reportLeads } from '../lib/trail';
+import { runTrail } from '../lib/trailRun';
 
 interface HostProps {
   report: Report;
@@ -60,7 +62,8 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     cancel();
     setDraft(d => ({ baseRev: d ? d.baseRev : version, ledger }));
   }
-  async function confirmLedger() {
+  const lookup = publicInputs(rev?.fields ?? report.fields, rev?.trail?.leads ?? reportLeads(report), draft?.ledger ?? rev?.ledger);
+  async function confirmLedger(approved?: typeof lookup) {
     if (running.current || pinned !== undefined) return;
     const ledger = draft?.ledger ?? rev?.ledger ?? emptyLedger();
     if ([...ledger.narrative, ledger.alertReceivedAt ?? ''].some(containsCredential)) {
@@ -76,10 +79,11 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     setBusy(true);
     cancel();
     try {
-      const { record: saved } = await publishCase(report.id, rev?.fields ?? report.fields, sessionOnly ? null : base, new Date(), ledger);
+      const { record: saved } = await publishCase(report.id, rev?.fields ?? report.fields, sessionOnly ? null : base, new Date(), ledger, reportLeads(report));
       if (!live.current) return;
       setPreview(null);
       onSaved(saved);
+      if (approved) void runTrail(saved.id, saved.currentRev, approved, s => { if (live.current) setMessage(s); });
       setMessage('Version ' + saved.currentRev + ' saved on this device.');
     } catch (e) {
       if (!live.current) return;
@@ -136,6 +140,13 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
       && origin.stepId === stamp.current.stepId && origin.pending === stamp.current.pending;
   }
   function hear(text: string): Promise<string> | null {
+    if (live.current && pinned === undefined && rev?.trail && /where (?:did|has) (?:my |the )?money (?:go|gone)|trace (?:my |the )?(?:payment|money)|receiving bank|पैस[ेा] कहाँ/i.test(text)) {
+      const hindi = report.lang === 'hi-IN' || /[\u0900-\u097f]/.test(text);
+      const reply = [rev.trail.routing, rev.trail.beneficiary, ...(rev.trail.payments ?? [])]
+        .map(f => hindi ? f?.hi ?? f?.text : f?.text).filter(Boolean).join(' ');
+      setMessage(reply);
+      return Promise.resolve(reply);
+    }
     if (!enabled || !c || !rev?.ledger || !live.current || pinned !== undefined) return null;
     if (stamp.current.version !== version || stamp.current.stepId !== stepId || stamp.current.pending !== pending) {
       return Promise.resolve('The review changed. Repeat that request against the current case.');
@@ -166,7 +177,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     choose(step);
     void execute(commandFor(c, 'prepare_packet', step));
   }
-  return { record: c, enabled, sessionOnly, version, draft, edit, confirmLedger, steps, selected, next, view, setView,
+  return { record: c, enabled, sessionOnly, version, draft, edit, confirmLedger, lookup, steps, selected, next, view, setView,
     pending, message, setMessage, busy, choose, prepare, propose, confirm, execute, capture, cancel, hear, openOffer,
     resetDraft: () => { setDraft(null); setMessage('Saved evidence reopened.'); },
     projection: enabled && c ? missionProjection(c) : undefined };

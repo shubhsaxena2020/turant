@@ -12,6 +12,8 @@ import { blockChecklist } from './actions/builders';
 import { useMission } from './MissionController';
 import { EvidenceReview } from './EvidenceReview';
 import { FilingPacket } from './FilingPacket';
+import { TrailCard } from './TrailCard';
+import { TrailPermission } from './TrailPermission';
 
 const states: Record<MissionStep['state'], string> = {
   todo: 'To do', prepared: 'Draft ready', handoff_requested: 'Handoff requested · outcome unknown', busy: 'Line busy',
@@ -49,6 +51,7 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
   const snapshot = c ? missionSnapshot(c, pinned ?? c.currentRev) : undefined;
   const ledger = m.draft?.ledger ?? (c ? currentRevision(c).ledger : undefined) ?? emptyLedger();
   const [typed, setTyped] = useState('');
+  const [approval, setApproval] = useState('');
   const [lang, setLang] = useState<'en' | 'hi'>(ui.speakLang === 'hi-IN' ? 'hi' : 'en');
   const [pinnedStep, setPinnedStep] = useState<string>('portal');
   const mic = useListen();
@@ -99,6 +102,8 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
         : snapshot.fields.amount && <p>Reported amount {snapshot.fields.amount.currency || 'INR'} {String(snapshot.fields.amount.value)}</p>}
       {!pinnedView && <><p>{m.next?.reason}</p>{m.next?.question && <p>{m.next.question}</p>}</>}
     </section>}
+    {snapshot && <TrailCard key={snapshot.caseId + ':' + snapshot.rev} snapshot={snapshot} editable={!pinnedView && !m.sessionOnly}
+      run={c?.trailRun} language={lang} />}
     {!pinnedView && snapshot && <div className="flex flex-wrap gap-2">
       <button className={action} onClick={() => { m.cancel(); m.setView('evidence'); }}>Review evidence</button>
       <button className={action} onClick={() => { m.cancel(); m.setView('plan'); }}>Reporting steps</button>
@@ -114,7 +119,12 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
           onChange={e => m.edit({ ...ledger, narrative: e.target.value.split('\n') })} />
       </label>
       <p className="text-sm">{m.draft ? 'Unsaved changes' : 'Confirm the details you want to use in your case.'}</p>
-      <button className="btn-main" disabled={m.busy} onClick={() => void m.confirmLedger()}>Confirm case details</button>
+      <TrailPermission input={m.lookup} approval={approval} onChange={setApproval} />
+      <button className="btn-main" disabled={m.busy} onClick={() => {
+        const approved = approval === JSON.stringify(m.lookup) ? m.lookup : undefined;
+        setApproval('');
+        void m.confirmLedger(approved);
+      }}>Confirm case details</button>
       {m.draft && <button className="link" onClick={m.resetDraft}>Reopen saved evidence</button>}
     </section>}
     {snapshot && <details><summary className="link cursor-pointer">Show how you got this</summary>

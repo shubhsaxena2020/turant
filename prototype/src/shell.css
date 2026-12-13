@@ -171,6 +171,9 @@ body {
   }
 }
 @media (max-width: 760px) {
+  .layout > .content:has(.trail-card) {
+    align-self: stretch;
+  }
   .layout {
     display: flex;
     flex-direction: column;

@@ -5,6 +5,7 @@ import { checkUse, publish, withEvent, type CaseRecord, type CaseRevision } from
 import type { Fields } from './report';
 import type { MissionCommand, MissionLedger, MissionReceipt } from './mission';
 import { applyCommand } from './missionCommands';
+import type { TrailLeads } from './trail';
 
 let store: ReturnType<typeof createStore> | null | undefined;
 
@@ -98,6 +99,7 @@ export async function publishCase(
   baseRev: number | null,
   now: Date = new Date(),
   ledger?: MissionLedger,
+  initialLeads?: TrailLeads,
 ): Promise<{ record: CaseRecord; created: boolean }> {
   const s = idb();
   if (!s) throw new StorageUnavailable();
@@ -108,7 +110,7 @@ export async function publishCase(
         id,
         (old) => {
           if (!old && baseRev !== null) throw new Error('Case is no longer saved');
-          const r = publish(old ?? null, id, fields, now, { baseRev, ledger });
+          const r = publish(old ?? null, id, fields, now, { baseRev, ledger, trailLeads: old ? undefined : initialLeads });
           out = { record: r.record, created: r.created, conflict: r.conflict };
           return r.record;
         },

@@ -1,3 +1,5 @@
+import handles from '../prototype/shared/trail-handles.json' with { type: 'json' };
+
 const kinds = ['fill_report', 'call_1930', 'portal_complaint', 'bank_dispute', 'block_steps', 'reminder', 'share_family', 'save_case'];
 const missionIntents = ['review_row', 'prepare_packet', 'record_outcome', 'resume'];
 const states = ['todo', 'prepared', 'handoff_requested', 'busy', 'reported', 'reference_recorded', 'skipped'];
@@ -7,7 +9,8 @@ export function missionContext(value) {
   if (!value || !Number.isSafeInteger(value.rev) || value.rev < 1 || !Number.isInteger(value.rowCount) || value.rowCount < 0) return undefined;
   const steps = Array.isArray(value.steps) ? value.steps.slice(0, 12).flatMap(s =>
     ['call1930', 'bank', 'portal'].includes(s?.channel) && states.includes(s?.state) ? [{ channel: s.channel, state: s.state }] : []) : [];
-  return { rev: value.rev, rowCount: Math.min(value.rowCount, 10000), steps };
+  return { rev: value.rev, rowCount: Math.min(value.rowCount, 10000), steps,
+    ...(typeof value.trailHandle === 'string' && Object.hasOwn(handles, value.trailHandle) && { trailHandle: value.trailHandle }) };
 }
 
 export const actionTool = {

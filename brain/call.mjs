@@ -14,6 +14,7 @@
 import { LIMITS, SYSTEM_PROMPT, TOOLS, contextBlock, cleanNote, privateFree, searchBlock, unverifiedContact, CONTACT_REPLY, secretAsked, recoverLeakedCall, SAFE_SECRET_REPLY, EMPTY_REPLY, NOTED_REPLY } from './brain.mjs';
 import { CALL_TOOLS, CALL_PROMPT, runCallTool, withTimeout } from './tools.mjs';
 import { proposal, reviewActions } from './actions.mjs';
+import { trailSummary } from './trailRouting.mjs';
 import { searchChain } from './search.mjs';
 
 export const ALL_CALL_TOOLS = [...TOOLS, ...CALL_TOOLS];
@@ -171,7 +172,9 @@ export async function converseCall({ messages, lang, report, mission }, llmStrea
       if (name !== 'turant_guide') needAnswer = true;
       if (SLOW.has(name)) emit({ t: 'tool', name, said: saidThisRound });
       let out;
-      if (name === 'web_search') {
+      if (name === 'money_trail') {
+        out = { content: trailSummary(mission?.trailHandle ?? report.suspectUpi?.split('@')[1]?.toLowerCase()) };
+      } else if (name === 'web_search') {
         const query = privateFree(String(a.query ?? ''), report);
         const res = await withTimeout(search(query), 12000).catch(() => ({ results: [], canned: null }));
         for (const r of res.results.slice(0, 2)) if (!sources.some((x) => x.url === r.url)) sources.push({ title: r.title.slice(0, 90), url: r.url });
