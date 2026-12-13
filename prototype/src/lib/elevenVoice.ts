@@ -11,10 +11,11 @@ export function resetElevenVoice() { pausedUntil = 0; }
 type Target = { url: string; send: typeof fetch };
 /** The same brain the replies come from: through the site, or the laptop's own brain when the site cannot reach it. */
 async function brainTarget(): Promise<Target | null> {
-  const backend = await Promise.race([brainResolver.resolve(), new Promise<null>(done => setTimeout(() => done(null), 2500))]);
-  if (backend === 'site') return { url: '/api/tts', send: fetch };
+  // Never wait on a health check here: the site route is tried by default and answers fast when the brain is down,
+  // so the voice falls back on its own. Only a laptop already known to talk to its own brain goes local.
+  const backend = await Promise.race([brainResolver.resolve(), new Promise<null>(done => setTimeout(() => done(null), 300))]);
   if (backend === 'local') return { url: (import.meta.env.VITE_LOCAL_BRAIN_URL || 'http://127.0.0.1:8791').replace(/\/+$/, '') + '/v1/tts', send: brainFetch as typeof fetch };
-  return null;
+  return { url: '/api/tts', send: fetch };
 }
 
 export async function fetchEleven(text: string, signal: AbortSignal, target: () => Promise<Target | null> = brainTarget): Promise<Response | null> {
