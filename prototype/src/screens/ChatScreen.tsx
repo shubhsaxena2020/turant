@@ -65,7 +65,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     const valid = mission?.capture();
     mic.start({ lang: ui.speakLang, silenceMs: 1600, numberAnswer: askedForAmount(lastReply.current), onOutcome: o => {
       if (!valid || valid()) latestOutcome.current(o);
-    } });
+    }, conversation: true });
   };
 
   function onOutcome(o: Outcome) {

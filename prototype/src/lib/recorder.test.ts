@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { MicLevel } from './micLevel';
-import { recorderTurnEnded } from './useListen';
+import { CONVERSATION_PAUSE_MS, recorderTurnEnded } from './useListen';
 import { splitRemoteAudio } from './whisper';
 
 it('keeps a recorder turn open through a 2.1 second thinking pause', () => {
@@ -18,6 +18,24 @@ it('lets quiet syllables sustain a recorder turn after speech is confirmed', () 
   expect(detector.observe(0.003, 1040)).toBe(true);
   expect(detector.observe(0.0019, 1080)).toBe(true);
   expect(detector.observe(0.001, 1120)).toBe(false);
+});
+
+it.each([800, 1200])('keeps a softer second phrase after %i ms of silence and ends on final silence', pause => {
+  const detector = new MicLevel(true);
+  let lastVoice = 0;
+  const resumedAt = 2000 + pause;
+  const endOfSpeech = resumedAt + 1200;
+  for (let ms = 0; ms <= endOfSpeech + 1400; ms += 40) {
+    const first = ms >= 1000 && ms < 2000;
+    const second = ms >= resumedAt && ms < endOfSpeech;
+    if (detector.observe(first ? 0.004 : second ? 0.002 : 0.001, ms)) lastVoice = ms;
+    if (lastVoice && ms - lastVoice >= CONVERSATION_PAUSE_MS) {
+      expect(ms - endOfSpeech).toBeGreaterThanOrEqual(1200);
+      expect(ms - endOfSpeech).toBeLessThanOrEqual(1300);
+      return;
+    }
+  }
+  throw new Error('Turn did not end');
 });
 
 it('splits long remote input at a quiet boundary without losing any samples', () => {

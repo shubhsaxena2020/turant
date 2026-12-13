@@ -16,11 +16,11 @@ class Browser {
     this.onresult({ resultIndex: 0, results: parts.map(([transcript, isFinal]) => ({ 0: { transcript, confidence: 0.8 }, isFinal })) });
   }
 }
-function listen() {
+function listen(silenceMs?: number) {
   vi.useFakeTimers();
   vi.stubGlobal('window', { SpeechRecognition: Browser });
   const cb = { onInterim: vi.fn(), onFinal: vi.fn(), onEnd: vi.fn(), onError: vi.fn() };
-  const handle = new WebSpeechService().listen('hi-IN', cb);
+  const handle = new WebSpeechService().listen('hi-IN', cb, { silenceMs });
   return { rec: Browser.last, cb, handle };
 }
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
@@ -41,6 +41,19 @@ it('does not merge separate final words with a shared character prefix', () => {
   rec.words(['pay', true], ['payment failed', true]);
   handle.stop();
   expect(cb.onFinal.mock.calls[0][0]).toBe('pay payment failed');
+});
+it('delivers all phrases once when the native recognizer ends at several pauses', () => {
+  const { rec, cb } = listen(1280);
+  const phrases = ['Hey, can you hear me properly?', 'Explain to me about yourself,', 'what you do,', 'how you do it.'];
+  for (const phrase of phrases) {
+    rec.words([phrase, true]);
+    rec.onend();
+    vi.advanceTimersByTime(1200);
+    expect(cb.onFinal).not.toHaveBeenCalled();
+  }
+  vi.advanceTimersByTime(80);
+  expect(cb.onFinal).toHaveBeenCalledOnce();
+  expect(cb.onFinal).toHaveBeenCalledWith(phrases.join(' '), 0.8);
 });
 it('bounds unsolicited restarts and preserves the original silence deadline', () => {
   const { rec, cb } = listen();

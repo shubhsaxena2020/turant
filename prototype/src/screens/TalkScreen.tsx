@@ -100,7 +100,7 @@ export function TalkScreen(props: {
 
   // ---------- listening ----------
   const listenStory = () =>
-    mic.start({ lang: ui.speakLang, simulate: sampleRun && storyMode ? props.sample : null, silenceMs: 2000, onOutcome: onStory });
+    mic.start({ lang: ui.speakLang, simulate: sampleRun && storyMode ? props.sample : null, conversation: true, onOutcome: onStory });
   const listenAnswer = (question: QuestionKey) =>
     mic.start({
       lang: ui.speakLang,
