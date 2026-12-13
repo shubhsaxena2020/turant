@@ -146,7 +146,7 @@ export const neuralVoice = new NeuralVoice();
 
 type Part = {
   text: string;
-  state: 'waiting' | 'loading' | 'ready' | 'playing';
+  state: 'waiting' | 'loading' | 'ready' | 'resuming' | 'playing';
   clip?: Clip | null;
   resumeFrom?: number;
   source?: AudioBufferSourceNode;
@@ -191,7 +191,7 @@ export class PlaybackQueue {
       part.state = 'loading';
       // Only the front of an empty output graph benefits from partial decoding.
       const onPrefix = part === this.parts[0] && !this.until ? (clip: Clip) => {
-        if (this.parts[0] !== part || part.state !== 'loading') return;
+        if (this.parts[0] !== part || part.state !== 'loading' || neuralVoice.context().state !== 'running') return;
         this.preferClip(part);
         part.resumeFrom = clip.from + clip.length - FADE * neuralVoice.rate;
         this.parts.unshift({ text: part.text, clip, state: 'ready' });
@@ -243,6 +243,19 @@ export class PlaybackQueue {
         break;
       }
       const ctx = neuralVoice.context();
+      // The device can suspend its clock while the MP3 is in flight. A timer
+      // would announce a start even though a source on that clock is silent.
+      if (ctx.state !== 'running') {
+        if (part !== this.parts[0]) break;
+        part.state = 'resuming';
+        void neuralVoice.unlock().then(ok => {
+          if (!this.parts.includes(part)) return;
+          if (!ok || ctx.state !== 'running') part.clip = null;
+          part.state = 'ready';
+          this.pump();
+        });
+        break;
+      }
       const source = ctx.createBufferSource(), gain = ctx.createGain();
       const rate = neuralVoice.rate;
       source.buffer = part.clip.buffer;

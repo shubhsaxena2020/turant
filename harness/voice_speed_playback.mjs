@@ -9,7 +9,7 @@ import { measureAnswerStages } from './voice_speed_browser.mjs';
 const [origin, fault, out] = process.argv.slice(2);
 const url = origin && new URL(origin);
 if (!url || !out || !['localhost', '127.0.0.1'].includes(url.hostname) || ['4400', '8791', '8792', '20128'].includes(url.port) ||
-    !['tts-stall', 'decode-stall'].includes(fault)) throw new Error('Expected loopback URL, tts-stall or decode-stall, and output file');
+    !['tts-stall', 'decode-stall', 'context-suspend'].includes(fault)) throw new Error('Expected loopback URL, playback fault and output file');
 const require = createRequire(process.env.TURANT_PLAYWRIGHT_DIR ? resolve(process.env.TURANT_PLAYWRIGHT_DIR, 'package.json')
   : new URL('./.voice-e2e/package.json', import.meta.url));
 const { chromium } = require('playwright');
@@ -30,6 +30,14 @@ try {
     const queue = new SentenceVoice(lang);
     const run = window.playbackProbe = { text, onsets: [], voices: speechSynthesis.getVoices().map(v => [v.lang, v.localService]) };
     if (fault === 'decode-stall') AudioContext.prototype.decodeAudioData = () => new Promise(() => {});
+    if (fault === 'context-suspend') {
+      const load = neuralVoice.load.bind(neuralVoice);
+      neuralVoice.load = async (...args) => {
+        const clip = await load(...args);
+        if (clip) await neuralVoice.context().suspend();
+        return clip;
+      };
+    }
     addEventListener('turant-voice-start', event => run.onsets.push({ t: performance.now(), text: event.detail }));
     const button = document.body.appendChild(document.createElement('button'));
     button.textContent = 'Measure speech';

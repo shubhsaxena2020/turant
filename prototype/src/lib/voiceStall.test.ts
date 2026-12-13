@@ -76,7 +76,7 @@ it('a late playable MP3 wins if device speech was requested but has not started'
   vi.stubGlobal('window', { dispatchEvent: vi.fn() });
   const source = { playbackRate: {}, connect: () => gain, start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(), onended: () => {} };
   const gain = { connect: vi.fn(), disconnect: vi.fn(), gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() } };
-  vi.spyOn(neuralVoice, 'context').mockReturnValue({ currentTime: 1, createBufferSource: () => source, createGain: () => gain } as unknown as AudioContext);
+  vi.spyOn(neuralVoice, 'context').mockReturnValue({ state: 'running', currentTime: 1, createBufferSource: () => source, createGain: () => gain } as unknown as AudioContext);
   await vi.advanceTimersByTimeAsync(1800);
   run.deliver({ buffer: {} as AudioBuffer, from: 0, length: 1 });
   await vi.advanceTimersByTimeAsync(0);
@@ -95,6 +95,21 @@ it('an unavailable output context goes straight to device speech', async () => {
   queue.add('Keep the alert.');
   await queue.idle();
   expect(load).not.toHaveBeenCalled();
+  expect(fallback).toHaveBeenCalledOnce();
+});
+
+it('uses device speech if the context suspends during synthesis and cannot resume', async () => {
+  vi.spyOn(neuralVoice, 'usable').mockReturnValue(true);
+  const unlock = vi.spyOn(neuralVoice, 'unlock').mockResolvedValueOnce(true).mockResolvedValue(false);
+  vi.spyOn(neuralVoice, 'load').mockResolvedValue({ buffer: {} as AudioBuffer, from: 0, length: 1 });
+  const source = vi.fn();
+  vi.spyOn(neuralVoice, 'context').mockReturnValue({ state: 'suspended', createBufferSource: source } as unknown as AudioContext);
+  const fallback = vi.fn().mockResolvedValue(undefined);
+  const queue = new PlaybackQueue('hi-IN', fallback, vi.fn());
+  queue.add('संदेश देखें।');
+  await queue.idle();
+  expect(unlock).toHaveBeenCalledTimes(2);
+  expect(source).not.toHaveBeenCalled();
   expect(fallback).toHaveBeenCalledOnce();
 });
 
