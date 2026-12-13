@@ -345,11 +345,59 @@ export function reviewEvidence(ledger: MissionLedger, id: string, decision: Tran
   if (decision === 'recovered' && !recoveryChoices(ledger, row).some(r => r.id === linkedDebitId)) return ledger;
   const transactions = ledger.transactions.map(r => {
     if (r.id === id) return { ...r, decision, linkedDebitId: decision === 'recovered' ? linkedDebitId : undefined,
-      origins: r.origins.map(o => decision === 'disputed' || decision === 'recovered' ? { ...o, status: 'user-confirmed' as const } : o) };
+      origins: r.origins.map(o => (decision === 'disputed' || decision === 'recovered') && o.status === 'contested' ? { ...o, status: 'user-confirmed' as const } : o) };
     if (r.linkedDebitId === id && decision !== 'disputed') return { ...r, decision: 'excluded' as const, linkedDebitId: undefined };
     return r;
   });
   return { ...ledger, transactions };
+}
+
+export const REFERENCE_LABELS = ['UTR', 'RRN', 'UPI Ref', 'Transaction ID', 'App ID'] as const;
+
+export function enterPayment(fields: { amount: string; direction: 'debit' | 'credit'; bank: string; referenceLabel: string; reference: string }, id: string, now = new Date()): MissionLedger {
+  const result = emptyLedger();
+  const amount = minorUnits(foldDigits(fields.amount.trim()));
+  const bank = fields.bank.trim();
+  const value = foldDigits(fields.reference.trim());
+  if (!amount) result.issues.push('Enter a positive amount in rupees with up to two decimal places.');
+  if (bank && (!/^[\p{L}\p{M} .()'-]{1,70}$/u.test(bank) || SECRET.test(bank))) result.issues.push('Use the bank name only, or leave it empty.');
+  if (value && (!REFERENCE_LABELS.some(label => label === fields.referenceLabel) || !validRef(fields.referenceLabel, value))) result.issues.push('Check the reference and its label, or leave it empty.');
+  if (result.issues.length) return result;
+  const source: Evidence = { id, kind: 'manual', label: 'Entered by you', location: 'Payment form', capturedAt: now.toISOString(), excerpt: '' };
+  const row = rowFromSource(source);
+  row.direction = fields.direction;
+  row.amountMinor = amount;
+  row.currency = 'INR';
+  row.bank = bank ? knownBank(bank)?.value ?? bank : null;
+  row.status = 'posted';
+  row.decision = row.direction === 'credit' ? 'excluded' : 'pending';
+  if (value) row.reference = { label: fields.referenceLabel, value };
+  for (const [field, token] of Object.entries({ amountMinor: fields.amount.trim(), currency: 'INR', direction: fields.direction, bank, status: 'posted',
+    reference: value ? fields.referenceLabel + ' ' + fields.reference.trim() : '' })) {
+    if (token) observe(row, source, field, token, field + ' field');
+  }
+  row.origins = row.origins.map(o => ({ ...o, status: 'user-confirmed' }));
+  result.evidence.push(source);
+  result.transactions.push(row);
+  return result;
+}
+
+export function correctEvidenceReference(ledger: MissionLedger, rowId: string, label: string, input: string, now = new Date()): MissionLedger | null {
+  const row = ledger.transactions.find(r => r.id === rowId);
+  const value = foldDigits(input.trim());
+  if (!row || !REFERENCE_LABELS.some(item => item === label) || !validRef(label, value)) return null;
+  if (row.reference?.label === label && row.reference.value === value) return ledger;
+  const corrected = { ...row, reference: { label, value } };
+  const key = referenceKey(corrected);
+  // A correction that would identify another existing payment needs a fresh
+  // review. Never silently retarget one of the two rows or double-count it.
+  if (key && ledger.transactions.some(other => other.id !== row.id && other.direction === row.direction && referenceKey(other) === key)) return null;
+  const source: Evidence = { id: row.id + '-edit-' + now.getTime(), kind: 'manual', capturedAt: now.toISOString(),
+    label: 'Reference entered by you', location: 'Reference field', excerpt: label + ' ' + value };
+  const origins = row.origins.map(o => o.field === 'reference' ? { ...o, status: 'contested' as const } : o);
+  origins.push({ field: 'reference', sourceId: source.id, location: source.location, status: 'user-confirmed' });
+  return { ...ledger, evidence: [...ledger.evidence, source],
+    transactions: ledger.transactions.map(r => r.id === row.id ? { ...corrected, sourceIds: [...r.sourceIds, source.id], origins } : r) };
 }
 
 export function evidenceTotals(ledger: MissionLedger) {
