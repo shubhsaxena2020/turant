@@ -2,6 +2,7 @@
 import { createServer } from 'node:http';
 import { gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { browserOrigins, browserAccess } from './origins.mjs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { cleanRequest, converse, routerLLM } from './brain.mjs';
@@ -114,6 +115,14 @@ function stt(req, res, browser) {
       out = await transcribeRemote(audio, { lang: q.get('lang') ?? 'en', langs: q.get('langs'), question: (q.get('q') ?? '').slice(0, 200) });
     } catch { return send(res, 400, { error: 'invalid speech languages' }); }
     send(res, out ? 200 : 503, out ?? { error: 'unavailable' });
+    // Debug only, off unless TURANT_STT_CAPTURE_DIR is set: keep the received audio and its transcript on this laptop.
+    const dir = process.env.TURANT_STT_CAPTURE_DIR;
+    if (dir) {
+      const stem = `${dir}/${new Date().toISOString().replace(/[:.]/g, '-')}`;
+      mkdir(dir, { recursive: true })
+        .then(() => Promise.all([writeFile(`${stem}.wav`, audio), writeFile(`${stem}.json`, JSON.stringify({ text: out?.text ?? null, ms: out?.ms ?? null, lang: q.get('lang'), langs: q.get('langs'), q: q.get('q'), bytes: audio.length }))]))
+        .catch(() => {});
+    }
   });
 }
 
