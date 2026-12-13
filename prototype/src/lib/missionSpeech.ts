@@ -91,10 +91,12 @@ export function parseMissionTurn(c: CaseRecord, said: string, rows: Transaction[
   }
   if (/\b(?:already (?:called|reported)|(?:i|we) (?:called|reported|contacted)|line (?:was )?busy|reported already)\b|फोन किया/i.test(text)) {
     if (!step) return { message: 'Which channel did you contact? Choose 1930, your bank or the portal.' };
-    const busy = /\bbusy\b/i.test(text);
+    const busy = /\bbusy\b|\b(?:nobody|no one) (?:answered|picked up)\b|\bno answer\b|\b(?:couldn['’]?t|could not) get through\b/i.test(text);
     const reference = /(?:\b(?:reference|number|ref)\s*(?:is|was)?\s*[:#-]?\s*)([A-Za-z\d][A-Za-z\d/-]*)[.! ]*$/i.exec(text)?.[1];
-    return { message: 'Record ' + (busy ? 'a busy line' : 'your report') + ' for ' + recipientName(step.recipient) + (reference ? ', reference ' + reference : ', without a new reference') + '?',
-      command: { ...commandFor(c, 'record_outcome', step), args: { outcome: busy ? 'busy' : 'reported', ...(reference ? { reference } : {}) } } };
+    if (busy) return { message: 'Record an unsuccessful attempt for ' + recipientName(step.recipient) + '?',
+      command: { ...commandFor(c, 'record_outcome', step), args: { outcome: 'busy' } } };
+    return { message: 'Record your report for ' + recipientName(step.recipient) + (reference ? ', reference ' + reference : ', without a new reference') + '?',
+      command: { ...commandFor(c, 'record_outcome', step), args: { outcome: 'reported', ...(reference ? { reference } : {}) } } };
   }
   if (/^skip(?: this step)?[.! ]*$/i.test(text)) {
     const target = step ?? planNext(c).step;

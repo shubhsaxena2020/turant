@@ -16,6 +16,18 @@ function bankCommand(c: CaseRecord, intent: MissionCommand['intent']) {
 }
 
 describe('recovery mission', () => {
+  it('records an unanswered 1930 call as an unsuccessful attempt and keeps reporting open', () => {
+    const c = fresh();
+    for (const text of ['I called 1930 but nobody answered.', 'I already called 1930. No one picked up.']) {
+      const turn = parseMissionTurn(c, text, sample.transactions)!;
+      expect(turn.message).toMatch(/unsuccessful attempt for 1930/);
+      const next = applyCommand(c, turn.command!).record;
+      const helpline = missionSteps(next).find(s => s.id === 'call1930')!;
+      expect(helpline.state).toBe('busy');
+      expect(helpline.reportedRev).toBeUndefined();
+    }
+    expect(parseMissionTurn(c, 'I already called 1930', sample.transactions)?.command?.args?.outcome).toBe('reported');
+  });
   it('opens legacy cases without inventing a ledger or losing their reporting status', () => {
     const old = fixture.oldCase as CaseRecord;
     expect(missionSnapshot(old)).toMatchObject({ transactions: [], fields: old.revisions[0].fields });
