@@ -35,7 +35,7 @@ export async function synthesize(text: string, voice: string): Promise<ReadableS
   });
   try {
     await Promise.race([client.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3), deadline]);
-    // From Vercel, Edge returned no audio for text with no Latin letter or digit, so non-ASCII goes as character references.
+    // Send non-ASCII as XML character references so the SSML payload is plain ASCII whatever the transport encoding.
     const ssml = text.replace(/[^\x00-\x7F]/gu, (ch) => `&#${ch.codePointAt(0)};`);
     const { audioStream } = client.toStream(ssml, { rate: '-4%' });
     const packets = audioStream[Symbol.asyncIterator]();
