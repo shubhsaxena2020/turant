@@ -1,7 +1,7 @@
 // Turant's home when its AI agent is reachable: a voice conversation, like a call with a helper who knows scams and can
 // look things up. You speak, Turant answers out loud, and (hands-free) it listens again; tap while it speaks to cut in.
 // Report details and actions are offered on cards for the person to review and confirm. The guided step-by-step flow is one tap away, and is the home when the agent is not.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type FieldKey } from '../lib/extract';
 import { pendingQuestions, REQUIRED } from '../lib/report';
 import { applyHeard, localReply, requestKind } from '../lib/conversation';
@@ -11,6 +11,8 @@ import { amountDialogue, askedForAmount, confirmedAmountReport, withoutAmountGue
 import { askBrain, siteName, type BrainError, type BrainTurn, type ChatMsg } from '../lib/brain';
 import { useActionCards, type ActionCardProps } from '../components/actions/useActionCards';
 import { useMission } from '../components/MissionController';
+import { ChatAgents } from '../components/ChatAgents';
+import { chatDebitDraft } from '../lib/singleDebit';
 import { displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
 import { speech } from '../lib/speech';
@@ -165,6 +167,8 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
 
   const state: PresenceState = mic.listening ? 'listening' : thinking || mic.transcribing ? 'thinking' : speaking ? 'speaking' : ui.voice ? 'idle' : 'off';
   const label = mic.listening ? t('state_listening') : mic.transcribing ? t('state_transcribing') : thinking ? t('state_thinking') : speaking ? t('chatTapToTalk') : t('state_idle');
+  const userWords = useMemo(() => msgs.filter(m => m.role === 'user').map(m => m.content), [msgs]);
+  const agentsReady = !mission?.record && userWords.length > 0 && !!chatDebitDraft(props.report, userWords, 'typed');
   const known = CARD.filter((k) => props.report.fields[k]);
   const missing = REQUIRED.filter((k) => !props.report.fields[k]);
 
@@ -203,7 +207,8 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
           {mic.listening && mic.live ? <p className="max-w-[88%] self-end px-4 text-ink/60">{mic.live}</p> : null}
           {thinking ? <p className="self-start px-4 text-ink/60">{t('state_thinking')}</p> : null}
         </div>
-        {cards}
+        {cards.filter(el => !(agentsReady && ['portal_complaint', 'bank_dispute'].includes(String((el as { key?: unknown } | null)?.key))))}
+        <ChatAgents report={props.report} words={userWords} source="typed" />
         {problem ? <p className="notice mt-4">{problem}</p> : null}
       </main>
 

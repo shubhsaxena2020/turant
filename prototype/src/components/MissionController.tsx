@@ -9,7 +9,7 @@ import type { ActionProposal } from '../lib/actionProposals';
 import type { Fields, Report, Source } from '../lib/report';
 import { inspectTrail, publicInputs, reportLeads } from '../lib/trail';
 import { runTrail } from '../lib/trailRun';
-import { reviewPaymentStory, singleDebitDraft, supportedNoteFields } from '../lib/singleDebit';
+import { chatDebitDraft, reviewPaymentStory, singleDebitDraft, supportedNoteFields } from '../lib/singleDebit';
 import { useCommsFeed } from './useCommsFeed';
 import { buildPacket } from '../lib/filings';
 import { missionSnapshot } from '../lib/missionLedger';
@@ -50,6 +50,7 @@ function useController({ report, record, pinned, onOpen, onSaved, onSessionResul
       document.getElementById('agent-heading-' + id)?.focus();
     }
   }, [focusRequest]);
+  const [wantAgent, setWantAgent] = useState<CaseAgent>();
   const live = useRef(true);
   const running = useRef(false);
   const priorNotes = useRef<Fields>({});
@@ -264,6 +265,32 @@ function useController({ report, record, pinned, onOpen, onSaved, onSessionResul
     setMessage(reply);
     return Promise.resolve(reply);
   }
+  // Chat path: save the person's confirmed facts as a case, then open the real agent review once it is saved.
+  useEffect(() => {
+    if (wantAgent && record && !sessionOnly && pinned === undefined) { setWantAgent(undefined); openAgent(wantAgent); }
+  }, [wantAgent, record?.id, sessionOnly, pinned]);
+  async function startAgent(agent: CaseAgent, words: string[], source: Source = 'typed'): Promise<string> {
+    if (running.current || pinned !== undefined) return 'Review the current case first.';
+    if (c) { openAgent(agent); return ''; }
+    const initial = chatDebitDraft({ ...report, fields: { ...priorNotes.current, ...report.fields } }, words, source);
+    if (!initial) return 'I need the amount and your bank first.';
+    running.current = true;
+    setBusy(true);
+    try {
+      const { record: saved } = await publishCase(report.id, initial.fields, null, new Date(), initial.ledger,
+        reportLeads({ ...report, turns: [...report.turns, ...words] }), report);
+      if (!live.current) return '';
+      onSaved(saved);
+      setWantAgent(agent);
+      return '';
+    } catch (e) {
+      if (e instanceof CaseConflict) onSaved(e.record);
+      return 'Could not save the case. Please try again.';
+    } finally {
+      running.current = false;
+      if (live.current) setBusy(false);
+    }
+  }
   function openAgent(agent: CaseAgent) {
     if (!c || pinned !== undefined || sessionOnly) return;
     cancel();
@@ -308,7 +335,7 @@ function useController({ report, record, pinned, onOpen, onSaved, onSessionResul
     rememberNotes(notes: string[], words: string[], source: Source) {
       if (!c && notes.length && live.current) Object.assign(priorNotes.current, supportedNoteFields(notes, words, report, source));
     },
-    pending, message, setMessage, busy, choose, prepare, propose, confirm, execute, capture, cancel, hear, openOffer, openAgent, activeAgent, commsProvider,
+    pending, message, setMessage, busy, startAgent, choose, prepare, propose, confirm, execute, capture, cancel, hear, openOffer, openAgent, activeAgent, commsProvider,
     reviewingComms, setReviewingComms,
     resetDraft: () => { setDraft(null); setMessage('Saved evidence reopened.'); },
     projection: enabled && c ? missionProjection(c) : undefined };
