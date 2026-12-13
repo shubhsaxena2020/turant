@@ -105,7 +105,8 @@ describe('action outputs', () => {
     expect(full).toContain(`\n\n${heading}\n"${corrected.turns[0]}"`);
 
     const text = buildComplaintText(corrected, { includeTranscript: false });
-    expect(text).toContain('Amount (Rs.): 250000 (₹2,50,000)');
+    expect(text).toContain('Amount (Rs.): ₹2,50,000');
+    expect(text).not.toContain('250000 (₹');
     expect(text).not.toContain(heading);
     expect(text).not.toMatch(/2,00,000|two lakh rupees/i);
     expect(text.endsWith(buildPortalDescription(corrected))).toBe(true);

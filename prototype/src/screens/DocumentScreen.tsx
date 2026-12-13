@@ -88,7 +88,9 @@ export function DocumentScreen(props: {
   const complaint=incident+(personal?"\n\nCOMPLAINANT DETAILS\n"+personal:"");
   const description = useMemo(() => buildPortalDescription(report), [report]);
   const trailSnapshot = record && rev && missionSnapshot(record, rev.rev);
-  const bank = [buildBankMessage(report), trailText(trailSnapshot?.trail)].filter(Boolean).join('\n\n');
+  // The money trail has its own card below, so show the letter without it. Copy still carries it.
+  const bankShown = buildBankMessage(report);
+  const bank = [bankShown, trailText(trailSnapshot?.trail)].filter(Boolean).join('\n\n');
   const family = useMemo(() => buildFamilyMessage(report, ui.lang), [report, ui.lang]);
   const checks = props.report.checks ?? CHECKS.map(() => false);
   const caseId = props.report.id;
@@ -193,7 +195,7 @@ export function DocumentScreen(props: {
         <section className="px-5 mt-14">
           <h2 className="text-title font-display">{t('bankMsgTitle')}</h2>
           <div className="mt-3 font-serif text-base leading-[1.8] text-ink whitespace-pre-line" lang="en">
-            {bank}
+            {bankShown}
           </div>
           <GuardedCopyButton caseId={caseId} rev={copyRev} lang={ui.lang} text={bank} label={t('copy')} doneLabel={t('copiedAll')} variant="link" testId="copy-bank" onOpenCurrent={props.onOpenCurrent} />
         </section>
