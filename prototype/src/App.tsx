@@ -7,6 +7,7 @@ import { canMeter } from './lib/useListen';
 import { speech } from './lib/speech';
 import { setCuesEnabled } from './lib/cues';
 import { loadLang, loadReports, saveLang, saveReport } from './lib/storage';
+import { readSpeechLanguages, saveSpeechLanguages, replyVoice } from './lib/speechLanguages';
 import { LANGS, t as tr, type StrKey } from './i18n/strings';
 import { SAMPLE_STORIES } from './i18n/samples';
 import { AssistantStatus } from './components/AssistantStatus';
@@ -43,7 +44,7 @@ const UI_LANG: LangCode = 'en-IN';
 
 /** Language for recognition and spoken replies. Default English (India), which also hears Hinglish. */
 function guessSpeakLang(): LangCode {
-  const saved = currentProfile()?.speech_lang ?? loadLang();
+  const saved = readSpeechLanguages()?.[0] ?? currentProfile()?.speech_lang ?? loadLang();
   return saved && LANGS.some((l) => l.code === saved) ? saved : 'en-IN';
 }
 
@@ -120,7 +121,8 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   const [scale, setScale] = useState(loadScale);
   const [listening,setListening]=useState(false);
   useEffect(()=>{const change=()=>setListening(headState.busy);window.addEventListener("turant-mic",change);return ()=>window.removeEventListener("turant-mic",change);},[]);
-  const [langSheet, setLangSheet] = useState(false);
+  const [chosen, setChosen] = useState(readSpeechLanguages);
+  const [langSheet, setLangSheet] = useState(!chosen);
   const [caseRec, setCaseRec] = useState<CaseRecord | null>(null);
   const [pinned, setPinned] = useState<number | undefined>(undefined);
   const [conflict, setConflict] = useState(false);
@@ -260,10 +262,11 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
 
   // Device may lack a voice for the chosen language: fall back to Hindi, then English.
   const voiceLang = useCallback((l: LangCode): LangCode => {
+    if (chosen) return l;
     if (speech.hasVoice(l) !== false) return l;
     if (speech.hasVoice('hi-IN')) return 'hi-IN';
     return 'en-IN';
-  }, []);
+  }, [chosen]);
 
   const say = useCallback(
     async (build: (l: LangCode) => string, deviceOnly = false) => {
@@ -273,7 +276,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
       const id = ++speakCount.current;
       setSpeaking(true);
       try {
-        if (deviceOnly) await speech.deviceSpeak(text, voiceLang(speakLang));
+        if (deviceOnly) await speech.deviceSpeak(text, replyVoice(text, voiceLang(speakLang)));
         else await speech.speak(text, voiceLang(speakLang));
       } finally {
         if (id === speakCount.current) setSpeaking(false);
@@ -360,7 +363,10 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     window.scrollTo(0, 0);
   };
 
-  const pickLang = (l: LangCode) => {
+  const pickLang = (langs: LangCode[]) => {
+    const l = langs[0];
+    saveSpeechLanguages(langs);
+    setChosen(langs);
     setSpeakLang(l);
     saveLang(l);
     setLangSheet(false);
@@ -523,7 +529,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
         {['talk','call','chat'].includes(stage) && <button className="link mx-5 mb-4 self-center" onClick={() => go('mission')}>Review payment evidence and reporting steps</button>}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={r=>navigate('/cases/'+encodeURIComponent(r.id))} onDeleted={refreshDraft} /> : null}
       </div>
-      {langSheet ? <LanguageSheet ui={ui} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}
+      {langSheet && decided && ['talk', 'chat', 'call'].includes(stage) ? <LanguageSheet chosen={chosen} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}
     </div>
     </MissionController>
   );

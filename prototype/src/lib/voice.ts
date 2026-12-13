@@ -139,6 +139,7 @@ export const neuralVoice = new NeuralVoice();
 
 type Part = {
   text: string;
+  lang: string;
   state: 'waiting' | 'loading' | 'ready' | 'playing';
   clip?: Clip | null;
   resumeFrom?: number;
@@ -154,13 +155,13 @@ export class PlaybackQueue {
   onStart?: () => void;
   onSpeaking?: (value: boolean) => void;
 
-  constructor(private lang: string, private fallback: (text: string) => Promise<void>, private stopFallback: () => void) {}
+  constructor(private lang: string, private fallback: (text: string, lang: string) => Promise<void>, private stopFallback: () => void) {}
 
   get speaking() { return this.parts.length > 0; }
 
-  add(text: string) {
+  add(text: string, lang = this.lang) {
     if (currentProfile()?.voice_on === false) return;
-    const chunks = stockLine(this.lang, text) ? [text.trim()] : voiceChunks(text);
+    const chunks = stockLine(lang, text) ? [text.trim()] : voiceChunks(text);
     if (!chunks.length) return;
     const first = !this.speaking;
     if (first) {
@@ -168,7 +169,7 @@ export class PlaybackQueue {
       neuralVoice.active = this;
       this.unlocked = neuralVoice.unlock();
     }
-    this.parts.push(...chunks.map(t => ({ text: t, state: 'waiting' as const })));
+    this.parts.push(...chunks.map(t => ({ text: t, lang, state: 'waiting' as const })));
     if (first) { this.onStart?.(); this.onSpeaking?.(true); }
     this.pump();
   }
@@ -184,11 +185,11 @@ export class PlaybackQueue {
         void this.unlocked.then(ok => {
           if (!ok || this.parts[0] !== part || part.state !== 'loading') return;
           part.resumeFrom = clip.from + clip.length - FADE * neuralVoice.rate;
-          this.parts.unshift({ text: part.text, clip, state: 'ready' });
+          this.parts.unshift({ text: part.text, lang: part.lang, clip, state: 'ready' });
           this.pump();
         });
       } : undefined;
-      void Promise.all([this.unlocked, neuralVoice.load(part.text, this.lang, onPrefix)]).then(([ok, clip]) => {
+      void Promise.all([this.unlocked, neuralVoice.load(part.text, part.lang, onPrefix)]).then(([ok, clip]) => {
         if (!this.parts.includes(part)) return;
         if (clip && part.resumeFrom !== undefined) {
           const from = Math.max(clip.from, part.resumeFrom);
@@ -206,7 +207,7 @@ export class PlaybackQueue {
       if (!part.clip) {
         if (part === this.parts[0]) {
           part.state = 'playing';
-          void this.fallback(part.text).then(() => this.finish(part), () => this.finish(part));
+          void this.fallback(part.text, part.lang).then(() => this.finish(part), () => this.finish(part));
         }
         break;
       }

@@ -4,6 +4,7 @@
 
 import { addSpeechHints, type RecognitionHints } from './speechHints';
 import { neuralVoice, PlaybackQueue } from './voice';
+import { replyVoice } from './speechLanguages';
 
 export type SpeechErrorCode = 'not-allowed' | 'network' | 'no-speech' | 'unsupported' | 'audio-capture' | 'aborted' | 'other';
 
@@ -292,7 +293,8 @@ export class WebSpeechService implements SpeechService {
   slowDown() { neuralVoice.rate = 0.8; }
 
   speak(text: string, lang: string): Promise<void> {
-    const queue = new PlaybackQueue(lang, t => this.deviceSpeak(t, lang), () => this.cancelDevice());
+    const locale = replyVoice(text, lang);
+    const queue = new PlaybackQueue(locale, t => this.deviceSpeak(t, locale), () => this.cancelDevice());
     queue.add(text);
     return queue.idle();
   }

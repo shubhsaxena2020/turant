@@ -9,6 +9,7 @@ import { reportSummary } from './brain';
 import { speech } from './speech';
 import { micConstraints } from './micLevel';
 import { voicesFor } from './voiceChoice';
+import { speechLanguageCodes, replyVoice } from './speechLanguages';
 import { PlaybackQueue } from './voice';
 
 export type CallEvent =
@@ -110,8 +111,8 @@ async function streamOnce(url: string, messages: { role: 'user' | 'assistant'; c
     r = await brainFetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-turant-rid': rid },
-      body: JSON.stringify(mission ? { turn, lang, mission, messages: [{ role: 'user', content: missionRequest(messages[messages.length - 1]?.content ?? '') }] }
-        : { turn, lang, report: reportSummary(fields), messages:messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }),
+      body: JSON.stringify({ turn, lang, langs: speechLanguageCodes(), ...(mission ? { mission, messages: [{ role: 'user', content: missionRequest(messages[messages.length - 1]?.content ?? '') }] }
+        : { report: reportSummary(fields), messages:messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }) }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(80_000)]),
     });
   } catch {
@@ -180,8 +181,11 @@ export function fillerFor(tool: string, lang: string): string {
  * next one is ready when the current one ends. stop() silences it at once and drops what is queued.
  */
 export class SentenceVoice extends PlaybackQueue {
-  constructor(lang: string) {
-    super(lang, text => speech.deviceSpeak(text, lang), () => speech.cancelDevice());
+  constructor(private primary: string) {
+    super(primary, (text, lang) => speech.deviceSpeak(text, lang), () => speech.cancelDevice());
+  }
+  add(text: string) {
+    super.add(text, replyVoice(text, this.primary));
   }
 }
 
