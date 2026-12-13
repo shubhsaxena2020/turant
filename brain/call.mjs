@@ -15,6 +15,7 @@ import { LIMITS, SYSTEM_PROMPT, TOOLS, contextBlock, cleanNote, privateFree, sea
 import { CALL_TOOLS, CALL_PROMPT, runCallTool, withTimeout } from './tools.mjs';
 import { proposal, reviewActions } from './actions.mjs';
 import { searchChain } from './search.mjs';
+import { openingAdvice } from './openingAdvice.mjs';
 
 export const ALL_CALL_TOOLS = [...TOOLS, ...CALL_TOOLS];
 const NAMES = ALL_CALL_TOOLS.map((t) => t.function.name);
@@ -121,6 +122,12 @@ export async function converseCall({ messages, lang, report, mission }, llmStrea
     }
   };
 
+  const opening = openingAdvice({ messages, lang, report, mission });
+  if (opening) {
+    say(opening);
+    convo[0].content += '\nThe caller has already heard this first sentence: ' + opening + ' Continue without repeating it, using the normal tools.';
+  }
+  const openingCount = spoken.length;
   for (let round = 0; round <= LIMITS.toolRounds; round++) {
     const sent = new Sentences();
     const before = spoken.length;
@@ -134,7 +141,7 @@ export async function converseCall({ messages, lang, report, mission }, llmStrea
       const rec = recoverLeakedCall(rest);
       for (const n of rec.notes) if (notes.length < LIMITS.notes) notes.push(n);
       for (const s of rec.text.split(/(?<=[.?!।])\s+/)) say(s);
-      if (spoken.length) return finish();
+      if (spoken.length > openingCount) return finish();
       if (leakRetried) {
         say(notes.length ? NOTED_REPLY : EMPTY_REPLY);
         return finish();
@@ -192,7 +199,7 @@ export async function converseCall({ messages, lang, report, mission }, llmStrea
     // only bookkeeping tools and the reply is already spoken: no second model round (keeps the call quick)
     if (!needAnswer && spoken.length > before) return finish();
   }
-  if (spoken.length === 0) say('Sorry, I could not finish looking that up. Please ask me again.');
+  if (spoken.length === openingCount) say('Sorry, I could not finish looking that up. Please ask me again.');
   return finish();
 }
 
