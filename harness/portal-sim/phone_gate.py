@@ -2,13 +2,12 @@
 import json
 import os
 from pathlib import Path
+from http.client import HTTPConnection
 import re
 import secrets
 import socket
 import subprocess
 import time
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
@@ -30,6 +29,25 @@ def wait_port(proc, port):
     raise RuntimeError(f"Local service did not start on {port}")
 
 
+def check_denial(port, path, expected):
+    # The TCP listener can open before the dev middleware is ready. Only retry a transport interruption.
+    for attempt in range(3):
+        conn = HTTPConnection("127.0.0.1", port, timeout=15)
+        try:
+            conn.request("POST", path, b"{}", {"Content-Type": "application/json"})
+            response = conn.getresponse()
+            assert response.status == expected, (path, response.status)
+            response.read()
+            print(f"{path} returned {expected}", flush=True)
+            return
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(1)
+        finally:
+            conn.close()
+
+
 def run():
     for port in (8811, 5411):
         with socket.socket() as probe:
@@ -47,13 +65,8 @@ def run():
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             processes.append(proc)
             wait_port(proc, port)
-        for address, expected in [("http://127.0.0.1:8811/agent/portal", 401), (URL + "/api/agent", 403)]:
-            try:
-                urlopen(Request(address, data=b"{}", headers={"Content-Type": "application/json"}), timeout=10)
-            except HTTPError as error:
-                assert error.code == expected, error.code
-            else:
-                raise AssertionError("Untrusted portal request succeeded")
+        check_denial(8811, "/agent/portal", 401)
+        check_denial(5411, "/api/agent", 403)
         with sync_playwright() as pw:
             browser = pw.chromium.launch(args=["--renderer-process-limit=2"])
             ctx = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block")

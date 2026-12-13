@@ -165,7 +165,7 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
     next.usedRev = ['reported', 'reference_recorded', 'handoff_requested'].includes(step.state) ? step.usedRev ?? c.currentRev : c.currentRev;
     if (args.reference) {
       next.recipient.reference = args.reference;
-      next.recipient.referenceSource = args.referenceSource;
+      if (args.referenceSource || args.reference !== step.recipient.reference) next.recipient.referenceSource = args.referenceSource;
     }
     if (args.referenceSource === 'portal-confirmation') next.usedRev = op.baseRev;
     next.state = args.outcome === 'busy' ? 'busy' : next.recipient.reference ? 'reference_recorded' : 'reported';
@@ -174,6 +174,7 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
       : args.outcome === 'busy' ? 'Line busy' : 'Contact self-reported';
     if (args.contactTime) next.contactTime = args.contactTime;
     if (next.state === step.state && next.reportedRev === step.reportedRev && next.recipient.reference === step.recipient.reference
+      && next.recipient.referenceSource === step.recipient.referenceSource
       && next.contactTime === step.contactTime) return finish('duplicate', 'This outcome is already recorded.');
   }
   return finish('applied', next.reason + '.', saveContact(c, next, now), [step.id]);

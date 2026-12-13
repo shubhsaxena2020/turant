@@ -13,7 +13,7 @@ export type StepStatus = 'todo' | 'called_pending' | 'reference_recorded' | 'don
 export interface CaseStep {
   key: StepKey;
   status: StepStatus;
-  /** A reference the victim tells us. Turant never checks it with anyone. */
+  /** A self-reported reference or a confirmation-page receipt reviewed by the person. */
   ref?: string;
   refSource?: 'self-reported' | 'portal-confirmation';
   at?: string;

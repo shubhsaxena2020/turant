@@ -41,5 +41,8 @@ it('binds the reviewed portal receipt to its own channel and rejects an outdated
   expect(applyCommand(saved.record, op).receipt.status).toBe('duplicate');
   expect(applyCommand(c, { ...op, baseRev: 0 }).receipt.status).toBe('stale');
   expect(applyCommand(c, { ...op, stepId: 'call1930' }).receipt.status).toBe('blocked');
+  const manual = applyCommand(c, { ...op, args: { outcome: 'reported', reference: '0001234567' } }).record;
+  const upgrade = { ...commandFor(manual, 'record_outcome', missionSteps(manual).find(s => s.id === 'portal')), args: op.args };
+  expect(applyCommand(manual, upgrade).record.steps.find(s => s.key === 'portal')?.refSource).toBe('portal-confirmation');
 });
 
