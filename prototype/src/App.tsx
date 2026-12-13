@@ -332,7 +332,8 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     clearPinLink();
     setSample(opts.sample ? SAMPLE_STORIES[UI_LANG] : null);
     refreshDraft();
-    go(home === 'chat' && canChat ? 'chat' : 'talk');
+    // The scripted demo plays on the talk screen; the chat screen has nothing to run it.
+    go(!opts.sample && home === 'chat' && canChat ? 'chat' : 'talk');
   };
 
   const open = (r: Report) => {

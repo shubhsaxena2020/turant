@@ -17,6 +17,7 @@ import { useListen } from '../lib/useListen';
 import { speech } from '../lib/speech';
 import { spokenDigits } from '../lib/format';
 import type { UI } from '../ui';
+import directory from '../data/helplines.json';
 
 const title = { block: 'Block now', call1930: 'Call 1930', portal: 'File on cybercrime.gov.in', bank: 'Bank dispute letter', followup: 'Follow-up' };
 const button = 'btn-line !w-auto !px-4 !py-2';
@@ -32,7 +33,9 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
   const step = m.selected ?? m.next?.step ?? m.steps[m.steps.length - 1];
   const channel = step.recipient.channel;
   const row = snapshot.transactions[0];
-  const bank = blockChecklist(row.bank || '');
+  const [pickedBank, setPickedBank] = useState('');
+  const knownBank = row.bank || pickedBank;
+  const bank = blockChecklist(knownBank);
   const [typed, setTyped] = useState('');
   const [language, setLanguage] = useState<'en' | 'hi'>(ui.speakLang === 'hi-IN' ? 'hi' : 'en');
   const mic = useListen();
@@ -97,12 +100,14 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
   return <main className="page-in space-y-4 px-5 py-4" data-testid="single-debit">
     <h1 className="text-display font-display">{title[channel]}</h1>
     {channel === 'block' && <section className="space-y-2" aria-label="Block the payment access">
-      <p><strong>{bank.bank}</strong> · {amount} reported</p>
+      {knownBank ? <p><strong>{bank.bank}</strong> · {amount} reported</p>
+        : <p>{amount} reported · <label>Which bank? <select className="line-input" value={pickedBank} onChange={e => setPickedBank(e.target.value)} aria-label="Which bank? Tap to choose">
+          <option value="">Tap to choose</option>{directory.entries.filter(e => e.fraud.length).map(e => <option key={e.name}>{e.name}</option>)}</select></label></p>}
       <div className="flex flex-wrap gap-2">
         {bank.contact?.numbers.map(n => dial(step, n, 'Call ' + n))}
         {dial(call, '1930', 'Dial 1930')}
       </div>
-      {bank.contact && <p className="text-sm">{bank.contact.purpose} · <a className="link" href={bank.contact.url} target="_blank" rel="noreferrer">Official bank source</a> · checked {bank.contact.checked}</p>}
+      {bank.contact && <p className="text-sm">{bank.bank}, {bank.contact.purpose} · <a className="link" href={bank.contact.url} target="_blank" rel="noreferrer">Official bank source</a> · checked {bank.contact.checked}</p>}
       <p>You can also use your bank’s official app or call the number printed on your card.</p>
       <blockquote>{blockScript}</blockquote>
       <div className="flex flex-wrap gap-2"><button className={button} onClick={() => say(blockScript)}>Read block script</button>

@@ -78,3 +78,14 @@ it('opens the trail from a spoken request in a saved case that predates trail fi
   await act(async () => { expect(await mission.hear('where did my money go')).toContain('Yes Bank'); });
   expect(region('Where your money went')).toHaveLength(1);
 });
+
+it('asks which bank instead of printing a placeholder bank name when none is known', () => {
+  act(() => tree.unmount());
+  const report = newReport('en-IN');
+  const { fields, ledger } = singleDebitDraft(report, 'mera UPI se 5000 rupaye kat gaye, kisi ne paise bheje ka request bola tha', 'typed');
+  const record = publish(null, report.id, fields, new Date(), { baseRev: null, ledger, trailLeads: { host: 'example.invalid' } }).record;
+  act(() => { tree = create(<MissionController report={report} record={record} onSaved={() => {}} onOpen={() => {}}><Panel /></MissionController>); });
+  const text = JSON.stringify(tree.toJSON());
+  expect(text).not.toMatch(/your bank · |"your bank"/i);
+  expect(text).toContain('Which bank?');
+});

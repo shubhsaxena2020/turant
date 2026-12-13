@@ -51,7 +51,7 @@ export function HistoryScreen(props: { ui: UI; onOpen: (r: Report) => void; onDe
       </div>
       {list && list.length ? (
         <button
-          className="link-quiet mt-6 !text-stop"
+          className="link-quiet mt-6 !text-[#ffac9a]"
           onClick={async () => {
             if (!window.confirm(t('deleteConfirm'))) return;
             await deleteAllReports();

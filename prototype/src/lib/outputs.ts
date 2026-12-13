@@ -192,7 +192,7 @@ export function buildComplaintText(report: Report, optionsOrLegacyDate?: Complai
     pad('Date of transaction') + (time ? [portalDate(time), portalTime(time)].filter(Boolean).join(' ') : NA),
     f.amount?.currency
       ? pad('Amount') + `${f.amount.currency} ${amount} (${shownAmount(f)}, ${CURRENCY_NAME[f.amount.currency]}; enter the rupee amount from the bank statement)`
-      : pad('Amount (Rs.)') + (amount !== undefined ? `${amount} (${formatINR(amount)})` : NA),
+      : pad('Amount (Rs.)') + (amount !== undefined ? formatINR(amount) : NA),
     '',
     '3. SUSPECT DETAILS',
     pad('Suspect UPI ID') + (upi ?? NA),

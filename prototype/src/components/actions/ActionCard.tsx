@@ -37,7 +37,7 @@ export function ActionCard({ proposal, fields, report, baseRev, onChange, onSave
   const [calendar] = useState(() => calendarReminder(report.id));
   const rows = reportRows(kind === 'fill_report' ? fields : report.fields);
   const chosen = rows.filter(r => !excluded.includes(r.key));
-  const call = kind === 'call_1930' ? callDraft(report) : null;
+  const call = kind === 'call_1930' ? callDraft({ ...report, fields: { ...report.fields, ...fields } }) : null;
   const complaint = kind === 'portal_complaint' && opened ? complaintDraft(report) : null;
   const dispute = kind === 'bank_dispute' && opened ? disputeDraft(report) : null;
   const blocks = kind === 'block_steps' ? blockChecklist(proposal.bank || String(report.fields.bank?.value || '')) : null;
@@ -123,9 +123,9 @@ export function ActionCard({ proposal, fields, report, baseRev, onChange, onSave
       </>)}
       {blocks && (opened ? <>
         <p>Contact {blocks.bank} through the official app or the number on the back of your card.</p>
-        {blocks.contact && <p>{blocks.contact.purpose} · {blocks.contact.numbers.join(' or ')}<br />
+        {blocks.contact && <p>{blocks.bank}, {blocks.contact.purpose}: {blocks.contact.numbers.join(' or ')}<br />
           <a className="link" href={blocks.contact.url} target="_blank" rel="noopener noreferrer">Official contact page</a> · checked {blocks.contact.checked}</p>}
-        {blocks.steps.map(step => <label key={step} className="flex items-start gap-2"><input type="checkbox" className="mt-2" />{step}</label>)}
+        {blocks.steps.map(step => <label key={step} className="flex min-h-[44px] cursor-pointer items-center gap-3"><input type="checkbox" className="h-5 w-5 shrink-0" />{step}</label>)}
       </> : <>
         <p>Review how to ask {blocks.bank} to block UPI, cards and net banking. You mark each step yourself.</p>
         <button className={button} onClick={() => setOpened(true)}>Show blocking checklist</button>

@@ -66,6 +66,7 @@ export function useActionCards(props: ActionCardProps, lang: LangCode) {
         : p.intent === 'money_trail' ? 'Review where your money went' : p.intent === 'communications' ? 'Review email or phone activity' : p.kind === 'call_1930' ? 'Review 1930 script' : p.kind === 'bank_dispute' ? 'Review bank packet' : p.kind === 'portal_complaint' ? 'Review portal worksheet' : 'Open case for review'}
     </button>;
     if (p.kind === 'mission') return null;
+    if (p.kind === 'fill_report' && !Object.keys(fields).length) return null;
     return <ActionCard key={p.kind} {...props} proposal={p} fields={fields} onDismiss={dismiss} />;
   });
   return { offer, cards, reset };
