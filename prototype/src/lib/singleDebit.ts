@@ -1,8 +1,8 @@
-import { transcriptFields } from './conversation';
-import { enterPayment } from './evidence';
+import { ambiguousAmounts, differentPayment, paymentStatements, transcriptFields } from './conversation';
+import { enterPayment, reconcileEvidence } from './evidence';
 import { foldDigits, type ScamType } from './extract';
 import { portalDate, portalTime } from './format';
-import type { MissionLedger, MissionSnapshot } from './mission';
+import { emptyLedger, type MissionLedger, type MissionSnapshot } from './mission';
 import type { Fields, Report, Source } from './report';
 import { buildPacket } from './filings';
 import { notesToExtraction } from './agent';
@@ -28,16 +28,21 @@ export function singleDebitDraft(report: Report, text: string, source: Source, n
   if (!(loss || trickedPayment)
     || /\b(?:if|almost|nearly|might|never|no money|failed|declined|pending|credited|balance|twice|multiple|two payments|two transfers)\b|(?:didn.t|did not|not|wasn.t|was not|haven.t|have not)\s+(?:been\s+)?(?:lose|lost|debited|taken|sent|transferred|paid)|(?:नहीं|नही|nahi)\s*(?:गए|गये|कटे|gaye|kate)|\b(?:gaye|kate) nahi\b/i.test(said)
     || /\d[\d,.]*\s*(?:and|plus|aur|और)\s*(?:₹|Rs\.?)?\s*\d/i.test(said)
-    || (said.match(/(?:₹|\b(?:inr|rs\.?))\s*\d/gi) ?? []).length > 1) return null;
+    || paymentStatements(text, report.lang, source, now).length > 1
+    || ambiguousAmounts(said)) return null;
   const heard = transcriptFields(text, report.lang, source, now, 0.5);
-  const fields = { ...report.fields, ...heard };
   if (!heard.amount || heard.amount.confidence < 0.7 || heard.amount.currency && heard.amount.currency !== 'INR') return null;
+  if (report.fields.amount && differentPayment(report.fields, heard)) return null;
+  return statedDebit({ ...report.fields, ...heard }, said, source, report.id + '-statement', now);
+}
+
+function statedDebit(fields: Fields, said: string, source: Source, id: string, now: Date) {
   // The general extractor also recognizes unlabelled twelve-digit references.
   // At intake those can be complaint acknowledgements. Accept only a labelled UTR.
   const utr = /(?:\bu\s*t\s*r\b|यू\s*टी\s*आर)\s*(?:(?:number|no\.?|नंबर|संख्या)\s*)?(?:(?:is|was|hai|है)\s*)?[:#=-]?\s*((?:\d[ -]?){11}\d)(?![ -]?\d)/i.exec(said);
   const reference = utr ? utr[1].replace(/[ -]/g, '') : '';
-  const ledger = enterPayment({ amount: String(heard.amount.value), direction: 'debit',
-    bank: String(fields.bank?.value ?? ''), referenceLabel: 'UTR', reference }, report.id + '-statement', now);
+  const ledger = enterPayment({ amount: String(fields.amount!.value), direction: 'debit',
+    bank: String(fields.bank?.value ?? ''), referenceLabel: 'UTR', reference }, id, now);
   const row = ledger.transactions[0];
   if (!row) return null;
   if (reference) fields.utr = { value: reference, confidence: 1, source };
@@ -66,6 +71,52 @@ export function singleDebitDraft(report: Report, text: string, source: Source, n
     row.origins.push({ field, sourceId: origin.id, location: origin.location, status: 'observed' });
   }
   return { fields, ledger };
+}
+
+/** Stage possible payments for review. Only facts from the same clause enter a new row. */
+export function reviewPaymentStory(report: Report, text: string, source: Source, prior?: MissionLedger, now = new Date()) {
+  const parts = paymentStatements(foldDigits(text), report.lang, source, now);
+  if (!parts.length) return null;
+  const existing = prior?.transactions ?? [];
+  const first = parts[0].fields;
+  const another = /\b(?:another|separately|second|different payment)\b|दूसर[ाीे]/iu.test(text);
+  const debit = /\b(?:lost|debited|deducted|stolen|taken|sent|transferred|paid|left|took|charge|gaye|kate)\b|कटे|कट गए|गए|गये|निकले/i;
+  const unclear = parts.some(part => ambiguousAmounts(part.text));
+  const existingPayment = existing.length > 0 || !!report.fields.amount;
+  const correction = existingPayment && /^(?:actually|correction|sorry|no,? it was)[ ,]/i.test(text.trim());
+  if (!debit.test(text) && !(existingPayment && another) && !correction) return null;
+  if (parts.length === 1 && !unclear) {
+    if (existing.length) {
+      if (!another && existing.some(row => row.amountMinor === Math.round(Number(first.amount!.value) * 100)
+        && (!first.bank || !row.bank || row.bank === first.bank.value)
+        && (!first.paymentApp || !row.paymentApp || row.paymentApp === first.paymentApp.value)
+        && (!first.utr || !row.reference || row.reference.value === first.utr.value))) return null;
+    } else if (!report.fields.amount || !another && !differentPayment(report.fields, first)) return null;
+  }
+  let ledger = prior ?? emptyLedger();
+  if (!prior && report.fields.amount && (!report.fields.amount.currency || report.fields.amount.currency === 'INR')) {
+    const previous = statedDebit({ ...report.fields }, '', report.fields.amount.source, report.id + '-statement', now);
+    if (previous) {
+      previous.ledger.transactions[0].decision = 'pending';
+      ledger = reconcileEvidence(ledger, previous.ledger);
+    }
+  }
+  const before = ledger.transactions.length;
+  for (const part of parts) {
+    if (ambiguousAmounts(part.text)) continue;
+    if (/\b(?:balance|credit(?:ed)?|refund(?:ed)?|failed|declined|pending|almost|never|did not|didn't|no money|if)\b|नहीं गए/i.test(part.text)
+      || part.fields.amount?.currency && part.fields.amount.currency !== 'INR') continue;
+    if (!debit.test(part.text) && !(existingPayment && another) && !correction && !/^(?:₹|inr\b|rs\b|\d)/i.test(part.text.trim())) continue;
+    const candidate = statedDebit(part.fields, part.text, source, report.id + '-payment-' + (ledger.evidence.length + 1), now);
+    if (!candidate) continue;
+    candidate.ledger.transactions[0].decision = 'pending';
+    ledger = reconcileEvidence(ledger, candidate.ledger);
+  }
+  if (ledger.transactions.length === before && !unclear) return null;
+  const reviewed = { ...ledger };
+  if (unclear) reviewed.issues = [...new Set([...ledger.issues, 'Some amounts could not be separated. Enter those payments individually.'])];
+  delete reviewed.singleDebit;
+  return reviewed;
 }
 
 /** Only fill gaps on the same debit after the person checks the proposed proof. */

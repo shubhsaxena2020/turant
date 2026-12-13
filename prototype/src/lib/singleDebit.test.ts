@@ -1,12 +1,13 @@
 import { expect, it } from 'vitest';
 import { currentRevision, publish } from './case';
-import { parseDebitProof, parseEvidence } from './evidence';
+import { parseDebitProof, parseEvidence, reviewEvidence } from './evidence';
 import { buildPacket } from './filings';
 import { applyCommand, commandFor, missionSteps, planNext } from './missionCommands';
 import { missionSnapshot } from './missionLedger';
 import { parseMissionTurn } from './missionSpeech';
 import { newReport } from './report';
-import { portalGuide, singleDebitDraft, supplementDebit, supportedNoteFields } from './singleDebit';
+import { portalGuide, reviewPaymentStory, singleDebitDraft, supplementDebit, supportedNoteFields } from './singleDebit';
+import { applyHeard } from './conversation';
 
 const now = new Date('2026-12-13T06:30:00Z');
 const report = newReport('en-IN');
@@ -87,4 +88,60 @@ it('uses earlier brain notes only for details grounded in the speaker’s own wo
   expect(facts.paymentApp?.value).toBe('PhonePe');
   expect(facts.utr).toBeUndefined();
   expect(facts.bank).toBeUndefined();
+});
+
+it('requires row review when two payments are spoken together, and keeps each bank, app and UTR with its amount', () => {
+  const story = 'I lost 1250 rupees from Axis Bank through PhonePe. I lost 3900 rupees from SBI through Paytm, UTR 000000000041.';
+  expect(singleDebitDraft(report, story, 'voice', now)).toBeNull();
+  expect(applyHeard(report, story, 'en-IN', 'voice')).toBe(report);
+  const review = reviewPaymentStory(report, story, 'voice', undefined, now)!;
+  expect(review.transactions).toMatchObject([
+    { amountMinor: 125000, bank: 'Axis Bank', paymentApp: 'PhonePe', reference: null, decision: 'pending' },
+    { amountMinor: 390000, bank: 'SBI', paymentApp: 'Paytm', reference: { value: '000000000041' }, decision: 'pending' },
+  ]);
+  expect(new Set(review.transactions.map(r => r.id)).size).toBe(2);
+  expect(review.singleDebit).toBeUndefined();
+});
+
+it('stages a second turn alongside the first payment without inheriting its identifiers or changing the saved case', () => {
+  const original = fresh('I lost ₹1250 from Axis Bank through PhonePe. UTR 000000000041.');
+  const snapshot = currentRevision(original);
+  const earlier = { ...report, fields: snapshot.fields };
+  const second = 'मेरे SBI अकाउंट से 5000 रुपए कट गए, KYC अपडेट के नाम पे कॉल आया था.';
+  const draft = reviewPaymentStory(earlier, second, 'voice', snapshot.ledger, now)!;
+  expect(snapshot.ledger!.transactions).toHaveLength(1);
+  expect(applyHeard(earlier, second, 'en-IN', 'voice')).toBe(earlier);
+  expect(draft.transactions[1]).toMatchObject({ bank: 'SBI', amountMinor: 500000, reference: null, decision: 'pending' });
+  expect(draft.transactions[1].paymentApp).toBeUndefined();
+  const reviewed = reviewEvidence(draft, draft.transactions[1].id, 'disputed');
+  const saved = publish(original, original.id, earlier.fields, now, { baseRev: 1, ledger: reviewed }).record;
+  expect(currentRevision(saved).fields.amount?.value).toBe(6250);
+  for (const key of ['bank', 'utr', 'paymentApp', 'scamType'] as const) expect(currentRevision(saved).fields[key]).toBeUndefined();
+});
+
+it('keeps a self-correction on its payment and excludes a credit from suggested debits', () => {
+  const corrected = 'I lost 5000, no sorry, 4500 rupees from Axis Bank through PhonePe.';
+  expect(reviewPaymentStory(report, corrected, 'voice', undefined, now)).toBeNull();
+  expect(singleDebitDraft(report, corrected, 'voice', now)?.fields.amount?.value).toBe(4500);
+  const story = 'I lost Rs. 1000 from SBI. Actually it was Rs. 1500 via Google Pay. I lost 700 rupees from Kotak. My balance was Rs. 8000. Then I was credited Rs. 400.';
+  const review = reviewPaymentStory(report, story, 'voice', undefined, now)!;
+  expect(review.transactions.map(row => row.amountMinor)).toEqual([150000,70000]);
+  expect(review.transactions[0].paymentApp).toBe('Google Pay');
+});
+
+it('separates equal debits from different banks and holds an ambiguous clause for manual review', () => {
+  const { fields } = singleDebitDraft(report, 'I lost ₹500 from SBI using PhonePe.', 'voice', now)!;
+  const earlier = { ...report, fields };
+  const second = 'I lost ₹500 from Axis Bank. I used Paytm.';
+  expect(applyHeard(earlier, second, 'en-IN', 'voice')).toBe(earlier);
+  const review = reviewPaymentStory(earlier, second, 'voice', undefined, now)!;
+  expect(review.transactions).toMatchObject([
+    { bank: 'SBI', amountMinor: 50000, paymentApp: 'PhonePe' },
+    { bank: 'Axis Bank', amountMinor: 50000, paymentApp: 'Paytm' },
+  ]);
+  const unclear = 'I lost ₹500 from SBI also ₹700 from Axis Bank';
+  expect(singleDebitDraft(report, unclear, 'typed', now)).toBeNull();
+  expect(reviewPaymentStory(report, unclear, 'typed', undefined, now)?.transactions).toEqual([]);
+  expect(applyHeard(report, unclear, 'en-IN', 'typed')).toBe(report);
+  expect(reviewPaymentStory(report, 'The book costs ₹500. The bag costs ₹700.', 'typed')).toBeNull();
 });

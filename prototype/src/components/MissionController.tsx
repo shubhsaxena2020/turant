@@ -9,7 +9,7 @@ import type { ActionProposal } from '../lib/actionProposals';
 import type { Fields, Report, Source } from '../lib/report';
 import { publicInputs, reportLeads } from '../lib/trail';
 import { runTrail } from '../lib/trailRun';
-import { singleDebitDraft, supportedNoteFields } from '../lib/singleDebit';
+import { reviewPaymentStory, singleDebitDraft, supportedNoteFields } from '../lib/singleDebit';
 import { useCommsFeed } from './useCommsFeed';
 import { buildPacket } from '../lib/filings';
 import { missionSnapshot } from '../lib/missionLedger';
@@ -172,6 +172,18 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
       && origin.anchor === stamp.current.anchor && origin.pending === stamp.current.pending;
   }
   function hear(text: string, source: Source = 'voice'): Promise<string> | null {
+    if (pinned === undefined && live.current && !containsCredential(text)) {
+      const payments = reviewPaymentStory(report, text, source, draft?.ledger ?? rev?.ledger);
+      if (payments) {
+        edit(payments);
+        setView('evidence');
+        const message = payments.issues.length ? payments.issues.join(' ')
+          : 'Review each payment separately. Mark the debits you dispute, exclude any earlier amount you corrected, and confirm the details.';
+        setMessage(message);
+        onOpen();
+        return Promise.resolve(message);
+      }
+    }
     if (!c && pinned === undefined && live.current && !containsCredential(text)) {
       const initial = singleDebitDraft({ ...report, fields: { ...priorNotes.current, ...report.fields } }, text, source);
       if (!initial) return null;

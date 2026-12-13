@@ -1,4 +1,4 @@
-import { detectIntent, extractFields, FIELD_ORDER, parseCorrection, withoutHelplineCall, type Extraction } from './extract';
+import { detectIntent, extractFields, FIELD_ORDER, parseCorrection, selfCorrection, withoutHelplineCall, type Extraction } from './extract';
 import { findTime } from './indic/time';
 import { toLocalInput } from './format';
 import type { Fields, Report, Source } from './report';
@@ -50,14 +50,52 @@ export function transcriptFields(text: string, lang: string, source: Source, now
   return fields;
 }
 
+/** Isolate the clauses that state amounts. A correction belongs to the preceding clause. */
+export function paymentStatements(text: string, lang: string, source: Source, now: Date) {
+  const statements: { text: string; fields: Fields }[] = [];
+  const normal = text.replace(/\bRs\.\s*/gi, 'Rs ').replace(/\b(actually|sorry|i mean|correction),\s*/gi, '$1 ');
+  const clauses = normal.split(/(?<=[.!?।])\s+|[;\n]+|,\s+(?=₹|inr\b|rs\b|\d+\s+rupees)|(?:,\s*|\s+)(?:and then|then|and separately|separately|plus|and|और|फिर|aur)\s+(?=₹|rs\b|inr\b|\d|another\b|there\b|i\b|my\b|मेरे|मैंने|[\p{L} ]{1,25}\b(?:debited|deducted|took|charged)\b)/iu);
+  for (const clause of clauses) {
+    if (!clause.trim()) continue;
+    const last = statements[statements.length - 1];
+    if (last && /^(?:actually|no sorry|sorry|i mean|correction|सॉरी)[ ,]/i.test(clause.trim())) {
+      const corrected = transcriptFields(last.text + '. ' + clause, lang, source, now, 0.5);
+      if (corrected.amount) { last.text += '. ' + clause; last.fields = corrected; }
+      continue;
+    }
+    const fields = transcriptFields(clause, lang, source, now, 0.5);
+    if (last && !fields.amount && fields.paymentApp && /^i (?:used|paid (?:via|through|using))\s+/i.test(clause.trim())) {
+      last.fields.paymentApp = fields.paymentApp;
+    }
+    if (fields.amount) statements.push({ text: clause, fields });
+  }
+  return statements;
+}
+
+/** Two labelled amounts in an undivided clause cannot safely share one set of fields. */
+export function ambiguousAmounts(clause: string) {
+  const amounts = clause.match(/(?:₹|\b(?:inr|rs\.?))\s*\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s*(?:rupees?|rupay[ae]|रुपये?|रुपए)/gi);
+  return !!amounts && amounts.length > 1 && !selfCorrection(clause);
+}
+
 export function applyHeard(report: Report, text: string, lang: string, source: Source, before = report.fields): Report {
   const now = new Date();
+  const parts = paymentStatements(text, lang, source, now);
+  if (parts.length > 1 || parts.some(p => ambiguousAmounts(p.text))) return report;
   const extracted = transcriptFields(text, lang, source, now, 0.5);
+  if (before.amount !== report.fields.amount) return report;
+  if (report.fields.amount && extracted.amount && differentPayment(report.fields, extracted)
+    && requestKind(text) !== 'correction') return report;
   const keys = FIELD_ORDER.filter(k => (extracted[k]?.confidence ?? 0) >= 0.5 && before[k] === report.fields[k]);
   if (!keys.length) return report;
   const fields = { ...report.fields };
   for (const k of keys) fields[k] = extracted[k];
   return { ...report, fields, conflicts: report.conflicts.filter(c => !keys.includes(c.field)), updatedAt: now.toISOString() };
+}
+
+export function differentPayment(previous: Fields, incoming: Fields) {
+  return (['amount', 'bank', 'paymentApp', 'utr'] as const).some(key =>
+    previous[key] && incoming[key] && previous[key].value !== incoming[key].value);
 }
 
 /** Local, source-limited help. Unknown questions explicitly identify the unavailable answer. */
