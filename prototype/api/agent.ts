@@ -53,6 +53,7 @@ async function proxy(req: Request, callback = false) {
     }
     const out = new Headers({ ...headers, 'content-type': r.headers.get('content-type') ?? 'application/json' });
     if (lane === 'portal' && r.status >= 500) return json(503, { error: 'The laptop brain is unavailable.' });
+    if (lane === 'portal') out.set('content-type', 'application/json');
     if (lane === 'trail') out.set('content-type', 'application/x-ndjson');
     if (out.get('content-type')?.startsWith('application/x-ndjson')) {
       out.set('cache-control', 'private, no-store, no-transform');

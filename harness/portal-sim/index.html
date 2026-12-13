@@ -10,7 +10,7 @@ label{display:block;margin:.8rem 0} input,textarea,select,button{font:inherit;pa
 const main = document.querySelector('main')
 let payments = [], story = '', when = '', suspect = ''
 function home(){ main.innerHTML = '<h1>Financial fraud</h1><button onclick="terms()">Register a Complaint</button>' }
-function terms(){ main.innerHTML = '<h1>Filing a Complaint on National Cyber Crime Reporting Portal</h1><p>Rehearse with sample details. Nothing leaves this simulator. You will stop at preview.</p><button onclick="login()">I Accept</button>' }
+function terms(){ main.innerHTML = '<div role="dialog" aria-label="Complaint terms"><span> Filing a Complaint on National Cyber Crime Reporting Portal </span><p>Rehearse with sample details. Nothing leaves this simulator. You will stop at preview.</p><button onclick="login()">I Accept</button></div>' }
 function login(){
  main.innerHTML = '<h1>User Login</h1><p>Choose a practice code yourself. No SMS is sent.</p><label>Mobile Number <input type="tel" placeholder="Mobile Number"></label><button id="request">Get OTP</button><label>OTP <input type="password" placeholder="OTP" autocomplete="off"></label><canvas aria-label="Captcha image" width="200" height="56"></canvas><label>Captcha <input placeholder="Captcha" autocomplete="off"></label><button id="login">Login</button>'
  const [phone,code,answer]=main.querySelectorAll('input')

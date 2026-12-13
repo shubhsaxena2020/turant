@@ -101,6 +101,7 @@ def run():
         page.get_by_role("button", name="Confirm recipient and send exact letter").click()
         page.get_by_role("button", name="Read outbox letter").click()
         assert page.get_by_role("region", name="Communications agent").locator("pre").inner_text() == letter
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_role("button", name="Simulate inbox reply").click()
         expect(page.get_by_text(re.compile("Simulation · Reply mentions complaint reference SIM-0042"))).to_be_visible()
         print("UI: cancelled review sent nothing; confirmed UTF-8 letter matched the outbox; reply SIM-0042.", flush=True)

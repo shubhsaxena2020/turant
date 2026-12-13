@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 const home = 'https://cybercrime.gov.in/home';
 const sim = 'https://portal-sim.invalid/';
+const termsTitle = /^\s*Filing a Complaint on National Cyber Crime Reporting Portal\s*$/i;
 export class PortalPause extends Error {}
 
 export async function openPortal(mode, { headless = mode === 'sim' && process.env.NODE_ENV === 'test' } = {}) {
@@ -29,7 +30,7 @@ export async function openPortal(mode, { headless = mode === 'sim' && process.en
       // Only the public homepage entry opens these terms. Never reuse it inside a complaint.
       if (page.url() === (mode === 'sim' ? sim : home)) {
         await entry.click();
-        await heading(page, /^Filing a Complaint on National Cyber Crime Reporting Portal$/i).first().waitFor();
+        await heading(page, termsTitle).first().waitFor();
         entryReady = true;
       }
     } catch { /* Keep the real screen open for the person when the public entry changes. */ }
@@ -157,7 +158,7 @@ export async function photograph(page, mode, auth = false) {
 
 export async function acceptTerms(page, mode) {
   checkPage(page, mode);
-  await heading(page, /^Filing a Complaint on National Cyber Crime Reporting Portal$/i).first().waitFor();
+  await heading(page, termsTitle).first().waitFor();
   await click(page, 'terms');
 }
 export async function requestOtp(page, mode, number) {

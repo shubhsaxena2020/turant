@@ -54,8 +54,9 @@ test('acknowledgement requires one labelled receipt and preserves leading zeroes
 });
 
 test('isolated Chromium checks public gate and fills both fixture payments through a disabled final action', async t => {
-  const { page, close } = await openPortal('sim', { headless: true });
+  const { page, close, entryReady } = await openPortal('sim', { headless: true });
   t.after(close);
+  assert.equal(entryReady, true);
   const requests = [];
   page.on('request', r => requests.push(r.url()));
   await acceptTerms(page, 'sim');

@@ -61,10 +61,11 @@ it('bounds portal requests and rejects an unknown agent even for a communication
   expect(upstream).not.toHaveBeenCalled();
 });
 it('sends portal status only to the authenticated agent route without a communications session', async () => {
-  const upstream = vi.fn().mockResolvedValue(Response.json({ phase: 'phone' })); vi.stubGlobal('fetch', upstream);
+  const upstream = vi.fn().mockResolvedValue(new Response('{"phase":"phone"}')); vi.stubGlobal('fetch', upstream);
   const body = { agent: 'portal', action: 'status' };
   const r = await POST(post(body, { cookie: session }));
   expect(r.headers.get('cache-control')).toContain('no-store');
+  expect(r.headers.get('content-type')).toBe('application/json');
   expect(r.headers.has('set-cookie')).toBe(false);
   expect(await r.json()).toEqual({ phase: 'phone' });
   expect(upstream).toHaveBeenCalledWith('https://brain.invalid/agent', expect.objectContaining({
