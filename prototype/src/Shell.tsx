@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ReportFlow, { useOnline } from './App';
-import { Credentials, ProfilePage } from './pages/AccountPages';
+import { afterLogin, Credentials, ProfilePage } from './pages/AccountPages';
 import { Home, Welcome, Missing, INTRO } from './pages/Journey';
+import { Dashboard } from './pages/Dashboard';
 import { restore, signout, useAccount } from './lib/account';
 import { headState } from './head/activity';
 import { Head } from './head/Head';
@@ -32,16 +33,19 @@ export default function Shell() {
   }, []);
   const [error, setError] = useState('');
   const secure = path === '/profile' || path === '/home';
+  const dashboard = path === '/dashboard';
+  const dashboardProfile = checked || !online ? profile : null;
+  const signInPath = dashboard ? '/signin?from=dashboard' : '/signin';
   const credentials = path === '/signup' || path === '/signin';
   const caseId = /^\/cases\/([^/]+)$/.exec(path)?.[1];
   useEffect(() => {
-    if (secure || credentials && profile) void restore();
-  }, [secure, credentials, online]);
+    if (secure || dashboard || credentials && profile) void restore();
+  }, [secure, dashboard, credentials, online]);
   useEffect(() => {
     if (location.pathname !== path) return;
     if (checked && secure && !profile) navigate('/signin', true);
     else if (checked && credentials && profile)
-      navigate(path === '/signup' ? '/profile?welcome=1' : '/home', true);
+      navigate(afterLogin(path === '/signup'), true);
   }, [checked, path, secure, credentials, profile]);
   const [menu, setMenu] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -107,12 +111,12 @@ export default function Shell() {
           TURANT
         </a>
         {profile ? (
-          <Link className="pill account-pill" href="/profile" aria-label={'Profile of ' + profile.name}>
+          <Link className="pill account-pill" href="/dashboard" aria-label={'Dashboard for ' + profile.name}>
             <span className="avatar" aria-hidden>{profile.name.trim().slice(0, 1)}</span>
             <span>{profile.name.trim().split(/\s+/)[0]}</span>
           </Link>
         ) : <>
-          <Link className="pill signin-pill" href="/signin">
+          <Link className="pill signin-pill" href={signInPath}>
             <svg viewBox="0 0 24 24" width="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden><circle cx="12" cy="8" r="3.3"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
             Sign in
           </Link>
@@ -132,9 +136,10 @@ export default function Shell() {
           <nav className="drawer" id="navigation" aria-label="Main navigation">
             {[
               profile ? ['/home', 'Home'] : ['/', 'Welcome'],
+              ['/dashboard', 'Dashboard'],
               ['/report', 'Report'],
               ['/cases', 'My cases'],
-              profile ? ['/profile', 'Profile'] : ['/signin', 'Sign in'],
+              profile ? ['/profile', 'Profile'] : [signInPath, 'Sign in'],
             ].map(([to, label]) => (
               <Link
                 key={to}
@@ -162,7 +167,7 @@ export default function Shell() {
           </nav>
         )}
       </header>
-      <div className="layout" ref={workspace}>
+      <div className={dashboard ? undefined : 'layout'} ref={workspace}>
         <div className="content" key={path}>
           {!online && secure && (
             <p className="offline" role="status">
@@ -173,6 +178,8 @@ export default function Shell() {
             <ReportFlow casesPage={path === '/cases'} caseId={caseId} />
           ) : path === '/' ? (
             <Welcome profile={profile} />
+          ) : dashboard ? (
+            <Dashboard key={dashboardProfile?.id ?? 'guest'} profile={dashboardProfile} online={online} checked={checked} />
           ) : credentials ? (
             <Credentials signup={path === '/signup'} online={online} />
           ) : secure ? (
@@ -189,11 +196,11 @@ export default function Shell() {
             <Missing />
           )}
         </div>
-        <Head
+        {!dashboard && <Head
           path={path}
           step={report || caseId ? step.stage : ''}
           mode={report || caseId ? (mic ? 1 : step.mode) : path === '/cases' || path === '/profile' ? 2 : path === '/home' ? 3 : 0}
-        />
+        />}
       </div>
       <nav className="mobile-actions" aria-label="Quick actions">
         <Link href="/report" aria-current={report ? 'page' : undefined}><MicIcon className="nav-icon" />Report</Link>

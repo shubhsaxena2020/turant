@@ -25,6 +25,8 @@ export interface Conflict {
 
 export interface Report {
   id: string;
+  /** Device-only attribution. Older reports and guest reports have no account ID. */
+  ownerId?: string;
   lang: LangCode;
   createdAt: string;
   updatedAt: string;

@@ -10,6 +10,7 @@ interface User {
   password_hash: string;
   token_version: number;
   created_at: Date;
+  recent_signins?: { at: string; device: string }[];
 }
 interface ProfileRow {
   phone: string;
@@ -34,6 +35,7 @@ export interface AccountTransaction {
   user(id: string): Result<User | undefined>;
   create(user: User, profile: ProfileRow): Result<void>;
   profile(id: string): Result<ProfileRow>;
+  saveSignins(id: string, entries: NonNullable<User['recent_signins']>): Result<void>;
   save(id: string, name: string, profile: ProfileRow): Result<void>;
   remove(id: string): Result<void>;
   insertToken(token: RefreshRow): Result<void>;

@@ -1,8 +1,10 @@
 import type { LangCode } from './lib/extract';
 import type { StrKey } from './i18n/strings';
+import type { SessionRecorder } from './lib/sessionLog';
 
 /** Shared app context handed to every screen. */
 export interface UI {
+  session?: SessionRecorder;
   /** Display language: always English. */
   lang: LangCode;
   /** The language the person speaks; only the recogniser uses it. */

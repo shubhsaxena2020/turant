@@ -67,6 +67,7 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
   const editable = !pinnedView && (m.view === 'evidence' || !snapshot?.transactions.length && m.view === 'plan');
   function turn(text: string) {
     if (!text.trim()) return;
+    ui.session?.turn(ui.speakLang);
     const handled = m.hear(text);
     if (!handled) { m.setMessage('Choose a payment to review, a reporting channel, or Resume.'); return; }
     void handled.then(reply => ui.say(() => reply));

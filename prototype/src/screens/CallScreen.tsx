@@ -125,6 +125,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     const said = text.trim();
     if (!said || !call.current || settingsOpen.current) return;
     interrupted.current = false;
+    ui.session?.turn(ui.speakLang);
     const me = ++turnId.current;
     const mine = () => me === turnId.current;
     const controller = missionRef.current;
@@ -133,6 +134,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     if (handled) {
       const content = await handled;
       if (!mine() || !call.current || !live.current || interrupted.current) return;
+      ui.session?.result('Assistant replied');
       setLines(lines => [...lines, { who: 'you', text: said }, { who: 'turant', text: content }]);
       setStatus('speaking');
       const v = voice.current!;
@@ -221,6 +223,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       }
       if (!mine() || interrupted.current) return;
       if (e.t === 'say') {
+        ui.session?.result('Assistant replied');
         if (metric.firstAnswerMs === null) metric.firstAnswerMs = Math.round(performance.now() - t0); // text arrived (before its audio)
         spoken = (spoken + ' ' + e.text).trim();
         flight.spoken = spoken;
@@ -242,8 +245,10 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
           barge.current?.arm();
         }
       } else if (e.t === 'card') {
+        ui.session?.result('Call note created');
         setCards((c) => [...c.filter((x) => x.title !== e.title), { title: e.title, text: e.text }]);
       } else if (e.t === 'done') {
+        if (e.reply || spoken) ui.session?.result('Assistant replied');
         done = e;
         metric.usedTools = e.tools;
         metric.reply = e.reply;
@@ -314,6 +319,8 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       return;
     }
     setInCall(true);
+    ui.session?.begin('Call');
+    ui.session?.language(ui.speakLang);
     sttContext.question = '';
     interrupted.current = false;
     history.current = [];
@@ -362,6 +369,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   }
 
   function endCall(update = true) {
+    if (call.current) ui.session?.end();
     call.current = false;
     turnId.current++;
     inflight.current = null;
@@ -380,6 +388,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   function showSummary() {
     const title = 'Call summary';
     const text = buildCallSummary(props.report, ui.lang, new Date());
+    ui.session?.result('Call summary created');
     setCards((c) => [...c.filter((x) => x.title !== title), { title, text }]);
   }
 
@@ -489,8 +498,8 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
               <button
                 className="link-quiet"
                 onClick={() => {
-                  endCall();
                   if (known.length) showSummary();
+                  endCall();
                 }}
                 data-testid="call-end"
               >
