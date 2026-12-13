@@ -195,6 +195,7 @@ export function TalkScreen(props: {
   }
 
   function acceptStory(text: string, conf: number, via: Via) {
+    ui.session?.turn(ui.speakLang);
     if (handleRequest(text, via)) return;
     if (via === 'voice' && (wordCount(text) < 3 || (conf > 0 && conf < 0.6))) {
       setMisses((m) => ({ ...m, story: (m.story ?? 0) + 1 }));
@@ -266,7 +267,8 @@ export function TalkScreen(props: {
     answer(question, o.text, o.confidence, o.simulated ? 'sample' : 'voice');
   }
 
-  function answer(question: QuestionKey, text: string, conf: number, via: Via) {
+  function answer(question: QuestionKey, text: string, conf: number, via: Via, countTurn = true) {
+    if (countTurn) ui.session?.turn(ui.speakLang);
     if (handleRequest(text, via, question)) return;
     if (requestKind(text) === 'correction') {
       const { ext, corrected } = spokenFacts(text, ui.speakLang);
@@ -291,12 +293,13 @@ export function TalkScreen(props: {
 
   function onConfirmOutcome(p: Pending, o: Outcome) {
     if (o.kind !== 'heard') return; // stay on the confirm screen; buttons still work
+    ui.session?.turn(ui.speakLang);
     if (handleRequest(o.text, o.simulated ? 'sample' : 'voice', p.q, p)) return;
-    if (requestKind(o.text) === 'correction') return answer(p.q, o.text, o.confidence, o.simulated ? 'sample' : 'voice');
+    if (requestKind(o.text) === 'correction') return answer(p.q, o.text, o.confidence, o.simulated ? 'sample' : 'voice', false);
     const intent = detectIntent(o.text);
     if (intent === 'yes' && (!p.guessed || acceptsGuess(o.text))) return commit(p.ext, p.keys, p.via, p.conf);
     if (intent === 'no') return retryConfirm(p.q);
-    answer(p.q, o.text, o.confidence, o.simulated ? 'sample' : 'voice'); // they just said the right value
+    answer(p.q, o.text, o.confidence, o.simulated ? 'sample' : 'voice', false); // they just said the right value
   }
 
   function retryConfirm(question: QuestionKey) {

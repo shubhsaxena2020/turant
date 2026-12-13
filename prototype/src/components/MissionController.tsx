@@ -13,6 +13,7 @@ import { singleDebitDraft, supportedNoteFields } from '../lib/singleDebit';
 import { useCommsFeed } from './useCommsFeed';
 import { buildPacket } from '../lib/filings';
 import { missionSnapshot } from '../lib/missionLedger';
+import type { SessionResult } from '../lib/sessionLog';
 
 interface HostProps {
   report: Report;
@@ -20,9 +21,10 @@ interface HostProps {
   pinned?: number;
   onOpen: () => void;
   onSaved: (record: CaseRecord) => void;
+  onSessionResult?: (result: SessionResult) => void;
 }
 
-function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
+function useController({ report, record, pinned, onOpen, onSaved, onSessionResult }: HostProps) {
   const [preview, setPreview] = useState<CaseRecord | null>(null);
   const [intake, setIntake] = useState(false);
   const [draft, setDraft] = useState<{ baseRev: number | null; ledger: MissionLedger } | null>(null);
@@ -93,6 +95,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
       setPreview(null);
       setIntake(false);
       onSaved(saved);
+      onSessionResult?.('Evidence saved');
       if (approved) void runTrail(saved.id, saved.currentRev, approved, s => { if (live.current) setMessage(s); });
       setMessage('Version ' + saved.currentRev + ' saved on this device.');
     } catch (e) {
@@ -141,6 +144,10 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
       if (!live.current) return '';
       if (sessionOnly) setPreview(result.record);
       else onSaved(result.record);
+      if (!sessionOnly && result.receipt.status === 'applied') {
+        if (command.intent === 'record_outcome') onSessionResult?.('Reporting step saved');
+        if (command.intent === 'prepare_packet') onSessionResult?.('Reporting packet prepared');
+      }
       reply = result.receipt.message;
       if (rev?.ledger?.singleDebit && result.receipt.status === 'applied' && (command.intent === 'record_outcome' || command.intent === 'skip')) {
         setStepId(undefined);

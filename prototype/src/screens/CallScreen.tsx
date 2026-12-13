@@ -123,6 +123,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   async function turn(text: string) {
     const said = text.trim();
     if (!said || !call.current || settingsOpen.current) return;
+    ui.session?.turn(ui.speakLang);
     const me = ++turnId.current;
     const mine = () => me === turnId.current;
     const controller = missionRef.current;
@@ -309,6 +310,8 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       return;
     }
     setInCall(true);
+    ui.session?.begin('Call');
+    ui.session?.language(ui.speakLang);
     sttContext.question = '';
     interrupted.current = false;
     history.current = [];
@@ -356,6 +359,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   }
 
   function endCall(update = true) {
+    if (call.current) ui.session?.end();
     call.current = false;
     turnId.current++;
     inflight.current = null;
@@ -374,6 +378,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   function showSummary() {
     const title = 'Call summary';
     const text = buildCallSummary(props.report, ui.lang, new Date());
+    ui.session?.result('Call summary created');
     setCards((c) => [...c.filter((x) => x.title !== title), { title, text }]);
   }
 
@@ -484,8 +489,8 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
               <button
                 className="link-quiet"
                 onClick={() => {
-                  endCall();
                   if (known.length) showSummary();
+                  endCall();
                 }}
                 data-testid="call-end"
               >

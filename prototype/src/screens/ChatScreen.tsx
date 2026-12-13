@@ -79,6 +79,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   async function send(text: string, source: 'typed' | 'voice' = 'typed') {
     const said = text.trim();
     if (!said || thinking) return;
+    ui.session?.turn(ui.speakLang);
     if (mission?.enabled) reset();
     const handled = mission?.hear(said, source);
     if (handled) {

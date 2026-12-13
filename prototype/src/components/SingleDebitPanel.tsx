@@ -53,6 +53,7 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
   }, []);
   function turn(text: string, source: 'typed' | 'voice' = 'typed') {
     if (!text.trim() || m.busy) return;
+    ui.session?.turn(ui.speakLang);
     const reply = m.hear(text, source);
     if (reply) void reply.then(say);
     else { m.setMessage('Say the outcome, give the acknowledgement number, or ask what is left.'); }
@@ -100,7 +101,7 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
       {bank.contact && <p className="text-sm">{bank.contact.purpose} · <a className="link" href={bank.contact.url} target="_blank" rel="noreferrer">Official bank source</a> · checked {bank.contact.checked}</p>}
       <p>You can also use your bank’s official app or call the number printed on your card.</p>
       <blockquote>{blockScript}</blockquote>
-      <div className="flex flex-wrap gap-2"><button className={button} onClick={() => say(blockScript)}>Read block script</button>
+      <div className="flex flex-wrap gap-2"><button className={button} onClick={() => { ui.session?.result('Block script opened'); say(blockScript); }}>Read block script</button>
         <button className={button} onClick={() => m.choose(call)}>Show 1930 script</button></div>
       <div className="flex flex-wrap gap-2"><button className={button} onClick={() => turn('blocked')}>Blocked</button>
         <button className={button} onClick={() => turn("couldn't get through")}>Couldn’t get through</button></div>

@@ -1,6 +1,6 @@
 import { headState } from './head/activity';
 // The local report flow is available to guests and account holders.
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { LangCode } from './lib/extract';
 import { hasReportDetails, newReport, pendingQuestions, type Report } from './lib/report';
 import { canMeter } from './lib/useListen';
@@ -24,6 +24,7 @@ import { brainAvailable } from './lib/brain';
 import { navigate } from './router';
 import { Missing } from './pages/Journey';
 import { currentProfile } from './lib/account';
+import { sessionRecorder } from './lib/sessionLog';
 import { LanguageSheet } from './screens/LanguageSheet';
 import type { UI } from './ui';
 import { currentRevision, revision, type CaseRecord } from './lib/case';
@@ -214,6 +215,20 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   const untouched = useRef(true);
   untouched.current = untouched.current && !hasReportDetails(report) && stage === 'talk';
   const [decided, setDecided] = useState(() => viewingCase || mode === 'guided' || !navigator.onLine);
+  const accountId = currentProfile()?.id ?? null;
+  const session = useMemo(() => report.sample ? undefined : sessionRecorder(accountId), [report.id, report.sample, accountId]);
+  useEffect(() => {
+    if (!session) return;
+    window.addEventListener('pagehide', session.end);
+    return () => { window.removeEventListener('pagehide', session.end); session.end(); };
+  }, [session]);
+  useEffect(() => {
+    if (!session || opening || missing || !decided) return;
+    if (stage === 'talk') session.begin(mode === 'guided' ? 'Guided' : 'Talk');
+    else if (stage === 'chat') session.begin('Chat');
+    else if (stage === 'mission') session.begin('Guided');
+    else if (stage !== 'check') session.end();
+  }, [stage, mode, opening, missing, decided, session]);
   useEffect(() => {
     if (decided) return;
     let active = true;
@@ -273,6 +288,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
       if (quiet || currentProfile()?.voice_on===false || !speech.canSpeak) return;
       const text = build(voiceLang(speakLang)).trim();
       if (!text) return;
+      session?.language((deviceOnly ? replyVoice(text, voiceLang(speakLang)) : voiceLang(speakLang)) as LangCode);
       const id = ++speakCount.current;
       setSpeaking(true);
       try {
@@ -282,10 +298,11 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
         if (id === speakCount.current) setSpeaking(false);
       }
     },
-    [quiet, speakLang, voiceLang],
+    [quiet, speakLang, voiceLang, session],
   );
 
   const ui: UI = {
+    session,
     lang,
     speakLang,
     onSpeakLang: () => setLangSheet(true),
@@ -308,13 +325,17 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   /** Save after every answer so a dropped connection or closed tab loses nothing. */
   const persist = (r: Report) => {
     setReport(r);
-    if (hasReportDetails(r) || r.status === 'ready') void saveReport(r);
+    if (hasReportDetails(r) || r.status === 'ready') {
+      void saveReport(r);
+      session?.result('Report details saved');
+    }
   };
 
   async function saveActionCase(r: Report) {
     const { record } = await publishCase(r.id, r.fields, baseRev.current, new Date(), undefined, reportLeads(r));
     const ready = { ...r, status: 'ready' as const, updatedAt: new Date().toISOString() };
     await saveReport(ready);
+    session?.result('Complaint drafted');
     if (r.id === reportId.current) {
       setReport(ready);
       setCaseRec(record);
@@ -408,7 +429,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
 
   return (
     <MissionController key={report.id} report={report} record={caseRec?.id === report.id ? caseRec : null} pinned={pinned}
-      onOpen={() => go('mission')} onSaved={saveMission}>
+      onOpen={() => go('mission')} onSaved={saveMission} onSessionResult={session?.result}>
     <div data-stage={stage} className={`flow-page min-h-[100dvh] overflow-x-clip ${bg.cls}`}>
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-[560px] flex-col" lang="en">
         <TopBar
@@ -457,6 +478,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
                 const { record } = await publishCase(report.id, report.fields, baseRev.current, new Date(), undefined, reportLeads(report));
                 // Saved either way, so a case never sits beside a draft report; the screen moves only if it is still this case.
                 void saveReport(ready);
+                session?.result('Complaint drafted');
                 if (report.id !== reportId.current) return;
                 setReport(ready);
                 setCaseRec(record);
@@ -479,6 +501,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
                   return;
                 }
                 persist(ready);
+                session?.result('Complaint drafted');
                 setCaseRec(null);
                 go('done');
               }
