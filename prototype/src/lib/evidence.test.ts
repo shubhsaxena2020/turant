@@ -43,6 +43,8 @@ describe('offline evidence importer', () => {
   it('ingests a source once even after a user decision, preserving the stable row', () => {
     const first = disputeDebits(parseEvidence(alerts));
     expect(reconcileEvidence(first, parseEvidence(alerts))).toEqual(first);
+    expect(reconcileEvidence(first, parseEvidence(alerts.trim().split('\n')[2]))).toEqual(first);
+    expect(reconcileEvidence(first, parseEvidence(alerts.trim().split('\n').reverse().join('\n')))).toEqual(first);
   });
   it('retains a conflict from a later import, suspends disputed amount and permits explicit resolution', () => {
     const prior = disputeDebits(parseEvidence('SBI debited ₹500 UTR 000000000015'));

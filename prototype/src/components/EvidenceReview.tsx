@@ -1,14 +1,14 @@
 import { useId, useState } from 'react';
-import { canDispute, correctEvidenceReference, enterPayment, evidenceQuestions, evidenceTotals, parseEvidence,
+import { canDispute, correctEvidenceReference, currencyDigits, enterPayment, evidenceQuestions, evidenceTotals, parseEvidence,
   reconcileEvidence, recoveryChoices, REFERENCE_LABELS, reviewEvidence } from '../lib/evidence';
 import type { EvidenceReviewProps, MissionLedger, Transaction } from '../lib/mission';
 import sample from '../lib/fixtures/evidence-alerts.txt?raw';
 
 const inputClass = 'mt-1 block w-full rounded-lg border border-line bg-white p-2 text-base text-ink';
 const buttonClass = 'min-h-11 rounded-lg border border-line px-3 py-2 text-base font-semibold text-ink';
-const amountFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
+const amountFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 3 });
 function money(minor: number, currency: string | null = 'INR') {
-  return (currency === 'INR' ? '₹' : (currency ?? 'Unknown currency') + ' ') + amountFormat.format(minor / 100);
+  return (currency === 'INR' ? '₹' : (currency ?? 'Unknown currency') + ' ') + amountFormat.format(minor / 10 ** currencyDigits(currency));
 }
 function rowName(row: Transaction) {
   return row.amountMinor === null ? 'Amount unclear' : money(row.amountMinor, row.currency);
@@ -50,7 +50,7 @@ export function EvidenceReview({ ledger, onChange }: EvidenceReviewProps) {
       if (add(incoming)) setManualKey(k => k + 1);
     }} /> : <>
       <label className="block text-label text-muted">{mode === 'csv' ? 'Paste CSV with separate Debit and Credit columns (INR unless labelled)' : 'Paste your bank or payment alerts. Separate messages with a new line.'}
-        <textarea className={inputClass} rows={4} maxLength={64000} value={text} onChange={e => setText(e.target.value)} />
+        <textarea className={inputClass} rows={4} value={text} onChange={e => setText(e.target.value)} />
       </label>
       {mode === 'csv' && <label className="block text-label text-muted">Or open a CSV file on this device
         <input className="block max-w-full py-2" type="file" accept=".csv,text/csv" onChange={async e => {
