@@ -30,7 +30,8 @@ async function main() {
       const dir = new URL(voice.id+'/',root);
       await mkdir(dir,{recursive:true});
       const tracks = [];
-      for (const [i,id] of ids.entries()) {
+      const advice = ['payment','code'].filter(id => group[id]);
+      for (const [i,id] of [...ids,...advice].entries()) {
         const dest = new URL(id+'.mp3',dir);
         if (!existsSync(dest) || process.argv.includes('--refresh')) {
           const tmp = new URL(id+'.part.mp3',dir);
@@ -43,6 +44,7 @@ async function main() {
           } finally { await rm(tmp,{force:true}); }
         } else if (!(probe(dest) > 0.15)) throw new Error('Invalid audio: '+dest.pathname);
         count++;
+        if (i >= ids.length) continue; // the voice picker compares the same three samples in every language
         tracks.push('<div><strong>'+labels[i]+'</strong><p lang="'+lang+'">'+escape(group[id])+'</p><audio controls preload="none" aria-label="'+voice.id+' '+labels[i]+'" src="../../prototype/public/voices/'+voice.id+'/'+id+'.mp3"></audio></div>');
       }
       cards.push('<article><h3>'+voice.id.slice(lang.length+1,-6)+' · '+voice.gender+(index===0?' · Default':'')+'</h3>'+tracks.join('')+'</article>');

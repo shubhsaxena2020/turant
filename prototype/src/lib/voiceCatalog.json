@@ -17,7 +17,9 @@
     ],
     "greeting": "Hi, this is Turant. Tell me what happened, or ask me anything.",
     "okay": "Okay.",
-    "moment": "One moment, let me check."
+    "moment": "One moment, let me check.",
+    "payment": "For suspected payment fraud, call 1930 now and notify your bank.",
+    "code": "Never give the caller your one-time password."
   },
   "hi-IN": {
     "language": "Hindi",
@@ -33,7 +35,9 @@
     ],
     "greeting": "नमस्ते, मैं तुरंत हूँ। बताइए, क्या हुआ?",
     "okay": "ठीक है।",
-    "moment": "एक पल दीजिए, ज़रा देख लूँ।"
+    "moment": "एक पल दीजिए, ज़रा देख लूँ।",
+    "payment": "पैसों की धोखाधड़ी का शक है तो अभी 1930 पर कॉल करें और अपने बैंक को बताएं।",
+    "code": "कॉलर को अपना ओटीपी कभी न बताएं।"
   },
   "bn-IN": {
     "language": "Bengali",

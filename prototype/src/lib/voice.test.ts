@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { voiceChunks } from './voice';
+import { stockAudioPath } from './voiceChoice';
+import catalog from './voiceCatalog.json';
+
+it('plays the recorded advice in the selected voice, including Hindi heard in the English UI', () => {
+  expect(stockAudioPath('en-IN', 'en-IN-PrabhatNeural', catalog['hi-IN'].payment)).toBe('/voices/hi-IN-MadhurNeural/payment.mp3');
+  expect(stockAudioPath('en-IN', 'en-IN-NeerjaNeural', catalog['en-IN'].code)).toBe('/voices/en-IN-NeerjaNeural/code.mp3');
+  expect(stockAudioPath('hi-IN', 'hi-IN-SwaraNeural', 'एक नया जवाब।')).toBeUndefined();
+});
 
 describe('voiceChunks', () => {
   it('keeps sentence boundaries for scheduling', () => {

@@ -1,7 +1,7 @@
 // Neural speech uses one output clock. The current sentence and the next two
 // can synthesize/decode concurrently, but only schedule in transcript order.
 import { currentProfile } from './account';
-import { selectedVoice, stockLine } from './voiceChoice';
+import { selectedVoice, stockAudioPath, stockLine } from './voiceChoice';
 
 const MAX_CHARS = 380;
 const FADE = 0.008;
@@ -98,9 +98,9 @@ class NeuralVoice {
     if (hit) return hit;
     const fetchClip = async (signal: AbortSignal) => {
       const ctx = this.context();
-      const line = stockLine(lang, text);
+      const path = stockAudioPath(lang, voice, text);
       const request = { headers: { 'x-turant': '1' }, signal };
-      const asset = line && await fetch(new URL('/voices/' + voice + '/' + line + '.mp3', document.baseURI), request).catch(() => null);
+      const asset = path && await fetch(new URL(path, document.baseURI), request).catch(() => null);
       const r = asset && asset.ok && asset.headers.get('content-type')?.startsWith('audio/')
         ? asset : await fetch('/api/tts?' + new URLSearchParams({ l: lang, v: voice, t: text }), request);
       if (!r.ok || !r.headers.get('content-type')?.startsWith('audio/')) return null;
