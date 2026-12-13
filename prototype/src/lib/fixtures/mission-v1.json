@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "oldCase": {
+    "id": "sample-legacy",
+    "currentRev": 1,
+    "revisions": [
+      {
+        "rev": 1,
+        "at": "2026-12-13T07:30:00+05:30",
+        "fields": {
+          "amount": {
+            "value": 500,
+            "source": "typed",
+            "confidence": 1
+          }
+        },
+        "changed": []
+      }
+    ],
+    "steps": [
+      {
+        "key": "call1930",
+        "status": "called_pending",
+        "usedRev": 1
+      },
+      {
+        "key": "bank",
+        "status": "todo"
+      },
+      {
+        "key": "portal",
+        "status": "todo"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-13T07:30:00+05:30",
+        "kind": "published",
+        "text": "Version 1 confirmed"
+      }
+    ]
+  },
+  "snapshot": {
+    "schemaVersion": 1,
+    "caseId": "sample-ledger",
+    "rev": 1,
+    "fields": {
+      "amount": {
+        "value": 14500,
+        "confidence": 1,
+        "source": "tap",
+        "currency": "INR"
+      },
+      "bank": {
+        "value": "SBI",
+        "confidence": 1,
+        "source": "tap"
+      }
+    },
+    "evidence": [
+      {
+        "id": "source-1",
+        "kind": "text",
+        "label": "Synthetic alert 1",
+        "location": "line 1",
+        "capturedAt": "2026-12-13T07:30:00+05:30",
+        "excerpt": "SBI UPI debited INR 10,000.00; UTR 000000000042; available balance INR 52,000."
+      },
+      {
+        "id": "source-2",
+        "kind": "text",
+        "label": "Synthetic alert 2",
+        "location": "line 1",
+        "capturedAt": "2026-12-13T07:30:00+05:30",
+        "excerpt": "SBI UPI debited INR 10,000.00; UTR 000000000042; available balance INR 52,000."
+      },
+      {
+        "id": "source-3",
+        "kind": "text",
+        "label": "Synthetic alert 3",
+        "location": "line 1",
+        "capturedAt": "2026-12-13T07:30:00+05:30",
+        "excerpt": "SBI UPI debited INR 4,500.00."
+      },
+      {
+        "id": "source-4",
+        "kind": "text",
+        "label": "Synthetic alert 4",
+        "location": "line 1",
+        "capturedAt": "2026-12-13T07:30:00+05:30",
+        "excerpt": "SBI credited INR 800.00."
+      }
+    ],
+    "transactions": [
+      {
+        "id": "row-1",
+        "sourceIds": [
+          "source-1",
+          "source-2"
+        ],
+        "origins": [
+          {
+            "field": "amountMinor",
+            "sourceId": "source-1",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "currency",
+            "sourceId": "source-1",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "bank",
+            "sourceId": "source-1",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "direction",
+            "sourceId": "source-1",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "rail",
+            "sourceId": "source-1",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "reference",
+            "sourceId": "source-1",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "amountMinor",
+            "sourceId": "source-2",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "currency",
+            "sourceId": "source-2",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "bank",
+            "sourceId": "source-2",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "direction",
+            "sourceId": "source-2",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "rail",
+            "sourceId": "source-2",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "reference",
+            "sourceId": "source-2",
+            "location": "line 1",
+            "status": "observed"
+          }
+        ],
+        "amountMinor": 1000000,
+        "currency": "INR",
+        "bank": "SBI",
+        "rail": "UPI",
+        "direction": "debit",
+        "status": "posted",
+        "time": null,
+        "reference": {
+          "label": "UTR",
+          "value": "000000000042"
+        },
+        "decision": "disputed"
+      },
+      {
+        "id": "row-2",
+        "sourceIds": [
+          "source-3"
+        ],
+        "origins": [
+          {
+            "field": "amountMinor",
+            "sourceId": "source-3",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "currency",
+            "sourceId": "source-3",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "bank",
+            "sourceId": "source-3",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "direction",
+            "sourceId": "source-3",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "rail",
+            "sourceId": "source-3",
+            "location": "line 1",
+            "status": "observed"
+          }
+        ],
+        "amountMinor": 450000,
+        "currency": "INR",
+        "bank": "SBI",
+        "rail": "UPI",
+        "direction": "debit",
+        "status": "posted",
+        "time": null,
+        "reference": null,
+        "decision": "disputed"
+      },
+      {
+        "id": "row-3",
+        "sourceIds": [
+          "source-4"
+        ],
+        "origins": [
+          {
+            "field": "amountMinor",
+            "sourceId": "source-4",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "currency",
+            "sourceId": "source-4",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "bank",
+            "sourceId": "source-4",
+            "location": "line 1",
+            "status": "observed"
+          },
+          {
+            "field": "direction",
+            "sourceId": "source-4",
+            "location": "line 1",
+            "status": "observed"
+          }
+        ],
+        "amountMinor": 80000,
+        "currency": "INR",
+        "bank": "SBI",
+        "rail": null,
+        "direction": "credit",
+        "status": "posted",
+        "time": null,
+        "reference": null,
+        "decision": "excluded"
+      }
+    ],
+    "narrative": [
+      "I approved both payments after the caller tricked me."
+    ],
+    "issues": [
+      "The second debit has no transaction reference."
+    ]
+  },
+  "expected": {
+    "grossMinor": 1450000,
+    "recoveredMinor": 0,
+    "outstandingMinor": 1450000
+  }
+}
