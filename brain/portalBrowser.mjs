@@ -77,9 +77,10 @@ async function fill(scope, pattern, value, title, onVerified, replace = false) {
   if (!input) throw new PortalPause('Find the ' + title + ' field on the laptop.');
   const before = await input.inputValue();
   if (await input.evaluate(e => e.tagName === 'SELECT')) {
-    if (before && (await input.locator('option:checked').innerText()).trim() === value) return;
-    if (before) throw Error('Review existing ' + title);
-    await input.selectOption({ label: value });
+    if (before && (await input.locator('option:checked').innerText()).trim() !== value) {
+      throw new PortalPause('Review existing ' + title + ' on the laptop.');
+    }
+    if (!before) await input.selectOption({ label: value });
     if ((await input.locator('option:checked').innerText()).trim() !== value) throw Error('Check ' + title);
   } else {
     if (!replace && before && before !== value) throw new PortalPause('Review existing ' + title + ' on the laptop.');
@@ -197,9 +198,8 @@ export async function loginStage(page, mode) {
   return null;
 }
 
-export async function fillComplaint(page, mode, draft, checkpoint) {
+export async function fillComplaint(page, mode, draft, checkpoint, progress = {}) {
   const seen = new Set();
-  let paymentsChecked = false;
   const stages = Object.entries(sections);
   for (let step = 0; step < 7; step++) {
     checkPage(page, mode);
@@ -233,19 +233,21 @@ export async function fillComplaint(page, mode, draft, checkpoint) {
       await mapped(page, { ...draft, category: 'Online Financial Fraud' }, ['category','time','story'], checkpoint);
       if (await findControl(page, fields.amount[0])) {
         await transactionRows(page, draft.rows, checkpoint);
-        paymentsChecked = true;
+        progress.paymentsChecked = true;
       }
     }
     if (stage === 'transactions') {
       await transactionRows(page, draft.rows, checkpoint);
-      paymentsChecked = true;
+      progress.paymentsChecked = true;
     }
     if (stage === 'suspect') await mapped(page, draft, ['suspectPhone'], checkpoint);
-    if (await page.locator('input[type=file]:visible').count() || await page.locator('input:invalid:visible,select:invalid:visible,textarea:invalid:visible').count()) {
+    const missingFile = await page.locator('input[type=file]:visible').evaluateAll(files =>
+      files.some(el => el.required && !el.files.length) || (files.length > 0 && files.every(el => !el.files.length)));
+    if (missingFile || await page.locator('input:invalid:visible,select:invalid:visible,textarea:invalid:visible').count()) {
       throw new PortalPause('Complete the required fields or attach evidence on the laptop, then continue.');
     }
     // Never skip known payments if the live layout differs from the published one.
-    if (stage === 'complainant' && !paymentsChecked) {
+    if (stage === 'complainant' && !progress.paymentsChecked) {
       // After manual navigation the person checks all rows on the laptop before moving to preview.
       throw new PortalPause('Check the payment rows on the laptop, then open Preview.');
     }

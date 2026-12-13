@@ -27,7 +27,7 @@ function validDraft(d) {
 const result = (status, body) => ({ status, body });
 const refused = (status, error) => result(status, { error });
 
-export function portalAgent({ launch = openPortal, liveEnabled = process.env.TURANT_PORTAL_LIVE === '1' && !process.argv.includes('--demo'), now = Date.now } = {}) {
+export function portalAgent({ launch = openPortal, liveEnabled = process.env.TURANT_PORTAL_LIVE === '1' && process.env.NODE_ENV !== 'test' && !process.argv.includes('--demo'), now = Date.now } = {}) {
   let active, lastLiveStart = -Infinity;
   const removed = new Map();
   const view = s => ({ mode: s.mode, rev: s.rev, phase: s.phase, seq: s.seq, message: s.message,
@@ -74,7 +74,7 @@ export function portalAgent({ launch = openPortal, liveEnabled = process.env.TUR
       s.message = /^(?:Opening|Filling) /.test(title) ? title : 'Verified ' + title;
       log(s, s.message);
       await capture(s);
-    });
+    }, s.progress);
     step(s, 'preview', s.mode === 'sim' ? 'Practice complete. Review the preview on your phone. Rehearsal ends here.' : phases.preview);
   }
   async function handle(b) {
@@ -91,7 +91,7 @@ export function portalAgent({ launch = openPortal, liveEnabled = process.env.TUR
       if (active) return refused(409, 'The laptop already has an open portal session.');
       if (b.mode === 'live' && now() - lastLiveStart < 60_000) return refused(429, 'Wait a minute before opening the portal again.');
       if (b.mode === 'live') lastLiveStart = now();
-      const s = { token: b.token, draft: b.draft, mode: b.mode, rev: b.rev, seq: 0, image: null, audit: [], lastPhoto: 0 };
+      const s = { token: b.token, draft: b.draft, mode: b.mode, rev: b.rev, seq: 0, image: null, audit: [], lastPhoto: 0, progress: {} };
       active = s;
       s.timer = setTimeout(() => void close(s).catch(() => {}), MAX_AGE);
       s.timer.unref();

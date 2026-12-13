@@ -7,7 +7,8 @@ import { cleanRequest, converse } from './brain.mjs';
 import { converseCall } from './call.mjs';
 
 const token = () => randomBytes(32).toString('hex');
-const draft = { story: 'I am reviewing my sample payments.', time: '2026-12-13 09:20', suspectPhone: '',
+const draft = { story: 'This is a local rehearsal using two fictional payments. I selected both debits in my sample case. I have checked their dates, amounts and transaction references against the sample alerts. Please include both rows separately in the preview.',
+  time: '2026-12-13 09:20', suspectPhone: '',
   rows: [{ bank: 'Sample bank', date: '2026-12-13', amount: '500.25', reference: '000000000041' },
     { bank: 'Second sample bank', date: '2026-12-12', amount: '34', reference: '000000000042' }] };
 const start = () => ({ token: token(), action: 'start', mode: 'sim', confirmed: true, rev: 2, draft });
@@ -61,7 +62,6 @@ test('isolated Chromium checks public gate and fills both fixture payments throu
   assert.equal(await page.getByLabel('Mobile number').inputValue(), '');
   assert.match(await photograph(page, 'sim', true), /^data:image\/jpeg;base64,/);
   // Separate local page fixtures. No login is attempted and no OTP or captcha answer is supplied.
-  await page.evaluate(() => challenge());
   assert.match(await captchaImage(page, 'sim'), /^data:image\/png;base64,/);
   await page.reload();
   await page.evaluate(() => transactions());
@@ -88,12 +88,23 @@ test('isolated Chromium checks public gate and fills both fixture payments throu
   await page.setContent('<h1>Complaint confirmation</h1><dl><dt>Acknowledgement No.</dt><dd>00123456789</dd></dl>');
   assert.equal(await readReceiptLabel(page), '00123456789');
   await page.reload();
-  await page.evaluate(() => financial());
+  await page.evaluate(() => {
+    const original = window.complainant;
+    window.complainant = () => {
+      original();
+      document.querySelector('main').insertAdjacentHTML('beforeend', '<label>Practice attachment<input type="file" required></label>');
+    };
+    financial();
+  });
   const verified = [];
-  await fillComplaint(page, 'sim', draft, async title => {
+  const progress = {};
+  const checkpoint = async title => {
     verified.push(title);
     assert.match(await photograph(page, 'sim'), /^data:image\/jpeg;base64,/);
-  });
+  };
+  await assert.rejects(fillComplaint(page, 'sim', draft, checkpoint, progress), /attach evidence/);
+  await page.getByLabel('Practice attachment').setInputFiles({ name: 'sample.txt', mimeType: 'text/plain', buffer: Buffer.from('local fixture') });
+  await fillComplaint(page, 'sim', draft, checkpoint, progress);
   const preview = await page.locator('pre').innerText();
   assert.match(preview, /Sample bank · 000000000041 · 2026-12-13 · 500\.25/);
   assert.match(preview, /Second sample bank · 000000000042 · 2026-12-12 · 34/);
