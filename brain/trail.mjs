@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { safe, webSearch } from './brain.mjs';
+import { PROXY_PROVIDERS } from './search.mjs';
 import sources from '../prototype/shared/trail-sources.json' with { type: 'json' };
 
 const { registries, publishers } = sources;
@@ -80,7 +81,15 @@ export function reportMentions(kind, value, results) {
   return { kind, status: results.length ? 'checked' : 'unavailable', sources: [...sources.values()] };
 }
 
-export async function investigate(input, emit, { search = webSearch, request = fetch, now = new Date() } = {}) {
+async function publicSearch(query) {
+  const results = await webSearch(query);
+  if (results.length) return results;
+  const name = process.env.FIRECRAWL_API_KEY ? 'firecrawl' : process.env.JINA_API_KEY ? 'jina' : null;
+  const provider = PROXY_PROVIDERS.find(([id]) => id === name);
+  return provider ? await provider[1](query, AbortSignal.timeout(8000)) ?? [] : [];
+}
+
+export async function investigate(input, emit, { search = publicSearch, request = fetch, now = new Date() } = {}) {
   const checked = now.toISOString().slice(0, 10);
   let rdap;
   if (input.domain) {

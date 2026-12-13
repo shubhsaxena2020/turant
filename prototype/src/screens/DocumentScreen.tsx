@@ -6,6 +6,9 @@ import { buildBankMessage, buildComplaintText, buildFamilyMessage, buildPortalDe
 import type { StrKey } from '../i18n/strings';
 import { CopyProblem, GuardedCopyButton } from '../components/GuardedCopyButton';
 import { CasePanel } from '../components/CasePanel';
+import { TrailCard } from '../components/TrailCard';
+import { missionSnapshot } from '../lib/missionLedger';
+import { trailText } from '../lib/trail';
 import { CheckIcon, ExternalIcon, SpeakerIcon, WhatsAppIcon } from '../components/icons';
 import { currentRevision, FIELD_LABEL, markStep, recordCall, revision, type CaseRecord, type CaseRevision } from '../lib/case';
 import { changeCase, handOffIfCurrent, type GuardedCopy } from '../lib/caseStore';
@@ -84,7 +87,8 @@ export function DocumentScreen(props: {
   const incident = useMemo(() => buildComplaintText(report, { includeTranscript: transcript }), [report, transcript]);
   const complaint=incident+(personal?"\n\nCOMPLAINANT DETAILS\n"+personal:"");
   const description = useMemo(() => buildPortalDescription(report), [report]);
-  const bank = useMemo(() => buildBankMessage(report), [report]);
+  const trailSnapshot = record && rev && missionSnapshot(record, rev.rev);
+  const bank = [buildBankMessage(report), trailText(trailSnapshot?.trail)].filter(Boolean).join('\n\n');
   const family = useMemo(() => buildFamilyMessage(report, ui.lang), [report, ui.lang]);
   const checks = props.report.checks ?? CHECKS.map(() => false);
   const caseId = props.report.id;
@@ -194,6 +198,8 @@ export function DocumentScreen(props: {
           <GuardedCopyButton caseId={caseId} rev={copyRev} lang={ui.lang} text={bank} label={t('copy')} doneLabel={t('copiedAll')} variant="link" testId="copy-bank" onOpenCurrent={props.onOpenCurrent} />
         </section>
 
+        {trailSnapshot && <TrailCard key={caseId + ':' + trailSnapshot.rev} snapshot={trailSnapshot} editable={!props.pinned}
+          run={record?.trailRun} />}
         {record && !props.pinned ? <CasePanel record={record} lang={ui.lang} onCall={onCall} onMark={onMark} /> : null}
 
         <section className="px-5 mt-14">

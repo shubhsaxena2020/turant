@@ -28,6 +28,8 @@ import type { UI } from './ui';
 import { currentRevision, revision, type CaseRecord } from './lib/case';
 import { CaseConflict, loadCase, onCaseChange, publishCase } from './lib/caseStore';
 import { MissionController } from './components/MissionController';
+import { reportLeads } from './lib/trail';
+import { runTrail } from './lib/trailRun';
 import { MissionPanel, UrgentContacts } from './components/MissionPanel';
 
 type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call' | 'mission';
@@ -306,7 +308,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   };
 
   async function saveActionCase(r: Report) {
-    const { record } = await publishCase(r.id, r.fields, baseRev.current);
+    const { record } = await publishCase(r.id, r.fields, baseRev.current, new Date(), undefined, reportLeads(r));
     const ready = { ...r, status: 'ready' as const, updatedAt: new Date().toISOString() };
     await saveReport(ready);
     if (r.id === reportId.current) {
@@ -441,18 +443,19 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
             ui={ui}
             report={report}
             onChange={persist}
-            onConfirm={async () => {
+            onConfirm={async approved => {
               const ready: Report = { ...report, status: 'ready', updatedAt: new Date().toISOString() };
               // Confirming makes a version; the same facts twice make none. A correction after version 1 goes
               // straight back to the documents, now at the new version.
               try {
-                const { record } = await publishCase(report.id, report.fields, baseRev.current);
+                const { record } = await publishCase(report.id, report.fields, baseRev.current, new Date(), undefined, reportLeads(report));
                 // Saved either way, so a case never sits beside a draft report; the screen moves only if it is still this case.
                 void saveReport(ready);
                 if (report.id !== reportId.current) return;
                 setReport(ready);
                 setCaseRec(record);
                 baseRev.current = record.currentRev;
+                if (approved) void runTrail(record.id, record.currentRev, approved, () => {});
                 setPinned(undefined);
                 setConflict(false);
                 clearPinLink();

@@ -12,14 +12,18 @@ import { CheckIcon, MicIcon } from '../components/icons';
 import { Amount } from '../components/Amount';
 import { ModelIcon } from '../head/ModelIcon';
 import type { UI } from '../ui';
+import { reportLeads, lookupInputs } from '../lib/trail';
+import { TrailPermission, type LookupPreview } from '../components/TrailPermission';
 
 const MAIN: FieldKey[] = ['time', 'scamType', 'bank', 'utr'];
 
-export function CheckScreen(props: { ui: UI; report: Report; onChange: (r: Report) => void; onConfirm: () => void }) {
+export function CheckScreen(props: { ui: UI; report: Report; onChange: (r: Report) => void; onConfirm: (approved?: LookupPreview) => void }) {
   const { ui, report } = props;
   const { t } = ui;
   const [edit, setEdit] = useState<FieldKey | null>(null);
   const [fix, setFix] = useState(false);
+  const [approval, setApproval] = useState('');
+  const lookup = lookupInputs(report.fields, reportLeads(report));
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -110,7 +114,8 @@ export function CheckScreen(props: { ui: UI; report: Report; onChange: (r: Repor
             </>
           ) : null}
         </p>
-        <button className="btn-main" onClick={props.onConfirm} data-testid="all-right">
+        <TrailPermission input={lookup} approval={approval} onChange={setApproval} />
+        <button className="btn-main" onClick={() => props.onConfirm(approval === JSON.stringify(lookup) ? lookup : undefined)} data-testid="all-right">
           <CheckIcon className="w-6 h-6" /> {t('yesAllRight')}
         </button>
         {ui.voice ? (

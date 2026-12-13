@@ -38,6 +38,8 @@ const stations = [
   { cities: ['cyberabad', 'gachibowli hyderabad', 'hyderabad gachibowli'], text: 'Cyberabad Cyber Crime Police Station, Police Commissioner Office, Gachibowli.', source: 'https://www.cyberabadpolice.gov.in/Preview?page_id=67' },
   { cities: ['pune', 'pune maharashtra', 'shivaji nagar pune'], text: 'Pune City Cyber Police Station, Police Headquarters, Shivaji Nagar (published police advisory).', source: 'https://punepolice.gov.in/images/files/CitizenAlert/13.pdf#page=20' },
   { cities: ['kolkata', 'kolkata west bengal'], text: 'Kolkata Cyber Crime Police Station, Lalbazar.', source: 'https://kolkatapolice.gov.in/unit_details/cyber-crime-police-station/' },
+  { cities: ['kochi', 'kochi kerala', 'ernakulam city'], text: 'Kochi City Cyber Crime Police Station, Express Way Road, Infopark, Kakkanad.', source: 'https://ps.keralapolice.gov.in/ernakulamcitycyber-ps/contacts' },
+  { cities: ['thiruvananthapuram', 'trivandrum'], text: 'Thiruvananthapuram City Police lists a cyber cell at the City Police Office.', source: 'https://tvmcity.keralapolice.gov.in/cyber-cell' },
   ...Object.entries({
     Dwarka: 'first floor, Dwarka North Police Station, Sector 17', Shahdara: 'second floor, Shahdara Police Station',
     East: 'Pandav Nagar, near Trilokpuri Sanjay Lake Metro', 'North East': 'Jyoti Nagar Police Station, first floor',
