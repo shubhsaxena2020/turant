@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { currentRevision } from '../lib/case';
-import { guardedCopy, handOffIfCurrent } from '../lib/caseStore';
-import { emptyLedger, type MissionStep } from '../lib/mission';
-import { commandFor, recipientName } from '../lib/missionCommands';
+import { guardedCopy, runMissionCommand } from '../lib/caseStore';
+import { emptyLedger, type MissionStep, type Recipient } from '../lib/mission';
+import { commandFor, recipientName, stepId } from '../lib/missionCommands';
 import { missionSnapshot, missionTotals } from '../lib/missionLedger';
 import { formatMoney, rowLabel } from '../lib/missionSpeech';
 import { useListen } from '../lib/useListen';
@@ -20,7 +20,15 @@ const states: Record<MissionStep['state'], string> = {
 const action = 'btn-line !w-auto !px-4 !py-2 text-sm';
 
 export function UrgentContacts({ bank = '' }: { bank?: string }) {
+  const mission = useMission();
   const entry = blockChecklist(bank);
+  if (mission?.enabled && !mission.sessionOnly) return <details className="mx-5 my-2">
+    <summary className="link cursor-pointer">Report urgently</summary>
+    {mission.steps.filter(s => s.recipient.channel !== 'portal').map(s =>
+      <button key={s.id} className={action} onClick={() => { mission.openOffer({ kind: 'mission', intent: 'resume' }); mission.prepare(s); }}>
+        Review contact and script for {recipientName(s.recipient)}
+      </button>)}
+  </details>;
   return <details className="mx-5 my-2"><summary className="link cursor-pointer">Report urgently</summary>
     <div className="space-y-2 py-3">
       <a className={action} href="tel:1930">Open dialer for 1930</a>
@@ -69,11 +77,16 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
     if (result.status !== 'copied') m.setMessage('Copy blocked. Check the current saved version.');
     return result.status === 'copied';
   }
-  async function useDraft(rev: number, go: () => void) {
+  async function useDraft(rev: number, go: () => void, recipient: Recipient) {
     if (!c || m.sessionOnly) return false;
-    const result = await handOffIfCurrent(c.id, rev, go);
-    if (result.status !== 'copied') m.setMessage('Handoff blocked. Check the current saved version.');
-    return result.status === 'copied';
+    const step = m.steps.find(s => s.id === stepId(recipient));
+    if (!step) return false;
+    const op = { ...commandFor(c, 'request_handoff', step), baseRev: rev };
+    let opened = false;
+    const open = () => { go(); opened = true; };
+    if (pinnedView) await runMissionCommand(op, open);
+    else await m.execute(op, open);
+    return opened;
   }
   return <main className="page-in space-y-4 px-5 py-4" data-testid="mission">
     <h1 className="text-display font-display">Recovery case</h1>
@@ -172,6 +185,9 @@ function ContactOutcome({ step }: { step: MissionStep }) {
     <label className="block">When did you contact them? (optional)
       <input className="line-input w-full" value={contactTime} maxLength={64} onChange={e => setContactTime(e.target.value)} /></label>
     <div className="flex flex-wrap gap-2"><button className={action} onClick={() => outcome(false)}>I reported it</button>
-      <button className={action} onClick={() => outcome(true)}>Line busy</button></div>
+      <button className={action} onClick={() => outcome(true)}>Line busy</button>
+      {step.state === 'handoff_requested' && <button className={action} onClick={() => void m.execute({
+        ...commandFor(c, 'record_outcome', step), args: { outcome: 'not_reported' },
+      })}>I did not submit or reach anyone</button>}</div>
   </div>;
 }

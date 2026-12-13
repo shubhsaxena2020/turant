@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/mission-v1.json';
 import { currentRevision, publish, type CaseRecord } from './case';
-import { applyCommand, commandFor, missionSteps, planNext } from './missionCommands';
+import { applyCommand, commandFor, containsCredential, missionSteps, planNext } from './missionCommands';
 import { missionSnapshot, missionTotals } from './missionLedger';
 import { parseMissionTurn } from './missionSpeech';
 import type { MissionCommand, MissionSnapshot } from './mission';
@@ -73,5 +73,21 @@ describe('recovery mission', () => {
     }
     expect(parseMissionTurn(c,'call',sample.transactions)?.command).toBeUndefined();
     expect(parseMissionTurn(c,'yes',sample.transactions)?.command).toBeUndefined();
+  });
+  it('retains the previous recipient after cancelling a later draft handoff', () => {
+    const c = fresh();
+    const old = applyCommand(c, { ...bankCommand(c,'record_outcome'), args:{outcome:'reported',reference:'DEMO-42'} }).record;
+    const corrected = applyCommand(old, parseMissionTurn(old,'the second was mine',sample.transactions)!.command!).record;
+    const op = bankCommand(corrected,'request_handoff');
+    const opened = applyCommand(corrected, op).record;
+    const closed = applyCommand(opened,{ ...bankCommand(opened,'record_outcome'),args:{outcome:'not_reported'} }).record;
+    expect(missionSteps(closed).find(s => s.id === 'bank:SBI')).toMatchObject({state:'reference_recorded',reportedRev:1,recipient:{reference:'DEMO-42'}});
+    expect(applyCommand(closed,{...op,operationId:'stale-retry'}).receipt.status).toBe('stale');
+  });
+  it('keeps credential-bearing values out of case notes and acknowledgement fields', () => {
+    expect(containsCredential('I entered my PIN when the caller asked.')).toBe(false);
+    expect(containsCredential('My OTP is १२३४५६')).toBe(true);
+    const c = fresh();
+    expect(applyCommand(c,{ ...bankCommand(c,'record_outcome'),args:{outcome:'reported',reference:'OTP 123456'} }).record).toBe(c);
   });
 });

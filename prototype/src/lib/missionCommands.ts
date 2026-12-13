@@ -87,6 +87,14 @@ const targets: Record<string, readonly string[]> = {
 };
 const envelope = ['schemaVersion', 'caseId', 'baseRev', 'operationId', 'turnId', 'intent', 'args'];
 
+/** Decline credential-bearing free text before it enters durable case history or a filing. */
+export function containsCredential(text: string) {
+  return text.split(/[.!?;\n।]/).some(part =>
+    /(?:\b(?:otp|pin|cvv|passcode|one[- ]time (?:code|password))\b|ओटीपी|पिन|सीवीवी)/i.test(part)
+      && /\p{N}(?:[ -]?\p{N}){2}/u.test(part)
+    || /(?:password|पासवर्ड)\s*(?:was|is|था|है|[:=])\s*\S/i.test(part));
+}
+
 /** Called inside the case's read-modify-write transaction. Never performs an OS or network action. */
 export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()): { record: CaseRecord; receipt: MissionReceipt } {
   const finish = (status: MissionReceipt['status'], message: string, record = c, changedIds: string[] = []) => {
@@ -103,6 +111,7 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   const allowed = op.intent === 'review_row' ? ['decision', 'reference', 'referenceLabel']
     : op.intent === 'record_outcome' ? ['outcome', 'reference', 'contactTime'] : [];
   if (typeof args !== 'object' || Array.isArray(args) || Object.keys(args).some(k => !allowed.includes(k))) return finish('blocked', 'Unknown command arguments.');
+  if ([args.reference, args.contactTime].some(s => typeof s === 'string' && containsCredential(s))) return finish('blocked', 'Remove the secret code before saving.');
   if (args.reference !== undefined && (typeof args.reference !== 'string' || !/^[\p{L}\d][\p{L}\d /._-]{0,63}$/u.test(args.reference))) return finish('needs-review', 'Check the reference and its label.');
   if (op.intent === 'resume') return finish('applied', planNext(c).reason);
   if (op.intent === 'review_row') {
@@ -127,6 +136,7 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   if (step.state !== op.expectedState || (step.sequence ?? 0) !== (op.expectedSequence ?? 0)) return finish('stale', 'This reporting step changed. Review its latest outcome.');
   const next: MissionStep = { ...step, recipient: { ...step.recipient }, recordedAt: now.toISOString(), sequence: (step.sequence ?? 0) + 1 };
   if (op.intent === 'prepare_packet') {
+    if (step.artifact === step.id + '@' + c.currentRev) return finish('duplicate', 'This version is already prepared.');
     if (step.state === 'todo' || step.state === 'skipped') next.state = 'prepared';
     next.artifact = step.id + '@' + c.currentRev;
     next.reason = 'Draft prepared for review';
@@ -140,7 +150,14 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
     next.state = 'skipped';
     next.reason = 'Skipped by you';
   } else {
-    if (!['reported', 'busy'].includes(args.outcome ?? '') || (args.outcome === 'busy' && args.reference)) return finish('needs-review', 'Choose what happened.');
+    if (!['reported', 'busy', 'not_reported'].includes(args.outcome ?? '') || (args.outcome !== 'reported' && args.reference)) return finish('needs-review', 'Choose what happened.');
+    if (args.outcome === 'not_reported') {
+      if (step.state !== 'handoff_requested') return finish('needs-review', 'There is no pending handoff.');
+      next.state = step.reportedRev === undefined ? 'prepared' : step.recipient.reference ? 'reference_recorded' : 'reported';
+      next.usedRev = step.reportedRev;
+      next.reason = 'Handoff closed without a new report';
+      return finish('applied', next.reason + '.', saveContact(c, next, now), [step.id]);
+    }
     if (args.contactTime !== undefined && (typeof args.contactTime !== 'string' || args.contactTime.length > 64 || !args.contactTime.trim() || /[<>\r\n]/.test(args.contactTime))) return finish('needs-review', 'Check the time you contacted them.');
     next.usedRev = ['reported', 'reference_recorded', 'handoff_requested'].includes(step.state) ? step.usedRev ?? c.currentRev : c.currentRev;
     if (args.reference) next.recipient.reference = args.reference;
@@ -148,6 +165,8 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
     if (args.outcome === 'reported') next.reportedRev = next.usedRev;
     next.reason = args.outcome === 'busy' ? 'Line busy' : 'Contact self-reported';
     if (args.contactTime) next.contactTime = args.contactTime;
+    if (next.state === step.state && next.reportedRev === step.reportedRev && next.recipient.reference === step.recipient.reference
+      && next.contactTime === step.contactTime) return finish('duplicate', 'This outcome is already recorded.');
   }
   return finish('applied', next.reason + '.', saveContact(c, next, now), [step.id]);
 }

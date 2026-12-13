@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { currentRevision, publish, type CaseRecord } from '../lib/case';
 import { CaseConflict, publishCase, runMissionCommand } from '../lib/caseStore';
 import { emptyLedger, type MissionCommand, type MissionLedger, type MissionStep } from '../lib/mission';
-import { applyCommand, commandFor, missionSteps, planNext } from '../lib/missionCommands';
+import { applyCommand, commandFor, containsCredential, missionSteps, planNext } from '../lib/missionCommands';
 import { missionProjection } from '../lib/missionProjection';
 import { parseMissionTurn } from '../lib/missionSpeech';
 import type { ActionProposal } from '../lib/actionProposals';
@@ -63,6 +63,10 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
   async function confirmLedger() {
     if (running.current || pinned !== undefined) return;
     const ledger = draft?.ledger ?? rev?.ledger ?? emptyLedger();
+    if ([...ledger.narrative, ledger.alertReceivedAt ?? ''].some(containsCredential)) {
+      setMessage('Remove the secret code from your description or alert time before saving.');
+      return;
+    }
     const base = draft ? draft.baseRev : version;
     if (base !== version) {
       setMessage('This case changed while you were editing. Reopen the saved evidence to review it.');

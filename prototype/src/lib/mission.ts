@@ -76,7 +76,7 @@ export interface MissionCommand {
   stepId?: string;
   expectedState?: MissionStepState;
   expectedSequence?: number;
-  args?: { decision?: Transaction['decision']; reference?: string; referenceLabel?: string; outcome?: 'busy' | 'reported'; contactTime?: string };
+  args?: { decision?: Transaction['decision']; reference?: string; referenceLabel?: string; outcome?: 'busy' | 'reported' | 'not_reported'; contactTime?: string };
 }
 export interface MissionReceipt {
   operationId: string;
