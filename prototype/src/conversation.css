@@ -135,3 +135,11 @@
 .conversation-layout .chat-privacy { color: #eadfce; }
 .conversation-layout .speak-lang { color: var(--cream); }
 .warm-ui .conversation-layout .art { background: transparent; border: 0; }
+/* Narrow phones (360 px): give the progress steps room; tilt toggle is optional decoration */
+@media (max-width: 420px) {
+  .warm-ui .tilt-toggle { display: none; }
+  .steps { column-gap: 3px; margin-right: 4px; }
+  .steps li { font-size: .625rem; white-space: nowrap; overflow: hidden; letter-spacing: 0; }
+  .warm-ui .category-tile { padding-left: 2px; padding-right: 2px; }
+  .warm-ui .category-tile span { font-size: .68rem; overflow-wrap: normal; word-break: keep-all; }
+}
