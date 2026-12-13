@@ -1,13 +1,15 @@
 const prompt = 'Repair clear speech-recognition errors in an Indian cyber-fraud report. Preserve the speaker\'s language, script, negations, amounts, currency words, dates and identifiers. If the speaker explicitly corrects a value, keep the corrected value and its currency or unit. Leave uncertain audio as heard. Use the question only to clarify vocabulary. Reply with JSON {"text": "..."} only.';
 
+import { languageInstruction } from './speechLanguages.mjs';
+
 /** Return the model's JSON content, or null when neither provider answers in time. */
 const unfence = (s) => s.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1');
 
 export function routerRepair({ baseUrl, apiKey }) {
-  return async ({ question, heard }) => {
+  return async ({ question, heard, langs }) => {
     const signal = AbortSignal.timeout(4500);
     const messages = [
-      { role: 'system', content: prompt },
+      { role: 'system', content: prompt + languageInstruction(langs) },
       { role: 'user', content: `Question asked: ${question || 'none'}\nHeard: ${heard}` },
     ];
     // Both routes at once; the first complete JSON answer wins (one route sometimes returns a cut-off answer).

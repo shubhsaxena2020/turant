@@ -109,7 +109,10 @@ function stt(req, res, browser) {
       try { audio = await unzipAudio(audio, { maxOutputLength: 3_000_000 }); }
       catch { return send(res, 400, { error: 'invalid compressed audio' }); }
     }
-    const out = await transcribeRemote(audio, { lang: q.get('lang') ?? 'en', question: (q.get('q') ?? '').slice(0, 200) });
+    let out;
+    try {
+      out = await transcribeRemote(audio, { lang: q.get('lang') ?? 'en', langs: q.get('langs'), question: (q.get('q') ?? '').slice(0, 200) });
+    } catch { return send(res, 400, { error: 'invalid speech languages' }); }
     send(res, out ? 200 : 503, out ?? { error: 'unavailable' });
   });
 }
@@ -168,7 +171,7 @@ const server = createServer(async (req, res) => {
     const t0 = Date.now();
     const raw = input.messages.at(-1).content;
     const question = input.messages.findLast(m => m.role === 'assistant')?.content;
-    const repairLast = () => input.mission ? Promise.resolve(null) : repairUtterance({ question, heard: raw, lang: input.lang }, repair);
+    const repairLast = () => input.mission ? Promise.resolve(null) : repairUtterance({ question, heard: raw, lang: input.lang, langs: input.langs }, repair);
     if (streamed) {
       // the voice call: one JSON event per line, flushed as it happens
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' });

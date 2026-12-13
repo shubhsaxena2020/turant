@@ -15,6 +15,7 @@ import { LIMITS, SYSTEM_PROMPT, TOOLS, contextBlock, cleanNote, privateFree, sea
 import { CALL_TOOLS, CALL_PROMPT, runCallTool, withTimeout } from './tools.mjs';
 import { proposal, reviewActions } from './actions.mjs';
 import { trailSummary } from './trailRouting.mjs';
+import { languageInstruction } from './speechLanguages.mjs';
 import { searchChain } from './search.mjs';
 import { commsStatus } from './comms/status.mjs';
 import { openingAdvice } from './openingAdvice.mjs';
@@ -84,9 +85,9 @@ export class Sentences {
  * One streamed call turn. llmStream(messages, tools, onText) resolves to the full OpenAI-style message.
  * emit(event) receives the events above. deps: { search, research deps } for tests.
  */
-export async function converseCall({ messages, lang, report, mission }, llmStream, emit, deps = {}) {
+export async function converseCall({ messages, lang, langs, report, mission }, llmStream, emit, deps = {}) {
   const search = deps.search ?? searchChain;
-  const convo = [{ role: 'system', content: SYSTEM_PROMPT + '\n\n' + CALL_PROMPT + '\n\n' + contextBlock(lang, report, mission) }, ...messages];
+  const convo = [{ role: 'system', content: SYSTEM_PROMPT + '\n\n' + CALL_PROMPT + '\n\n' + contextBlock(lang, report, mission) + languageInstruction(langs) }, ...messages];
   const spoken = [];
   const sources = [];
   const notes = [];

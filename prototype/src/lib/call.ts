@@ -9,6 +9,7 @@ import { reportSummary } from './brain';
 import { speech } from './speech';
 import { micConstraints } from './micLevel';
 import { voicesFor } from './voiceChoice';
+import { speechLanguageCodes, replyVoice } from './speechLanguages';
 import { PlaybackQueue } from './voice';
 
 export type CallEvent =
@@ -105,13 +106,14 @@ async function streamOnce(url: string, messages: { role: 'user' | 'assistant'; c
   let r: Response;
   // one id per attempt, logged here and by /api/call and the brain, to find where a stalled request stopped
   const rid = Math.random().toString(36).slice(2, 10);
+  const langs = speechLanguageCodes();
   console.info('[turant-call] request', rid);
   try {
     r = await brainFetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-turant-rid': rid },
-      body: JSON.stringify(mission ? { turn, lang, mission, messages: [{ role: 'user', content: missionRequest(messages[messages.length - 1]?.content ?? '') }] }
-        : { turn, lang, report: reportSummary(fields), messages:messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }),
+      body: JSON.stringify(mission ? { turn, lang, langs, mission, messages: [{ role: 'user', content: missionRequest(messages[messages.length - 1]?.content ?? '') }] }
+        : { turn, lang, langs, report: reportSummary(fields), messages:messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(80_000)]),
     });
   } catch {
@@ -180,9 +182,12 @@ export function fillerFor(tool: string, lang: string): string {
  * next one is ready when the current one ends. stop() silences it at once and drops what is queued.
  */
 export class SentenceVoice extends PlaybackQueue {
-  constructor(lang: string) {
-    super(lang, (text, started) => speech.deviceSpeak(text, lang, started),
-      () => speech.cancelDevice(), text => speech.hasLocalVoice(text, lang));
+  constructor(private primary: string) {
+    super(primary, (text, lang, started) => speech.deviceSpeak(text, lang, started),
+      () => speech.cancelDevice(), text => speech.hasLocalVoice(text, primary));
+  }
+  add(text: string) {
+    super.add(text, replyVoice(text, this.primary));
   }
 }
 

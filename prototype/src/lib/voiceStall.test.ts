@@ -16,7 +16,7 @@ function waitingForAudio(installed = true) {
   vi.spyOn(neuralVoice, 'load').mockReturnValue(new Promise(resolve => { deliver = resolve; }));
   let deviceStarts!: () => void;
   let deviceEnds!: () => void;
-  const fallback = vi.fn((_text: string, started?: () => void) => {
+  const fallback = vi.fn((_text: string, _lang: string, started?: () => void) => {
     deviceStarts = () => started?.();
     return new Promise<void>(resolve => { deviceEnds = resolve; });
   });

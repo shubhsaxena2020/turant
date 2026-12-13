@@ -2,6 +2,7 @@
 // can synthesize/decode concurrently, but only schedule in transcript order.
 import { currentProfile } from './account';
 import { selectedVoice, stockAudioPath, stockLine } from './voiceChoice';
+import { speechLanguageCodes } from './speechLanguages';
 
 const MAX_CHARS = 380;
 const FADE = 0.008;
@@ -93,7 +94,8 @@ class NeuralVoice {
     if (!this.usable()) return null;
     const voice = selectedVoice(lang);
     if (!voice) return null;
-    const key = voice + '|' + text;
+    const langs = speechLanguageCodes();
+    const key = voice + '|' + (langs ?? '') + '|' + text;
     const hit = this.clips.get(key);
     if (hit) return hit;
     const fetchClip = async (signal: AbortSignal) => {
@@ -102,7 +104,7 @@ class NeuralVoice {
       const request = { headers: { 'x-turant': '1' }, signal };
       const asset = path && await fetch(new URL(path, document.baseURI), request).catch(() => null);
       const r = asset && asset.ok && asset.headers.get('content-type')?.startsWith('audio/')
-        ? asset : await fetch('/api/tts?' + new URLSearchParams({ l: lang, v: voice, t: text }), request);
+        ? asset : await fetch('/api/tts?' + new URLSearchParams({ l: lang, v: voice, t: text, ...(langs && { langs }) }), request);
       if (!r.ok || !r.headers.get('content-type')?.startsWith('audio/')) return null;
       if (onPrefix && r !== asset && r.body) return readProgressively(r, ctx, clip => {
         if (!signal.aborted) onPrefix(clip);
@@ -146,6 +148,7 @@ export const neuralVoice = new NeuralVoice();
 
 type Part = {
   text: string;
+  lang: string;
   state: 'waiting' | 'loading' | 'ready' | 'resuming' | 'playing';
   clip?: Clip | null;
   resumeFrom?: number;
@@ -163,14 +166,14 @@ export class PlaybackQueue {
   onStart?: () => void;
   onSpeaking?: (value: boolean) => void;
 
-  constructor(private lang: string, private fallback: (text: string, started?: () => void) => Promise<void>,
+  constructor(private lang: string, private fallback: (text: string, lang: string, started?: () => void) => Promise<void>,
     private stopFallback: () => void, private hasLocalVoice?: (text: string) => boolean) {}
 
   get speaking() { return this.parts.length > 0; }
 
-  add(text: string) {
+  add(text: string, lang = this.lang) {
     if (currentProfile()?.voice_on === false) return;
-    const chunks = stockLine(this.lang, text) ? [text.trim()] : voiceChunks(text);
+    const chunks = stockLine(lang, text) ? [text.trim()] : voiceChunks(text);
     if (!chunks.length) return;
     const first = !this.speaking;
     if (first) {
@@ -178,7 +181,7 @@ export class PlaybackQueue {
       neuralVoice.active = this;
       this.unlocked = neuralVoice.unlock();
     }
-    this.parts.push(...chunks.map(t => ({ text: t, state: 'waiting' as const })));
+    this.parts.push(...chunks.map(t => ({ text: t, lang, state: 'waiting' as const })));
     if (first) { this.onStart?.(); this.onSpeaking?.(true); }
     this.pump();
   }
@@ -194,10 +197,10 @@ export class PlaybackQueue {
         if (this.parts[0] !== part || part.state !== 'loading' || neuralVoice.context().state !== 'running') return;
         this.preferClip(part);
         part.resumeFrom = clip.from + clip.length - FADE * neuralVoice.rate;
-        this.parts.unshift({ text: part.text, clip, state: 'ready' });
+        this.parts.unshift({ text: part.text, lang: part.lang, clip, state: 'ready' });
         this.pump();
       } : undefined;
-      void this.unlocked.then(ok => ok && this.parts.includes(part) ? neuralVoice.load(part.text, this.lang, onPrefix) : null).then(clip => {
+      void this.unlocked.then(ok => ok && this.parts.includes(part) ? neuralVoice.load(part.text, part.lang, onPrefix) : null).then(clip => {
         if (!this.parts.includes(part) || part.device === 'started') return;
         clearTimeout(part.stallTimer);
         if (clip) this.preferClip(part);
@@ -229,7 +232,7 @@ export class PlaybackQueue {
           if (head.device === 'started' || (head.device === 'pending' && head.clip === null)) this.finish(head);
           else if (head.device === 'pending') head.device = 'failed'; // the MP3 may still arrive
         };
-        void this.fallback(head.text, started).then(ended, ended);
+        void this.fallback(head.text, head.lang, started).then(ended, ended);
       }, 1500);
     }
     for (const part of ahead) {
@@ -238,7 +241,7 @@ export class PlaybackQueue {
       if (!part.clip) {
         if (part === this.parts[0]) {
           part.state = 'playing';
-          void this.fallback(part.text).then(() => this.finish(part), () => this.finish(part));
+          void this.fallback(part.text, part.lang).then(() => this.finish(part), () => this.finish(part));
         }
         break;
       }

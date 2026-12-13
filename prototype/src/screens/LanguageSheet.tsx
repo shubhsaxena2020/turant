@@ -1,25 +1,27 @@
+import { useState } from 'react';
+import { LANGS, langInfo } from '../i18n/strings';
+import { Sheet } from '../components/Sheet';
 import type { LangCode } from '../lib/extract';
-import { LANGS } from '../i18n/strings';
-import { Row, Sheet } from '../components/Sheet';
-import { CheckIcon } from '../components/icons';
-import type { UI } from '../ui';
+import { suggestedLanguages } from '../lib/speechLanguages';
 
-/** Which language the person will speak. Names are in English; only the recogniser uses the choice. */
-export function LanguageSheet(props: { ui: UI; onPick: (l: LangCode) => void; onClose: () => void }) {
-  const { ui } = props;
-  const names: Record<string, string> = { 'en-IN': 'English (India)', 'hi-IN': 'Hindi', 'bn-IN': 'Bengali', 'ta-IN': 'Tamil', 'te-IN': 'Telugu', 'mr-IN': 'Marathi', 'kn-IN': 'Kannada' };
-  const order: LangCode[] = ['en-IN', ...LANGS.map((l) => l.code).filter((c) => c !== 'en-IN')];
+export function LanguageSheet(props: { chosen?: LangCode[]; onPick: (langs: LangCode[]) => void; onClose: () => void }) {
+  const [selected, setSelected] = useState(props.chosen ?? suggestedLanguages);
+  const name = (code: LangCode) => code === 'en-IN' ? 'English' : langInfo(code).english;
   return (
-    <Sheet title={ui.t('chooseLang')} closeLabel={ui.t('closeSheet')} onClose={props.onClose} testId="sheet-lang">
-      <p className="text-base text-ink/70 -mt-1 mb-2">{ui.t('langSub')}</p>
-      <div className="rows">
-        {order.map((code) => (
-          <Row key={code} onClick={() => props.onPick(code)} selected={code === ui.speakLang} testId={`lang-${code}`}>
-            <span className="flex-1 text-title">{names[code]}</span>
-            {code === ui.speakLang ? <CheckIcon className="w-6 h-6 text-ink" /> : null}
-          </Row>
+    <Sheet title="Which languages do you speak?" closeLabel="Close" onClose={props.onClose} testId="sheet-lang">
+      <p className="mb-3 leading-snug">Pick up to two. For Hinglish, choose Hindi + English.</p>
+      <fieldset className="grid grid-cols-2 gap-2">
+        <legend className="sr-only">Spoken languages, up to two</legend>
+        {[langInfo('en-IN'), ...LANGS.filter(l => l.code !== 'en-IN')].map(({ code, native }) => (
+          <label key={code} className="flex min-h-[48px] items-center gap-2 rounded-lg border border-hair px-2 py-1 leading-snug">
+            <input type="checkbox" checked={selected.includes(code)} disabled={selected.length === 2 && !selected.includes(code)}
+              onChange={e => setSelected(e.target.checked ? [...selected, code] : selected.filter(l => l !== code))} />
+            <span><span lang={code}>{native}</span>{code !== 'en-IN' && <small className="block">{name(code)}</small>}</span>
+          </label>
         ))}
-      </div>
+      </fieldset>
+      <p role="status" className="my-3 text-sm">{selected.length ? 'Primary language: ' + name(selected[0]) : 'Choose your primary language first.'}</p>
+      <button type="button" className="btn-main" disabled={!selected.length} onClick={() => props.onPick(selected)}>Save languages</button>
     </Sheet>
   );
 }

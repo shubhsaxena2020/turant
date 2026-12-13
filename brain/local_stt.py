@@ -16,11 +16,6 @@ MODEL = os.environ.get("TURANT_STT_MODEL") or r"C:\Users\shubh\Projects\clipping
 KEY = os.environ.get("KAGGLE_SPEECH_KEY", "")
 PORT = int(os.environ.get("TURANT_STT_PORT", "8792"))
 
-try:
-    pipe, DEVICE = og.WhisperPipeline(MODEL, "GPU"), "GPU"
-except Exception as e:  # no usable GPU driver: slower, still correct
-    print("GPU failed:", e, "- using CPU", flush=True)
-    pipe, DEVICE = og.WhisperPipeline(MODEL, "CPU"), "CPU"
 lock = threading.Lock()
 
 
@@ -44,17 +39,28 @@ def pcm16k(body: bytes) -> np.ndarray:
     return x.astype(np.float32)
 
 
-def transcribe(audio: np.ndarray, lang: str, prompt: str) -> str:
+SUPPORTED = {"en", "hi", "bn", "mr", "ta", "te", "kn"}
+
+
+def transcribe(audio: np.ndarray, lang: str, prompt: str, langs=()):
     cfg = pipe.get_generation_config()
     cfg.task = "transcribe"
-    cfg.language = {"hi": "<|hi|>", "en": "<|en|>"}.get(lang)  # None = detect
+    if langs:
+        # GenAI's detector takes the argmax over exactly these token IDs.
+        tokens = cfg.lang_to_id
+        cfg.lang_to_id = {f"<|{code}|>": tokens[f"<|{code}|>"] for code in langs}
+        lang = langs[0] if len(langs) == 1 else "auto"
+    cfg.language = f"<|{lang}|>" if lang in (SUPPORTED if langs else {"hi", "en"}) else None
     cfg.return_timestamps = False
     cfg.max_new_tokens = 220
     cfg.num_beams = 1
     cfg.initial_prompt = prompt[:400] if prompt else None
     with lock:
         out = pipe.generate(audio, cfg)
-    return " ".join(str(t) for t in out.texts).strip()
+    text = " ".join(str(t) for t in out.texts).strip()
+    if len(langs) == 2 and "hi" in langs and any("\u0600" <= c <= "\u06ff" for c in text):
+        return transcribe(audio, "hi", prompt, ("hi",))
+    return text, out.language
 
 
 NOISE = {"", "you", "thank you", "thanks for watching", "bye", "."}
@@ -87,10 +93,13 @@ class H(BaseHTTPRequestHandler):
         if n <= 0 or n > 3_000_000:
             return self._send(413, {"error": "size"})
         q = parse_qs(u.query)
+        langs = q["langs"][0].split(",") if "langs" in q else []
+        if len(langs) > 2 or len(langs) != len(set(langs)) or any(code not in SUPPORTED for code in langs):
+            return self._send(400, {"error": "invalid speech languages"})
         t = time.time()
         try:
             audio = pcm16k(self.rfile.read(n))
-            text = transcribe(audio, q.get("lang", ["auto"])[0], q.get("prompt", [""])[0]) if len(audio) > 4000 else ""
+            text, language = transcribe(audio, q.get("lang", ["auto"])[0], q.get("prompt", [""])[0], langs) if len(audio) > 4000 else ("", "")
         except Exception as e:
             print("stt error:", e, flush=True)
             return self._send(400, {"error": "bad audio"})
@@ -98,10 +107,15 @@ class H(BaseHTTPRequestHandler):
             text = ""
         ms = int((time.time() - t) * 1000)
         print(f"{time.strftime('%H:%M:%S')} {q.get('lang', ['auto'])[0]} {len(audio) / 16000:.1f}s audio -> {ms} ms", flush=True)
-        self._send(200, {"text": text, "ms": ms})
+        self._send(200, {"text": text, "lang": language, "ms": ms})
 
 
 if __name__ == "__main__":
+    try:
+        pipe, DEVICE = og.WhisperPipeline(MODEL, "GPU"), "GPU"
+    except Exception as e:  # no usable GPU driver: slower, still correct
+        print("GPU failed:", e, "- using CPU", flush=True)
+        pipe, DEVICE = og.WhisperPipeline(MODEL, "CPU"), "CPU"
     transcribe(np.zeros(16000, dtype=np.float32), "en", "")  # warm-up: first GPU compile
     print(f"Turant speech-to-text on {DEVICE}, http://127.0.0.1:{PORT}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

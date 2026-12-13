@@ -8,6 +8,7 @@
 import { trailSummary, trailTool } from './trailRouting.mjs';
 import { actionTool, proposal, reviewActions, missionContext } from './actions.mjs';
 import { commsTool, commsStatus } from './comms/status.mjs';
+import { speechLanguages, languageInstruction } from './speechLanguages.mjs';
 
 export const LIMITS = { messages: 24, chars: 2000, totalChars: 16000, toolRounds: 3, replyTokens: 700, notes: 3, noteChars: 300 };
 
@@ -106,7 +107,8 @@ export function cleanRequest(body) {
     }
   }
   const mission = missionContext(body.mission);
-  return { messages, lang, report: mission ? {} : report, ...(mission ? { mission } : {}) };
+  const langs = speechLanguages(body.langs);
+  return { messages, lang, ...(langs.length ? { langs } : {}), report: mission ? {} : report, ...(mission ? { mission } : {}) };
 }
 
 export function contextBlock(lang, report, mission) {
@@ -282,8 +284,8 @@ export function searchBlock(query, results) {
  * One conversation turn. `llm(messages, tools)` returns an OpenAI-style message ({content, tool_calls}).
  * Returns { reply, sources }.
  */
-export async function converse({ messages, lang, report, mission }, llm, search = webSearch) {
-  const convo = [{ role: 'system', content: SYSTEM_PROMPT + '\n\n' + contextBlock(lang, report, mission) }, ...messages];
+export async function converse({ messages, lang, langs, report, mission }, llm, search = webSearch) {
+  const convo = [{ role: 'system', content: SYSTEM_PROMPT + '\n\n' + contextBlock(lang, report, mission) + languageInstruction(langs) }, ...messages];
   const sources = [];
   const notes = [];
   const actions = [];

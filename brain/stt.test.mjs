@@ -73,3 +73,32 @@ test('Urdu-script output from auto detection is re-read as Hindi', async () => {
   assert.deepEqual(langs, ['auto', 'hi']);
   assert.equal(out.text, 'चार हज़ार रुपये गए');
 });
+
+test('the local GPU receives the ordered mask, including a single regional language', async () => {
+  await localSttReady({ now: Date.now() + 75_000, fetchFn: async () => ({ ok: true }) });
+  for (const [langs, mode] of [['hi,en', 'auto'], ['ta', 'ta']]) {
+    const calls = [];
+    const result = await transcribeRemote(Buffer.from('audio'), { lang: 'hi-IN', langs }, { env, fetchFn: async url => {
+      const q = new URL(url).searchParams;
+      calls.push([q.get('lang'), q.get('langs')]);
+      return Response.json({ text: 'ok' });
+    } });
+    assert.equal(result.text, 'ok');
+    assert.deepEqual(calls, [[mode, langs]]);
+  }
+  await assert.rejects(transcribeRemote(Buffer.from('audio'), { langs: 'es' }, { env }), /invalid speech languages/);
+});
+
+test('backup GPU retries outside the pair, but keeps an in-set transcript', async () => {
+  await localSttReady({ now: Date.now() + 100_000, fetchFn: async () => ({ ok: false }) });
+  for (const [detected, firstText, expected] of [['es', 'euros', ['auto', 'en']], ['ur', 'روپے', ['auto', 'hi']], ['hi', 'रुपये', ['auto']]]) {
+    const calls = [];
+    const result = await transcribeRemote(Buffer.from('audio'), { langs: 'en,hi' }, { env, fetchFn: async url => {
+      if (url.startsWith('https://ntfy.sh/')) return ntfy(['https://gpu-box.trycloudflare.com']);
+      calls.push(new URL(url).searchParams.get('lang'));
+      return Response.json({ lang: calls.length === 1 ? detected : calls[1], text: calls.length === 1 ? firstText : 'forced' });
+    } });
+    assert.deepEqual(calls, expected);
+    assert.equal(result.text, expected.length === 2 ? 'forced' : firstText);
+  }
+});

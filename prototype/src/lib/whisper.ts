@@ -10,6 +10,7 @@
 
 import { normalizeMicGain } from './micLevel';
 import { brainFetch, brainResolver } from './brainResolver';
+import { speechLanguageCodes } from './speechLanguages';
 
 type Asr = (audio: Float32Array, opts: Record<string, unknown>) => Promise<{ text: string } | { text: string }[]>;
 
@@ -216,6 +217,8 @@ async function transcribeRemote(pcm: Float32Array, lang: string): Promise<string
   if (!backend || !remoteSttReady()) return null;
   const base = backend === 'site' ? '/api' : (import.meta.env.VITE_LOCAL_BRAIN_URL || 'http://127.0.0.1:8791').replace(/\/+$/, '') + '/v1';
   const qs = new URLSearchParams({ lang: lang.startsWith('hi') ? 'hi' : lang.startsWith('en') ? 'en' : 'auto', q: sttContext.question.slice(0, 200) });
+  const langs = speechLanguageCodes();
+  if (langs) qs.set('langs', langs);
   try {
     const chunks = splitRemoteAudio(pcm);
     const deadline = performance.now() + (chunks.length === 1 ? 5500 : 16_000);

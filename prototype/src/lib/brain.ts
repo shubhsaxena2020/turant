@@ -3,6 +3,7 @@
 import { turnProposals, type ActionProposal } from './actionProposals';
 import { brainFetch, brainResolver } from './brainResolver';
 import type { FieldKey, LangCode } from './extract';
+import { speechLanguageCodes } from './speechLanguages';
 import type { Fields } from './report';
 import { displayValue } from './outputs';
 import { missionRequest, type MissionProjection } from './missionProjection';
@@ -47,12 +48,13 @@ export async function askBrain(messages: ChatMsg[], lang: LangCode, fields: Fiel
 
 async function sendChat(url: string, messages: ChatMsg[], lang: LangCode, fields: Fields, mission?: MissionProjection): Promise<BrainTurn> {
   let r: Response;
+  const langs = speechLanguageCodes();
   try {
     r = await brainFetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(mission ? { lang, mission, messages: [{ role: 'user', content: missionRequest(messages[messages.length - 1]?.content ?? '') }] }
-        : { lang, report: reportSummary(fields), messages: messages.slice(-24).map(({ role, content }) => ({ role, content })) }),
+      body: JSON.stringify(mission ? { lang, langs, mission, messages: [{ role: 'user', content: missionRequest(messages[messages.length - 1]?.content ?? '') }] }
+        : { lang, langs, report: reportSummary(fields), messages: messages.slice(-24).map(({ role, content }) => ({ role, content })) }),
       signal: AbortSignal.timeout(60_000),
     });
   } catch {
