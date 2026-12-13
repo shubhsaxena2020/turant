@@ -7,7 +7,7 @@ import type { StrKey } from '../i18n/strings';
 import { CopyProblem, GuardedCopyButton } from '../components/GuardedCopyButton';
 import { CasePanel } from '../components/CasePanel';
 import { CheckIcon, ExternalIcon, SpeakerIcon, WhatsAppIcon } from '../components/icons';
-import { FIELD_LABEL, markStep, recordCall, revision, type CaseRecord, type CaseRevision } from '../lib/case';
+import { currentRevision, FIELD_LABEL, markStep, recordCall, revision, type CaseRecord, type CaseRevision } from '../lib/case';
 import { changeCase, handOffIfCurrent, type GuardedCopy } from '../lib/caseStore';
 import { urlFor } from '../router';
 import { ModelIcon } from '../head/ModelIcon';
@@ -119,8 +119,15 @@ export function DocumentScreen(props: {
     if (token === shareToken.current) setShareRes(r);
   };
 
-  const onCall = async (ref: string) => props.onCase?.(await changeCase(caseId, (c) => recordCall(c, ref)));
-  const onMark = async (key: 'bank' | 'portal', done: boolean) => props.onCase?.(await changeCase(caseId, (c) => markStep(c, key, done)));
+  const changeViewedStep = async (change: (c: CaseRecord) => CaseRecord) => {
+    const saved = await changeCase(caseId, c => {
+      if (c.currentRev !== rev?.rev || currentRevision(c).ledger) throw new Error('Review the current reporting steps.');
+      return change(c);
+    });
+    props.onCase?.(saved);
+  };
+  const onCall = (ref: string) => changeViewedStep(c => recordCall(c, ref));
+  const onMark = (key: 'bank' | 'portal', done: boolean) => changeViewedStep(c => markStep(c, key, done));
 
   return (
     <div className="flex flex-1 flex-col">

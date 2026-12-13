@@ -1,5 +1,7 @@
 """Exercise the combined cached app with a synthetic case on Builder C's preview."""
 import re
+import json
+from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 ORIGIN = "http://127.0.0.1:5403"
@@ -109,6 +111,22 @@ def run():
         expect(packet).not_to_contain_text("000000000051")
         assert not errors, errors
         print("Offline reload retained v2 and bank reference. Dial request stayed in-app. Same-total edit produced v3 with corrected UTR. No page errors.", flush=True)
+        fixture = Path(__file__).resolve().parents[1] / "prototype/src/lib/fixtures/mission-v1.json"
+        legacy = json.loads(fixture.read_text(encoding="utf-8"))["oldCase"]
+        page.evaluate("""record => new Promise((resolve, reject) => {
+            const req = indexedDB.open('turant-case');
+            req.onsuccess = () => {
+              const db = req.result, tx = db.transaction('cases', 'readwrite');
+              tx.objectStore('cases').put(record, record.id);
+              tx.oncomplete = () => { db.close(); resolve(); };
+              tx.onerror = () => reject(tx.error);
+            };
+            req.onerror = () => reject(req.error);
+        })""", legacy)
+        page.goto(ORIGIN + "/cases/" + legacy["id"])
+        expect(page.get_by_test_id("version-badge")).to_contain_text("Version 1")
+        expect(page.get_by_test_id("complaint")).to_contain_text("500")
+        print("Legacy case reopened offline in its original document view.", flush=True)
         browser.close()
 
 
