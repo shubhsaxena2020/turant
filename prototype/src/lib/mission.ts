@@ -1,5 +1,6 @@
 import type { Fields } from './report';
 import type { StepKey } from './case';
+import type { ScamType } from './extract';
 
 export const MISSION_SCHEMA = 1 as const;
 export type EvidenceKind = 'text' | 'csv' | 'manual' | 'image';
@@ -25,6 +26,8 @@ export interface Transaction {
   currency: string | null;
   bank: string | null;
   rail: string | null;
+  paymentApp?: string;
+  scamType?: ScamType;
   direction: 'debit' | 'credit' | 'unknown';
   status: 'posted' | 'pending' | 'failed' | 'unknown';
   time: { text: string; precision: 'date' | 'minute' | 'second' | 'unknown' } | null;
@@ -67,7 +70,7 @@ export interface MissionStep {
   reportedRev?: number;
   sequence?: number;
 }
-export const MISSION_INTENTS = ['review_row', 'prepare_packet', 'record_outcome', 'resume', 'skip', 'request_handoff', 'next_field'] as const;
+export const MISSION_INTENTS = ['review_row', 'prepare_packet', 'record_outcome', 'resume', 'skip', 'request_handoff', 'next_field', 'previous_field'] as const;
 export type MissionIntent = typeof MISSION_INTENTS[number];
 export interface MissionCommand {
   schemaVersion: 1;

@@ -3,6 +3,7 @@ import { foldDigits } from './extract';
 import { formatINR, formatMoney, maskAccount } from './format';
 import type { MissionSnapshot, Recipient, Transaction } from './mission';
 import { disputed, missionTotals } from './missionLedger';
+import { scamLabel } from '../i18n/strings';
 
 export const PORTAL_CHECKLIST = 'https://www.cybercrime.gov.in/webform/Crime_AuthoLogin.aspx';
 export type FilingLanguage = 'en' | 'hi';
@@ -130,6 +131,8 @@ export function buildPacket(s: MissionSnapshot, recipient: Recipient, language: 
       add(row.id + '.bank', prefix + bankLabel, row.bank);
       add(row.id + '.amount', prefix + amountLabel, formatINR(row.amountMinor! / 100));
       if (row.rail) add(row.id + '.rail', prefix + tr('Payment method', 'भुगतान का माध्यम'), row.rail);
+      if (row.paymentApp) add(row.id + '.app', prefix + tr('Payment app', 'भुगतान ऐप'), row.paymentApp);
+      if (row.scamType && row.scamType !== 'other') add(row.id + '.scam', prefix + tr('Reported fraud type', 'बताई गई धोखाधड़ी का प्रकार'), scamLabel(language === 'hi' ? 'hi-IN' : 'en-IN', row.scamType));
       add(row.id + '.time', prefix + timeLabel, row.time?.text);
       add(row.id + '.reference', prefix + (publicText(row.reference?.label) || refLabel), row.reference?.value);
       if (portal && (!row.reference || !/^(utr|यूटीआर|transaction id|txn id)$/i.test(row.reference.label) || !/^\d{12}$/.test(foldDigits(row.reference.value)))) {

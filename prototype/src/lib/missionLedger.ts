@@ -38,5 +38,16 @@ export function projectedFields(fields: Fields, ledger: MissionLedger): Fields {
 export function missionSnapshot(c: CaseRecord, rev = c.currentRev): MissionSnapshot | undefined {
   const r = rev === c.currentRev ? currentRevision(c) : c.revisions.find(item => item.rev === rev);
   if (!r) return undefined;
-  return { ...(r.ledger ?? emptyLedger()), schemaVersion: 1, caseId: c.id, rev, fields: r.fields };
+  const snapshot = { ...(r.ledger ?? emptyLedger()), schemaVersion: 1 as const, caseId: c.id, rev, fields: r.fields };
+  if (rev === c.currentRev && !snapshot.filingReferences) {
+    // Existing cases recorded acknowledgements in their channel summaries before letters included them.
+    const references: NonNullable<MissionLedger['filingReferences']> = {};
+    for (const step of c.steps) {
+      if ((step.key === 'portal' || step.key === 'call1930') && step.ref && step.refSource === 'self-reported') {
+        references[step.key] = step.ref;
+      }
+    }
+    if (Object.keys(references).length) snapshot.filingReferences = references;
+  }
+  return snapshot;
 }

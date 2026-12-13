@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest';
 import { currentRevision, publish } from './case';
-import { parseEvidence } from './evidence';
+import { parseDebitProof, parseEvidence } from './evidence';
 import { buildPacket } from './filings';
 import { applyCommand, commandFor, missionSteps, planNext } from './missionCommands';
 import { missionSnapshot } from './missionLedger';
 import { parseMissionTurn } from './missionSpeech';
 import { newReport } from './report';
-import { portalGuide, singleDebitDraft, supplementDebit } from './singleDebit';
+import { portalGuide, singleDebitDraft, supplementDebit, supportedNoteFields } from './singleDebit';
 
 const now = new Date('2026-12-13T06:30:00Z');
 const report = newReport('en-IN');
@@ -64,4 +64,21 @@ it('fills only missing proof fields on a matching posted debit and keeps its ide
     expect(supplementDebit(ledger, parseEvidence(bad))).toBeNull();
   }
   expect(supplementDebit(enhanced, parseEvidence(sms))).toBeNull();
+  expect(supplementDebit(ledger, parseDebitProof('UTR: ००००००००००४१'))?.transactions[0].reference?.value).toBe('000000000041');
+  expect(supplementDebit(ledger, parseDebitProof('Complaint number 000000000041'))).toBeNull();
+});
+
+it('keeps the app, rail and scam type distinct, and never relabels an app ID as a UTR', () => {
+  const snap = missionSnapshot(fresh('I lost ₹18,450.75 from HDFC using PhonePe after a fake KYC call 15 minutes ago'))!;
+  expect(snap.transactions[0]).toMatchObject({ amountMinor:1845075, paymentApp:'PhonePe', rail:null, scamType:'fake_kyc' });
+  snap.transactions[0].reference = { label:'App ID', value:'000000000123' };
+  expect(portalGuide(snap).find(f => f.label === '12-digit transaction ID or UTR')?.value).toBe('');
+  expect(singleDebitDraft(report, 'I lost 5000 and 1500 rupees', 'voice')).toBeNull();
+});
+
+it('uses earlier brain notes only for details grounded in the speaker’s own words', () => {
+  const facts = supportedNoteFields(['I used PhonePe with HDFC, UTR 000000000041.'], ['I used PhonePe with SBI'], report, 'voice', now);
+  expect(facts.paymentApp?.value).toBe('PhonePe');
+  expect(facts.utr).toBeUndefined();
+  expect(facts.bank).toBeUndefined();
 });

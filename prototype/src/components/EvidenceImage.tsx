@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { brainFetch, brainResolver } from '../lib/brainResolver';
-import { enterPayment } from '../lib/evidence';
+import { enterPayment, parseEvidence } from '../lib/evidence';
 import type { MissionLedger } from '../lib/mission';
 
 type Box = [number, number, number, number];
@@ -15,7 +15,7 @@ function Crop({ url, field, size }: { url: string; field: Reading; size: number[
   </svg>;
 }
 
-export function EvidenceImage({ onAdd }: { onAdd: (incoming: MissionLedger) => boolean }) {
+export function EvidenceImage({ onAdd, supplement = false }: { onAdd: (incoming: MissionLedger) => boolean; supplement?: boolean }) {
   const [file, setFile] = useState<File | null>(null);
   const [url, setUrl] = useState('');
   const [size, setSize] = useState([0, 0]);
@@ -53,15 +53,16 @@ export function EvidenceImage({ onAdd }: { onAdd: (incoming: MissionLedger) => b
       if (controller.signal.aborted) return;
       setSourceId('image-' + Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join(''));
       setFields(result);
-      setNotice(result.amount ? 'Compare the proposed amount and reference with the original crops.' : 'The payment amount was unreadable. Paste the alert or enter it manually.');
+      setNotice(result.amount || (supplement && (result.utr || result.time)) ? 'Compare each proposed value with its original crop.' : 'The payment amount was unreadable. Paste the alert or enter it manually.');
     } catch { if (run.current === controller) setNotice('Image reading is unavailable. Paste the alert or enter a payment manually.'); }
     finally { clearTimeout(timer); if (run.current === controller) setBusy(false); }
   }
 
   function accept() {
-    if (!fields?.amount || !direction || !sourceId) return;
-    const result = enterPayment({ amount: fields.amount.value, direction, bank: '', referenceLabel: 'UTR',
-      reference: useRefValue ? fields.utr?.value ?? '' : '' }, sourceId);
+    if (!fields || !direction || !sourceId || (!fields.amount && !supplement)) return;
+    const reference = useRefValue ? fields.utr?.value ?? '' : '';
+    const result = fields.amount ? enterPayment({ amount: fields.amount.value, direction, bank: '', referenceLabel: 'UTR', reference }, sourceId)
+      : parseEvidence({ text: (direction === 'debit' ? 'Debited' : 'Credited') + (reference ? ' UTR ' + reference : ''), id: sourceId });
     const source = result.evidence[0];
     if (!source) { setNotice(result.issues.join(' ')); return; }
     source.kind = 'image'; source.label = 'Receipt checked by you'; source.location = 'Selected receipt';
@@ -94,8 +95,8 @@ export function EvidenceImage({ onAdd }: { onAdd: (incoming: MissionLedger) => b
       <button className="btn-line" type="button" disabled={busy || !size[0]} onClick={() => void read()}>Send this receipt for AI reading</button>
     </>}
     {notice && <p role="status">{notice}</p>}
-    {fields?.amount && url && <>
-      <p>Proposed amount · INR {fields.amount.value}</p><Crop field={fields.amount} url={url} size={size} />
+    {fields && (fields.amount || (supplement && (fields.utr || fields.time))) && url && <>
+      {fields.amount && <><p>Proposed amount · INR {fields.amount.value}</p><Crop field={fields.amount} url={url} size={size} /></>}
       {fields.utr && <><p>Proposed UTR · {fields.utr.value}</p><Crop field={fields.utr} url={url} size={size} />
         <label className="block"><input type="checkbox" checked={useRefValue} onChange={e => setUseRefValue(e.target.checked)} /> I checked the UTR digits. Include this reference.</label></>}
       {fields.time && <><p>Proposed transaction time · {fields.time.value}</p><Crop field={fields.time} url={url} size={size} />
@@ -103,7 +104,7 @@ export function EvidenceImage({ onAdd }: { onAdd: (incoming: MissionLedger) => b
       <label className="block">What does your original receipt show?<select className="line-input w-full" value={direction} onChange={e => setDirection(e.target.value as typeof direction)}>
         <option value="">Choose a completed payment</option><option value="debit">Money left my account</option><option value="credit">Money entered my account</option>
       </select></label>
-      <button type="button" className="btn-line" disabled={!direction} onClick={accept}>I checked the amount. Add this payment.</button>
+      <button type="button" className="btn-line" disabled={!direction || (supplement && !useRefValue && !useTime)} onClick={accept}>{supplement ? 'Review these details for my debit' : 'I checked the amount. Add this payment.'}</button>
     </>}
   </div>;
 }

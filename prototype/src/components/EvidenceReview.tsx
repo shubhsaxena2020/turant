@@ -1,9 +1,10 @@
 import { useId, useState } from 'react';
-import { canDispute, correctEvidenceReference, currencyDigits, enterPayment, evidenceQuestions, evidenceTotals, parseEvidence,
+import { canDispute, correctEvidenceReference, currencyDigits, enterPayment, evidenceQuestions, evidenceTotals, parseDebitProof, parseEvidence,
   reconcileEvidence, recoveryChoices, REFERENCE_LABELS, reviewEvidence } from '../lib/evidence';
 import type { EvidenceReviewProps, MissionLedger, Transaction } from '../lib/mission';
 import sample from '../lib/fixtures/evidence-alerts.txt?raw';
 import { EvidenceImage } from './EvidenceImage';
+import { supplementDebit } from '../lib/singleDebit';
 
 const inputClass = 'mt-1 block w-full rounded-lg border border-line bg-white p-2 text-base text-ink';
 const buttonClass = 'min-h-11 rounded-lg border border-line px-3 py-2 text-base font-semibold text-ink';
@@ -23,8 +24,18 @@ export function EvidenceReview({ ledger, onChange }: EvidenceReviewProps) {
   const [notice, setNotice] = useState('');
   const [manualKey, setManualKey] = useState(0);
   const id = useId();
+  const supplement = ledger.singleDebit === true && ledger.transactions.length === 1;
   const add = (incoming: MissionLedger) => {
     if (!incoming.transactions.length) { setNotice(incoming.issues.join(' ')); return false; }
+    if (supplement && (mode === 'image' || mode === 'text')) {
+      const next = supplementDebit(ledger, incoming);
+      if (!next) { setNotice('Check that the proof matches this payment and shows a missing UTR or time. Use manual entry or CSV to review additional payments.'); return false; }
+      onChange(next);
+      setText('');
+      const row = next.transactions[0];
+      setNotice('Review this payment: ' + [row.reference?.value, row.time?.text].filter(Boolean).join(', ') + '. Confirm case details to save.');
+      return true;
+    }
     const next = reconcileEvidence(ledger, incoming);
     const added = next.evidence.length - ledger.evidence.length;
     if (added) onChange(next);
@@ -35,7 +46,7 @@ export function EvidenceReview({ ledger, onChange }: EvidenceReviewProps) {
   };
   const paste = () => {
     if (mode !== 'text' && mode !== 'csv') return;
-    add(parseEvidence({ text, kind: mode, label: text === sample ? 'Fictional sample alert' : undefined }));
+    add(supplement && mode === 'text' ? parseDebitProof(text) : parseEvidence({ text, kind: mode, label: text === sample ? 'Fictional sample alert' : undefined }));
   };
   const totals = evidenceTotals(ledger);
   const questions = evidenceQuestions(ledger);
@@ -46,7 +57,7 @@ export function EvidenceReview({ ledger, onChange }: EvidenceReviewProps) {
         <option value="text">Payment alerts</option><option value="csv">Bank CSV</option><option value="manual">Enter a posted payment</option><option value="image">Review a receipt image</option>
       </select>
     </label>
-    {mode === 'image' ? <EvidenceImage onAdd={add} /> : mode === 'manual' ? <ManualPayment key={manualKey} onAdd={fields => {
+    {mode === 'image' ? <EvidenceImage onAdd={add} supplement={supplement} /> : mode === 'manual' ? <ManualPayment key={manualKey} onAdd={fields => {
       const incoming = enterPayment(fields, 'manual-' + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)));
       if (add(incoming)) setManualKey(k => k + 1);
     }} /> : <>

@@ -28,6 +28,7 @@ export function missionSteps(c: CaseRecord): MissionStep[] {
   const banks = [...new Map(names.map(b => [(directoryEntry(b)?.name || b).toLowerCase(), b])).values()];
   if (!banks.length) banks.push(String(snap.fields.bank?.value ?? ''));
   return c.steps.flatMap(s => {
+    if (snap.transactions.length !== 1 && (s.key === 'block' || s.key === 'followup')) return [];
     if (s.key === 'block') return [contact(s, { channel: 'block', bank: banks[0] })];
     if (s.key !== 'bank') return [contact(s, { channel: s.key })];
     for (const old of s.contacts ?? []) {
@@ -40,10 +41,10 @@ export function missionSteps(c: CaseRecord): MissionStep[] {
 export function planNext(c: CaseRecord): { step?: MissionStep; reason: string; question?: string } {
   const snapshot = missionSnapshot(c)!;
   const steps = missionSteps(c);
-  if (snapshot.singleDebit && snapshot.transactions.some(disputed)) {
+  if (snapshot.singleDebit && snapshot.transactions.length === 1 && disputed(snapshot.transactions[0])) {
     const open = steps.filter(s => !['skipped', 'reported', 'reference_recorded'].includes(s.state));
     // A failed block attempt must never hold up the national helpline.
-    const step = open.find(s => s.state !== 'busy' && s.recipient.channel !== 'followup') ?? open[0];
+    const step = open.find(s => s.state === 'handoff_requested') ?? open.find(s => s.state !== 'busy' && s.recipient.channel !== 'followup') ?? open[0];
     if (!step) return { reason: 'All five steps have a saved outcome.' };
     const reason = step.recipient.channel === 'block' ? (step.state === 'busy' ? 'Retry the block with your bank.' : 'Block the affected card or account now, then call 1930.')
       : step.recipient.channel === 'call1930' ? 'Call 1930 and save the acknowledgement they give you.'
@@ -98,7 +99,7 @@ function saveContact(c: CaseRecord, step: MissionStep, now: Date) {
 }
 
 const targets: Record<string, readonly string[]> = {
-  next_field: ['stepId', 'expectedState'],
+  next_field: ['stepId', 'expectedState'], previous_field: ['stepId', 'expectedState'],
   resume: [], review_row: ['rowId'], skip: ['stepId', 'expectedState'], prepare_packet: ['stepId', 'expectedState'],
   record_outcome: ['stepId', 'expectedState'], request_handoff: ['stepId', 'expectedState'],
 };
@@ -152,10 +153,10 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   if (!step || !op.expectedState) return finish('needs-review', 'Choose the reporting channel.');
   if (step.state !== op.expectedState || (step.sequence ?? 0) !== (op.expectedSequence ?? 0)) return finish('stale', 'This reporting step changed. Review its latest outcome.');
   const next: MissionStep = { ...step, recipient: { ...step.recipient }, recordedAt: now.toISOString(), sequence: (step.sequence ?? 0) + 1 };
-  if (op.intent === 'next_field') {
+  if (op.intent === 'next_field' || op.intent === 'previous_field') {
     if (step.id !== 'portal' || !currentRevision(c).ledger?.singleDebit) return finish('blocked', 'Open the portal guide first.');
     const guide = portalGuide(missionSnapshot(c)!);
-    const index = Math.min((step.portalField ?? 0) + 1, guide.length - 1);
+    const index = Math.max(0, Math.min((step.portalField ?? 0) + (op.intent === 'next_field' ? 1 : -1), guide.length - 1));
     const field = guide[index];
     next.portalField = index;
     next.reason = 'Reviewed ' + field.label;
@@ -197,8 +198,8 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   }
   let saved = saveContact(c, next, now);
   const rev = currentRevision(c);
-  if (rev.ledger?.singleDebit && args.reference && (step.id === 'portal' || step.id === 'call1930')) {
-    const ledger = { ...rev.ledger, filingReferences: { ...rev.ledger.filingReferences, [step.id]: args.reference } };
+  if (rev.ledger && args.reference && (step.id === 'portal' || step.id === 'call1930')) {
+    const ledger = { ...rev.ledger, filingReferences: { ...missionSnapshot(c)?.filingReferences, [step.id]: args.reference } };
     saved = publish(saved, c.id, rev.fields, now, { baseRev: c.currentRev, ledger }).record;
   }
   return finish('applied', next.reason + '.', saved, [step.id]);

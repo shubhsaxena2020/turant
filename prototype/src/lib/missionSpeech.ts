@@ -2,6 +2,7 @@ import { currentRevision, type CaseRecord } from './case';
 import { foldDigits } from './extract';
 import type { MissionCommand, MissionStep, Transaction } from './mission';
 import { commandFor, missionSteps, planNext, recipientName } from './missionCommands';
+import { readoutDigit } from './indic/numbers';
 
 export const formatMoney = (minor: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(minor / 100);
 
@@ -14,11 +15,11 @@ export type LocalTurn = { message: string; command?: MissionCommand; preview?: M
 
 const digitWords = ['zero','one','two','three','four','five','six','seven','eight','nine'];
 function reportedReference(text: string) {
-  const value = text.replace(/^(?:(?:i (?:called|reported)(?: (?:1930|on the portal))?[, .]+)?(?:my |the )?(?:(?:1930|portal|complaint|acknowledg(?:e)?ment) )*(?:reference|number|acknowledg(?:e)?ment)(?: number)?(?: is| was)?[ :#-]+)/i, '')
+  const value = text.replace(/^(?:(?:(?:i (?:called|reported)(?: (?:1930|on the portal))?|i got|they gave me)[, .]+)?(?:my |the |mera )?(?:(?:1930|portal|complaint|acknowledg(?:e)?ment) )*(?:reference|number|acknowledg(?:e)?ment|नंबर|संख्या)(?: number)?(?: is| was| hai| है)?[ :#-]+)/i, '')
     .replace(/[.!]$/, '').trim();
   const tokens = value.toLowerCase().split(/[\s,]+/);
-  const digits = tokens.map(w => digitWords.includes(w) ? String(digitWords.indexOf(w)) : w === 'oh' ? '0' : w);
-  if (digits.every(w => /^\d+$/.test(w))) return digits.join('').slice(0, 65);
+  const digits = tokens.map(w => digitWords.includes(w) ? String(digitWords.indexOf(w)) : w === 'oh' ? '0' : String(readoutDigit(w) ?? w));
+  if (digits.every(w => /^\d+$/.test(w))) return digits.join('');
   return /^(?=[A-Za-z\d/-]*\d)[A-Za-z\d][A-Za-z\d/-]{1,63}$/.test(value) ? value : '';
 }
 
@@ -27,13 +28,31 @@ export function parseMissionTurn(c: CaseRecord, said: string, rows: Transaction[
   const text = foldDigits(said).trim();
   if (/^(?:yes|confirm|yes please|हाँ|हां|सही है)[.! ]*$/i.test(text)) return { message: '', confirm: true };
   if (/^(?:no|cancel|रद्द|नहीं)[.! ]*$/i.test(text)) return { message: 'Review cancelled.', cancel: true };
-  if (currentRevision(c).ledger?.singleDebit) {
+  if (currentRevision(c).ledger?.singleDebit && rows.length === 1) {
     const steps = missionSteps(c);
     const active = selected ?? planNext(c).step;
+    if (/^(?:what(?:’|')?s left|what is left|क्या बाकी है)[?!. ]*$/i.test(text)) {
+      const tasks = steps.flatMap(s => {
+        if (s.state === 'reported' && (s.id === 'call1930' || s.id === 'portal') && !s.recipient.reference) {
+          return ['add the ' + (s.id === 'portal' ? 'portal' : '1930') + ' acknowledgement when it arrives'];
+        }
+        if (['skipped', 'reported', 'reference_recorded'].includes(s.state)) return [];
+        if (s.state === 'handoff_requested') return ['record what happened with ' + recipientName(s.recipient)];
+        return [{ block: s.state === 'busy' ? 'retry the bank block' : 'block the affected payment access', call1930: 'call 1930',
+          portal: 'file on cybercrime.gov.in', bank: 'send the bank dispute letter', followup: 'follow up with the bank' }[s.recipient.channel]];
+      });
+      return { message: tasks.length ? 'Remaining steps: ' + tasks.join(', ') + '.' : 'All five steps have a saved outcome.' };
+    }
     const target = /\bportal\b/i.test(text) ? steps.find(s => s.id === 'portal')
       : /\b1930\b/.test(text) && !/^(?:reference |number |acknowledgement )/i.test(text) ? steps.find(s => s.id === 'call1930') : active;
+    if (/^(?:1930|show (?:the )?1930 script|call 1930)[.! ]*$/i.test(text)) {
+      return { message: 'Read the 1930 script, then tap Dial 1930.', preview: steps.find(s => s.id === 'call1930') };
+    }
     if (target?.id === 'portal' && /^(?:next|next field|अगला)[.! ]*$/i.test(text)) {
       return { message: '', command: commandFor(c, 'next_field', target) };
+    }
+    if (target?.id === 'portal' && /^(?:previous|previous field|पिछला)[.! ]*$/i.test(text)) {
+      return { message: '', command: commandFor(c, 'previous_field', target) };
     }
     if (active && /^(?:blocked|done|i (?:blocked it|did it)|couldn['’]?t get through|could not get through|line busy|हो गया)[.! ]*$/i.test(text)) {
       const busy = /through|busy/i.test(text);
