@@ -147,6 +147,16 @@ it('separates equal debits from different banks and holds an ambiguous clause fo
   expect(reviewPaymentStory(report, 'The book costs ₹500. The bag costs ₹700.', 'typed')).toBeNull();
 });
 
+it('separates comma-delimited amounts with their banks when the speaker omits the currency word', () => {
+  const story = 'I lost 1250 from Axis Bank through PhonePe, 3900 from SBI through Paytm.';
+  expect(singleDebitDraft(report, story, 'voice', now)).toBeNull();
+  const review = reviewPaymentStory(report, story, 'voice', undefined, now);
+  expect(review?.transactions).toMatchObject([
+    { amountMinor: 125000, bank: 'Axis Bank', paymentApp: 'PhonePe' },
+    { amountMinor: 390000, bank: 'SBI', paymentApp: 'Paytm' },
+  ]);
+});
+
 it('keeps a bank-only second payment and a repeated charge out of the single-amount script', () => {
   const original = fresh('I lost ₹500 from SBI using PhonePe.');
   const { fields, ledger } = currentRevision(original);

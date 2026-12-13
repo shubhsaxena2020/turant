@@ -54,7 +54,7 @@ export function transcriptFields(text: string, lang: string, source: Source, now
 export function paymentStatements(text: string, lang: string, source: Source, now: Date) {
   const statements: { text: string; fields: Fields }[] = [];
   const normal = text.replace(/\bRs\.\s*/gi, 'Rs ').replace(/\b(actually|sorry|i mean|correction),\s*/gi, '$1 ');
-  const clauses = normal.split(/(?<=[.!?।])\s+|[;\n]+|,\s+(?=₹|inr\b|rs\b|\d+\s+rupees)|(?:,\s*|\s+)(?:and then|then|and separately|separately|plus|and|और|फिर|aur)\s+(?=₹|rs\b|inr\b|\d|another\b|there\b|i\b|my\b|मेरे|मैंने|[\p{L} ]{1,25}\b(?:debited|deducted|took|charged)\b)/iu);
+  const clauses = normal.split(/(?<=[.!?।])\s+|[;\n]+|,\s+(?=₹|inr\b|rs\b|\d[\d,.]*\s+(?:rupees|from\b))|(?:,\s*|\s+)(?:and then|then|and separately|separately|plus|and|और|फिर|aur)\s+(?=₹|rs\b|inr\b|\d|another\b|there\b|i\b|my\b|मेरे|मैंने|[\p{L} ]{1,25}\b(?:debited|deducted|took|charged)\b)/iu);
   for (const clause of clauses) {
     if (!clause.trim()) continue;
     const last = statements[statements.length - 1];
@@ -64,6 +64,12 @@ export function paymentStatements(text: string, lang: string, source: Source, no
       continue;
     }
     const fields = transcriptFields(clause, lang, source, now, 0.5);
+    // “I lost 1250 from Axis, 3900 from SBI” omits the loss verb in the second clause.
+    if (last && !fields.amount && fields.bank) {
+      const omittedVerb = /^(\d[\d,]*(?:\.\d{1,2})?)\s+from\b/i.exec(clause.trim());
+      const amount = omittedVerb && extractFields(omittedVerb[1], { hint: 'amount', lang, now }).amount;
+      if (amount) fields.amount = { ...amount, source, currency: last.fields.amount?.currency };
+    }
     if (last && !fields.amount && fields.paymentApp && /^i (?:used|paid (?:via|through|using))\s+/i.test(clause.trim())) {
       last.fields.paymentApp = fields.paymentApp;
     }
