@@ -28,4 +28,3 @@ it('uses a fixed brain route, sends the proxy secret server-side and disables ca
     headers: expect.objectContaining({ 'x-turant-key': 'test-only' }), body: '{"action":"status"}', redirect: 'error',
   }));
 });
-

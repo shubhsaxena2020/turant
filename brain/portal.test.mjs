@@ -113,4 +113,3 @@ test('isolated Chromium checks public gate and fills both fixture payments throu
   assert.ok(requests.every(url => url === 'https://portal-sim.invalid/'));
   await fillComplaint(page, 'sim', draft, () => assert.fail('preview should be read-only'));
 });
-

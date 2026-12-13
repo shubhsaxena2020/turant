@@ -34,4 +34,3 @@ export async function POST(req: Request) {
     return new Response(upstream.body, { status: upstream.status, headers });
   } catch (e) { return e instanceof SyntaxError ? error(400, 'Invalid JSON.') : error(503, 'The laptop brain is unavailable.'); }
 }
-

@@ -39,4 +39,3 @@ export async function portalRequest(token: string, action: string, args: Record<
   if (!r.ok) throw new PortalError(r.status, result.error ?? 'Portal session unavailable.');
   return result as PortalView;
 }
-

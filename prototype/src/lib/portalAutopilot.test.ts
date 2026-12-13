@@ -45,4 +45,3 @@ it('binds the reviewed portal receipt to its own channel and rejects an outdated
   const upgrade = { ...commandFor(manual, 'record_outcome', missionSteps(manual).find(s => s.id === 'portal')), args: op.args };
   expect(applyCommand(manual, upgrade).record.steps.find(s => s.key === 'portal')?.refSource).toBe('portal-confirmation');
 });
-

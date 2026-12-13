@@ -187,4 +187,3 @@ export async function portalRoute(req, res, { secretOk, send, allowed }) {
     return send(res, out.status, out.body);
   } catch { return send(res, 400, { error: 'Invalid portal request.' }); }
 }
-

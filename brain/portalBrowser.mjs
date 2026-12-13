@@ -284,4 +284,3 @@ export async function readReceiptLabel(page) {
   });
   return extractAcknowledgement(text);
 }
-

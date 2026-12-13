@@ -160,4 +160,3 @@ export function PortalAutopilot({ snapshot, step, say }: { snapshot: MissionSnap
     {error && <p role="alert">{error}</p>}
   </section>;
 }
-
