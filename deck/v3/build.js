@@ -141,7 +141,7 @@ const foot = (s, dark, n) => { T(s, 'TURANT  ·  India Runs on Voice finale', { 
     T(s, n[4], { x: n[0] + 1.05, y: n[1] + 0.65, w: 1.8, h: 0.55, fontSize: 12, color: n[6] });
   }
   await arrow(s, 3.62, 2.8, 0.3, K.ember);
-  s.addShape(pres.ShapeType.line, { x: 6.9, y: 3.0, w: 0.4, h: -0.6, line: { color: K.ember, width: 2.25, endArrowType: 'triangle' } });
+  s.addShape(pres.ShapeType.line, { x: 6.9, y: 2.4, w: 0.4, h: 0.6, flipV: true, line: { color: K.ember, width: 2.25, endArrowType: 'triangle' } });
   s.addShape(pres.ShapeType.line, { x: 6.9, y: 3.0, w: 0.4, h: 1.1, line: { color: K.ember, width: 2.25, endArrowType: 'triangle' } });
   // stats
   const stats = [['581 + 100+', 'app tests · brain tests'], ['72%', 'fully correct, blind test']];
