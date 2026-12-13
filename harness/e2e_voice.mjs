@@ -82,16 +82,15 @@ function instrument({ base64 }) {
     stubContext = new Ctx();
     void stubContext.resume();
   }, { once: true, capture: true });
-  let monitorOpened = false;
   if (gum || base64) navigator.mediaDevices.getUserMedia = async (constraints) => {
     if (!constraints.audio) {
       if (gum) return gum(constraints);
       throw new DOMException('No stubbed camera', 'NotFoundError');
     }
-    if (!monitorOpened) {
-      // The barge-in monitor opens before the greeting. Keep it silent so the fake file's
-      // first sample is available to the real microphone recording, rather than consumed during the greeting.
-      monitorOpened = true;
+    // Listening state commits after the recorder requests the mic. Phone monitors also
+    // reopen for each answer, and must stay silent throughout a fixture playback test.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (!document.querySelector('[data-testid="call-mic"][data-state="listening"]')) {
       const ctx = new Ctx();
       const stream = ctx.createMediaStreamDestination().stream;
       window.addEventListener('pagehide', () => { void ctx.close(); }, { once: true });
