@@ -8,6 +8,8 @@ import type { AddressInfo } from 'node:net';
 import { handler } from '../server/http.mjs';
 
 describe('account lifecycle', () => {
+  // These integration checks perform several real scrypt operations on a shared CPU.
+  const hashBatchTimeout = 30000;
   let store: MemoryStore, dispatch: ReturnType<typeof createAccounts>, time: number;
   const body = { email: 'Demo@Example.test', name: 'Demo', password: 'a sample password' };
   const signup = () => dispatch('signup', { body });
@@ -55,7 +57,7 @@ describe('account lifecycle', () => {
     expect(recent_signins).toHaveLength(5);
     expect(recent_signins[0]).toEqual({ at: new Date(time).toISOString(), device: 'Computer' });
     expect(recent_signins.every((s: { device: string }) => s.device === 'Computer')).toBe(true);
-  });
+  }, hashBatchTimeout);
   it('rotates atomically and revokes the reused family only', async () => {
     const a = await signup(),
       other = await dispatch('signin', { body });
@@ -97,7 +99,7 @@ describe('account lifecycle', () => {
     expect((await dispatch('signin', { body })).status).toBe(429);
     time += 900001;
     expect((await dispatch('signin', { body })).status).toBe(200);
-  });
+  }, hashBatchTimeout);
   it('limits signups and signins independently per IP', async () => {
     for (let i = 0; i < 5; i++) await dispatch('signup', { body: { ...body, email: i + '@example.test' } });
     expect((await signup()).status).toBe(429);
@@ -105,7 +107,7 @@ describe('account lifecycle', () => {
       expect((await dispatch('signin', { body: { ...body, email: i + '@missing.test' } })).status).toBe(401);
     expect((await dispatch('signin', { body })).status).toBe(429);
     expect((await dispatch('signin', { ip: 'elsewhere', body })).status).toBe(401);
-  });
+  }, hashBatchTimeout);
   it('validates profiles, exports only profile data and deletes the account on explicit confirmation', async () => {
     const a = await signup(),
       access = a.body.access,

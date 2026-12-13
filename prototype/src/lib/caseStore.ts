@@ -1,8 +1,8 @@
 // Cases live only on this device, in IndexedDB. Publishing a version and the "use this draft" check run under one
 // per-case lock, and every write is a single read-modify-write transaction, so a stale tab cannot slip past a newer version.
-import { clear, createStore, get, update } from 'idb-keyval';
+import { clear, createStore, get, update, values } from 'idb-keyval';
 import { checkUse, publish, withEvent, type CaseRecord, type CaseRevision } from './case';
-import type { Fields } from './report';
+import type { Fields, Report } from './report';
 import type { MissionCommand, MissionLedger, MissionReceipt } from './mission';
 import { applyCommand } from './missionCommands';
 import type { TrailLeads } from './trail';
@@ -77,14 +77,21 @@ export async function loadCase(id: string): Promise<CaseRecord | null> {
   }
 }
 
+export async function loadCases(): Promise<CaseRecord[]> {
+  const s = idb();
+  if (!s) throw new StorageUnavailable();
+  return values<CaseRecord>(s);
+}
+
 /** Remove every case from this device (used by "Delete all" in Past complaints). */
-export async function deleteAllCases(): Promise<void> {
+export async function deleteAllCases(strict = false): Promise<void> {
   const s = idb();
   if (!s) return;
   try {
     await clear(s);
-  } catch {
-    /* ignore */
+    announce('', 0);
+  } catch (e) {
+    if (strict) throw e;
   }
 }
 
@@ -100,6 +107,7 @@ export async function publishCase(
   now: Date = new Date(),
   ledger?: MissionLedger,
   initialLeads?: TrailLeads,
+  origin?: Pick<Report, 'ownerId' | 'sample'>,
 ): Promise<{ record: CaseRecord; created: boolean }> {
   const s = idb();
   if (!s) throw new StorageUnavailable();
@@ -111,6 +119,8 @@ export async function publishCase(
         (old) => {
           if (!old && baseRev !== null) throw new Error('Case is no longer saved');
           const r = publish(old ?? null, id, fields, now, { baseRev, ledger, trailLeads: old ? undefined : initialLeads });
+          if (!old && origin?.ownerId) r.record.ownerId = origin.ownerId;
+          if (!old && origin?.sample) r.record.sample = true;
           out = { record: r.record, created: r.created, conflict: r.conflict };
           return r.record;
         },

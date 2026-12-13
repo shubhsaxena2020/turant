@@ -70,21 +70,23 @@ export async function saveReport(report: Report): Promise<void> {
   await writeAll(next);
 }
 
-export async function deleteAllReports(): Promise<void> {
+export async function deleteAllReports(strict = false): Promise<void> {
   memory = [];
+  let failed = false;
   const s = idb();
   if (s) {
     try {
       await del(KEY, s);
     } catch {
-      /* ignore */
+      failed = true;
     }
   }
   try {
     localStorage.removeItem(LS_KEY);
   } catch {
-    /* ignore */
+    failed = true;
   }
+  if (failed && strict) throw new Error('Could not clear all saved reports.');
 }
 
 export function loadLang(): LangCode | null {

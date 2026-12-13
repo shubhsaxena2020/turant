@@ -90,7 +90,7 @@ function useController({ report, record, pinned, onOpen, onSaved, onSessionResul
     setBusy(true);
     cancel();
     try {
-      const { record: saved } = await publishCase(report.id, rev?.fields ?? report.fields, sessionOnly || intake ? null : base, new Date(), ledger, reportLeads(report));
+      const { record: saved } = await publishCase(report.id, rev?.fields ?? report.fields, sessionOnly || intake ? null : base, new Date(), ledger, reportLeads(report), report);
       if (!live.current) return;
       setPreview(null);
       setIntake(false);
@@ -127,7 +127,7 @@ function useController({ report, record, pinned, onOpen, onSaved, onSessionResul
     try {
       if (intake && rev?.ledger) {
         try {
-          const saved = await publishCase(report.id, rev.fields, null, new Date(), rev.ledger);
+          const saved = await publishCase(report.id, rev.fields, null, new Date(), rev.ledger, undefined, report);
           if (!live.current) return '';
           onSaved(saved.record);
           setIntake(false);
