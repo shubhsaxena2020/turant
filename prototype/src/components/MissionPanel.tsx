@@ -107,7 +107,7 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
       {snapshot.transactions.length > 0 && totals ? <><p>Gross disputed <strong>{formatMoney(totals.grossMinor)}</strong></p>
         <p>Confirmed recovered {formatMoney(totals.recoveredMinor)} · Outstanding {formatMoney(totals.outstandingMinor)}</p></>
         : snapshot.fields.amount && <p>Reported amount {snapshot.fields.amount.currency || 'INR'} {String(snapshot.fields.amount.value)}</p>}
-      {!pinnedView && <><p>{m.next?.reason}</p>{m.next?.question && <p>{m.next.question}</p>}</>}
+      {!pinnedView && <><p className="next-instruction">{m.next?.reason}</p>{m.next?.question && <p>{m.next.question}</p>}</>}
     </section>}
     {snapshot && <TrailCard key={snapshot.caseId + ':' + snapshot.rev} snapshot={snapshot} editable={!pinnedView && !m.sessionOnly}
       run={c?.trailRun} language={lang} />}

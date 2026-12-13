@@ -19,6 +19,7 @@
 .shell {
   height: 100vh;
   height: 100dvh;
+  max-height: var(--typing-height, none);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   background: var(--paper);
@@ -67,6 +68,7 @@
   position: absolute;
   top: 100%;
   right: var(--pad);
+  right: calc(var(--pad) + var(--safe-right));
   width: 15rem;
   max-width: 90%;
   max-height: 65vh;
@@ -81,6 +83,7 @@
 .drawer [aria-current] { color: var(--teal); background: var(--wash); }
 .layout {
   overflow-y: auto;
+  scroll-padding: 8px 0;
   -webkit-overflow-scrolling: touch;
   min-width: 0;
   min-height: 0;
@@ -111,7 +114,10 @@
 
 .art {
   position: relative;
-  height: 150px;
+  height: 112px;
+  margin: 2px var(--pad) 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background-color: #dcebe4;
   background-image: repeating-radial-gradient(circle at center, transparent 0, transparent 36px, #c0d8ce 37px, transparent 38px);
   overflow: hidden;
@@ -127,6 +133,12 @@
 
 .page, .report-column { max-width: 42rem; margin: 0 auto; }
 .page { padding: 28px var(--pad); }
+.launch-help {
+  padding: 24px 18px;
+  padding: calc(24px + var(--safe-top)) calc(18px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(18px + var(--safe-left));
+}
+.launch-help .brand { display: inline-flex; align-items: center; }
+.launch-help .under { min-height: 48px; margin: 8px 0; }
 .page > .title { margin: 6px 0 20px; }
 .title {
   font-size: 2.5rem; line-height: 1.12; font-weight: 730;
@@ -216,7 +228,10 @@
 @media(min-width: 761px) {
   :root { --pad: 28px; }
   .layout { display: grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); align-items: start; }
-  .art { position: sticky; top: 0; height: 100%; min-height: 22rem; border-left: 1px solid var(--line); }
+  .art {
+    position: sticky; top: 0; height: calc(100vh - 116px); height: calc(100dvh - 116px - var(--safe-top) - var(--safe-bottom));
+    min-height: 12rem; margin: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0;
+  }
   .page { padding-top: 42px; }
   .welcome-intro { padding: 32px; }
   .welcome-intro .title { font-size: 3.4rem; }

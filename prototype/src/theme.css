@@ -113,6 +113,10 @@
 .recovery-step select, .recovery-plan select { display: block; width: 100%; padding: 8px; border: 1px solid #758e86; border-radius: 8px; background: white; color: var(--ink); }
 .recovery-step details > .btn-line + .btn-line, .recovery-plan details > .btn-line + .btn-line { margin-top: 6px; }
 .recovery-plan .trail-card { background: var(--wash); }
+.next-instruction:not(:empty) { padding: 8px 12px; border-left: 3px solid var(--teal); background: var(--wash); font-weight: 650; }
+[data-testid=evidence-review] button[aria-pressed=true], .filing-controls button[aria-pressed=true] {
+  color: var(--deep); border-color: var(--teal); background: var(--wash); box-shadow: inset 0 0 0 1px var(--teal);
+}
 .recovery-plan [aria-label="Reporting steps"] .btn-line { justify-content: flex-start; text-align: left; }
 .recovery-plan [aria-label="Reporting steps"] .btn-line::after {
   content: ''; flex: none; width: 8px; height: 8px; margin-left: auto;
@@ -144,8 +148,8 @@
 [data-testid=script] li { border-bottom: 1px solid var(--line); }
 [data-testid=ready-title] { font-size: 2.25rem; line-height: 1.1; }
 .history-card { color: var(--ink); display: flex; }
-.sheet-in { padding-bottom: 18px; padding-bottom: calc(18px + var(--safe-bottom)) !important; }
-[role=dialog].fixed { top: var(--safe-top); right: var(--safe-right); bottom: 0; left: var(--safe-left); }
+.sheet-in { outline: none; max-height: 88%; padding-bottom: 18px; padding-bottom: calc(18px + var(--safe-bottom)); }
+[role=dialog].fixed { top: var(--safe-top); right: var(--safe-right); bottom: var(--typing-inset, 0px); left: var(--safe-left); }
 .sheet-in .rows > button { margin-left: 0; }
 .sheet-in .rows > button[aria-pressed=true] { color: var(--deep); }
 .sheet-in .rows > button { gap: 0; }

@@ -12,7 +12,22 @@
     <title>Turant: report a UPI fraud by voice</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="page launch-help" id="launch-help">
+        <div class="brand"><img src="/head/mark.svg" width="34" height="34" alt="" />TURANT</div>
+        <h1 class="title">Report a payment fraud</h1>
+        <p class="lead">Contact your bank through its official app, the number printed on your card, or a branch.</p>
+        <a class="action" href="tel:1930">Call 1930 <span aria-hidden="true">↗</span></a>
+        <a class="under" href="https://cybercrime.gov.in">Open the national cybercrime portal ↗</a>
+        <p class="hint">To use the guided report, open Turant in an updated browser with JavaScript enabled.</p>
+      </main>
+    </div>
+    <script>
+      // Keep urgent contacts readable on WebViews too old to start the report module.
+      if (typeof globalThis !== 'undefined' && typeof Object.fromEntries === 'function') {
+        document.getElementById('launch-help').hidden = true;
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
