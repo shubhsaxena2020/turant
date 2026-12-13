@@ -1,0 +1,74 @@
+{
+  "okaxis": {
+    "app": "Google Pay",
+    "psp": "Axis Bank",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "okhdfcbank": {
+    "app": "Google Pay",
+    "psp": "HDFC Bank",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "okicici": {
+    "app": "Google Pay",
+    "psp": "ICICI Bank",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "oksbi": {
+    "app": "Google Pay",
+    "psp": "State Bank of India",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "paytm": {
+    "app": "Paytm",
+    "psp": "Yes Bank",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "ptyes": {
+    "app": "Paytm",
+    "psp": "Yes Bank",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "pthdfc": {
+    "app": "Paytm",
+    "psp": "HDFC Bank",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "ptsbi": {
+    "app": "Paytm",
+    "psp": "State Bank of India",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "ptaxis": {
+    "app": "Paytm",
+    "psp": "Axis Bank",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "ybl": {
+    "app": "PhonePe",
+    "psp": "Yes Bank",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "ibl": {
+    "app": "PhonePe",
+    "psp": "ICICI Bank",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  },
+  "axl": {
+    "app": "PhonePe",
+    "psp": "Axis Bank",
+    "source": "https://www.npci.org.in/product/upi/all-members",
+    "checked": "2026-12-13"
+  }
+}
