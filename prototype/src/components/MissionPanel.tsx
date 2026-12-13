@@ -19,7 +19,7 @@ import { Communications } from './Communications';
 import { PortalAutopilot } from './PortalAutopilot';
 
 const states: Record<MissionStep['state'], string> = {
-  todo: 'To do', prepared: 'Draft ready', handoff_requested: 'Handoff requested · outcome unknown', busy: 'Line busy',
+  todo: 'To do', prepared: 'Draft ready', handoff_requested: 'Handoff requested · outcome unknown', busy: 'Could not get through',
   reported: 'Reported · reference pending', reference_recorded: 'Reference saved', skipped: 'Skipped',
 };
 const action = 'btn-line !w-auto !px-4 !py-2 text-sm';

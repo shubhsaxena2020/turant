@@ -18,8 +18,46 @@ vi.mock('./speech', () => {
   };
 });
 
-const { parseEvent, fillerFor, SentenceVoice, streamCall } = await import('./call');
+const { BargeIn, parseEvent, fillerFor, SentenceVoice, streamCall } = await import('./call');
 const { speech } = (await import('./speech')) as unknown as { speech: { spoken: string[] } };
+
+it('releases the phone mic for listening, reacquires it for the answer, and interrupts sustained speech once', async () => {
+  vi.useFakeTimers();
+  let level = 0;
+  const stop = vi.fn(), onInterrupt = vi.fn();
+  const stream = { getTracks: () => [{ stop }] };
+  const getUserMedia = vi.fn().mockResolvedValue(stream);
+  vi.stubGlobal('navigator', { userAgent: 'Android', mediaDevices: { getUserMedia } });
+  vi.stubGlobal('window', { AudioContext: class {
+    createMediaStreamSource() { return { connect: vi.fn() }; }
+    createAnalyser() { return { fftSize: 0, getFloatTimeDomainData: (buffer: Float32Array) => buffer.fill(level) }; }
+    async close() {}
+    async resume() {}
+  } });
+  const monitor = new BargeIn(onInterrupt);
+  try {
+    expect(await monitor.open()).toBe(true);
+    monitor.disarm();
+    expect(stop).toHaveBeenCalledTimes(1);
+    monitor.arm();
+    await vi.advanceTimersByTimeAsync(600);
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(onInterrupt).not.toHaveBeenCalled();
+    level = 0.15;
+    await vi.advanceTimersByTimeAsync(650);
+    expect(onInterrupt).toHaveBeenCalledTimes(1);
+    monitor.close();
+    expect(stop).toHaveBeenCalledTimes(2);
+    const late = monitor.open();
+    monitor.close();
+    expect(await late).toBe(false);
+    expect(stop).toHaveBeenCalledTimes(3);
+  } finally {
+    monitor.close();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
+});
 
 describe('parseEvent', () => {
   it('accepts known events and caps their sizes', () => {

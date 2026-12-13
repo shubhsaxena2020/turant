@@ -56,6 +56,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   const settingsOpen = useRef(false);
   const { offer, cards: actionCards, reset } = useActionCards(props, ui.speakLang);
   const [inCall, setInCall] = useState(false);
+  const [canTalkOver, setCanTalkOver] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [cards, setCards] = useState<{ title: string; text: string }[]>([]);
   const [status, setStatus] = useState<'idle' | 'thinking' | 'tool' | 'speaking'>('idle');
@@ -109,7 +110,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     }
     if (o.kind === 'error' && (o.code === 'not-allowed' || o.code === 'audio-capture')) {
       setProblem('Turant needs the microphone for a call. Allow it in the browser and start the call again.');
-      return endCall(false);
+      return endCall();
     }
     if (o.kind === 'error' && ['model', 'network', 'unsupported', 'no-words'].includes(o.code)) {
       setProblem('Turant could not transcribe that. Tap to try again, or go back to type your report.');
@@ -123,6 +124,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   async function turn(text: string) {
     const said = text.trim();
     if (!said || !call.current || settingsOpen.current) return;
+    interrupted.current = false;
     const me = ++turnId.current;
     const mine = () => me === turnId.current;
     const controller = missionRef.current;
@@ -130,11 +132,14 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     const handled = controller?.hear(said);
     if (handled) {
       const content = await handled;
-      if (!mine() || !call.current || !live.current) return;
+      if (!mine() || !call.current || !live.current || interrupted.current) return;
       setLines(lines => [...lines, { who: 'you', text: said }, { who: 'turant', text: content }]);
       setStatus('speaking');
-      await ui.say(() => content, true);
-      if (mine() && call.current && live.current) listen();
+      const v = voice.current!;
+      v.add(content);
+      if (v.speaking) barge.current?.arm();
+      await v.idle();
+      if (mine() && call.current && live.current && !interrupted.current) listen();
       return;
     }
     const valid = controller?.capture();
@@ -161,7 +166,6 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     history.current = [...history.current, userMessage];
     setLines((l) => [...l, userLine, { who: 'turant', text: '' }]);
     setStatus('thinking');
-    interrupted.current = false;
     const t0 = performance.now();
     const metric = { said, at: t0, firstWordMs: null as number | null, answerAudioMs: null as number | null, firstAnswerMs: null as number | null, acked: false, tools: [] as string[], usedTools: [] as string[], totalMs: null as number | null, reply: '' };
     if (!controller?.enabled) window.__turantCall?.turns.push(metric);
@@ -256,13 +260,14 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       else if (kind === 'repeat' || kind === 'slow') onEvent({ t: 'say', text: local() });
       else await streamCall(withoutAmountGuesses(history.current), ui.speakLang, rep.current.fields, onEvent, ctl.signal, undefined, undefined, controller?.projection);
     } catch (err) {
-      if (!call.current || !live.current || !mine()) return;
+      if (!call.current || !live.current || !mine() || interrupted.current) return;
       const code = err as CallError;
       // the call keeps listening after this, so a dropped request (about 1 in 20 between Vercel and the brain) asks them to repeat
       const msg = code === 'busy' ? ui.t('chatBusy') : code === 'bad' ? ui.t('chatBad') : local();
       spoken = msg;
       setTurantLine({ text: msg });
       v.add(msg);
+      if (v.speaking) barge.current?.arm();
     } finally {
       clearTimeout(ack);
       void v.idle().then(() => window.removeEventListener('turant-voice-start', onVoiceStart));
@@ -318,8 +323,9 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     voice.current = v;
     const monitor = new BargeIn(() => interrupt());
     barge.current = monitor;
-    await monitor.open();
+    const monitorReady = await monitor.open();
     if (!call.current || !live.current || voice.current !== v) { monitor.close(); return; }
+    setCanTalkOver(monitorReady);
     if (settingsOpen.current) return;
     if (voiceEnabled) {
       neuralVoice.prefetch(ackFor(ui.speakLang), ui.speakLang);
@@ -330,7 +336,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     setLines([{ who: 'turant', text: voicesFor('en-IN')!.greeting }]);
     history.current = [];
     v.add(hello);
-    if (voiceEnabled) monitor.arm();
+    if (voiceEnabled && monitorReady) monitor.arm();
     setStatus('speaking');
     await v.idle();
     if (voice.current === v && !interrupted.current) listen();
@@ -397,7 +403,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
           : status === 'thinking'
             ? 'Thinking'
             : status === 'speaking'
-              ? 'Speaking · talk or tap to interrupt'
+              ? (canTalkOver ? 'Speaking · talk or tap to interrupt' : 'Speaking · tap to interrupt')
               : 'Tap to talk';
   const known = CARD.filter((k) => props.report.fields[k]);
   const missing = REQUIRED.filter((k) => !props.report.fields[k]);

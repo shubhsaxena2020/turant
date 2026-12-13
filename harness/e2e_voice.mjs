@@ -53,7 +53,7 @@ if (new URL(opts.url).hostname === 'turant-app.vercel.app' && (clips.length * ta
   throw new Error('Keep shared production testing to at most four normal calls per invocation');
 }
 
-function instrument({ base64, desktop }) {
+function instrument({ base64 }) {
   const state = window.__voiceHarness = { mic: [], transcript: [], audio: [], status: [], fetches: [], recorders: [] };
   window.__turantListen = [];
   window.__turantCall = { turns: [] };
@@ -96,17 +96,16 @@ function instrument({ base64, desktop }) {
     stubContext = new Ctx();
     void stubContext.resume();
   }, { once: true, capture: true });
-  let monitorOpened = false;
   if (gum || base64) navigator.mediaDevices.getUserMedia = async (constraints) => {
     if (!constraints.audio) {
       if (gum) return gum(constraints);
       throw new DOMException('No stubbed camera', 'NotFoundError');
     }
-    if (desktop && !monitorOpened) {
-      // The desktop barge-in monitor opens before the greeting. Keep it silent so the fake file's
-      // first sample is available to the real microphone recording, rather than consumed during the greeting.
-      monitorOpened = true;
-      const ctx = new AudioContext();
+    // Listening state commits after the recorder requests the mic. Phone monitors also
+    // reopen for each answer, and must stay silent throughout a fixture playback test.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (!document.querySelector('[data-testid="call-mic"][data-state="listening"]')) {
+      const ctx = new Ctx();
       const stream = ctx.createMediaStreamDestination().stream;
       window.addEventListener('pagehide', () => { void ctx.close(); }, { once: true });
       return stream;

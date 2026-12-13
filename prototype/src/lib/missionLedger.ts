@@ -29,6 +29,15 @@ export function projectedFields(fields: Fields, ledger: MissionLedger): Fields {
   delete next.bank;
   delete next.time;
   if (ledger.singleDebit && rows.length === 1 && rows[0].time && fields.time) next.time = fields.time;
+  if (ledger.transactions.length > 1) {
+    delete next.scamType;
+    delete next.paymentApp;
+    if (rows.length === 1) {
+      const [row] = rows;
+      if (row.scamType) next.scamType = { value: row.scamType, source: 'tap', confidence: 1 };
+      if (row.paymentApp) next.paymentApp = { value: row.paymentApp, source: 'tap', confidence: 1 };
+    }
+  }
   next.amount = { value: missionTotals(rows).grossMinor / 100, currency: 'INR', source: 'tap', confidence: 1 };
   if (banks.size === 1 && rows[0]?.bank) next.bank = { value: rows[0].bank, source: 'tap', confidence: 1 };
   const ref = rows.length === 1 ? rows[0].reference : null;
