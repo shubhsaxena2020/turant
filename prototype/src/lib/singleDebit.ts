@@ -36,6 +36,19 @@ export function singleDebitDraft(report: Report, text: string, source: Source, n
   return statedDebit({ ...report.fields, ...heard }, said, source, report.id + '-statement', now);
 }
 
+/** Chat path: the person's own typed or spoken messages, taken together, describe one debit. */
+export function chatDebitDraft(report: Report, words: string[], source: Source, now = new Date()) {
+  const said = foldDigits(words.join('. '));
+  const fields: Fields = { ...report.fields };
+  for (const w of words) Object.assign(fields, transcriptFields(w, report.lang, source, now, 0.5));
+  const amount = fields.amount;
+  if (!amount || amount.confidence < 0.7 || amount.currency && amount.currency !== 'INR' || !fields.bank) return null;
+  const result = statedDebit(fields, said, source, report.id + '-statement', now);
+  const story = words.map(w => w.trim()).filter(Boolean).join(' ').slice(0, 600);
+  if (result && story && !/\b(?:otp|pin|cvv|password|passcode)\b/i.test(story)) result.ledger.narrative.push(story);
+  return result;
+}
+
 function statedDebit(fields: Fields, said: string, source: Source, id: string, now: Date) {
   // The general extractor also recognizes unlabelled twelve-digit references.
   // At intake those can be complaint acknowledgements. Accept only a labelled UTR.

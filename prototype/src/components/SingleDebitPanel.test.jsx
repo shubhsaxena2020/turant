@@ -56,7 +56,7 @@ it('answers hold and reply questions using activity from the requested channel',
   await act(async () => { expect(await mission.hear('are you still on hold')).toContain('Waiting on hold.'); });
   expect(button('Review call and bridge')).toBeDefined();
   await act(async () => { expect(await mission.hear('did my bank reply')).toContain('A reply arrived.'); });
-  expect(button('Review email')).toBeDefined();
+  expect(button('Yes, send this email')).toBeDefined();
 });
 
 it('keeps blocking and 1930 first and shows one consent card alongside the 1930 script', () => {
@@ -71,7 +71,7 @@ it('keeps blocking and 1930 first and shows one consent card alongside the 1930 
 it('opens portal review by speech and retains the manual guide', async () => {
   await act(async () => { await mission.hear('fill the portal for me'); });
   expect(region('Portal autopilot')).toHaveLength(1);
-  expect(button('Let Turant fill the portal')).toBeDefined();
+  expect(button('Yes, proceed: fill the complaint form on my laptop')).toBeDefined();
   expect(tree.root.findAllByType('summary').some(s => s.children.includes('Fill it myself'))).toBe(true);
   expect(button('Read field')).toBeDefined();
 });
@@ -79,11 +79,11 @@ it('opens portal review by speech and retains the manual guide', async () => {
 it('selects the matching simulator by speech or by tapping a bank-letter action', async () => {
   await act(async () => { await mission.hear('email my bank'); });
   expect(region('Communications agent')).toHaveLength(1);
-  expect(button('Review email')).toBeDefined();
+  expect(button('Yes, send this email')).toBeDefined();
   act(() => button('Call my bank for me').props.onClick());
   expect(button('Review call and bridge')).toBeDefined();
   act(() => button('Email this letter').props.onClick());
-  expect(button('Review email')).toBeDefined();
+  expect(button('Yes, send this email')).toBeDefined();
   expect(region('Exact action for confirmation')).toHaveLength(0);
 });
 

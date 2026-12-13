@@ -268,3 +268,27 @@ export function buildAmendment(prior: MissionSnapshot, current: MissionSnapshot,
   ].filter(Boolean).join('\n\n');
   return { subject, draft, rev: current.rev, priorRev: prior.rev, recipient: target };
 }
+
+const emailSkip = new Set(['gross', 'recovered', 'outstanding', 'reportedAt', 'alertTime', 'complaintReference', 'call1930Reference', 'portalReference', 'narrative']);
+
+/** A complete bank dispute email built only from the reviewed case facts. English only; other languages keep the packet text. */
+export function bankEmailLetter(s: MissionSnapshot, recipient: Recipient, packet: ReturnType<typeof buildPacket>, holder = '') {
+  const bank = packet.recipient.bank || recipient.bank || 'Bank';
+  const rows = packet.rows.filter(r => r.value && !emailSkip.has(r.key));
+  const find = (suffix: string) => packet.rows.find(r => r.key.endsWith(suffix) && r.value)?.value || '';
+  const amount = find('.amount') || find('amount'), when = find('.time') || find('time'), ref = find('.reference') || find('utr');
+  const story = s.narrative.map(publicText).filter(Boolean).join(' ');
+  const subject = ['Unauthorised', amount && amount, find('.rail') || '', 'debit' + (when ? ' on ' + when : ''), '- urgent block, reversal and investigation']
+    .filter(Boolean).join(' ').replace(/\s+/g, ' ');
+  const text = [
+    'Dear ' + bank + ' Customer Care / Grievance Team,',
+    'I am writing to report an unauthorised payment from my account' + (holder ? ' (account holder: ' + holder + ')' : '') + (amount ? ' of ' + amount : '') + (when ? ', made on ' + when : '') + '. I did not knowingly authorise this payment and I request your urgent help.',
+    'What happened: ' + (story || 'The money left my account without my authorisation. I am reporting it as suspected fraud.'),
+    'Details of the payment:\n' + (rows.length ? rows.map(r => '- ' + r.label.replace(/^Payment \d+ · /, '') + ': ' + r.value).join('\n') : '- Not provided'),
+    (packet.moneyTrail && !/unverified|No confirmed|missing/i.test(packet.moneyTrail) ? packet.moneyTrail : ''),
+    'I request you to:\n1. Immediately block or freeze any further debits through the affected channel and secure my account.\n2. Place a hold on the receiving account and reverse or recover the amount' + (ref ? ' (reference ' + ref + ')' : '') + '.\n3. Investigate this payment and tell me the outcome in writing.\n4. Acknowledge this email and share a complaint reference number so that I can follow up.',
+    'I am also reporting this on the National Cyber Crime Reporting Portal and helpline 1930. Please contact me if you need any further information.',
+    'Yours sincerely,\n' + (holder || 'Account holder')
+  ].filter(Boolean).join('\n\n');
+  return { subject, text };
+}

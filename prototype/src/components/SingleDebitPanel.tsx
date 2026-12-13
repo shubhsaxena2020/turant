@@ -171,7 +171,7 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff, showP
       <div className="space-y-2"><p>Confirm the {amount} debit from {bank.bank} to use these case details with an agent.</p>
         <button className={button} disabled={m.busy} onClick={() => void m.confirmLedger()}>Confirm case details</button></div>}
     {channel === 'portal' && <section className="space-y-2">
-      {saved && <PortalAutopilot key={snapshot.caseId} snapshot={snapshot} step={step} say={say} startLabel="Let Turant fill the portal" />}
+      {saved && <PortalAutopilot key={snapshot.caseId} snapshot={snapshot} step={step} say={say} startLabel="Yes, proceed: fill the complaint form on my laptop" />}
       <details className="space-y-2" open={step.portalField !== undefined || !saved}><summary className="link cursor-pointer">Fill it myself</summary>
         <p>Follow the <a className="link" href={PORTAL_MANUAL} target="_blank" rel="noreferrer">NCRP citizen manual</a> and <a className="link" href={PORTAL_CHECKLIST} target="_blank" rel="noreferrer">filing checklist</a>. Complete each screen as shown on the portal.</p>
         <button className={button} disabled={m.busy || m.sessionOnly || step.state === 'handoff_requested'} onClick={() => void openPortal()}>Open official portal</button>

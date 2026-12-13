@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { currentProfile } from '../lib/account';
 import { changeCase, handOffIfCurrent } from '../lib/caseStore';
 import { applyCommsEvents, commsRequest, practiceLabel, type Review, type CommsStatus } from '../lib/comms';
-import { buildAmendment, buildPacket, type FilingLanguage } from '../lib/filings';
+import { bankEmailLetter, buildAmendment, buildPacket, type FilingLanguage } from '../lib/filings';
 import { missionSnapshot } from '../lib/missionLedger';
 import { directoryEntry } from './actions/builders';
 import { useMission } from './MissionController';
@@ -29,9 +30,10 @@ export function Communications({ language, initialProvider }: { language: Filing
       const prior = bank.reportedRev && missionSnapshot(c, bank.reportedRev);
       const amendment = prior && buildAmendment(prior, snapshot, bank.recipient, language);
       const document = amendment || packet;
+      const letter = !amendment && language === 'en' && initialProvider === 'outbox' && packet.ready ? bankEmailLetter(snapshot, bank.recipient, packet, currentProfile()?.name || '') : null;
       return <ReviewForm key={JSON.stringify([c.id, c.currentRev, bank.id, language, document.draft, status.address, status.demo])}
         caseId={c.id} rev={c.currentRev} bank={directoryEntry(bank.recipient.bank)?.name || bank.recipient.bank || 'Your bank'}
-        initialProvider={initialProvider} status={status} subject={document.subject} text={document.draft} ready={!!amendment || packet.ready} />;
+        initialProvider={initialProvider} status={status} subject={letter?.subject ?? document.subject} text={letter?.text ?? document.draft} ready={!!amendment || packet.ready} />;
     })()}
     {!status && !m.comms.error && <p role="status">Connecting to the communications agent…</p>}
     {last.length > 0 && <div className="space-y-2"><h3 className="font-semibold">Communication steps</h3>
@@ -70,6 +72,7 @@ function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialPr
   const [provider, choose] = useState<'outbox'|'gmail'|'ivr'|'twilio'>(initialProvider);
   const [to, setTo] = useState(''), [own, setOwn] = useState(''), [pairing, setPairing] = useState('');
   const [preview, setPreview] = useState<Review>();
+  const [subj, setSubj] = useState(subject), [body, setBody] = useState(text);
   const { setReviewingComms } = useMission()!;
   useEffect(() => {
     if (!preview) return;
@@ -93,18 +96,25 @@ function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialPr
       setPairing(''); setPreview(review);
     });
   }
-  function confirm() {
-    if (!preview) return;
-    const reviewed = preview;
+  function sendNow() {
     void run(async () => {
+      const review = await commsRequest<Review>({ action: 'prepare', provider, kind: 'email', caseId, rev, bank, to: recipient, subject: subj, text: body });
+      await send(review);
+    });
+  }
+  function confirm() {
+    if (preview) void run(() => send(preview));
+  }
+  async function send(reviewed: Review) {
+    {
       let receipt: CommsStatus | undefined;
       const result = await handOffIfCurrent(caseId, rev, async () => {
         receipt = await commsRequest<CommsStatus>({ action: 'confirm', caseId, rev, ...reviewed });
       });
       setPreview(undefined);
       if (receipt) await changeCase(caseId, c => applyCommsEvents(c, receipt!.events));
-      say(result.status === 'copied' ? 'Confirmation received. Follow the activity below.' : 'The saved version could not be verified. Reopen the current case.');
-    });
+      say(result.status === 'copied' ? (reviewed.review.kind === 'email' ? 'Email sent. ' : 'Confirmation received. ') + 'Follow the activity below.' : 'The saved version could not be verified. Reopen the current case.');
+    }
   }
   const r = preview?.review;
   return <div className="space-y-3">
@@ -128,8 +138,15 @@ function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialPr
         <input className="line-input w-full" type="tel" autoComplete="tel" value={own} onChange={e => setOwn(e.target.value)} /></label>
         <label className="block">Your Turant phone pairing key<input className="line-input w-full" type="password" autoComplete="off" value={pairing} onChange={e => setPairing(e.target.value)} /></label></>}
       {email && !ready && <p>Review the payment evidence and confirm which debit belongs in this bank’s letter.</p>}
-      {!preview && <button className={button} disabled={email && (!ready || !recipient) || provider === 'twilio' && (!own || !pairing)}
-        onClick={prepare}>{email ? 'Review email' : 'Review call and bridge'}</button>}
+      {email && ready && !preview && <div className="space-y-2" aria-label="Your email">
+        <label className="block">Subject<input className="line-input w-full" data-testid="email-subject" value={subj} onChange={e => setSubj(e.target.value)} /></label>
+        <label className="block">Email<textarea className="line-input w-full" data-testid="email-body" rows={16} value={body} onChange={e => setBody(e.target.value)} /></label>
+        <p className="text-sm text-muted">You can edit anything above. Nothing is sent until you tap Yes.</p>
+        <button className="btn-main !w-auto !px-4 !py-2 text-sm" disabled={!recipient || !subj.trim() || !body.trim()} onClick={sendNow}>Yes, send this email</button>
+        {' '}<a className="link" href={'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body)}>Open in my email app</a>
+      </div>}
+      {!email && !preview && <button className={button} disabled={provider === 'twilio' && (!own || !pairing)}
+        onClick={prepare}>Review call and bridge</button>}
     </fieldset>
     {r && <div aria-label="Exact action for confirmation" className="space-y-2 border-t pt-2">
       {r.kind === 'email' ? <><p>From {r.from}<br/>To {r.to}</p><strong>{r.subject}</strong>
