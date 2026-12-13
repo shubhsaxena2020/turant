@@ -4,7 +4,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { constants, setPriority } from 'node:os';
 import { waitForVoiceCpu } from './voice_cpu.mjs';
+import { measureAnswerStages } from './voice_speed_browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(process.env.TURANT_PLAYWRIGHT_DIR
@@ -21,6 +23,7 @@ const { values: opts } = parseArgs({ options: {
   'stt-upload-kbps': { type: 'string' },
   'observe-audio-ms': { type: 'string' },
   'wait-for-cpu': { type: 'boolean' },
+  'speed-trace': { type: 'boolean' },
   language: { type: 'string' },
   headed: { type: 'boolean' },
 } });
@@ -34,7 +37,8 @@ const clips = wanted.includes('all') ? fixtures : wanted.map(id => {
 });
 const targets = opts.device.split(',');
 if (targets.some(t => !['desktop', 'pixel', 'webkit'].includes(t))) throw new Error('Unknown device');
-if (!['none', 'stt-down', 'stt-stall', 'brain-down', 'brain-drop', 'tunnel-down'].includes(opts.fault)) throw new Error('Unknown fault');
+if (!['none', 'stt-down', 'stt-stall', 'brain-down', 'brain-drop', 'tunnel-down', 'tts-stall'].includes(opts.fault)) throw new Error('Unknown fault');
+if (opts.fault === 'tts-stall' && !['localhost', '127.0.0.1'].includes(new URL(opts.url).hostname)) throw new Error('Inject speech stalls only on loopback');
 if (new URL(opts.url).hostname === 'turant-app.vercel.app' && (clips.length * targets.length > 4 || opts.fault !== 'none')) {
   throw new Error('Keep shared production testing to at most four normal calls per invocation');
 }
@@ -153,6 +157,10 @@ async function run(fixture, device) {
       ...(opts.fault !== 'none' ? { serviceWorkers: 'block' } : {}), ...(ios ? {} : { permissions: ['microphone'] }) });
     await context.addInitScript((lang) => localStorage.setItem('turant.lang', lang), row.language);
     await context.addInitScript(instrument, { base64: ios ? readFileSync(file).toString('base64') : null, desktop: device === 'desktop' });
+    if (opts['speed-trace']) {
+      if (!['localhost', '127.0.0.1'].includes(new URL(opts.url).hostname)) throw new Error('Speed traces require a local app');
+      await context.addInitScript(measureAnswerStages);
+    }
     if (opts.fault !== 'none') await context.route(/\/(?:api|v1)\/(?:chat|health|call|stt)(?:\?|$)/, async route => {
       const url = new URL(route.request().url());
       const fault = opts.fault;
@@ -166,6 +174,10 @@ async function run(fixture, device) {
       return route.continue();
     });
     const page = await context.newPage();
+    if (opts.fault === 'tts-stall') await page.route('**/api/tts?**', async route => {
+      if (await page.evaluate(() => !!window.__voiceHarness?.transcript.length)) return;
+      await route.continue();
+    });
     if (opts['stt-upload-kbps']) {
       const kbps = Number(opts['stt-upload-kbps']);
       if (ios || !['127.0.0.1', 'localhost'].includes(new URL(opts.url).hostname) || !Number.isFinite(kbps) || kbps <= 0)
@@ -234,7 +246,7 @@ async function run(fixture, device) {
       row.observation = error.message.split('\n')[0];
     }
     Object.assign(row, await page.evaluate(() => ({ ...window.__voiceHarness, turns: window.__turantCall.turns,
-      marks: window.__turantListen, stage: document.querySelector('[data-stage]')?.getAttribute('data-stage'),
+      marks: window.__turantListen, stages: window.__answerStages, stage: document.querySelector('[data-stage]')?.getAttribute('data-stage'),
       fields: Object.fromEntries([
         ...Array.from(document.querySelectorAll('[data-testid^="card-"], [data-testid^="row-"][data-filled="true"]'),
           el => [el.getAttribute('data-testid').replace(/^(?:card|row)-/, ''), el.textContent.trim()]),
@@ -258,7 +270,10 @@ async function run(fixture, device) {
 
 const results = [];
 for (const fixture of clips) for (const device of targets) {
-  if (opts['wait-for-cpu'] || opts['stt-upload-kbps']) await waitForVoiceCpu();
+  if (opts['speed-trace']) {
+    setPriority(0, constants.priority.PRIORITY_BELOW_NORMAL);
+    console.log('Starting serial voice trace at CPU %', await waitForVoiceCpu(0.70));
+  } else if (opts['wait-for-cpu'] || opts['stt-upload-kbps']) await waitForVoiceCpu();
   const row = await run(fixture, device).catch(error => ({ id: fixture.id, device, error: error.message }));
   results.push(row);
   writeFileSync(opts.out, JSON.stringify(results, null, 2));
