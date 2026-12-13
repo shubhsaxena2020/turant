@@ -15,6 +15,7 @@ import { LIMITS, SYSTEM_PROMPT, TOOLS, contextBlock, cleanNote, privateFree, sea
 import { CALL_TOOLS, CALL_PROMPT, runCallTool, withTimeout } from './tools.mjs';
 import { proposal, reviewActions } from './actions.mjs';
 import { searchChain } from './search.mjs';
+import { commsStatus } from './comms/status.mjs';
 
 export const ALL_CALL_TOOLS = [...TOOLS, ...CALL_TOOLS];
 const NAMES = ALL_CALL_TOOLS.map((t) => t.function.name);
@@ -171,7 +172,10 @@ export async function converseCall({ messages, lang, report, mission }, llmStrea
       if (name !== 'turant_guide') needAnswer = true;
       if (SLOW.has(name)) emit({ t: 'tool', name, said: saidThisRound });
       let out;
-      if (name === 'web_search') {
+      if (name === 'communications_status') {
+        out = { content: commsStatus(mission) };
+        if (mission) actions.push({ kind: 'mission', intent: 'communications' });
+      } else if (name === 'web_search') {
         const query = privateFree(String(a.query ?? ''), report);
         const res = await withTimeout(search(query), 12000).catch(() => ({ results: [], canned: null }));
         for (const r of res.results.slice(0, 2)) if (!sources.some((x) => x.url === r.url)) sources.push({ title: r.title.slice(0, 90), url: r.url });

@@ -1,5 +1,5 @@
 const kinds = ['fill_report', 'call_1930', 'portal_complaint', 'bank_dispute', 'block_steps', 'reminder', 'share_family', 'save_case'];
-const missionIntents = ['review_row', 'prepare_packet', 'record_outcome', 'resume'];
+const missionIntents = ['review_row', 'prepare_packet', 'record_outcome', 'resume', 'communications'];
 const states = ['todo', 'prepared', 'handoff_requested', 'busy', 'reported', 'reference_recorded', 'skipped'];
 
 // Only counts, ordinal labels and enumerated states are needed to offer a local review.
@@ -7,7 +7,11 @@ export function missionContext(value) {
   if (!value || !Number.isSafeInteger(value.rev) || value.rev < 1 || !Number.isInteger(value.rowCount) || value.rowCount < 0) return undefined;
   const steps = Array.isArray(value.steps) ? value.steps.slice(0, 12).flatMap(s =>
     ['call1930', 'bank', 'portal'].includes(s?.channel) && states.includes(s?.state) ? [{ channel: s.channel, state: s.state }] : []) : [];
-  return { rev: value.rev, rowCount: Math.min(value.rowCount, 10000), steps };
+  const activity = value.communication;
+  const communication = activity && ['outbox','ivr','gmail','twilio'].includes(activity.provider) &&
+    ['sending','watching','reply','watch_delayed','unknown','disconnected','dialing','listening','menu','holding','human','bridging','bridged','finished','stopped'].includes(activity.state)
+    ? { provider: activity.provider, state: activity.state, selfOnly: activity.selfOnly === true } : undefined;
+  return { rev: value.rev, rowCount: Math.min(value.rowCount, 10000), steps, ...(communication && { communication }) };
 }
 
 export const actionTool = {
@@ -19,7 +23,7 @@ export const actionTool = {
       type: 'object', additionalProperties: false, required: ['kind'],
       properties: {
         kind: { type: 'string', enum: [...kinds, 'mission'] },
-        intent: { type: 'string', enum: missionIntents, description: 'For a current mission only. Offer to open the local review. The browser selects rows and recipients.' },
+        intent: { type: 'string', enum: missionIntents, description: 'For a current mission only. Use communications to review sending a dispute letter, calling a bank, or checking replies. Speak only the supplied communication state. Label outbox and ivr as simulated and selfOnly as the person’s own contact. The person confirms in the browser.' },
         quotes: { type: 'array', items: { type: 'string' }, description: 'For fill_report only: exact phrases from the user, in their original language.' },
         bank: { type: 'string', description: 'For block_steps or fill_report: include the exact bank name stated by the user, especially for an unlisted bank.' },
       },

@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 const directory = JSON.parse(readFileSync(new URL('../helplines.json', import.meta.url), 'utf8'));
 const mobile = /^\+91[6-9]\d{9}$/;
 const e164 = /^\+[1-9]\d{7,14}$/;
+const personalNumber = n => typeof n === 'string' && e164.test(n) && (!n.startsWith('+91') || mobile.test(n));
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && Buffer.byteLength(a) === Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 export function phoneSettings(env) {
@@ -17,13 +18,13 @@ export function phoneSettings(env) {
   if (!/^http:\/\/127\.0\.0\.1:\d+\/stt$/.test(asr ?? '')) return null;
   let pairs;
   try { pairs = JSON.parse(env.COMMS_PHONE_PAIRINGS); } catch { return null; }
-  if (!Array.isArray(pairs) || !pairs.length || pairs.some(p => !mobile.test(p?.number ?? '') || typeof p.key !== 'string' || p.key.length < 24)) return null;
+  if (!Array.isArray(pairs) || !pairs.length || pairs.some(p => !personalNumber(p?.number) || typeof p.key !== 'string' || p.key.length < 24)) return null;
   return { sid: env.TWILIO_ACCOUNT_SID, token: env.TWILIO_AUTH_TOKEN, from: env.TWILIO_FROM, media: env.COMMS_MEDIA_ORIGIN, base, pairs, asr, asrKey: env.COMMS_ASR_KEY };
 }
 
 export function callDestination(config, demo, { own, pairing, bank }) {
-  if (!config || !mobile.test(own) || !config.pairs.some(p => p.number === own && same(p.key, pairing))) throw new Error('Enter your enrolled mobile number and phone pairing key.');
-  if (config.base === 'https://api.twilio.com' && config.from.startsWith('+91')) throw new Error('Twilio requires an international caller ID for India.');
+  if (!config || !personalNumber(own) || !config.pairs.some(p => p.number === own && same(p.key, pairing))) throw new Error('Enter your enrolled mobile number and phone pairing key.');
+  if (config.base === 'https://api.twilio.com' && config.from.startsWith('+91') && (!demo || own.startsWith('+91'))) throw new Error('Twilio requires an international caller ID for India.');
   if (demo) return { own, to: own };
   const source = directory.entries.find(e => e.name === bank);
   const raw = (source?.fraud[0] ?? source?.care[0] ?? '').replace(/\s/g, '');
@@ -60,7 +61,7 @@ export function segmentAudio(ready) {
 }
 
 export function twilioPhone(config, request = fetch) {
-  if (!config) return null;
+  if (!config || request === fetch && (process.env.NODE_TEST_CONTEXT || process.env.NODE_ENV === 'test')) return null;
   const streams = new Map();
   const base = config.base + '/2010-04-01/Accounts/' + config.sid + '/Calls';
   async function rest(path, fields) {
@@ -101,6 +102,7 @@ export function twilioPhone(config, request = fetch) {
                 if (!started || m.streamSid !== s.streamSid || m.media.track !== 'inbound') throw Error();
                 const frame = Buffer.from(m.media.payload, 'base64');
                 if (!frame.length || frame.length > 8000) throw Error();
+                s.lastMediaAt = Date.now();
                 segment(frame);
               }
             } catch { s.failed = true; client.close(); }
@@ -126,8 +128,13 @@ export function twilioPhone(config, request = fetch) {
       return {
         async listen(signal) {
           const deadline = Date.now() + 45000;
+          if (stream.failed) throw new Error('Media unavailable.');
           while (!stream.audio.length) {
-            if (stream.failed || stream.closed || Date.now() > deadline) throw new Error('Call ended or audio unavailable.');
+            if (stream.failed || stream.closed) throw new Error('Call ended or audio unavailable.');
+            if (Date.now() > deadline) {
+              if (stream.mediaCall === sid && Date.now() - stream.lastMediaAt < 5000) return '';
+              throw new Error('Call ended or audio unavailable.');
+            }
             await delay(100, undefined, { signal });
           }
           if (stream.mediaCall !== sid) throw new Error('Media identity mismatch.');
@@ -143,7 +150,7 @@ export function twilioPhone(config, request = fetch) {
           await update({ Twiml: listenXml(d) });
         },
         async bridge(own, signal, connected) {
-          if (own !== call.own || !mobile.test(own)) throw new Error('Invalid bridge.');
+          if (own !== call.own || !personalNumber(own)) throw new Error('Invalid bridge.');
           streams.delete(path);
           await update({ Twiml: '<Response><Dial timeout="25" timeLimit="240" callerId="' + config.from + '"><Number>' + own + '</Number></Dial><Hangup/></Response>' });
           let joined = false;

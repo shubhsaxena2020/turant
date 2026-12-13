@@ -3,13 +3,17 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const words = ['zero','one','two','three','four','five','six','seven','eight','nine'];
 const digit = '(\\d|' + words.join('|') + ')';
-const safeRoute = '(?:English|(?:a |an )?(?:customer service representative|representative|support agent|human agent|operator|agent)|(?:lost or stolen cards|fraud reporting|card services))';
-const before = new RegExp('\\bfor (' + safeRoute + ')\\s*[,:-]?\\s*(?:please )?press ' + digit + '\\b', 'ig');
-const after = new RegExp('\\bpress ' + digit + '\\s+for (' + safeRoute + ')\\b', 'ig');
+const safeRoute = '(?:English|(?:a |an |our )?(?:customer service representative|customer care executive|representative|support agent|human agent|operator|agent)|lost or stolen cards|fraud reporting|card services)';
+const routeIntro = '(?:for|to (?:speak|connect) (?:to|with)) ';
+const before = new RegExp('\\b' + routeIntro + '(' + safeRoute + ')\\s*[,:-]?\\s*(?:please )?press ' + digit + '\\b', 'ig');
+const after = new RegExp('\\bpress ' + digit + '\\s+' + routeIntro + '(' + safeRoute + ')\\b', 'ig');
+const sensitive = /\b(?:pin|password|otp|one.time|card number|account number|cvv|authori[sz]e|confirm (?:the |your )?(?:block|payment|transfer))\b/i;
+const quiet = s => !/[\p{L}\p{N}]/u.test(s) || /^(?:\[(?:hold )?music\]|\((?:hold )?music\)|music)[.!]?$/i.test(s.trim());
 
 export function menuDecision(heard) {
   const s = heard.trim();
-  if (/\b(?:pin|password|otp|one.time|card number|account number|cvv|authori[sz]e|confirm (?:the |your )?(?:block|payment|transfer))\b/i.test(s)) return { kind: 'stop' };
+  if (quiet(s)) return { kind: 'wait' };
+  if (sensitive.test(s)) return { kind: 'stop' };
   const options = [...Array.from(s.matchAll(before), m => [m[1], m[2]]), ...Array.from(s.matchAll(after), m => [m[2], m[1]])];
   options.sort((a, b) => Number(/english/i.test(a[0])) - Number(/english/i.test(b[0])));
   if (options.length) {
@@ -25,13 +29,25 @@ export function menuDecision(heard) {
 // Transport contract: dial opens one leg; listen returns recognized inbound speech.
 // No arbitrary keypad entry, account details or case text ever go down the line.
 export async function navigateIvr(provider, call, emit, signal) {
-  let menus = 0, holding = false;
+  let menus = 0, holding = false, partial = [];
+  signal.throwIfAborted();
   const leg = await provider.dial(call, signal);
   try {
+    signal.throwIfAborted();
     emit('listening', 'Listening for the support menu.');
-    while (!signal.aborted) {
-      const decision = menuDecision(await leg.listen(signal));
+    for (;;) {
       signal.throwIfAborted();
+      const heard = await leg.listen(signal);
+      signal.throwIfAborted();
+      if (quiet(heard)) continue;
+      partial.push(heard.slice(0, 700));
+      const prompt = partial.join(' ');
+      const decision = menuDecision(prompt);
+      // A pause after "Welcome", one menu choice, or a first name can split
+      // a prompt. Listen for the rest without sending a digit or starting a bridge.
+      if (decision.kind === 'stop' && !sensitive.test(prompt) && partial.length < 4) continue;
+      partial = [];
+      if (holding && decision.kind === 'stop' && !sensitive.test(prompt) && !/\b(?:press|enter|select)\b/i.test(prompt)) continue;
       if (decision.kind === 'wait') continue;
       if (decision.kind === 'hold') {
         if (!holding) emit('holding', 'On hold for a support representative.');
@@ -69,7 +85,7 @@ export const fixtureAudio = Object.fromEntries(Object.keys(prompts).map(key =>
   [key, readFileSync(new URL('./fixtures/' + key + '.ulaw', import.meta.url))]));
 
 // A short original, repeating two-note hold tune, in G.711 mu-law.
-const music = Buffer.from(Array.from({ length: 8000 }, (_, i) => {
+export const holdMusic = Buffer.from(Array.from({ length: 8000 }, (_, i) => {
   const sample = Math.round(4500 * Math.sin(2 * Math.PI * (i < 4000 ? 330 : 440) * i / 8000));
   const biased = Math.abs(sample) + 132, e = Math.max(0, Math.floor(Math.log2(biased)) - 7);
   return ~( (sample < 0 ? 128 : 0) | (e << 4) | ((biased >> (e + 3)) & 15)) & 255;
@@ -84,7 +100,7 @@ export function localIvr({ wait = 650, onAudio = () => {} } = {}) {
     return {
       async listen(signal) {
         await delay(wait, undefined, { signal });
-        const audio = state === 'music' ? music : fixtureAudio[state];
+        const audio = state === 'music' ? holdMusic : fixtureAudio[state];
         if (!audio) throw new Error('Simulator menu is unavailable.');
         onAudio(audio);
         if (state === 'hold') state = 'music';

@@ -22,7 +22,7 @@ export function communications(env = {}, deps = {}) {
   const sessions = new Map(), now = deps.now ?? Date.now;
   let activeCalls = 0;
   function emit(s, j, state, message, reference) {
-    const event = { id: j.id, index: ++s.sequence, at: new Date(now()).toISOString(), caseId: j.caseId, rev: j.rev, bank: j.bank,
+    const event = { id: j.id, session: s.instance, index: ++s.sequence, at: new Date(now()).toISOString(), caseId: j.caseId, rev: j.rev, bank: j.bank,
       kind: j.review.kind, provider: j.review.provider, selfOnly: j.review.to === (j.review.own ?? j.review.from),
       state, message, ...(reference && { reference }) };
     j.state = state;
@@ -39,7 +39,7 @@ export function communications(env = {}, deps = {}) {
   }
   const sweeper = setInterval(prune, 60000); sweeper.unref();
   function view(s, caseId, since) {
-    return { demo, google: !!google, phone: !!phone, address: s.mail?.address, simulatedAddress: s.box.address,
+    return { session: s.instance, demo, google: !!google, phone: !!phone, address: s.mail?.address, simulatedAddress: s.box.address,
       cursor: s.sequence, events: s.events.filter(e => e.caseId === caseId && e.index > since) };
   }
   function watch(s, j) {
@@ -53,7 +53,7 @@ export function communications(env = {}, deps = {}) {
         if (!j.mail) return;
         for (const r of replies) {
           if (seen.has(r.id) || seen.size >= 12) continue;
-          const summary = summarizeReply(r.text);
+          const summary = r.otherSender ? { message: 'Another sender replied on this thread. Check the sender and reply in Gmail.' } : summarizeReply(r.text);
           seen.add(r.id); emit(s, j, 'reply', summary.message, summary.reference);
         }
         attempts = 0;
@@ -71,7 +71,7 @@ export function communications(env = {}, deps = {}) {
     let s = sessions.get(sessionId);
     if (!s) {
       if (!['status','prepare','oauth_start'].includes(b.action) || sessions.size >= 512) throw new Error('Session expired. Reopen communications.');
-      s = { created: now(), jobs: new Map(), events: [], sequence: 0, bus: new EventEmitter(), box: outbox() };
+      s = { instance: randomUUID(), created: now(), jobs: new Map(), events: [], sequence: 0, bus: new EventEmitter(), box: outbox() };
       sessions.set(sessionId, s);
     }
     if (b.action === 'oauth_finish') {
@@ -126,6 +126,7 @@ export function communications(env = {}, deps = {}) {
         if (/[\r\n\0]/.test(subject)) throw new Error('Use a single-line subject.');
         review = { kind: b.kind, provider: b.provider, from: mail.address, to, subject, text: requireField(b.text, 24000, 'Review the full letter.') };
       } else if (b.kind === 'phone' && ['ivr','twilio'].includes(b.provider)) {
+        if (b.provider === 'twilio' && !phone) throw new Error('Live phone provider is unavailable.');
         const target = b.provider === 'ivr' ? { own: 'sim:person', to: 'sim:ivr' } : callDestination(config, demo, b);
         review = { kind: b.kind, provider: b.provider, ...target };
       } else throw new Error('Choose a communications provider.');

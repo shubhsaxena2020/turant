@@ -6,6 +6,7 @@
 // so nothing here can be pointed at this machine's own services).
 
 import { actionTool, proposal, reviewActions, missionContext } from './actions.mjs';
+import { commsTool, commsStatus } from './comms/status.mjs';
 
 export const LIMITS = { messages: 24, chars: 2000, totalChars: 16000, toolRounds: 3, replyTokens: 700, notes: 3, noteChars: 300 };
 
@@ -47,6 +48,7 @@ How to speak:
 
 export const TOOLS = [
   actionTool,
+  commsTool,
   {
     type: 'function',
     function: {
@@ -313,7 +315,11 @@ export async function converse({ messages, lang, report, mission }, llm, search 
     let searched = false;
     for (const c of calls) {
       const name = c.function.name;
-      if (name === 'propose_action') {
+      if (name === 'communications_status') {
+        convo.push({ role: 'tool', tool_call_id: c.id, content: commsStatus(mission) });
+        if (mission) actions.push({ kind: 'mission', intent: 'communications' });
+        searched = true;
+      } else if (name === 'propose_action') {
         const offer = proposal(args(c), messages, mission);
         if (offer) actions.push(offer);
         convo.push({ role: 'tool', tool_call_id: c.id, content: offer ? 'The card is ready for the user to review. Nothing has been executed.' : 'Unknown action. Ask what they want to prepare.' });

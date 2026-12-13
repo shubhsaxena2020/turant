@@ -4,11 +4,54 @@ import { communications } from './comms/service.mjs';
 import { simulatedMailbox } from './comms/mail.mjs';
 import { localIvr } from './comms/ivr.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
+import { cleanRequest, converse } from './brain.mjs';
+import { converseCall } from './call.mjs';
 
 const owner = 'a'.repeat(36), other = 'b'.repeat(36), caseId = 'case-001';
 const email = { action: 'prepare', kind: 'email', provider: 'outbox', caseId, rev: 1, bank: 'Fixture bank',
   to: simulatedMailbox, subject: 'My dispute', text: 'Exact ₹100\nline two' };
 const confirm = p => ({ ...p, action: 'confirm', caseId, rev: 1 });
+
+test('chat and streamed voice read the same bounded communication status and offer a local review', async () => {
+  const input = cleanRequest({ messages: [{ role: 'user', content: 'Are you on hold?' }],
+    mission: { rev: 1, rowCount: 1, communication: { provider: 'ivr', state: 'holding', privateText: 'secret fixture text' } } });
+  assert.ok(!JSON.stringify(input).includes('secret fixture text'));
+  const model = async (messages, tools, onText) => {
+    const last = messages.at(-1);
+    if (last.role === 'tool') { onText?.(last.content); return { content: last.content }; }
+    return { content: '', tool_calls: [{ id: 'status', type: 'function',
+      function: { name: 'communications_status', arguments: '{}' } }] };
+  };
+  const chat = await converse(input, model), events = [];
+  await converseCall(input, model, e => events.push(e));
+  for (const r of [chat, events.at(-1)]) {
+    assert.match(r.reply, /simulation.*on hold/i);
+    assert.deepEqual(r.proposals, [{ kind: 'mission', intent: 'communications' }]);
+  }
+});
+
+test('background thread watcher sees a new reply without a browser poll', async t => {
+  let inbound = [], observed;
+  const box = { address: 'owner@example.invalid', send: async () => ({ id: 'out', threadId: 't' }), replies: async () => {
+    if (inbound.length) observed();
+    return inbound;
+  } };
+  const google = { begin: () => ({ state: 'state', verifier: 'fixture', url: 'unused' }), finish: async () => box };
+  const s = communications({ COMMS_DEMO_MODE: 'off' }, { google, watchMs: 10 }); t.after(() => s.close());
+  const act = b => s.dispatch(owner, b);
+  await act({ caseId, action: 'oauth_start' });
+  await act({ action: 'oauth_finish', state: 'state', code: 'fixture' });
+  const p = await act({ ...email, provider: 'gmail', to: 'desk@example.invalid' });
+  await act(confirm(p));
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error('Watcher did not run')), 2000);
+    observed = () => { clearTimeout(timer); setImmediate(resolve); };
+    inbound = [{ id: 'reply', text: 'Complaint ID EX-0042' }];
+  });
+  const result = await act({ caseId, action: 'status' });
+  assert.equal(result.events.at(-1).reference, 'EX-0042');
+  assert.equal(result.events.at(-1).selfOnly, false);
+});
 
 test('server enforces demo identity, exact letter, one send and session/case isolation', async t => {
   const s = communications({}); t.after(() => s.close());

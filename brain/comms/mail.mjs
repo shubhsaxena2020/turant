@@ -17,6 +17,8 @@ export function summarizeReply(text) {
   if (reference) return { message: 'Reply mentions complaint reference ' + reference + '. Review the reply in your mailbox.', reference };
   if (/\b(?:under review|investigating|under investigation)\b/i.test(body)) return { message: 'The sender says the dispute is under review. Check your mailbox for details.' };
   if (/\b(?:additional|more|further)\s+(?:information|documents|details)\b/i.test(body)) return { message: 'The sender asks for more information. Review the request in your mailbox.' };
+  if (/\b(?:refund (?:has been )?(?:issued|initiated|processed)|amount (?:has been |was )?(?:reversed|refunded))\b/i.test(body)) return { message: 'The sender reports a refund or reversal. Check the credit in your bank statement.' };
+  if (/\b(?:complaint|dispute|claim) (?:has been |was |is )?(?:declined|rejected|closed)\b/i.test(body)) return { message: 'The sender says the dispute was closed or declined. Review the decision in your mailbox.' };
   return { message: 'A reply arrived. Review it in your mailbox.' };
 }
 
@@ -45,6 +47,7 @@ function plainText(part) {
 }
 
 export function googleMail(env, request = fetch) {
+  if (request === fetch && (process.env.NODE_TEST_CONTEXT || process.env.NODE_ENV === 'test')) return null;
   const client = env.COMMS_GOOGLE_CLIENT_ID, secret = env.COMMS_GOOGLE_CLIENT_SECRET, redirect = env.COMMS_GOOGLE_REDIRECT_URI;
   if (!client || !secret || !redirect) return null;
   async function json(url, init) {
@@ -96,12 +99,29 @@ export function googleMail(env, request = fetch) {
         },
         async replies(sent, to) {
           const thread = await api('/threads/' + encodeURIComponent(sent.threadId) + '?format=full');
-          return (thread.messages ?? []).filter(m => {
-            if (m.id === sent.id || m.labelIds?.some(l => ['DRAFT','SPAM','TRASH'].includes(l))) return false;
-            const from = m.payload?.headers?.find(h => h.name.toLowerCase() === 'from')?.value ?? '';
+          const messages = thread.messages ?? [], start = messages.findIndex(m => m.id === sent.id);
+          if (start < 0) return [];
+          const header = (m, name) => m.payload?.headers?.find(h => h.name.toLowerCase() === name)?.value ?? '';
+          const chain = new Set([header(messages[start], 'message-id')].filter(Boolean));
+          let newerOutgoing = false;
+          const replies = [];
+          for (const m of messages.slice(start + 1)) {
+            if (m.labelIds?.some(l => ['DRAFT','SPAM','TRASH'].includes(l))) continue;
+            const parent = header(m, 'in-reply-to').trim();
+            const linked = parent && chain.has(parent);
+            if (m.labelIds?.includes('SENT') && !linked) { newerOutgoing = true; continue; }
+            if ((parent && chain.size || newerOutgoing) && !linked) continue;
+            const from = header(m, 'from');
             const addr = (/<([^<>]+)>$/.exec(from)?.[1] ?? from).trim().toLowerCase();
-            return addr === to;
-          }).map(m => ({ id: m.id, text: plainText(m.payload) || m.snippet || '' }));
+            if (addr !== to) {
+              if (linked && !m.labelIds?.includes('SENT')) replies.push({ id: m.id, otherSender: true });
+              continue;
+            }
+            const child = header(m, 'message-id');
+            if (child) chain.add(child);
+            replies.push({ id: m.id, text: plainText(m.payload) || m.snippet || '' });
+          }
+          return replies;
         },
       };
     },
