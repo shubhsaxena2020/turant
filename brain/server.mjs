@@ -17,6 +17,7 @@ import { communications } from './comms/service.mjs';
 import { agentRoute } from './agent.mjs';
 import { metrics } from './admin.mjs';
 import { createTts } from './voice.mjs';
+import { branchRoute } from './branch.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
 const runTurn = turnRunner();
@@ -162,7 +163,7 @@ const server = createServer(async (req, res) => {
     res.on('finish', () => metrics.record(path.replace(/^\/v1/, ''), res.statusCode, Date.now() - t0));
   }
   if (path === '/agent') return agentRoute(req, res, { service: comms, secretOk, send, allowed });
-  const browser = ['/v1/health', '/v1/chat', '/v1/call', '/v1/stt', '/v1/tts', '/v1/evidence'].includes(path);
+  const browser = ['/v1/health', '/v1/chat', '/v1/call', '/v1/stt', '/v1/tts', '/v1/evidence', '/v1/branch'].includes(path);
   const route = browser ? path.slice(3) : path;
   if (browser) {
     const status = browserAccess(req, res, origins, route === '/health' ? 'GET' : 'POST');
@@ -177,6 +178,7 @@ const server = createServer(async (req, res) => {
   if (route === '/stt') return stt(req, res, browser);
   if (route === '/tts') return ttsRoute(req, res, browser);
   if (route === '/evidence') return evidenceVision(req, res, { browser, secretOk, allowed, router, send });
+  if (route === '/branch') return branchRoute(req, res, { browser, secretOk, allowed, send });
   if (route !== '/chat' && route !== '/call') return send(res, 404, { error: 'not found' });
   const tIn = Date.now();
   // a request id from the site (x-turant-rid), so a slow call can be traced through Vercel, the Funnel and the brain

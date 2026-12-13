@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { gmailComposeUrl, lookupIfsc, maskAccount, mailtoUrl, openInGmail, parseBranchHints, sbiBranchEmail, GMAIL_URL_LIMIT } from './bankEmail';
+import { findBranchIfsc, gmailComposeUrl, lookupIfsc, maskAccount, mailtoUrl, openInGmail, parseBranchHints, sbiBranchEmail, GMAIL_URL_LIMIT } from './bankEmail';
 
 describe('bank email helpers', () => {
   it('parses IFSC, branch and account tail', () => {
@@ -7,6 +7,28 @@ describe('bank email helpers', () => {
     expect(parseBranchHints(['I bank at Hazratganj branch, account number 123456789012']).branch).toBe('Hazratganj');
     expect(parseBranchHints(['account number 123456789012']).accountTail).toBe('9012');
     expect(parseBranchHints(['nothing here'])).toEqual({});
+  });
+  it('parses a branch place and city from English and Hindi phrases', () => {
+    expect(parseBranchHints(['SBI Kakadeo, Kanpur'])).toEqual({ bank: 'SBI', place: 'Kakadeo', city: 'Kanpur' });
+    expect(parseBranchHints(['Kakadeo branch Kanpur'])).toMatchObject({ branch: 'Kakadeo', place: 'Kakadeo', city: 'Kanpur' });
+    expect(parseBranchHints(['branch Kakadeo, Kanpur'])).toEqual({ place: 'Kakadeo', city: 'Kanpur' });
+    expect(parseBranchHints(['HDFC Bank Kakadeo branch, Kanpur'])).toMatchObject({ bank: 'HDFC', place: 'Kakadeo', city: 'Kanpur' });
+    expect(parseBranchHints(['काकादेव शाखा कानपुर'])).toEqual({ place: 'काकादेव', city: 'कानपुर' });
+    expect(parseBranchHints(['एसबीआई काकादेव कानपुर'])).toEqual({ bank: 'SBI', place: 'काकादेव', city: 'कानपुर' });
+    expect(parseBranchHints(['yes, sure'])).toEqual({});
+  });
+  it('fills an IFSC from a branch place only when the answer names that place and city', async () => {
+    const good = { ok: true, branch: { bank: 'State Bank of India', branch: 'KAKADEO KANPUR', city: 'KANPUR NAGAR', state: 'UTTAR PRADESH', address: '431 BY 24B,H BLOCK,KAKADEO,PIN208025', ifsc: 'SBIN0003467' } };
+    const via = (_: unknown) => ({ run: async (_r: string, send: (u: string) => Promise<unknown>) => send('/api/branch') }) as never;
+    const reply = (body: unknown, status = 200) => async () => new Response(JSON.stringify(body), { status });
+    const hints = { bank: 'SBI', place: 'Kakadeo', city: 'Kanpur' };
+    expect((await findBranchIfsc(hints, via(good), reply(good)))?.ifsc).toBe('SBIN0003467');
+    expect(sbiBranchEmail('SBIN0003467')).toBe('sbi.03467@sbi.co.in');
+    const wrongCity = { ok: true, branch: { ...good.branch, branch: 'HAZRATGANJ', city: 'LUCKNOW', address: 'LUCKNOW' } };
+    expect(await findBranchIfsc(hints, via(wrongCity), reply(wrongCity))).toBeNull();
+    expect(await findBranchIfsc(hints, via(0), reply({ ok: false, reason: 'ambiguous' }))).toBeNull();
+    expect(await findBranchIfsc({ place: 'Kakadeo' }, via(0), reply(good))).toBeNull();
+    expect(await findBranchIfsc(hints, via(0), reply({}, 503))).toBeNull();
   });
   it('builds the SBI pattern only for SBI', () => {
     expect(sbiBranchEmail('SBIN0001234')).toBe('sbi.01234@sbi.co.in');

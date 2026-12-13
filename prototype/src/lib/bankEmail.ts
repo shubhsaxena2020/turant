@@ -1,8 +1,55 @@
+import { brainFetch, brainResolver } from './brainResolver';
+
 /** Branch details the person tells Turant, the IFSC lookup, and the Gmail / mailto links for the bank email. */
-export type BranchHints = { ifsc?: string; branch?: string; accountTail?: string };
+export type BranchHints = { ifsc?: string; branch?: string; accountTail?: string; place?: string; city?: string; bank?: string };
 export type BranchInfo = { bank: string; branch: string; city: string; state: string; ifsc: string };
 
 const IFSC = /\b[A-Z]{4}0[A-Z0-9]{6}\b/i;
+
+/** Known banks, as people say them (English and Hindi), to the name used in the IFSC dataset. */
+const BANKS: [RegExp, string][] = [
+  [/\b(?:sbi|state bank(?: of india)?)\b|एसबीआई|स्टेट बैंक/i, 'SBI'], [/\bpnb\b|punjab national|पंजाब नेशनल/i, 'PNB'], [/\bhdfc\b|एचडीएफसी/i, 'HDFC'],
+  [/\bicici\b|आईसीआईसीआई/i, 'ICICI'], [/\baxis\b|एक्सिस/i, 'AXIS'], [/\bcanara\b|केनरा/i, 'CANARA'], [/\bkotak\b|कोटक/i, 'KOTAK'],
+  [/\bbank of baroda\b|\bbob\b|बैंक ऑफ बड़ौदा/i, 'BOB'], [/\bunion bank\b|यूनियन बैंक/i, 'UNION'], [/\bidbi\b/i, 'IDBI'],
+];
+const STOP = new Set(('my the a an of in at on near from is are was and account ac no number num ifsc branch bank code with ends ending ' +
+  'है हैं में की का के और शाखा ब्रांच बैंक खाता नंबर मेरा मेरी').split(' '));
+const TOKEN = /[\p{L}\p{M}]+/gu;
+const CUE = /(?:\bbranch|शाखा|ब्रांच)/iu;
+
+/** From the words after a place cue: "Kakadeo, Kanpur" or "Kakadeo Kanpur" -> place and city. Takes at most two place words. */
+function placeCity(rest: string): { place?: string; city?: string } {
+  const [first, second] = rest.split(/[.;!?\n]/)[0].split(',');
+  const words = (x = '') => { const out: string[] = []; for (const w of x.match(TOKEN) ?? []) { if (STOP.has(w.toLowerCase())) break; out.push(w); } return out; };
+  const a = words(first).slice(0, 3);
+  if (second !== undefined) { const c = words(second)[0]; return a.length ? { place: a.slice(0, 2).join(' '), ...(c && { city: c }) } : {}; }
+  if (a.length >= 2) return { place: a.slice(0, -1).slice(0, 2).join(' '), city: a[a.length - 1] };
+  return a.length ? { place: a[0] } : {};
+}
+
+function placeHints(text: string, branch?: string): BranchHints {
+  const out: BranchHints = {};
+  const bankHit = BANKS.find(([re]) => re.test(text));
+  if (bankHit) out.bank = bankHit[1];
+  const cueAt = CUE.exec(text);
+  const rest = cueAt ? text.slice(cueAt.index + cueAt[0].length).replace(/^\s*(?:,|\b(?:in|at|of)\b|में)?\s*/iu, '') : undefined;
+  let found: { place?: string; city?: string } = {};
+  if (branch) {
+    const lead = branch.split(' ').filter((_w, i, all) => !(all.slice(0, i + 1).every(x => STOP.has(x.toLowerCase()) || BANKS.some(([re]) => re.test(x)))));
+    found = { place: lead.join(' ') || branch, city: rest === undefined ? undefined : placeCity(rest).place };           // "Kakadeo branch Kanpur"
+  } else if (cueAt && /[\p{L}\p{M}]\s*(?:शाखा|ब्रांच)/u.test(text)) {
+    const m = /([\p{L}\p{M}]+(?:\s[\p{L}\p{M}]+)?)\s*(?:शाखा|ब्रांच)/u.exec(text);                      // "काकादेव शाखा कानपुर"
+    if (m && !STOP.has(m[1])) found = { place: m[1], city: rest === undefined ? undefined : placeCity(rest).place };
+  } else if (rest !== undefined) {
+    found = placeCity(rest);                                                                              // "branch Kakadeo, Kanpur"
+  } else if (bankHit) {
+    const m = bankHit[0].exec(text)!;
+    found = placeCity(text.slice(m.index + m[0].length));                                                // "SBI Kakadeo, Kanpur"
+  }
+  if (found.place) out.place = found.place;
+  if (found.city && found.city.toLowerCase() !== found.place?.toLowerCase()) out.city = found.city;
+  return out;
+}
 
 export function parseBranchHints(words: string[]): BranchHints {
   const text = words.join(' ');
@@ -11,6 +58,7 @@ export function parseBranchHints(words: string[]): BranchHints {
   if (ifsc) out.ifsc = ifsc.toUpperCase();
   const branch = text.match(/\b([A-Za-z]+(?:\s[A-Za-z]+)?)\s+branch\b/i)?.[1]?.replace(/^(?:my|the|at|in|of|from|near|a)\s+/i, '');
   if (branch && !/^(?:my|the|a|this|that|home|main)?$/i.test(branch)) out.branch = branch;
+  Object.assign(out, placeHints(text, out.branch));
   const acct = text.match(/\b(?:a\/c|acc(?:oun)?t)(?:\s*(?:no\.?|number|num))?(?:\s*(?:is|ends?(?:\s+(?:in|with))?|ending(?:\s+(?:in|with))?))?\s*[:#-]?\s*((?:X|x|\*|\d)[\dXx* -]{2,22}\d)\b/i)?.[1];
   const digits = acct?.replace(/\D/g, '') ?? '';
   if (digits.length >= 4) out.accountTail = digits.slice(-4);
@@ -37,6 +85,23 @@ export async function lookupIfsc(ifsc: string, fetcher: typeof fetch = fetch): P
     if (!r.ok) return null;
     const j = await r.json();
     return j?.BANK ? { bank: j.BANK, branch: j.BRANCH || '', city: j.CITY || '', state: j.STATE || '', ifsc: ifsc.toUpperCase() } : null;
+  } catch { return null; }
+}
+
+/** A branch named by place ("Kakadeo, Kanpur") to its IFSC. The brain searches Razorpay's IFSC dataset and re-checks the record; null when it is not sure. */
+export async function findBranchIfsc(h: BranchHints, resolver: Pick<typeof brainResolver, 'run'> = brainResolver, fetcher: (url: string, init: RequestInit) => Promise<Response> = brainFetch): Promise<BranchInfo | null> {
+  if (!h.place || !h.city) return null;
+  try {
+    const j = await resolver.run('branch', async url => {
+      const r = await fetcher(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bank: h.bank, place: h.place, city: h.city }), signal: AbortSignal.timeout(25_000) });
+      if (r.status >= 500) throw 'offline';
+      return r.ok ? await r.json() : null;
+    });
+    const b = j?.ok ? j.branch : null;
+    // the same check the brain made, repeated here: never fill an IFSC for a branch that does not name the place and city
+    const named = (x: string, w: string) => (' ' + (x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ').includes(' ' + w.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ');
+    if (!b || !IFSC.test(b.ifsc || '') || !(named(b.branch, h.place) || named(b.address, h.place)) || ![b.city, b.address, b.branch].some(x => named(x, h.city!))) return null;
+    return { bank: b.bank, branch: b.branch || '', city: b.city || '', state: b.state || '', ifsc: String(b.ifsc).toUpperCase() };
   } catch { return null; }
 }
 

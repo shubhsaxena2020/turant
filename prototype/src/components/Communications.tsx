@@ -3,7 +3,7 @@ import { currentProfile } from '../lib/account';
 import { changeCase, handOffIfCurrent } from '../lib/caseStore';
 import { applyCommsEvents, commsRequest, practiceLabel, type Review, type CommsStatus } from '../lib/comms';
 import { bankEmailLetter, buildAmendment, buildPacket, type FilingLanguage } from '../lib/filings';
-import { BANK_CC, lookupIfsc, maskAccount, openInGmail, mailtoUrl, recallBranchHints, sbiBranchEmail, type BranchInfo } from '../lib/bankEmail';
+import { BANK_CC, findBranchIfsc, lookupIfsc, maskAccount, openInGmail, mailtoUrl, recallBranchHints, rememberBranchHints, sbiBranchEmail, type BranchInfo } from '../lib/bankEmail';
 import { missionSnapshot } from '../lib/missionLedger';
 import { directoryEntry } from './actions/builders';
 import { useMission } from './MissionController';
@@ -31,6 +31,15 @@ export function Communications({ language, initialProvider }: { language: Filing
     void lookupIfsc(ifsc).then(r => { if (live) setInfo(r); });
     return () => { live = false; };
   }, [ifsc]);
+  const [found, setFound] = useState<BranchInfo | null>(null);
+  const [searching, setSearching] = useState(false);
+  useEffect(() => {
+    if (ifsc || !hints.place || !hints.city) return;
+    let live = true;
+    setSearching(true);
+    void findBranchIfsc(hints).then(r => { if (!live) return; setSearching(false); if (r) { setFound(r); rememberBranchHints(['IFSC ' + r.ifsc]); setIfsc(r.ifsc); } });
+    return () => { live = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const code = ifsc.toUpperCase();
   const branchTo = code.startsWith('SBIN') ? sbiBranchEmail(code) : '';
   const ccInfo = BANK_CC[code.slice(0, 4)];
@@ -48,7 +57,7 @@ export function Communications({ language, initialProvider }: { language: Filing
       const document = amendment || packet;
       const letter = !amendment && language === 'en' && initialProvider === 'outbox' && packet.ready ? bankEmailLetter(snapshot, bank.recipient, packet, currentProfile()?.name || '', account) : null;
       return <ReviewForm key={JSON.stringify([c.id, c.currentRev, bank.id, language, document.draft, letter?.text, status.address, status.demo])}
-        ifsc={ifsc} setIfsc={setIfsc} info={info} branchTo={branchTo} cc={ccInfo?.email || ''} ccSource={ccInfo}
+        ifsc={ifsc} setIfsc={setIfsc} info={info} found={found} searching={searching} hints={hints} branchTo={branchTo} cc={ccInfo?.email || ''} ccSource={ccInfo}
         caseId={c.id} rev={c.currentRev} bank={directoryEntry(bank.recipient.bank)?.name || bank.recipient.bank || 'Your bank'}
         initialProvider={initialProvider} status={status} subject={letter?.subject ?? document.subject} text={letter?.text ?? document.draft} ready={!!amendment || packet.ready} />;
     })()}
@@ -82,8 +91,8 @@ function Activity({ step: s, available }: { step: import('../lib/mission').Commu
   </div>;
 }
 
-function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialProvider, ifsc, setIfsc, info, branchTo, cc, ccSource }: {
-  ifsc: string; setIfsc: (v: string) => void; info: BranchInfo | null; branchTo: string; cc: string; ccSource?: { url: string; checked: string };
+function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialProvider, ifsc, setIfsc, info, found, searching, hints, branchTo, cc, ccSource }: {
+  ifsc: string; setIfsc: (v: string) => void; info: BranchInfo | null; found: BranchInfo | null; searching: boolean; hints: { place?: string; city?: string }; branchTo: string; cc: string; ccSource?: { url: string; checked: string };
   caseId: string; rev: number; bank: string; status: CommsStatus; subject: string; text: string; ready: boolean;
   initialProvider: 'outbox' | 'ivr';
 }) {
@@ -161,7 +170,9 @@ function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialPr
         <label className="block">Subject<input className="line-input w-full" data-testid="email-subject" value={subj} onChange={e => setSubj(e.target.value)} /></label>
         <label className="block">Email<textarea className="line-input w-full" data-testid="email-body" rows={16} value={body} onChange={e => setBody(e.target.value)} /></label>
         <label className="block">IFSC (optional)<input className="line-input w-full" data-testid="email-ifsc" value={ifsc} maxLength={11} autoCapitalize="characters" onChange={e => setIfsc(e.target.value.trim().toUpperCase())} /></label>
-        {info && <p data-testid="branch-found">{info.bank}, {info.branch} branch, {info.city} <small>(source: IFSC lookup, Razorpay IFSC)</small></p>}
+        {searching && <p role="status" className="text-sm text-muted">Looking up the IFSC for {hints.place}, {hints.city}…</p>}
+        {found && <p data-testid="branch-lookup">Found: {found.bank}, {found.branch}, {found.city} <small>(IFSC {found.ifsc}, source: Razorpay IFSC)</small>{!branchTo && ' Check the branch email on your passbook or the bank’s branch locator.'}</p>}
+        {info && !(found && found.ifsc === info.ifsc) && <p data-testid="branch-found">{info.bank}, {info.branch} branch, {info.city} <small>(source: IFSC lookup, Razorpay IFSC)</small></p>}
         <label className="block">To (bank branch email)<input className="line-input w-full" type="email" data-testid="email-to" value={gTo} onChange={e => setGTo(e.target.value)} /></label>
         {branchTo && gTo === branchTo && <p className="text-sm text-muted">Branch email (SBI's standard pattern; please check).</p>}
         {!gTo && <p className="text-sm text-muted">Add your branch's email; it is printed on your passbook or the bank's branch locator.</p>}

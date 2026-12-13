@@ -1,4 +1,4 @@
-type Route = 'chat' | 'call';
+type Route = 'chat' | 'call' | 'branch';
 type Backend = 'site' | 'local' | null;
 
 /** Chromium uses the destination address space for HTTPS-to-loopback requests.

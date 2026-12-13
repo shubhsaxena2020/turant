@@ -21,6 +21,9 @@
     "api/chat.ts": {
       "maxDuration": 60
     },
+    "api/branch.ts": {
+      "maxDuration": 30
+    },
     "api/tts.ts": {
       "maxDuration": 20
     },
