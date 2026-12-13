@@ -24,7 +24,7 @@ const AMOUNT = '[0-9]+(?:,[0-9]+)*(?:\\.[0-9]+)?';
 const REF_LABEL = '(?:UPI\\s*(?:ref(?:erence)?(?:\\s*(?:no\\.?|number))?)|UTR|RRN|(?:app|transaction|txn)\\s*ID|यूटीआर)';
 const REF = new RegExp('(?:^|[^\\w])(' + REF_LABEL + ')(?:\\s+(?:no\\.?|number))?\\s*[:#.=\\-]?\\s*([A-Za-z0-9][\\w-]{2,39})(?![\\w-])', 'i');
 const ACCOUNT = /(?:\ba\/c|\bacct|\baccount)(?:\s+(?:no\.?|ending(?:\s+in)?))?\s*[:#.-]?\s*(?:[x*•-]+\s*)?(\d{4,18})(?!\d)/i;
-const DATE = /\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[-/]\d{1,2}[-/](?:\d{4}|\d{2})|\d{1,2}[- /](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[- /](?:\d{4}|\d{2}))\b/i;
+const DATE = /\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[-/]\d{1,2}[-/](?:\d{4}|\d{2})|\d{1,2}[- /](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?:[- /](?:\d{4}|\d{2})\b(?!:))?)\b/i;
 const CLOCK = /\b(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:\s*[ap]m)?(?:\s*(?:IST|UTC|GMT|Z|[+-]\d{2}:\d{2}))?(?!\d)/i;
 const RAIL = /\b(?:UPI|IMPS|NEFT|RTGS|ATM|card)\b|यूपीआई/i;
 const KNOWN_BANKS = BANKS.map(bank => {

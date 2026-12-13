@@ -15,8 +15,8 @@ function Crop({ url, field, size }: { url: string; field: Reading; size: number[
   </svg>;
 }
 
-export function EvidenceImage({ onAdd }: { onAdd: (incoming: MissionLedger) => boolean }) {
-  const [file, setFile] = useState<File | null>(null);
+export function EvidenceImage({ onAdd, initialFile }: { onAdd: (incoming: MissionLedger) => boolean; initialFile?: File }) {
+  const [file, setFile] = useState<File | null>(initialFile ?? null);
   const [url, setUrl] = useState('');
   const [size, setSize] = useState([0, 0]);
   const [fields, setFields] = useState<Fields | null>(null);

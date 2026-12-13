@@ -2,7 +2,7 @@ import type { Fields } from './report';
 import type { StepKey } from './case';
 
 export const MISSION_SCHEMA = 1 as const;
-export type EvidenceKind = 'text' | 'csv' | 'manual' | 'image';
+export type EvidenceKind = 'text' | 'csv' | 'manual' | 'image' | 'sms';
 export interface Evidence {
   id: string;
   kind: EvidenceKind;

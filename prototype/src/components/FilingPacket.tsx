@@ -3,6 +3,7 @@ import { buildAmendment, buildPacket, filingBanks, PORTAL_CHECKLIST, type Filing
 import type { FilingPacketProps, Recipient } from '../lib/mission';
 import { blockChecklist, draftMailUrl } from './actions/builders';
 import './FilingPacket.css';
+import { isAndroid, shareText } from '../lib/native';
 
 type Props = Omit<FilingPacketProps, 'onCopy' | 'onHandoff'> & {
   times?: FilingTimes;
@@ -77,9 +78,11 @@ function PacketPreview({ snapshot, recipient, language, prior, onCopy, onHandoff
   function share() {
     return run(async () => {
       let shared: Promise<void> | undefined;
-      if (!await onHandoff(snapshot.rev, () => { shared = navigator.share({ title, text }); }, destination)) return refused;
+      if (!await onHandoff(snapshot.rev, () => {
+        shared = isAndroid() ? shareText(text).then(ok => { if (!ok) throw new Error('Share unavailable'); }) : navigator.share({ title, text });
+      }, destination)) return refused;
       await shared;
-      return 'Share sheet closed.';
+      return isAndroid() ? 'Share sheet opened.' : 'Share sheet closed.';
     });
   }
   function print() {
@@ -143,7 +146,7 @@ function PacketPreview({ snapshot, recipient, language, prior, onCopy, onHandoff
         <button type="button" disabled={busy} onClick={() => void handoff(print, 'Print preview requested.')}>Print / save PDF</button>
         {destination.channel === 'bank' && !evidence && <button type="button" disabled={busy}
           onClick={() => void handoff(() => window.location.assign(draftMailUrl(title, text)), 'Mail draft requested.')} >Open email draft</button>}
-        {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && <button type="button" disabled={busy} onClick={() => void share()}>Share document</button>}
+        {(isAndroid() || typeof navigator !== 'undefined' && typeof navigator.share === 'function') && <button type="button" disabled={busy} onClick={() => void share()}>Share document</button>}
       </div>
     </>}
     {!!notice && <p role="status">{notice}</p>}
