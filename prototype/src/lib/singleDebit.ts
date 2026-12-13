@@ -32,10 +32,16 @@ export function singleDebitDraft(report: Report, text: string, source: Source, n
   const heard = transcriptFields(text, report.lang, source, now, 0.5);
   const fields = { ...report.fields, ...heard };
   if (!heard.amount || heard.amount.confidence < 0.7 || heard.amount.currency && heard.amount.currency !== 'INR') return null;
+  // The general extractor also recognizes unlabelled twelve-digit references.
+  // At intake those can be complaint acknowledgements. Accept only a labelled UTR.
+  const utr = /(?:\bu\s*t\s*r\b|यू\s*टी\s*आर)\s*(?:(?:number|no\.?|नंबर|संख्या)\s*)?(?:(?:is|was|hai|है)\s*)?[:#=-]?\s*((?:\d[ -]?){11}\d)(?![ -]?\d)/i.exec(said);
+  const reference = utr ? utr[1].replace(/[ -]/g, '') : '';
   const ledger = enterPayment({ amount: String(heard.amount.value), direction: 'debit',
-    bank: String(fields.bank?.value ?? ''), referenceLabel: 'UTR', reference: String(fields.utr?.value ?? '') }, report.id + '-statement', now);
+    bank: String(fields.bank?.value ?? ''), referenceLabel: 'UTR', reference }, report.id + '-statement', now);
   const row = ledger.transactions[0];
   if (!row) return null;
+  if (reference) fields.utr = { value: reference, confidence: 1, source };
+  else delete fields.utr;
   ledger.singleDebit = true;
   const origin = ledger.evidence[0];
   origin.label = 'Your report';

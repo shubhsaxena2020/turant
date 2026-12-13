@@ -133,8 +133,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       if (!mine() || !call.current || !live.current) return;
       setLines(lines => [...lines, { who: 'you', text: said }, { who: 'turant', text: content }]);
       setStatus('speaking');
-      voice.current?.add(content);
-      await voice.current?.idle();
+      await ui.say(() => content, true);
       if (mine() && call.current && live.current) listen();
       return;
     }
@@ -245,7 +244,9 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
         metric.usedTools = e.tools;
         metric.reply = e.reply;
         setTurantLine({ text: e.reply || spoken, sources: e.sources });
-        offer(turnProposals(e), withoutAmountGuesses(history.current).filter(m => m.role === 'user').map(m => m.content), 'voice');
+        const words = withoutAmountGuesses(history.current).filter(m => m.role === 'user').map(m => m.content);
+        if (mine() && !interrupted.current) controller?.rememberNotes(e.notes, words, 'voice');
+        offer(turnProposals(e), words, 'voice');
       } else if (e.t === 'error') {
         setProblem('The assistant lost its connection during this reply. You can try the question again.');
       }

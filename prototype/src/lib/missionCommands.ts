@@ -108,7 +108,7 @@ const envelope = ['schemaVersion', 'caseId', 'baseRev', 'operationId', 'turnId',
 /** Decline credential-bearing free text before it enters durable case history or a filing. */
 export function containsCredential(text: string) {
   return text.split(/[.!?;\n।]/).some(part =>
-    /(?:\b(?:otp|pin|cvv|passcode|one[- ]time (?:code|password))\b|ओटीपी|पिन|सीवीवी)/i.test(part)
+    /(?:\b(?:otp|pin|cvv|passcode|one[- ]time (?:code|password))(?=\b|\p{N})|ओटीपी|पिन|सीवीवी)/iu.test(part)
       && /\p{N}(?:[ -]?\p{N}){2}/u.test(part)
     || /(?:password|पासवर्ड)\s*(?:was|is|था|है|[:=])\s*\S/i.test(part));
 }

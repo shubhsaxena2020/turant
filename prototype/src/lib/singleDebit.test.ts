@@ -52,6 +52,9 @@ it('saves outcomes per channel, resumes the guide, and versions references in th
   expect(buildPacket(s, { channel:'bank', bank:'SBI' }).draft).toMatch(/1930 acknowledgement supplied by me: 00123[\s\S]*Portal acknowledgement supplied by me: DEMO-0042/);
   expect(portalGuide(s).find(f => f.label === '12-digit transaction ID or UTR')?.value).toBe('');
   expect(applyCommand(c, commandFor(c, 'next_field', missionSteps(c)[0])).receipt.status).toBe('blocked');
+  const secret = parseMissionTurn(c, 'OTP123456', s.transactions, missionSteps(c).find(step => step.id === 'portal'));
+  expect(secret?.command).toBeUndefined();
+  expect(secret?.message).not.toContain('123456');
 });
 
 it('fills only missing proof fields on a matching posted debit and keeps its identity', () => {
@@ -74,6 +77,9 @@ it('keeps the app, rail and scam type distinct, and never relabels an app ID as 
   snap.transactions[0].reference = { label:'App ID', value:'000000000123' };
   expect(portalGuide(snap).find(f => f.label === '12-digit transaction ID or UTR')?.value).toBe('');
   expect(singleDebitDraft(report, 'I lost 5000 and 1500 rupees', 'voice')).toBeNull();
+  const withAck = 'I lost ₹12,000 from SBI. My 1930 complaint reference number is 000000000041.';
+  expect(missionSnapshot(fresh(withAck))!.transactions[0].reference).toBeNull();
+  expect(missionSnapshot(fresh(withAck + ' My UTR is 0000 0000 0042.'))!.fields.utr?.value).toBe('000000000042');
 });
 
 it('uses earlier brain notes only for details grounded in the speaker’s own words', () => {

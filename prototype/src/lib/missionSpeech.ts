@@ -1,7 +1,7 @@
 import { currentRevision, type CaseRecord } from './case';
 import { foldDigits } from './extract';
 import type { MissionCommand, MissionStep, Transaction } from './mission';
-import { commandFor, missionSteps, planNext, recipientName } from './missionCommands';
+import { commandFor, containsCredential, missionSteps, planNext, recipientName } from './missionCommands';
 import { readoutDigit } from './indic/numbers';
 
 export const formatMoney = (minor: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(minor / 100);
@@ -26,6 +26,7 @@ function reportedReference(text: string) {
 /** Parse only the person's words against the exact row order shown in this version. */
 export function parseMissionTurn(c: CaseRecord, said: string, rows: Transaction[], selected?: MissionStep): LocalTurn | null {
   const text = foldDigits(said).trim();
+  if (containsCredential(text)) return { message: 'Leave out secret codes. Give only the complaint acknowledgement or payment details.' };
   if (/^(?:yes|confirm|yes please|हाँ|हां|सही है)[.! ]*$/i.test(text)) return { message: '', confirm: true };
   if (/^(?:no|cancel|रद्द|नहीं)[.! ]*$/i.test(text)) return { message: 'Review cancelled.', cancel: true };
   if (currentRevision(c).ledger?.singleDebit && rows.length === 1) {

@@ -264,14 +264,15 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   }, []);
 
   const say = useCallback(
-    async (build: (l: LangCode) => string) => {
+    async (build: (l: LangCode) => string, deviceOnly = false) => {
       if (quiet || currentProfile()?.voice_on===false || !speech.canSpeak) return;
       const text = build(voiceLang(speakLang)).trim();
       if (!text) return;
       const id = ++speakCount.current;
       setSpeaking(true);
       try {
-        await speech.speak(text, voiceLang(speakLang));
+        if (deviceOnly) await speech.deviceSpeak(text, voiceLang(speakLang));
+        else await speech.speak(text, voiceLang(speakLang));
       } finally {
         if (id === speakCount.current) setSpeaking(false);
       }
@@ -410,9 +411,8 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
         />
         {stage!=='history' && stage!=='mission' && !missionDoc && <ol className="steps" aria-label="Report progress">{['Speak','Listen','Check','Report'].map((name,i)=><li key={name} aria-current={i===(listening?1:stage==='check'?2:stage==='doc'||stage==='done'?3:0)?'step':undefined}>{name}</li>)}</ol>}
         {stage !== 'history' && pinned === undefined && <UrgentContacts bank={String(report.fields.bank?.value || '')} />}
-        {['talk','call','chat'].includes(stage) && <button className="btn-line mx-5 !w-auto" onClick={() => go('mission')}>Review payment evidence and reporting steps</button>}
         {(stage === 'mission' || missionDoc) && <MissionPanel ui={ui} pinned={pinned} onCurrent={leavePin}
-          onNew={() => { if (caseId) navigate('/report'); else { fresh(); go('mission'); } }}
+          onNew={() => caseId ? navigate('/report') : fresh()}
           onChat={canChat ? () => go('chat') : undefined} onCall={canChat ? () => go('call') : undefined} />}
         {report.sample && <p className="demo-note">DEMO · Fictional report</p>}
         {canChat !== undefined && ['talk', 'chat', 'call'].includes(stage) ? (
@@ -517,6 +517,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
           />
         ) : null}
         {stage === 'call' ? <CallScreen key={report.id} onSave={saveActionCase} baseRev={baseRev.current ?? undefined} ui={ui} report={report} onChange={persist} onPrepare={() => go(caseRec && currentRevision(caseRec).ledger ? 'mission' : 'check')} onEnd={() => go('chat')} /> : null}
+        {['talk','call','chat'].includes(stage) && <button className="link mx-5 mb-4 self-center" onClick={() => go('mission')}>Review payment evidence and reporting steps</button>}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={r=>navigate('/cases/'+encodeURIComponent(r.id))} onDeleted={refreshDraft} /> : null}
       </div>
       {langSheet ? <LanguageSheet ui={ui} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}
