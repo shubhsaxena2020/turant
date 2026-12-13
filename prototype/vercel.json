@@ -33,5 +33,18 @@
       "source": "/((?!api/|assets/|fonts/|head/|models/|.*\\.[^/]+$).*)",
       "destination": "/index.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "missing": [
+        {
+          "type": "query",
+          "key": "case"
+        }
+      ],
+      "destination": "https://turant-intro.vercel.app/",
+      "permanent": false
+    }
   ]
 }
