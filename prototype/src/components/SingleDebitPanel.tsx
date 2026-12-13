@@ -3,6 +3,7 @@ import { blockChecklist } from './actions/builders';
 import { EvidenceImage } from './EvidenceImage';
 import { FilingPacket } from './FilingPacket';
 import { Communications } from './Communications';
+import { CaseAgents } from './CaseAgents';
 import { PortalAutopilot } from './PortalAutopilot';
 import { TrailCard } from './TrailCard';
 import { StepHeading } from './StepHeading';
@@ -121,6 +122,10 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
       <div className="flex flex-wrap gap-2">{dial(step, '1930', 'Dial 1930')}
         <button className={button} onClick={() => say(callScript)}>Read 1930 script</button></div>
     </section>}
+    <CaseAgents />
+    {m.intake && (m.view === 'trail' || channel === 'portal' || channel === 'bank') &&
+      <div className="space-y-2"><p>Confirm the {amount} debit from {bank.bank} to use these case details with an agent.</p>
+        <button className={button} disabled={m.busy} onClick={() => void m.confirmLedger()}>Confirm case details</button></div>}
     {channel === 'portal' && <section className="space-y-2">
       {saved && <PortalAutopilot key={snapshot.caseId} snapshot={snapshot} step={step} say={say} startLabel="Let Turant fill the portal" />}
       <details className="space-y-2" open={step.portalField !== undefined || !saved}><summary className="link cursor-pointer">Fill it myself</summary>
@@ -141,8 +146,8 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
         prior={step.reportedRev && step.reportedRev < snapshot.rev ? missionSnapshot(c, step.reportedRev) : undefined}
         times={{ alertReceivedAt: snapshot.alertReceivedAt, reportedAt: step.contactTime }} onCopy={onCopy} onHandoff={onHandoff}/>
       {saved && <><div className="flex flex-wrap gap-2">
-        <button className={button} onClick={() => m.openComms('outbox')}>Email this letter</button>
-        <button className={button} onClick={() => m.openComms('ivr')}>Call my bank for me</button>
+        <button className={button} onClick={() => m.openAgent('email')}>Email this letter</button>
+        <button className={button} onClick={() => m.openAgent('phone')}>Call my bank for me</button>
       </div>
       {m.view === 'comms' && <Communications key={snapshot.caseId + m.commsProvider} language={language} initialProvider={m.commsProvider} />}</>}
       <button className={button} onClick={() => turn('done')}>I submitted the letter</button>
@@ -167,8 +172,6 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
         <button className="link" onClick={() => turn('cancel')}>Cancel</button></div>}
     </section>
     {m.intake && <p>Unsaved report · Confirm your details with your first action.</p>}
-    {m.intake && (m.view === 'trail' || channel === 'portal' || channel === 'bank') &&
-      <button className={button} disabled={m.busy} onClick={() => void m.confirmLedger()}>Confirm case details</button>}
     {m.sessionOnly && <p role="alert">This session only · local saving is unavailable.</p>}
     {showTrail && <TrailCard key={snapshot.caseId + ':' + snapshot.rev} snapshot={snapshot} run={c.trailRun}
       editable={saved} language={language} focus={m.view === 'trail'} />}

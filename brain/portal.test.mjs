@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { openPortal, fillComplaint, extractAcknowledgement, readReceiptLabel, acceptTerms, photograph, captchaImage } from './portalBrowser.mjs';
 import { portalAgent } from './portalAgent.mjs';
@@ -111,6 +113,10 @@ test('isolated Chromium checks public gate and fills both fixture payments throu
   assert.match(preview, /Second sample bank · 000000000042 · 2026-12-12 · 34/);
   assert.equal(verified.filter(t => t === 'fraud amount').length, 2);
   assert.equal(await page.getByRole('button', { name: 'Confirm & Submit' }).isDisabled(), true);
+  if (process.env.TURANT_GATE_SHOTS) {
+    await mkdir(process.env.TURANT_GATE_SHOTS, { recursive: true });
+    await page.screenshot({ path: join(process.env.TURANT_GATE_SHOTS, 'portal-preview-fixture.png') });
+  }
   assert.ok(requests.every(url => url === 'https://portal-sim.invalid/'));
   await fillComplaint(page, 'sim', draft, () => assert.fail('preview should be read-only'));
 });

@@ -21,6 +21,7 @@ config.pairs = [{ number: own }];
 config.demo = false;
 const python = process.argv[2] === '--asr-python' ? process.argv[3] : null;
 const server = createServer();
+const port = Number(process.env.TURANT_GATE_BRAIN_PORT || 8813);
 let worker, lines, socket, connected = false, ended = false;
 const commands = [], transcripts = [];
 const fakeAnswers = ['For English press one.', 'For a representative press three.', 'Please hold.', '', 'Hello. How can I help you?'];
@@ -29,7 +30,7 @@ function playMedia(xml, clips) {
   const path = new URL(/<Stream url="([^"]+)"/.exec(xml)[1]).pathname;
   const signature = createHmac('sha1', config.token).update('https://media.invalid' + path).digest('base64');
   socket?.close();
-  socket = new WebSocket('ws://127.0.0.1:8813' + path, { headers: { 'x-turant-key': ingressKey, 'x-twilio-signature': signature } });
+  socket = new WebSocket('ws://127.0.0.1:' + port + path, { headers: { 'x-turant-key': ingressKey, 'x-twilio-signature': signature } });
   const connection = socket;
   connection.on('open', async () => {
     const streamSid = 'fixture-stream';
@@ -48,7 +49,7 @@ function playMedia(xml, clips) {
 
 async function refuseHandshake(xml, headers) {
   const path = new URL(/<Stream url="([^"]+)"/.exec(xml)[1]).pathname;
-  const client = new WebSocket('ws://127.0.0.1:8813' + path, { headers, handshakeTimeout: 2500 });
+  const client = new WebSocket('ws://127.0.0.1:' + port + path, { headers, handshakeTimeout: 2500 });
   await new Promise((resolve, reject) => {
     client.once('open', () => { client.close(); reject(Error('Unauthorized media upgrade was accepted.')); });
     client.once('error', resolve);
@@ -96,8 +97,9 @@ async function mockRequest(url, init) {
 try {
   if (python) {
     worker = spawn(python, ['-B','-u','-c', [
-      'import base64, json, sys', 'sys.path.insert(0, "brain")', 'import local_stt as stt', 'print("ready",flush=True)',
-      'for line in sys.stdin:', '    audio=stt.pcm16k(base64.b64decode(line))', '    print(json.dumps(stt.transcribe(audio,"en","")),flush=True)',
+      'import base64, json, sys', 'sys.path.insert(0, "brain")', 'import local_stt as stt',
+      'stt.pipe, _ = stt.load_model()', 'print("ready",flush=True)',
+      'for line in sys.stdin:', '    audio=stt.pcm16k(base64.b64decode(line))', '    print(json.dumps(stt.transcribe(audio,"en","")[0]),flush=True)',
     ].join('\n')], { windowsHide: true, stdio: ['pipe','pipe','inherit'] });
     lines = createInterface({ input: worker.stdout })[Symbol.asyncIterator]();
     let out;
@@ -105,7 +107,7 @@ try {
   }
   const provider = twilioPhone(config, mockRequest);
   provider.attach(server, key => key === ingressKey);
-  server.listen(8813, '127.0.0.1'); await once(server, 'listening');
+  server.listen(port, '127.0.0.1'); await once(server, 'listening');
   const phases = [];
   await navigateIvr(provider, { own, to: remote }, state => phases.push(state), AbortSignal.timeout(90000));
   console.log(JSON.stringify({ transport: 'mock REST + signed loopback WebSockets', asr: python ? 'offline Whisper' : 'fixture transcripts', transcripts, commands, phases }));

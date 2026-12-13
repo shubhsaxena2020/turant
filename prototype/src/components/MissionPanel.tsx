@@ -16,6 +16,7 @@ import { TrailCard } from './TrailCard';
 import { TrailPermission } from './TrailPermission';
 import { SingleDebitPanel } from './SingleDebitPanel';
 import { Communications } from './Communications';
+import { CaseAgents } from './CaseAgents';
 import { PortalAutopilot } from './PortalAutopilot';
 
 const states: Record<MissionStep['state'], string> = {
@@ -109,6 +110,7 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
         : snapshot.fields.amount && <p>Reported amount {snapshot.fields.amount.currency || 'INR'} {String(snapshot.fields.amount.value)}</p>}
       {!pinnedView && <><p className="next-instruction">{m.next?.reason}</p>{m.next?.question && <p>{m.next.question}</p>}</>}
     </section>}
+    {c && !pinnedView && m.view !== 'evidence' && <CaseAgents />}
     {snapshot && <TrailCard key={snapshot.caseId + ':' + snapshot.rev} snapshot={snapshot} editable={!pinnedView && !m.sessionOnly}
       run={c?.trailRun} language={lang} focus={m.view === 'trail'} />}
     {!pinnedView && snapshot && <div className="flex flex-wrap gap-2">
@@ -142,9 +144,8 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
       </li>)}</ol></details>}
     {c && !pinnedView && (!snapshot?.singleDebit || snapshot.transactions.length !== 1) && <section className="space-y-2" aria-label="Reporting steps">
       <h2 className="text-title">Reporting steps</h2>
-      {!m.sessionOnly && <button className="btn-line w-full text-left" onClick={() => m.openComms('outbox')}>Communications · Send a letter or call my bank</button>}
       {m.steps.map(s => <button className="btn-line w-full text-left" key={s.id} onClick={() => m.prepare(s)} disabled={m.busy}>
-        {recipientName(s.recipient)} · {states[s.state]}{s.kind === 'portal_autopilot' ? ' · Portal autopilot' : ''}{s.recipient.reference ? ' · ' + s.recipient.reference : ''}
+        {recipientName(s.recipient)} · {states[s.state]}{s.recipient.reference ? ' · ' + s.recipient.reference : ''}
       </button>)}
     </section>}
     {c && !pinnedView && !m.sessionOnly && m.view === 'comms' && <Communications key={c.id + m.commsProvider} language={lang} initialProvider={m.commsProvider} />}

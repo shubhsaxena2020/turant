@@ -20,7 +20,7 @@ export function Communications({ language, initialProvider }: { language: Filing
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
   return <section aria-label="Communications agent" className="panel space-y-3 p-4">
-    <h2 className="text-title" tabIndex={-1} ref={heading}>Communications</h2>
+    <h2 className="text-title" id="agent-heading-communications" tabIndex={-1} ref={heading}>{initialProvider === 'ivr' ? 'Call my bank' : 'Email my bank'}</h2>
     {m.comms.error && <p role="status">{m.comms.error}</p>}
     {banks.length > 1 && <label>Bank <select value={bank?.id} onChange={e => select(e.target.value)}>
       {banks.map(s => <option key={s.id} value={s.id}>{s.recipient.bank || 'Bank name missing'}</option>)}</select></label>}
@@ -70,6 +70,12 @@ function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialPr
   const [provider, choose] = useState<'outbox'|'gmail'|'ivr'|'twilio'>(initialProvider);
   const [to, setTo] = useState(''), [own, setOwn] = useState(''), [pairing, setPairing] = useState('');
   const [preview, setPreview] = useState<Review>();
+  const { setReviewingComms } = useMission()!;
+  useEffect(() => {
+    if (!preview) return;
+    setReviewingComms(preview.review.kind);
+    return () => setReviewingComms(undefined);
+  }, [preview, setReviewingComms]);
   const [busy, setBusy] = useState(false), running = useRef(false);
   const [message, say] = useState('');
   const email = provider === 'outbox' || provider === 'gmail';
@@ -102,11 +108,13 @@ function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialPr
   }
   const r = preview?.review;
   return <div className="space-y-3">
-    <p>{status.demo ? 'Demo safety is on. Live delivery is limited to your own contacts.' : 'Live destinations are enabled. Review each destination before confirming.'}</p>
+    <p>{provider === 'outbox' ? 'Local outbox simulation. The letter stays on this laptop.' : provider === 'ivr' ? 'Local IVR simulation. Both sides of the call run on this laptop.'
+      : status.demo ? 'Demo safety is on. Live delivery is limited to your own contacts.' : 'Live destinations are enabled. Review each destination before confirming.'}</p>
     <fieldset disabled={busy || !!preview} className="space-y-2">
       <label className="block">Provider <select value={provider} onChange={e => { choose(e.target.value as typeof provider); say(''); }}>
-        <option value="outbox">Local outbox simulator</option><option value="ivr">Local IVR simulator</option>
-        {status.google && <option value="gmail">My Gmail</option>}{status.phone && <option value="twilio">Live phone provider</option>}</select></label>
+        {initialProvider === 'outbox' ? <><option value="outbox">Local outbox simulator</option>
+          {status.google && <option value="gmail">My Gmail</option>}</> : <><option value="ivr">Local IVR simulator</option>
+          {status.phone && <option value="twilio">Live phone provider</option>}</>}</select></label>
       {provider === 'gmail' && !status.address && <button className={button} onClick={() => void run(async () => {
         const { url } = await commsRequest<{ url: string }>({ action: 'oauth_start', caseId }); location.assign(url);
       })}>Connect my Gmail</button>}
@@ -119,6 +127,7 @@ function ReviewForm({ caseId, rev, bank, status, subject, text, ready, initialPr
       {provider === 'twilio' && <><label className="block">Your enrolled mobile number, including country code
         <input className="line-input w-full" type="tel" autoComplete="tel" value={own} onChange={e => setOwn(e.target.value)} /></label>
         <label className="block">Your Turant phone pairing key<input className="line-input w-full" type="password" autoComplete="off" value={pairing} onChange={e => setPairing(e.target.value)} /></label></>}
+      {email && !ready && <p>Review the payment evidence and confirm which debit belongs in this bank’s letter.</p>}
       {!preview && <button className={button} disabled={email && (!ready || !recipient) || provider === 'twilio' && (!own || !pairing)}
         onClick={prepare}>{email ? 'Review email' : 'Review call and bridge'}</button>}
     </fieldset>

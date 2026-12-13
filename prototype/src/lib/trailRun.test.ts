@@ -39,9 +39,11 @@ it('drops incomplete streams and foreign citations, then permits a successful re
   await runTrail('case', 1, input, vi.fn());
   await runTrail('case', 1, input, vi.fn());
   expect(record.trailRun).toBeUndefined();
+  expect(record.trailFailedRev).toBe(1);
   expect(record.currentRev).toBe(1);
   expect(JSON.stringify(record)).not.toContain('unsafe.example');
   await runTrail('case', 1, input, vi.fn());
   expect(record.currentRev).toBe(2);
+  expect(record.trailFailedRev).toBeUndefined();
   expect(currentRevision(record).trail?.checks).toEqual(step);
 });

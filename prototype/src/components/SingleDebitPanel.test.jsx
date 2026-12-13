@@ -17,7 +17,7 @@ function Panel() {
   mission = useMission();
   return <MissionPanel ui={ui} onNew={() => {}} onCurrent={() => {}} />;
 }
-function region(name) { return tree.root.findAllByProps({ 'aria-label': name }); }
+function region(name) { return tree.root.findAllByProps({ 'aria-label': name }).filter(el => el.type === 'section' || el.type === 'div'); }
 function button(name) { return tree.root.findAllByType('button').find(b => b.children.includes(name)); }
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('Unexpected network request'); }));
@@ -31,6 +31,32 @@ afterEach(() => {
   act(() => tree?.unmount());
   expect(fetch).not.toHaveBeenCalled();
   vi.unstubAllGlobals();
+});
+
+it('opens each agent from its one button without authorizing an action', () => {
+  const area = region('Agents')[0];
+  expect(area.findAllByType('button').map(b => b.props['aria-label']))
+    .toEqual(['Money trail', 'Portal autopilot', 'Email my bank', 'Call my bank']);
+  for (const [label, expected] of [['Money trail', 'Where your money went'], ['Portal autopilot', 'Portal autopilot'],
+    ['Email my bank', 'Communications agent'], ['Call my bank', 'Communications agent']]) {
+    act(() => area.findByProps({ 'aria-label': label }).props.onClick());
+    expect(region(expected)).toHaveLength(1);
+    expect(region('Exact action for confirmation')).toHaveLength(0);
+  }
+  expect(button('Review call and bridge')).toBeDefined();
+});
+
+it('answers hold and reply questions using activity from the requested channel', async () => {
+  const props = tree.root.findByType(MissionController).props;
+  const record = { ...props.record, communications: [
+    { id: 'p', kind: 'phone', provider: 'ivr', bank: 'ICICI', rev: 1, state: 'holding', message: 'Waiting on hold.' },
+    { id: 'e', kind: 'email', provider: 'outbox', bank: 'ICICI', rev: 1, state: 'reply', message: 'A reply arrived.' },
+  ] };
+  act(() => tree.update(<MissionController {...props} record={record} />));
+  await act(async () => { expect(await mission.hear('are you still on hold')).toContain('Waiting on hold.'); });
+  expect(button('Review call and bridge')).toBeDefined();
+  await act(async () => { expect(await mission.hear('did my bank reply')).toContain('A reply arrived.'); });
+  expect(button('Review email')).toBeDefined();
 });
 
 it('keeps blocking and 1930 first and shows one consent card alongside the 1930 script', () => {

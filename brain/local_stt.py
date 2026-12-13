@@ -110,12 +110,16 @@ class H(BaseHTTPRequestHandler):
         self._send(200, {"text": text, "lang": language, "ms": ms})
 
 
-if __name__ == "__main__":
+def load_model():
     try:
-        pipe, DEVICE = og.WhisperPipeline(MODEL, "GPU"), "GPU"
+        return og.WhisperPipeline(MODEL, "GPU"), "GPU"
     except Exception as e:  # no usable GPU driver: slower, still correct
         print("GPU failed:", e, "- using CPU", flush=True)
-        pipe, DEVICE = og.WhisperPipeline(MODEL, "CPU"), "CPU"
+        return og.WhisperPipeline(MODEL, "CPU"), "CPU"
+
+
+if __name__ == "__main__":
+    pipe, DEVICE = load_model()
     transcribe(np.zeros(16000, dtype=np.float32), "en", "")  # warm-up: first GPU compile
     print(f"Turant speech-to-text on {DEVICE}, http://127.0.0.1:{PORT}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

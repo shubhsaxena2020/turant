@@ -56,7 +56,7 @@ export function TrailCard({ snapshot, editable, run, language = 'en', focus }: {
     finally { setBusy(false); }
   }
   return <section className="trail-card panel space-y-3 p-4 [overflow-wrap:anywhere]" aria-label="Where your money went">
-    <h2 className="text-title" ref={heading} tabIndex={-1}>Where your money went</h2>
+    <h2 className="text-title" id="agent-heading-trail" ref={heading} tabIndex={-1}>Where your money went</h2>
     {run?.rev === snapshot.rev && <p role="status">{expired === run.id ? 'The previous lookup was interrupted. You can retry the public checks.' : run.stage}</p>}
     <ul className="space-y-2">{trailFindings(step).map((f, i) => <li key={i}>{f.text}{' '}
       {f.source && <a className="link" href={f.source} target="_blank" rel="noreferrer">Source</a>}
@@ -71,6 +71,7 @@ export function TrailCard({ snapshot, editable, run, language = 'en', focus }: {
         {canEnterBank && <label className="block">Beneficiary bank shown on the payment receipt<input className="line-input w-full" value={bank} maxLength={80} onChange={e => setBank(e.target.value)} /></label>}
         <button className="btn-line" onClick={() => void save()} disabled={busy}>Confirm trail details</button>
       </div></details>
+      {!Object.keys(input).length && <p>Add a payee UPI ID, suspected caller’s number or suspicious link to check public records.</p>}
       {Object.keys(input).length > 0 && <details><summary className="link cursor-pointer">Check public records</summary>
         <p>The search uses DuckDuckGo or Bing. A configured Firecrawl or Jina fallback may receive the same identifiers. Supported domain registries receive the base domain.</p>
         <ul>{Object.entries(input).map(([k, v]) => <li key={k}>{k.toUpperCase()} · <code>{v}</code></li>)}</ul>

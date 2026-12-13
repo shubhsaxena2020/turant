@@ -44,6 +44,7 @@ export interface CaseEvent {
 
 export interface CaseRecord {
   trailRun?: { id: string; rev: number; started: number; stage: string };
+  trailFailedRev?: number;
   /** Same id as the report it belongs to. */
   id: string;
   currentRev: number;
@@ -54,7 +55,7 @@ export interface CaseRecord {
   followUp?: string;
   operations?: MissionReceipt[];
   communications?: CommunicationStep[];
-  portalActivity?: { rev: number; mode: PortalMode; phase: PortalPhase; at: string };
+  portalActivity?: { rev: number; mode: PortalMode; phase: PortalPhase; at: string; ended?: true; activityId?: string };
 }
 
 export const STEP_ORDER: StepKey[] = ['call1930', 'bank', 'portal'];

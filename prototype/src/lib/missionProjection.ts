@@ -9,7 +9,7 @@ export function missionProjection(c: CaseRecord) {
   return { rev: c.currentRev, rowCount: snapshot.transactions.length,
     ...(snapshot.trail?.routing?.source && { trailHandle: snapshot.trail.handle }),
     ...(last && { communication: { provider: last.provider, state: last.state, selfOnly: last.selfOnly } }),
-    ...(activity?.rev === c.currentRev && Date.now() - Date.parse(activity.at) < 60000 &&
+    ...(activity?.rev === c.currentRev && !activity.ended && Date.now() - Date.parse(activity.at) < 60000 &&
       { portal: { mode: activity.mode, phase: activity.phase } }),
     steps: missionSteps(c).slice(0, 12).map(s => ({ channel: s.recipient.channel, state: s.state })) };
 }
