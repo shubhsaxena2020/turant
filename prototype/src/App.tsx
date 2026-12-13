@@ -17,6 +17,8 @@ import { CheckScreen } from './screens/CheckScreen';
 import { DoneScreen } from './screens/DoneScreen';
 import { DocumentScreen } from './screens/DocumentScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { CaseDetail } from './screens/CaseDetail';
+import { intakeTopic } from './lib/intakeTopics';
 import { ChatScreen } from './screens/ChatScreen';
 import { CallScreen } from './screens/CallScreen';
 import { brainResolver } from './lib/brainResolver';
@@ -35,10 +37,10 @@ import { MissionPanel, UrgentContacts } from './components/MissionPanel';
 import { CaseAgents } from './components/CaseAgents';
 import { setAgentLink } from './lib/caseAgents';
 
-type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call' | 'mission';
+type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call' | 'mission' | 'detail' | 'preview';
 
 const SCALES = [1, 1.125, 1.25];
-const PAPER = { cls: 'report-stage', hex: '#fbfaf6', tone: 'paper' as const };
+const PAPER = { cls: 'report-stage', hex: '#37251D', tone: 'paper' as const };
 
 /** The interface stays in English regardless of the chosen speech language. */
 const UI_LANG: LangCode = 'en-IN';
@@ -105,17 +107,22 @@ function startReport(lang:LangCode, opts:{sample?:boolean}={}) {
   if(p && !opts.sample)report.reporter={name:p.name,phone:p.phone,city:p.city,state:p.state,bank:p.bank};
   return report;
 }
-export default function App({ casesPage = false, caseId }: { casesPage?: boolean; caseId?: string }) {
+export default function App({ casesPage = false, caseId, voiceRequested }: {
+  casesPage?: boolean; caseId?: string; voiceRequested?: { current: boolean };
+}) {
   const [missing,setMissing]=useState(false);
   const resumeId = new URLSearchParams(location.search).get('mission');
   const [opening,setOpening]=useState(!!caseId || !!pinnedLink() || !!resumeId);
   const lang = UI_LANG;
   const [speakLang, setSpeakLang] = useState<LangCode>(guessSpeakLang);
   const mode = new URLSearchParams(location.search).get('mode');
+  const view = new URLSearchParams(location.search).get('view');
+  const directedIntake = ['speak', 'type', 'intake', 'evidence'].includes(view ?? '');
   const viewingCase = casesPage || !!caseId || !!pinnedLink();
-  const [stage, setStage] = useState<Stage>(casesPage ? 'history' : 'talk');
+  const [stage, setStage] = useState<Stage>(casesPage ? 'history' : view === 'evidence' ? 'mission' : 'talk');
   const [home, setHome] = useState<'talk' | 'chat'>('talk');
-  const [report, setReport] = useState<Report>(() => startReport(guessSpeakLang()));
+  const [report, setReport] = useState<Report>(() => ({ ...startReport(guessSpeakLang()),
+    intakeTopic: intakeTopic(new URLSearchParams(location.search).get('topic'))?.id }));
   const [sample, setSample] = useState<string | null>(null);
   const [draft, setDraft] = useState<Report | null>(null);
   const [quiet, setQuietState] = useState(false);
@@ -150,12 +157,18 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
       setOpening(false);
       const r = list.find((x) => x.id === id) ?? (c ? { ...newReport(speakLang), id, status: 'ready' as const, fields: currentRevision(c).fields } : null);
       if (!r) { setMissing(true); return; }
+      if (!link && caseId && view === 'detail') {
+        setReport(r);
+        setCaseRec(c);
+        setStage('detail');
+        return;
+      }
       if (!c) { if (link) setMissing(true); else open(r); return; }
       if (!link) {
         setReport({ ...r, fields: currentRevision(c).fields });
         setCaseRec(c);
         baseRev.current = c.currentRev;
-        setStage(currentRevision(c).ledger ? 'mission' : 'doc');
+        setStage(view === 'complaint' ? 'preview' : currentRevision(c).ledger ? 'mission' : 'doc');
         return;
       }
       const requested=link?.rev ?? c.currentRev;
@@ -210,7 +223,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   // Each probe has its own short deadline. Choose guided home after both routes have answered.
   const untouched = useRef(true);
   untouched.current = untouched.current && !hasReportDetails(report) && stage === 'talk';
-  const [decided, setDecided] = useState(() => viewingCase || mode === 'guided' || !navigator.onLine);
+  const [decided, setDecided] = useState(() => viewingCase || directedIntake || mode === 'guided' || !navigator.onLine);
   useEffect(() => {
     if (decided) return;
     let active = true;
@@ -373,12 +386,16 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   };
 
   const back: Partial<Record<Stage, () => void>> = {
-    mission: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
+    mission: caseId && view === 'plan' ? () => navigate('/cases/' + encodeURIComponent(report.id) + '?view=detail')
+      : () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
     talk: home === 'chat' && canChat ? () => go('chat') : hasReportDetails(report) ? () => fresh() : undefined,
     check: () => go(home === 'chat' && canChat ? 'chat' : 'talk'),
     done: () => go('check'),
     // A pinned old version is read-only: Back leaves it for the current version instead of editing old facts.
-    doc: pinned !== undefined ? () => leavePin() : () => go('done'),
+    doc: pinned !== undefined ? () => leavePin() : (view === 'plan' || view === 'complaint') && caseId
+      ? () => navigate('/cases/' + encodeURIComponent(report.id) + '?view=detail') : () => go('done'),
+    preview: () => navigate('/cases/' + encodeURIComponent(report.id) + '?view=detail'),
+    detail: () => navigate('/cases'),
     history: () => navigate('/'),
     chat: home === 'chat' ? undefined : () => go('talk'),
     call: () => go('chat'),
@@ -388,6 +405,8 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   if (missing) return <Missing local/>;
   const bg = PAPER;
   const missionDoc = stage === 'doc' && caseRec && !!revision(caseRec, pinned ?? caseRec.currentRev)?.ledger;
+  const sectionTitle = stage === 'history' ? 'Case library' : stage === 'detail' ? 'Case file'
+    : stage === 'preview' ? 'Portal guide' : stage === 'mission' || missionDoc || stage === 'doc' && view === 'plan' ? 'Recovery plan' : '';
   function rememberMission(id: string) {
     const url = new URL(location.href);
     url.searchParams.delete('case');
@@ -410,34 +429,39 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
       onOpen={() => go('mission')} onSaved={saveMission}>
     <div data-stage={stage} className={`flow-page ${bg.cls}`}>
       <div className="report-column" lang="en">
-        <div className="report-progress">
+        <div className={'report-progress' + (sectionTitle ? ' inner-tools' : '')}>
+        {sectionTitle && <p className="route-caption">{sectionTitle}{report.sample && <small> · Fictional report</small>}</p>}
         <TopBar
           ui={ui}
           tone={bg.tone}
           onBack={back[stage]}
           onScale={() => setScale((s) => SCALES[(SCALES.indexOf(s) + 1) % SCALES.length])}
         />
-        {stage!=='history' && stage!=='mission' && !missionDoc && <ol className="steps" aria-label="Report progress">{['Speak','Listen','Check','Report'].map((name,i)=><li key={name} aria-current={i===(listening?1:stage==='check'?2:stage==='doc'||stage==='done'?3:0)?'step':undefined}>{name}</li>)}</ol>}
+        {!sectionTitle && <ol className="steps" aria-label="Report progress">{['Speak','Listen','Check','Report'].map((name,i)=><li key={name} aria-current={i===(listening?1:stage==='check'?2:stage==='doc'||stage==='done'?3:0)?'step':undefined}>{name}</li>)}</ol>}
         </div>
-        {caseRec && pinned === undefined && !missionDoc && ['doc', 'done', 'chat', 'talk', 'call'].includes(stage) &&
+        {caseRec && pinned === undefined && !missionDoc && ['done', 'chat', 'talk', 'call'].includes(stage) &&
           <div className="mx-5 my-2"><CaseAgents /></div>}
-        {(stage === 'mission' || missionDoc) && <MissionPanel ui={ui} pinned={pinned} onCurrent={leavePin}
+        {(stage === 'mission' || missionDoc) && <MissionPanel ui={ui} pinned={pinned} onCurrent={leavePin} showPlan={view === 'plan'}
           onNew={() => caseId ? navigate('/report') : fresh()}
           onChat={canChat ? () => go('chat') : undefined} onCall={canChat ? () => go('call') : undefined} />}
-        {report.sample && <p className="demo-note">DEMO · Fictional report</p>}
+        {report.sample && !sectionTitle && <p className="demo-note">DEMO · Fictional report</p>}
         {!online ? <p className="mx-5 mt-2 notice">{ui.t('offlineNote')}</p> : null}
 
         {!decided && <main className="flex-1" aria-busy="true" />}
+        {stage === 'detail' && <CaseDetail item={{ report, record: caseRec }} />}
         {decided && stage === 'talk' ? (
           <TalkScreen
             key={report.id}
             ui={ui}
             report={report}
             sample={sample}
+            typedStart={view === 'type'}
+            voiceRequested={!langSheet && view === 'speak' ? voiceRequested : undefined}
             hasDraft={!!draft && draft.id !== report.id}
             onChange={persist}
             onCheck={() => go('check')}
             onSample={() => fresh({ sample: true })}
+            onTypeSample={() => { fresh(); navigate('/report?view=type'); }}
             onDraft={() => draft && open(draft)}
             onHistory={() => navigate('/cases')}
             onChat={canChat ? () => go('chat') : undefined}
@@ -491,7 +515,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
             Correct a detail to change it.
           </p>
         ) : null}
-        {stage === 'doc' && !missionDoc ? (
+        {(stage === 'doc' && !missionDoc || stage === 'preview') ? (
           <DocumentScreen
             key={`${report.id}:${pinned ?? 'live'}`}
             ui={ui}
@@ -500,8 +524,9 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
             onNew={() => caseId ? navigate('/report') : fresh()}
             record={caseRec}
             viewRev={pinned}
+            planFirst={!!caseId && view === 'plan' && stage === 'doc' && pinned === undefined}
             pinned={pinned !== undefined}
-            onCorrect={() => {
+            onCorrect={stage === 'preview' && caseRec && currentRevision(caseRec).ledger ? undefined : () => {
               setConflict(false);
               go('check');
             }}
@@ -525,8 +550,10 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
           />
         ) : null}
         {stage === 'call' ? <CallScreen key={report.id} onSave={saveActionCase} baseRev={baseRev.current ?? undefined} ui={ui} report={report} onChange={persist} onPrepare={() => go(caseRec && currentRevision(caseRec).ledger ? 'mission' : 'check')} onEnd={() => go('chat')} /> : null}
+        {caseRec && pinned === undefined && !missionDoc && (stage === 'doc' || stage === 'preview') &&
+          <div className="mx-5 my-2"><CaseAgents /></div>}
         {['talk','call','chat'].includes(stage) && <button className="link mx-5 mb-4 self-center" onClick={() => go('mission')}>Review payment evidence and reporting steps</button>}
-        {stage === 'history' ? <HistoryScreen ui={ui} onOpen={r=>navigate('/cases/'+encodeURIComponent(r.id))} onDeleted={refreshDraft} /> : null}
+        {stage === 'history' ? <HistoryScreen ui={ui} onOpen={r=>navigate('/cases/'+encodeURIComponent(r.id)+'?view=detail')} onDeleted={refreshDraft} /> : null}
         <div className="report-support">
           {stage !== 'history' && pinned === undefined && <UrgentContacts bank={String(report.fields.bank?.value || '')} />}
           {canChat !== undefined && ['talk', 'chat', 'call'].includes(stage) ? (
@@ -534,7 +561,10 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
           ) : null}
         </div>
       </div>
-      {langSheet && decided && ['talk', 'chat', 'call'].includes(stage) ? <LanguageSheet chosen={chosen} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}
+      {langSheet && decided && ['talk', 'chat', 'call'].includes(stage) ? <LanguageSheet chosen={chosen} onPick={pickLang} onClose={() => {
+        if (voiceRequested) voiceRequested.current = false;
+        setLangSheet(false);
+      }} /> : null}
     </div>
     </MissionController>
   );

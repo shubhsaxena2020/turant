@@ -4,6 +4,7 @@ import { EvidenceImage } from './EvidenceImage';
 import { FilingPacket } from './FilingPacket';
 import { Communications } from './Communications';
 import { CaseAgents } from './CaseAgents';
+import { WarmIcon } from './WarmIcon';
 import { PortalAutopilot } from './PortalAutopilot';
 import { TrailCard } from './TrailCard';
 import { StepHeading } from './StepHeading';
@@ -22,16 +23,19 @@ import type { UI } from '../ui';
 import directory from '../data/helplines.json';
 
 const title = { block: 'Block now', call1930: 'Call 1930', portal: 'File on cybercrime.gov.in', bank: 'Bank dispute letter', followup: 'Follow-up' };
+const stepHints = { block: 'Contact your bank', call1930: 'Review your call script', portal: 'Review the portal fields', bank: 'Review your draft', followup: 'Use your complaint reference' };
 const button = 'btn-line !w-auto !px-4 !py-2';
 const stateText: Record<MissionStep['state'], string> = { todo: 'To do', busy: 'Could not get through', reported: 'Done, self-reported',
   prepared: 'Prepared', reference_recorded: 'Acknowledgement saved', skipped: 'Skipped', handoff_requested: 'Opened · outcome pending' };
 
-export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
+export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff, showPlan }: {
   ui: UI; snapshot: MissionSnapshot; onNew: () => void;
+  showPlan?: boolean;
   onCopy: (rev: number, text: string) => Promise<boolean>;
   onHandoff: (rev: number, go: () => void, recipient: Recipient) => Promise<boolean>;
 }) {
   const m = useMission()!, c = m.record!;
+  const [overview, setOverview] = useState(!!showPlan);
   const step = m.selected ?? m.next?.step ?? m.steps[m.steps.length - 1];
   const channel = step.recipient.channel;
   const row = snapshot.transactions[0];
@@ -99,30 +103,69 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
   const ackStep = channel === 'call1930' || channel === 'portal';
   const saved = !m.intake && !m.sessionOnly;
   const showTrail = m.view === 'trail' || channel === 'call1930' || m.steps.some(s => s.id === 'block' && s.state === 'reported');
+  const inPlan = overview && m.view === 'plan';
+  const completed = (s: MissionStep) => s.state === 'reported' || s.state === 'reference_recorded';
+  const doneCount = m.steps.filter(completed).length;
+  useEffect(() => {
+    if (typeof document !== 'undefined') document.querySelector('.layout')?.scrollTo(0, 0);
+  }, [inPlan]);
+  if (inPlan) return <main className="warm-page plan-overview page-in" data-testid="single-debit">
+    <header className="warm-cap"><p className="cap-label">Recovery case</p><h1>Your recovery plan</h1>
+      <div className="plan-meta"><span>{amount}{row.bank && ' · ' + row.bank}</span><strong>{doneCount} of {m.steps.length} done</strong></div>
+      <div className="plan-segments" aria-hidden="true">{m.steps.map(s => <i key={s.id} data-done={completed(s)} />)}</div>
+    </header>
+    <div className="warm-stack">
+      <ol className="plan-rows">{m.steps.map((s, i) => <li key={s.id}>
+        <button data-next={m.next?.step?.id === s.id} data-done={completed(s)} disabled={m.busy} onClick={() => {
+          setOverview(false); m.choose(s);
+        }}>
+          <span className="step-number">{completed(s) ? <WarmIcon name="check" /> : i + 1}</span>
+          <span><strong>{title[s.recipient.channel]}</strong><small>{m.next?.step?.id === s.id && 'Next step · '}
+            {s.state === 'todo' ? stepHints[s.recipient.channel] : stateText[s.state]}
+            {s.recipient.reference && ' · ' + s.recipient.reference}</small></span><span aria-hidden="true">›</span>
+        </button></li>)}</ol>
+      <CaseAgents />
+      {m.intake && <p className="hint">Unsaved report · Confirm your details with your first action.</p>}
+      {m.sessionOnly && <p className="notice" role="alert">This session only · local saving is unavailable.</p>}
+    </div>
+  </main>;
   return <main className={`recovery-step step-${channel} page-in space-y-4 px-5 py-4`} data-testid="single-debit">
-    <StepHeading step={channel}><h1 className="text-display font-display">{title[channel]}</h1></StepHeading>
+    <StepHeading step={channel}>
+      <button className="plan-shortcut" aria-label="View recovery plan" onClick={() => { m.cancel(); m.setView('plan'); setOverview(true); }}>
+        Recovery plan · Step {m.steps.findIndex(s => s.id === step.id) + 1} of {m.steps.length} <WarmIcon name="arrow" />
+      </button>
+      <h1 className="text-display font-display">{title[channel]}</h1>
+      {channel === 'block' && <p>{knownBank ? 'Ask ' + knownBank + ' to block the card or payment access used for this debit.'
+        : 'Choose the bank for this debit to find its contact details.'}</p>}
+    </StepHeading>
     {channel === 'block' && <section className="space-y-2" aria-label="Block the payment access">
-      {knownBank ? <p><strong>{bank.bank}</strong> · {amount} reported</p>
+      {knownBank ? <div className="bank-contact-title"><i><WarmIcon name="bank" /></i>
+          <div><strong>{bank.bank}</strong><small>{bank.contact?.purpose || 'Reported debit'} · {amount}</small></div></div>
         : <p>{amount} reported · <label>Which bank? <select className="line-input" value={pickedBank} onChange={e => setPickedBank(e.target.value)} aria-label="Which bank? Tap to choose">
           <option value="">Tap to choose</option>{directory.entries.filter(e => e.fraud.length).map(e => <option key={e.name}>{e.name}</option>)}</select></label></p>}
-      <div className="flex flex-wrap gap-2">
+      {!!bank.contact?.numbers.length && <p className="bank-number">{bank.contact.numbers[0]}</p>}
+      <div className="bank-dial-actions">
         {bank.contact?.numbers.map(n => dial(step, n, 'Call ' + n))}
-        {dial(call, '1930', 'Dial 1930')}
       </div>
-      {bank.contact && <p className="text-sm">{bank.bank}, {bank.contact.purpose} · <a className="link" href={bank.contact.url} target="_blank" rel="noreferrer">Official bank source</a> · checked {bank.contact.checked}</p>}
-      <p>You can also use your bank’s official app or call the number printed on your card.</p>
+      {bank.contact ? <p className="contact-source"><a className="link" href={bank.contact.url} target="_blank" rel="noreferrer">Official bank source</a> · checked {bank.contact.checked}</p>
+        : <p>Use your bank’s official app or call the number printed on your card.</p>}
+    </section>}
+    {channel === 'block' && <section className="script-slip"><h2 className="cap-label">What to say</h2>
       <blockquote>{blockScript}</blockquote>
-      <div className="flex flex-wrap gap-2"><button className={button} onClick={() => say(blockScript)}>Read block script</button>
-        <button className={button} onClick={() => m.choose(call)}>Show 1930 script</button></div>
+      <button className="link" onClick={() => say(blockScript)}>Read block script</button>
+    </section>}
+    {channel === 'block' && <section className="after-call-card"><h2 className="after-call">After the call</h2>
+      <p>Record what the bank confirmed.</p>
       <div className="flex flex-wrap gap-2"><button className={button} onClick={() => turn('blocked')}>Blocked</button>
         <button className={button} onClick={() => turn("couldn't get through")}>Couldn’t get through</button></div>
+      <div className="flex flex-wrap gap-2 national-contact">{dial(call, '1930', 'Dial 1930')}
+        <button className="link" onClick={() => m.choose(call)}>Show 1930 script</button></div>
     </section>}
     {channel === 'call1930' && <section className="space-y-2">
       <blockquote>{callScript}</blockquote>
       <div className="flex flex-wrap gap-2">{dial(step, '1930', 'Dial 1930')}
         <button className={button} onClick={() => say(callScript)}>Read 1930 script</button></div>
     </section>}
-    <CaseAgents />
     {m.intake && (m.view === 'trail' || channel === 'portal' || channel === 'bank') &&
       <div className="space-y-2"><p>Confirm the {amount} debit from {bank.bank} to use these case details with an agent.</p>
         <button className={button} disabled={m.busy} onClick={() => void m.confirmLedger()}>Confirm case details</button></div>}
@@ -173,6 +216,7 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
     </section>
     {m.intake && <p>Unsaved report · Confirm your details with your first action.</p>}
     {m.sessionOnly && <p role="alert">This session only · local saving is unavailable.</p>}
+    <CaseAgents />
     {showTrail && <TrailCard key={snapshot.caseId + ':' + snapshot.rev} snapshot={snapshot} run={c.trailRun}
       editable={saved} language={language} focus={m.view === 'trail'} />}
     <details><summary>Recovery steps and saved outcomes</summary>
