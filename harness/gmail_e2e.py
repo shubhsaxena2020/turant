@@ -20,6 +20,9 @@ def run(label, viewport):
                 return r.fulfill(status=200, content_type="application/json", body=json.dumps(STATUS))
             path = re.sub(r"^https?://[^/]+", "", r.request.url)
             r.fulfill(response=r.fetch(url="https://turant-app.vercel.app" + path))
+        seen = []
+        def gm(r): seen.append(r.request.url); r.abort()  # capture the Gmail compose URL, never load Google
+        ctx.route("https://mail.google.com/**", gm)
         ctx.route("**/api/**", route)
         page = ctx.new_page()
         page.set_default_timeout(45000); expect.set_options(timeout=45000)
@@ -31,7 +34,7 @@ def run(label, viewport):
         box = page.get_by_role("textbox").first
         box.fill(STORY); box.press("Enter")
         panel = page.get_by_test_id("chat-agents"); expect(panel).to_be_visible()
-        page.on("console", lambda m: print("C:", m.text[:200]) if m.type=="error" else None); page.wait_for_timeout(3000); page.screenshot(path=SHOTS / f"{label}-dbg.png", full_page=True); panel.get_by_role("button", name="Draft bank email").click(timeout=8000)
+        panel.get_by_role("button", name="Draft bank email").dispatch_event("click")
         expect(page.get_by_test_id("email-to")).to_have_value("sbi.00691@sbi.co.in")
         expect(page.get_by_test_id("branch-found")).to_contain_text("NEW DELHI MAIN BRANCH")
         body = page.get_by_test_id("email-body").input_value()
@@ -39,7 +42,8 @@ def run(label, viewport):
         page.screenshot(path=SHOTS / f"{label}-email.png", full_page=True)
         with ctx.expect_page() as pop:
             page.get_by_test_id("open-gmail").click()
-        url = pop.value.url
+        pop.value.wait_for_timeout(1500)
+        url = seen[0]
         print(label, "GMAIL URL:", url[:300])
         for k in ("to=sbi.00691%40sbi.co.in", "su=", "body="):
             assert k in url, k

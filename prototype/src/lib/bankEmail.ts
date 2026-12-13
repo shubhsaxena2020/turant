@@ -9,7 +9,7 @@ export function parseBranchHints(words: string[]): BranchHints {
   const out: BranchHints = {};
   const ifsc = text.match(IFSC)?.[0];
   if (ifsc) out.ifsc = ifsc.toUpperCase();
-  const branch = text.match(/\b([A-Za-z][A-Za-z .'-]{1,30}?)\s+branch\b/i)?.[1]?.trim().replace(/^(?:my|the|at|in|of|from)\s+/i, '');
+  const branch = text.match(/\b([A-Za-z]+(?:\s[A-Za-z]+)?)\s+branch\b/i)?.[1]?.replace(/^(?:my|the|at|in|of|from|near|a)\s+/i, '');
   if (branch && !/^(?:my|the|a|this|that|home|main)?$/i.test(branch)) out.branch = branch;
   const acct = text.match(/\b(?:a\/c|acc(?:oun)?t)(?:\s*(?:no\.?|number|num))?(?:\s*(?:is|ends?(?:\s+(?:in|with))?|ending(?:\s+(?:in|with))?))?\s*[:#-]?\s*((?:X|x|\*|\d)[\dXx* -]{2,22}\d)\b/i)?.[1];
   const digits = acct?.replace(/\D/g, '') ?? '';
@@ -54,10 +54,11 @@ export const isAndroid = () => typeof navigator !== 'undefined' && /Android/i.te
 /** Gmail on desktop, the Gmail app via mailto on Android. A very long body is trimmed in the link only, with a note to paste the rest. */
 export function openInGmail(m: { to?: string; cc?: string; subject: string; body: string }, open: (url: string) => void = u => { window.open(u, '_blank', 'noopener'); }) {
   if (isAndroid()) { open(mailtoUrl(m)); return; }
-  let body = m.body, url = gmailComposeUrl({ ...m, body });
-  while (url.length > GMAIL_URL_LIMIT && body.length > 200) {
-    body = body.slice(0, Math.max(200, body.length - Math.ceil((url.length - GMAIL_URL_LIMIT) / 3) - 5)).replace(/\s+\S*$/, '') + '\n\n[Message shortened in the link. Paste the rest from Turant.]';
-    url = gmailComposeUrl({ ...m, body });
+  let url = gmailComposeUrl(m);
+  if (url.length > GMAIL_URL_LIMIT) {
+    const note = '\n\n[Message shortened in the link. Paste the rest from Turant.]';
+    let cut = m.body.length;
+    while (cut > 200 && (url = gmailComposeUrl({ ...m, body: m.body.slice(0, cut).replace(/\s+\S*$/, '') + note })).length > GMAIL_URL_LIMIT) cut -= 100;
   }
   open(url);
 }
