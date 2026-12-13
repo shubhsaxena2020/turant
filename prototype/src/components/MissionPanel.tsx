@@ -48,8 +48,8 @@ export function UrgentContacts({ bank = '' }: { bank?: string }) {
   </details>;
 }
 
-export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
-  ui: UI; pinned?: number; onCurrent: () => void; onNew: () => void; onChat?: () => void; onCall?: () => void;
+export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall, showPlan }: {
+  ui: UI; pinned?: number; onCurrent: () => void; onNew: () => void; onChat?: () => void; onCall?: () => void; showPlan?: boolean;
 }) {
   const m = useMission()!;
   const c = m.record;
@@ -98,7 +98,7 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
     return opened;
   }
   if (!pinnedView && snapshot?.singleDebit && snapshot.transactions.length === 1 && disputed(snapshot.transactions[0]) && m.view !== 'evidence') {
-    return <SingleDebitPanel ui={ui} snapshot={snapshot} onNew={onNew} onCopy={copy} onHandoff={useDraft} />;
+    return <SingleDebitPanel ui={ui} snapshot={snapshot} onNew={onNew} onCopy={copy} onHandoff={useDraft} showPlan={showPlan} />;
   }
   return <main className="recovery-plan page-in space-y-4 px-5 py-4" data-testid="mission">
     <h1 className="text-display font-display">Recovery case</h1>

@@ -28,6 +28,7 @@ import { modelSizeMb } from '../lib/whisper';
 
 import { acceptsGuess, guessPrompt } from '../lib/amountGuess';
 import { useMission } from '../components/MissionController';
+import { intakeTopic } from '../lib/intakeTopics';
 
 interface Pending {
   guessed?: boolean;
@@ -51,10 +52,13 @@ export function TalkScreen(props: {
   ui: UI;
   report: Report;
   sample: string | null;
+  typedStart?: boolean;
+  voiceRequested?: { current: boolean };
   hasDraft: boolean;
   onChange: (r: Report) => void;
   onCheck: () => void;
   onSample: () => void;
+  onTypeSample: () => void;
   onDraft: () => void;
   onHistory: () => void;
   /** Conversation mode (only when the AI server is up). */
@@ -64,7 +68,7 @@ export function TalkScreen(props: {
   const mission = useMission();
   const { t } = ui;
   const mic = useListen();
-  const [typing, setTyping] = useState(!ui.voice);
+  const [typing, setTyping] = useState(props.typedStart || !ui.voice);
   const [thinking, setThinking] = useState(false);
   const [misses, setMisses] = useState<Partial<Record<QuestionKey | 'story', number>>>({});
   const [askRound, setAskRound] = useState(0);
@@ -96,7 +100,7 @@ export function TalkScreen(props: {
   /** Back from Check with every question answered: the user may add to the story, then continue. */
   const tellMore = !storyMode && !q && askRound === 0;
 
-  useEffect(() => setTyping(!ui.voice), [ui.voice]);
+  useEffect(() => setTyping(props.typedStart || !ui.voice), [ui.voice, props.typedStart]);
 
   // ---------- listening ----------
   const listenStory = () =>
@@ -363,6 +367,22 @@ export function TalkScreen(props: {
     else answer(q, text, 1, 'typed');
   };
 
+  // The raised microphone uses the same start/stop action as this screen.
+  // Only an explicit tap launches recording after the language sheet closes.
+  const micAction = useRef(onPresence);
+  micAction.current = () => { if (!mic.transcribing && !thinking) onPresence(); };
+  useEffect(() => {
+    if (props.voiceRequested?.current) {
+      props.voiceRequested.current = false;
+      micAction.current();
+    }
+  }, [props.voiceRequested]);
+  useEffect(() => {
+    const press = () => micAction.current();
+    window.addEventListener('turant-press-mic', press);
+    return () => window.removeEventListener('turant-press-mic', press);
+  }, []);
+
   const tapValue = (field: FieldKey, value: string | number) =>
     commit({ [field]: { value, confidence: 1 } } as Extraction, [field], 'tap', 1);
 
@@ -375,6 +395,7 @@ export function TalkScreen(props: {
   // Interim recognition previews stay local to this rail. Only accepted answers enter the report.
   const preview = useFactPreview(mic.listening, mic.live, ui.speakLang);
   const facts = {...preview,...report.fields};
+  const topic = intakeTopic(report.intakeTopic);
   const icons = {amount:'coin',bank:'bank',time:'clock',scamType:'document'} as const;
   const speakName: Record<string, string> = { 'en-IN': 'English', 'hi-IN': 'Hindi', 'bn-IN': 'Bengali', 'ta-IN': 'Tamil', 'te-IN': 'Telugu', 'mr-IN': 'Marathi', 'kn-IN': 'Kannada' };
 
@@ -384,11 +405,11 @@ export function TalkScreen(props: {
         {heard && <p className="ml-auto mt-4 w-fit max-w-[88%] rounded-[12px] border border-ink px-4 py-3 break-words" aria-label="Your transcript">{heard}</p>}
         {storyMode && !mic.listening && !thinking && !mic.transcribing ? (
           <section className="voice-intro fade-in" data-testid="greeting">
-            <p className="eyebrow">{t('greetHello')}</p>
+            <p className="eyebrow">{topic?.label ?? t('greetHello')}</p>
             <h1 className="headline mt-3">
-              {t('heroA')}
+              {topic ? topic.prompt : <>{t('heroA')}
               <br />
-              <em>{t('heroB')}</em>
+              <em>{t('heroB')}</em></>}
             </h1>
             <p className="mt-5 text-[1.1875rem] font-medium leading-snug">{t('likeWhatsapp')}</p>
             {ui.voice ? (
@@ -464,11 +485,16 @@ export function TalkScreen(props: {
         {storyMode && line && !mic.listening ? <p className="mt-6 text-lg font-medium text-fathom">{line}</p> : null}
 
         {mic.listening || thinking || mic.transcribing ? (
-          <section className="pt-9">
-            <p className="eyebrow">{mic.listening ? t('state_listening') : mic.transcribing ? t('state_transcribing') : t('state_thinking')}</p>
+          <section className="live-report">
+            <header className="warm-cap"><p className="cap-label">Voice report · {speakName[ui.speakLang] ?? ui.speakLang}</p>
+              <h2>{mic.listening ? t('state_listening') : mic.transcribing ? t('state_transcribing') : t('state_thinking')}</h2>
+              {mic.listening && <div className="hero-wave" aria-hidden="true">{mic.bars.map((height, i) =>
+                <i key={i} style={{ transform: 'scaleY(' + (0.08 + 0.92 * height) + ')' }} />)}</div>}
+            </header>
+            <div className="transcript-slip"><p className="cap-label">Live transcript</p>
             <p className="mt-3 text-[1.55rem] leading-[1.45] font-medium min-h-[6rem] break-words" data-testid="live" aria-live="polite">
               {mic.live ? mic.live.trim().split(/\s+/).map((word,i)=><span className="live-word" key={i+'-'+word}>{word}{' '}</span>) : <span className="text-ink/45">{mic.listening ? t('listenHint') : ''}</span>}
-            </p>
+            </p></div>
             {mic.modelProgress !== undefined ? (
               <div className="mt-2" data-testid="model-progress">
                 <p className="text-base text-ink/70">{t('modelLoading', { p: Math.round(mic.modelProgress * 100), mb: modelSizeMb(ui.speakLang) })}</p>
@@ -509,7 +535,7 @@ export function TalkScreen(props: {
             {state === 'off' ? (
               <p className="text-base font-medium text-ink/70">{label}</p>
             ) : (
-              <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} hint={t('tapToStop')} onPress={onPresence} small={!storyMode} />
+              <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} stopLabel="Stop listening" hint={t('tapToStop')} onPress={onPresence} small={!storyMode} />
             )}
             {!canMic && !sampleRun ? (
               <div className="w-full mt-2">
@@ -530,11 +556,15 @@ export function TalkScreen(props: {
               </div>
             ) : null}
             {/* While answering a question the keypad / type / skip stay available; only the opening story hides them. */}
-            <nav className={`flex flex-wrap justify-center gap-x-5 ${mic.listening && storyMode ? 'invisible' : ''}`}>
+            <nav className="flex flex-wrap justify-center gap-x-5">
               {storyMode ? (
                 <>
-                  {canMic ? (
-                    <button className="link-quiet" onClick={() => setTyping(true)}>
+                  {canMic || sampleRun && mic.listening ? (
+                    <button className="link-quiet" onClick={() => {
+                      if (mic.listening) mic.abort();
+                      if (sampleRun) props.onTypeSample();
+                      else setTyping(true);
+                    }}>
                       <KeyboardIcon className="w-5 h-5" />{t('typeInstead')}
                     </button>
                   ) : null}

@@ -38,6 +38,8 @@ export interface Report {
   conflicts: Conflict[];
   reporter?: {name:string;phone:string;city:string;state:string;bank:string};
   sample?: boolean;
+  /** Prompt selected on Home. It is never treated as a confirmed complaint field. */
+  intakeTopic?: string;
   ack?: string;
   checks?: boolean[];
 }

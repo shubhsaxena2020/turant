@@ -24,6 +24,7 @@ export function Presence(props: {
   /** Kept for callers that only know a speech-activity level (1 .. 1.18). */
   level?: number;
   label: string;
+  stopLabel?: string;
   /** Smaller hint under the bar while it is busy ("Tap stop when you finish"). */
   hint?: string;
   onPress?: () => void;
@@ -58,6 +59,7 @@ export function Presence(props: {
         {state === 'listening' ? (
           <>
             <InputLevelMeter bars={bars} />
+            {props.stopLabel && <span className="record-stop-label">{props.stopLabel}</span>}
             <span className="stop" aria-hidden>
               <svg viewBox="0 0 24 24" className="w-5 h-5">
                 <rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor" />
