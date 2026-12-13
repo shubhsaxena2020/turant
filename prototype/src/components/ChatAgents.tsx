@@ -19,7 +19,7 @@ export function ChatAgents({ report, words, source }: { report: Report; words: s
   const draft = useMemo(() => words.length ? chatDebitDraft(report, words, source) : null, [report, words, source]);
   if (!m || m.record || !draft) return null;
   const amount = draft.fields.amount, bank = draft.fields.bank, time = draft.fields.time;
-  const facts = [amount && formatINR(Number(amount.value)), bank && String(bank.value), time && String(time.value).replace('T', ' ').slice(0, 16)].filter(Boolean).join(' · ');
+  const facts = [amount && formatINR(Number(amount.value)), bank && String(bank.value), time && new Date(String(time.value)).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })].filter(Boolean).join(' · ');
   return <section className="action-card my-3 space-y-3 p-4" aria-label="Turant can do this for you" data-testid="chat-agents">
     <h2 className="font-semibold text-ink">Turant can do this for you</h2>
     <p className="text-sm text-muted">From what you told me: {facts}. Pick a task. You review everything first and nothing is sent or filed until you tap yes.</p>

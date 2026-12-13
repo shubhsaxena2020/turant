@@ -58,6 +58,18 @@ def run(label, viewport):
         page.screenshot(path=SHOTS / f"{label}-4-portal.png", full_page=True)
         print(label, "ACTIVITY:", page.get_by_role("region", name="Portal autopilot").inner_text()[:1500])
         print(label, "portal status:", needs.inner_text())
+        if os.getenv("AGENTCHAT_DEEP"):
+            reg = page.get_by_role("region", name="Portal autopilot")
+            reg.get_by_role("button", name="I have read and accept these terms").click()
+            reg.get_by_role("button", name="Request OTP for my number").wait_for()
+            reg.get_by_role("textbox").fill("9999999999")
+            reg.get_by_role("button", name="Request OTP for my number").click()
+            reg.get_by_role("button", name="Enter my code in the portal").wait_for()
+            reg.get_by_role("textbox").fill("123456")
+            reg.get_by_role("button", name="Enter my code in the portal").click()
+            page.wait_for_timeout(4000)
+            page.screenshot(path=SHOTS / f"{label}-5-deep.png", full_page=True)
+            print(label, "DEEP:", reg.inner_text()[:1200])
         page.get_by_role("button", name="End session and close laptop browser").click()
         page.wait_for_timeout(1500)
         assert not errors, errors
