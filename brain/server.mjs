@@ -153,7 +153,7 @@ const server = createServer(async (req, res) => {
     const t0 = Date.now();
     const raw = input.messages.at(-1).content;
     const question = input.messages.findLast(m => m.role === 'assistant')?.content;
-    const repairLast = () => repairUtterance({ question, heard: raw, lang: input.lang }, repair);
+    const repairLast = () => input.mission ? Promise.resolve(null) : repairUtterance({ question, heard: raw, lang: input.lang }, repair);
     if (streamed) {
       // the voice call: one JSON event per line, flushed as it happens
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' });

@@ -12,6 +12,7 @@ import { t as tr, type StrKey } from '../i18n/strings';
 import { brainAvailable, siteName } from '../lib/brain';
 import { turnProposals } from '../lib/actionProposals';
 import { useActionCards, type ActionCardProps } from '../components/actions/useActionCards';
+import { useMission } from '../components/MissionController';
 import { amountDialogue, askedForAmount, confirmedAmountReport, withoutAmountGuesses } from '../lib/amountGuess';
 import { buildCallSummary, displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
@@ -46,11 +47,14 @@ declare global {
 }
 
 export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => void; onEnd: () => void }) {
+  const mission = useMission();
+  const missionRef = useRef(mission);
+  missionRef.current = mission;
   const { ui } = props;
   const mic = useListen();
   const [settings, setSettings] = useState(false);
   const settingsOpen = useRef(false);
-  const { offer, cards: actionCards } = useActionCards(props, ui.speakLang);
+  const { offer, cards: actionCards, reset } = useActionCards(props, ui.speakLang);
   const [inCall, setInCall] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [cards, setCards] = useState<{ title: string; text: string }[]>([]);
@@ -90,8 +94,12 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     barge.current?.disarm();
     setStatus('idle');
     const last = history.current[history.current.length - 1];
+    const valid = missionRef.current?.capture();
     mic.start({ lang: ui.speakLang, silenceMs, smartPause: true,
-      numberAnswer: last?.role === 'assistant' && askedForAmount(last.content), onOutcome });
+      numberAnswer: last?.role === 'assistant' && askedForAmount(last.content), onOutcome: o => {
+        if (!valid || valid()) onOutcome(o);
+        else setProblem('The case changed. Tap to repeat your request.');
+      } });
   }
 
   function onOutcome(o: Outcome) {
@@ -117,15 +125,29 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     if (!said || !call.current || settingsOpen.current) return;
     const me = ++turnId.current;
     const mine = () => me === turnId.current;
+    const controller = missionRef.current;
+    if (controller?.enabled) reset();
+    const handled = controller?.hear(said);
+    if (handled) {
+      const content = await handled;
+      if (!mine() || !call.current || !live.current) return;
+      setLines(lines => [...lines, { who: 'you', text: said }, { who: 'turant', text: content }]);
+      setStatus('speaking');
+      voice.current?.add(content);
+      await voice.current?.idle();
+      if (mine() && call.current && live.current) listen();
+      return;
+    }
+    const valid = controller?.capture();
     setProblem(null);
     // cut in on the previous answer: what Turant had said so far is part of the conversation
     if (inflight.current?.spoken) history.current = [...history.current, { role: 'assistant', content: inflight.current.spoken }];
     const previous = [...history.current].reverse().find(m => m.role === 'assistant')?.content ?? voicesFor('en-IN')!.greeting;
-    const check = amountDialogue(said, previous);
+    const check = controller?.enabled ? null : amountDialogue(said, previous);
     if (check?.confirmed) {
       rep.current = confirmedAmountReport(rep.current, said, 'voice');
       props.onChange(rep.current);
-    } else {
+    } else if (!controller?.enabled) {
       const heard = applyHeard(rep.current, said, ui.speakLang, 'voice');
       if (heard !== rep.current) {
         rep.current = heard;
@@ -143,7 +165,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     interrupted.current = false;
     const t0 = performance.now();
     const metric = { said, at: t0, firstWordMs: null as number | null, answerAudioMs: null as number | null, firstAnswerMs: null as number | null, acked: false, tools: [] as string[], usedTools: [] as string[], totalMs: null as number | null, reply: '' };
-    window.__turantCall?.turns.push(metric);
+    if (!controller?.enabled) window.__turantCall?.turns.push(metric);
     const v = voice.current!;
     // time to the first audible word: the audio element (or device voice) actually starting, not the text arriving
     const onVoiceStart = (event: Event) => {
@@ -181,6 +203,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       });
     const onEvent = (e: CallEvent) => {
       if (!call.current) return;
+      if (controller?.enabled && (valid && !valid() || !mine() || interrupted.current || e.t === 'heard')) return;
       if (e.t === 'heard') {
         // Identity also distinguishes repeated utterances, retries and previous calls.
         if (!history.current.includes(userMessage)) return;
@@ -230,7 +253,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     try {
       if (check) onEvent({ t: 'say', text: check.reply + (check.confirmed && q ? ' ' + ui.t(`q_${q}` as StrKey) : '') });
       else if (kind === 'repeat' || kind === 'slow') onEvent({ t: 'say', text: local() });
-      else await streamCall(withoutAmountGuesses(history.current), ui.speakLang, rep.current.fields, onEvent, ctl.signal);
+      else await streamCall(withoutAmountGuesses(history.current), ui.speakLang, rep.current.fields, onEvent, ctl.signal, undefined, undefined, controller?.projection);
     } catch (err) {
       if (!call.current || !live.current || !mine()) return;
       const code = err as CallError;
@@ -258,6 +281,8 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
 
   /** The person talked over Turant (or tapped): stop speaking now and listen. The reply keeps streaming silently. */
   function interrupt() {
+    missionRef.current?.cancel();
+    if (missionRef.current?.enabled) reset();
     if (!call.current || interrupted.current) return;
     interrupted.current = true;
     voice.current?.stop();

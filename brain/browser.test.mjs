@@ -80,3 +80,19 @@ test('a currency amount in a report read-back is distinct from an unverified con
   assert.equal(unverifiedContact('Call 1930 to report ₹2,700.'), false);
   assert.equal(unverifiedContact('For the ₹2,700 dispute, call 1800 555 7777.'), true);
 });
+
+test('mission transport carries bounded review intents without source text, destinations or identifiers', async () => {
+  const input = cleanRequest({ messages: [{ role:'user', content:'prepare my paperwork' }],
+    report:{ utr:'private-value' }, mission:{ rev:2,rowCount:3,extra:'private-value',
+      steps:[{channel:'bank',state:'reported',reference:'private-value'},{channel:'elsewhere',state:'todo'}] } });
+  assert.deepEqual(input.mission, {rev:2,rowCount:3,steps:[{channel:'bank',state:'reported'}]});
+  assert.deepEqual(input.report, {});
+  const args = {kind:'mission',intent:'prepare_packet',url:'private-value',reference:'private-value'};
+  assert.equal(proposal(args, input.messages), null);
+  assert.equal(proposal({...args,intent:'dial'},input.messages,input.mission), null);
+  const result = {content:'Review the packet.',tool_calls:[{id:'m1',type:'function',function:{name:'propose_action',arguments:JSON.stringify(args)}}]};
+  const chat = await converse(input, async () => result);
+  const events = [];
+  await converseCall(input, async () => result, e => events.push(e));
+  for (const res of [chat,events.at(-1)]) assert.deepEqual(res.proposals,[{kind:'mission',intent:'prepare_packet'}]);
+});

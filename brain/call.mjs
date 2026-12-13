@@ -81,9 +81,9 @@ export class Sentences {
  * One streamed call turn. llmStream(messages, tools, onText) resolves to the full OpenAI-style message.
  * emit(event) receives the events above. deps: { search, research deps } for tests.
  */
-export async function converseCall({ messages, lang, report }, llmStream, emit, deps = {}) {
+export async function converseCall({ messages, lang, report, mission }, llmStream, emit, deps = {}) {
   const search = deps.search ?? searchChain;
-  const convo = [{ role: 'system', content: SYSTEM_PROMPT + '\n\n' + CALL_PROMPT + '\n\n' + contextBlock(lang, report) }, ...messages];
+  const convo = [{ role: 'system', content: SYSTEM_PROMPT + '\n\n' + CALL_PROMPT + '\n\n' + contextBlock(lang, report, mission) }, ...messages];
   const spoken = [];
   const sources = [];
   const notes = [];
@@ -153,7 +153,7 @@ export async function converseCall({ messages, lang, report }, llmStream, emit, 
       used.push(name);
       if (ACTIONS.has(name)) {
         if (name === 'propose_action') {
-          const offer = proposal(a, messages);
+          const offer = proposal(a, messages, mission);
           if (offer) actions.push(offer);
           convo.push({ role: 'tool', tool_call_id: c.id, content: offer ? 'A review card is ready; the user must tap it to continue.' : 'Unknown action.' });
         } else if (name === 'note_report') {
