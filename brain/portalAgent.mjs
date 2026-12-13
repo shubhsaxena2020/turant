@@ -1,3 +1,4 @@
+import { metrics } from './admin.mjs';
 import { openPortal, PortalPause, photograph, captchaImage, loginStage, acceptTerms, requestOtp, relayOtp, relayCaptcha, fillComplaint, readConfirmation } from './portalBrowser.mjs';
 
 const MAX_AGE = 20 * 60_000;
@@ -38,7 +39,7 @@ export function portalAgent({ launch = openPortal, liveEnabled = process.env.TUR
     if (s.audit.length > 200) s.audit.shift();
   }
   function step(s, phase, message = phases[phase]) {
-    s.phase = phase; s.message = message; s.seq++; log(s, message);
+    s.phase = phase; s.message = message; s.seq++; log(s, message); metrics.portal(phase);
   }
   async function close(s) {
     if (active !== s) return;

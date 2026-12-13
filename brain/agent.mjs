@@ -1,6 +1,7 @@
 import { commsRoute } from './comms/http.mjs';
 import { portalRoute } from './portalAgent.mjs';
 import { trailRoute } from './trail.mjs';
+import { metrics } from './admin.mjs';
 
 export async function agentRoute(req, res, deps) {
   const { send, secretOk } = deps;
@@ -17,6 +18,7 @@ export async function agentRoute(req, res, deps) {
     }
     body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch { return send(res, 400, { error: 'Invalid JSON.' }); }
+  if (!['status','stream'].includes(body?.action)) metrics.agent(body?.agent === 'portal' ? 'portal' : body?.action === 'trail' ? 'trail' : 'comms');
   if (body?.agent === 'portal') {
     if (size > 24000) return send(res, 413, { error: 'Request too large.' });
     const { agent, ...input } = body;
