@@ -5,7 +5,7 @@ import type { MissionSnapshot, MissionStep } from '../lib/mission';
 import { portalDraft, PortalError, portalRequest, type PortalMode, type PortalView } from '../lib/portalAutopilot';
 import { useMission } from './MissionController';
 
-type Session = { token: string; rev: number };
+type Session = { token: string; rev: number; activityId?: string };
 const button = 'btn-line !w-auto !px-4 !py-2 text-sm';
 const commands = { terms: 'accept', phone: 'requestOtp', otp: 'otp', captcha: 'captcha', stuck: 'resume' };
 const labels = { terms: 'I have read and accept these terms', phone: 'Request OTP for my number', otp: 'Enter my code in the portal',
@@ -39,6 +39,10 @@ export function PortalAutopilot({ snapshot, step, say, startLabel }: { snapshot:
     if (mounted.current) setSession(next);
   }
   function forget() { remember(null); setView(null); setValue(''); auditStamp.current = ''; }
+  async function closeActivity(s: Session) {
+    await changeCase(caseId, c => c.portalActivity?.rev === s.rev && c.portalActivity.activityId === s.activityId
+      ? { ...c, portalActivity: { ...c.portalActivity, ended: true } } : c);
+  }
   async function show(s: Session, next: PortalView) {
     if (!mounted.current || current.current?.token !== s.token || s.rev !== rev) return;
     setView(old => old && old.seq > next.seq ? old : next);
@@ -50,7 +54,7 @@ export function PortalAutopilot({ snapshot, step, say, startLabel }: { snapshot:
       const entries = next.audit.map(a => ({ at: a.at, kind: 'step' as const, text: prefix + a.message }))
         .filter(e => !c.events.some(old => old.at === e.at && old.text === e.text));
       return { ...c, events: [...c.events, ...entries], ...(c.currentRev === rev && {
-        portalActivity: { rev, mode: next.mode, phase: next.phase, at: new Date().toISOString() }
+        portalActivity: { rev, mode: next.mode, phase: next.phase, at: new Date().toISOString(), activityId: s.activityId }
       }) };
     });
     auditStamp.current = stamp;
@@ -70,7 +74,9 @@ export function PortalAutopilot({ snapshot, step, say, startLabel }: { snapshot:
         if (!cancelled && !locked.current) { await show(s, next); setError(''); }
       } catch (e) {
         if (cancelled) return;
-        if (e instanceof PortalError && [404,410].includes(e.status)) { forget(); setError(e.message); return; }
+        if (e instanceof PortalError && [404,410].includes(e.status)) {
+          forget(); setError(e.message); await closeActivity(s).catch(() => {}); return;
+        }
         setError('Connection interrupted. Reconnecting to the same laptop session.');
       }
       if (!cancelled) timer = setTimeout(() => void poll(s), 3000);
@@ -91,7 +97,7 @@ export function PortalAutopilot({ snapshot, step, say, startLabel }: { snapshot:
     try {
       if (action === 'start' && draft) {
         const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2,'0')).join('');
-        const s = { token, rev };
+        const s = { token, rev, activityId: crypto.randomUUID() };
         const next = await guarded(() => {
           remember(s);
           return portalRequest(token, 'start', { rev, draft, mode, confirmed: true });
@@ -100,7 +106,7 @@ export function PortalAutopilot({ snapshot, step, say, startLabel }: { snapshot:
       } else if (session && action === 'stop') {
         await portalRequest(session.token, 'stop');
         forget();
-        await changeCase(caseId, c => ({ ...c, portalActivity: undefined }));
+        await closeActivity(session);
       } else if (session && view) {
         if (session.rev !== rev || view.rev !== rev) throw new Error('This session belongs to an earlier case version.');
         const input = value.trim(); setValue('');
@@ -125,13 +131,13 @@ export function PortalAutopilot({ snapshot, step, say, startLabel }: { snapshot:
   const action = phase && phase in commands ? phase as keyof typeof commands : null;
   const entry = phase === 'phone' || phase === 'otp' || phase === 'captcha';
   return <section className="space-y-3 border-t pt-3" aria-label="Portal autopilot">
-    <h3 className="font-semibold">Portal autopilot</h3>
+    <h3 className="font-semibold" tabIndex={-1} id="agent-heading-portal">Portal autopilot</h3>
     {!session && <>
       <label className="block">Destination <select className="line-input" value={mode} onChange={e => setMode(e.target.value as PortalMode)}>
         <option value="sim">Local practice portal</option><option value="live">National Cyber Crime Reporting Portal</option>
       </select></label>
       {draft ? <>
-        <details><summary>Review the details to share · version {rev}</summary>
+        <details open><summary>Review the details to share · version {rev}</summary>
           <p>{draft.story}</p><p>{draft.time}</p>
           <ol>{draft.rows.map((r,i) => <li key={i}>Payment {i+1} · ₹{r.amount} · {r.bank || 'bank missing'} · {r.date || 'date missing'} · {r.reference || 'reference missing'}</li>)}</ol>
           {draft.suspectPhone && <p>Suspect number · {draft.suspectPhone}</p>}

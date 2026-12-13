@@ -32,6 +32,8 @@ import { MissionController } from './components/MissionController';
 import { reportLeads } from './lib/trail';
 import { runTrail } from './lib/trailRun';
 import { MissionPanel, UrgentContacts } from './components/MissionPanel';
+import { CaseAgents } from './components/CaseAgents';
+import { setAgentLink } from './lib/caseAgents';
 
 type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call' | 'mission';
 
@@ -68,6 +70,7 @@ function clearPinLink() {
     u.searchParams.delete('case');
     u.searchParams.delete('rev');
     u.searchParams.delete('mission');
+    u.searchParams.delete('agent');
     history.replaceState(null, '', u.pathname + u.search + u.hash);
   } catch {
     /* ignore */
@@ -149,19 +152,14 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
       const r = list.find((x) => x.id === id) ?? (c ? { ...newReport(speakLang), id, status: 'ready' as const, fields: currentRevision(c).fields } : null);
       if (!r) { setMissing(true); return; }
       if (!c) { if (link) setMissing(true); else open(r); return; }
-      if (!link && currentRevision(c).ledger) {
+      if (!link) {
         setReport({ ...r, fields: currentRevision(c).fields });
         setCaseRec(c);
         baseRev.current = c.currentRev;
-        setStage('mission');
+        setStage(currentRevision(c).ledger ? 'mission' : 'doc');
         return;
       }
       const requested=link?.rev ?? c.currentRev;
-      if (caseId && !link) {
-        const url=new URL(location.href);
-        url.searchParams.set('rev',String(requested));
-        history.replaceState(null,'',url.pathname+url.search);
-      }
       const known = revision(c, requested);
       setReport(r);
       setCaseRec(c);
@@ -299,6 +297,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   };
 
   const go = (s: Stage) => {
+    if (s !== 'mission') setAgentLink();
     speech.cancelSpeech();
     setSpeaking(false);
     setStage(s);
@@ -419,6 +418,8 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
         />
         {stage!=='history' && stage!=='mission' && !missionDoc && <ol className="steps" aria-label="Report progress">{['Speak','Listen','Check','Report'].map((name,i)=><li key={name} aria-current={i===(listening?1:stage==='check'?2:stage==='doc'||stage==='done'?3:0)?'step':undefined}>{name}</li>)}</ol>}
         {stage !== 'history' && pinned === undefined && <UrgentContacts bank={String(report.fields.bank?.value || '')} />}
+        {caseRec && pinned === undefined && !missionDoc && ['doc', 'done', 'chat', 'talk', 'call'].includes(stage) &&
+          <div className="mx-5 my-2"><CaseAgents /></div>}
         {(stage === 'mission' || missionDoc) && <MissionPanel ui={ui} pinned={pinned} onCurrent={leavePin}
           onNew={() => caseId ? navigate('/report') : fresh()}
           onChat={canChat ? () => go('chat') : undefined} onCall={canChat ? () => go('call') : undefined} />}

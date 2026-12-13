@@ -13,6 +13,7 @@ import { reviewPaymentStory, singleDebitDraft, supportedNoteFields } from '../li
 import { useCommsFeed } from './useCommsFeed';
 import { buildPacket } from '../lib/filings';
 import { missionSnapshot } from '../lib/missionLedger';
+import { agentNames, lastCommunication, setAgentLink, type CaseAgent } from '../lib/caseAgents';
 
 interface HostProps {
   report: Report;
@@ -30,8 +31,23 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
   const [pending, setPending] = useState<{ command: MissionCommand; message: string }>();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<'evidence' | 'plan' | 'packet' | 'comms' | 'trail'>('plan');
+  const [view, setPanelView] = useState<'evidence' | 'plan' | 'packet' | 'comms' | 'trail'>('plan');
   const [commsProvider, setCommsProvider] = useState<'outbox' | 'ivr'>('outbox');
+  const [reviewingComms, setReviewingComms] = useState<'email' | 'phone'>();
+  const [focusRequest, setFocusRequest] = useState<{ agent: CaseAgent }>();
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current || !record || pinned !== undefined || typeof location === 'undefined') return;
+    restored.current = true;
+    const agent = new URLSearchParams(location.search).get('agent');
+    if (agent && Object.prototype.hasOwnProperty.call(agentNames, agent)) openAgent(agent as CaseAgent);
+  }, [record?.id, pinned]);
+  useEffect(() => {
+    if (focusRequest && typeof document !== 'undefined') {
+      const id = focusRequest.agent === 'email' || focusRequest.agent === 'phone' ? 'communications' : focusRequest.agent;
+      document.getElementById('agent-heading-' + id)?.focus();
+    }
+  }, [focusRequest]);
   const live = useRef(true);
   const running = useRef(false);
   const priorNotes = useRef<Fields>({});
@@ -62,8 +78,13 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     generation.current++;
     setPending(undefined);
   }
+  function setView(next: typeof view) {
+    if (next === 'plan' || next === 'evidence') setAgentLink();
+    setPanelView(next);
+  }
   function choose(step: MissionStep | undefined) {
     cancel();
+    setAgentLink();
     setStepId(step?.id);
     setView('packet');
     setMessage('');
@@ -200,50 +221,70 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
       onOpen();
       return Promise.resolve(planNext(draft).reason);
     }
-    if (live.current && pinned === undefined && (rev?.trail || rev?.ledger) && /where (?:did|has) (?:my |the )?money (?:go|gone)|trace (?:my |the )?(?:payment|money)|receiving bank|पैस[ेा] कहाँ/i.test(text)) {
+    if (canReview && rev && /where (?:did|has) (?:my |the )?money (?:go|gone)|trace (?:my |the )?(?:payment|money)|receiving bank|पैस[ेा] कहाँ/i.test(text)) {
       const hindi = report.lang === 'hi-IN' || /[\u0900-\u097f]/.test(text);
       const trail = rev.trail ?? inspectTrail(rev.fields, {}, undefined, rev.ledger);
       const reply = [trail.routing, trail.beneficiary, ...(trail.payments ?? [])]
         .map(f => hindi ? f?.hi ?? f?.text : f?.text).filter(Boolean).join(' ');
-      if (enabled) openOffer({ kind: 'mission', intent: 'money_trail' });
+      openAgent('trail');
       setMessage(reply);
       return Promise.resolve(reply);
     }
-    if (!enabled || !c || !rev?.ledger || !live.current || pinned !== undefined) return null;
+    if (!c || !rev || !live.current || pinned !== undefined) return null;
     if (stamp.current.version !== version || stamp.current.anchor !== anchor || stamp.current.pending !== pending) {
       return Promise.resolve('The review changed. Repeat that request against the current case.');
     }
-    if (/\b(?:email (?:my|the|this) (?:bank|letter|dispute)|call (?:my|the) bank for me|communications|are you (?:still )?on hold|did (?:my |the )?bank reply|check (?:my |the )?(?:bank )?repl(?:y|ies))\b/i.test(text)) {
-      openComms(/\bcall (?:my|the) bank for me\b/i.test(text) ? 'ivr' : 'outbox'); onOpen();
-      const last = c.communications?.slice(-1)[0];
-      return Promise.resolve(last ? (last.provider === 'outbox' || last.provider === 'ivr' ? 'Simulation. ' : last.selfOnly ? 'Your own contact. ' : '') + last.bank + '. ' + last.message : 'Review the letter or phone destination in Communications.');
+    const phone = /\b(?:call (?:my|the) bank for me|are you (?:still )?on hold)\b|^(?:please )?call (?:my|the) bank[.!? ]*$/i.test(text);
+    if (canReview && (phone || /\b(?:email (?:my|the|this) (?:bank|letter|dispute)|communications|did (?:my |the )?bank reply|check (?:my |the )?(?:bank )?repl(?:y|ies))\b/i.test(text))) {
+      const kind = phone ? 'phone' : 'email';
+      openAgent(kind);
+      const last = lastCommunication(c, kind);
+      const message = last ? (last.provider === 'outbox' || last.provider === 'ivr' ? 'Simulation. ' : last.selfOnly ? 'Your own contact. ' : '') + last.bank + '. ' + last.message
+        : phone ? 'Review the call destination before confirming.' : 'Review the recipient and exact bank letter before confirming.';
+      setMessage(message);
+      return Promise.resolve(message);
     }
-    const turn = parseMissionTurn(c, text, rev.ledger.transactions, selected);
+    const turn = parseMissionTurn(c, text, rev.ledger?.transactions ?? [], selected);
+    if (!enabled && turn?.preview?.kind !== 'portal_autopilot') return null;
     if (turn?.confirm && pending) return confirm();
     cancel();
     if (!turn) return null;
     if (turn.command?.intent === 'next_field' || turn.command?.intent === 'previous_field') return execute(turn.command);
     if (turn.command) propose(turn.command, turn.message);
-    if (turn.preview) { choose(turn.preview); onOpen(); }
+    if (turn.preview?.kind === 'portal_autopilot') openAgent('portal');
+    else if (turn.preview) { choose(turn.preview); onOpen(); }
     const reply = turn.message || 'Choose a change to review first.';
     setMessage(reply);
     return Promise.resolve(reply);
   }
-  function openComms(provider: 'outbox' | 'ivr') {
+  function openAgent(agent: CaseAgent) {
+    if (!c || pinned !== undefined || sessionOnly) return;
     cancel();
-    if (rev?.ledger?.singleDebit && selected?.recipient.channel !== 'bank') {
-      setStepId(steps.find(s => s.recipient.channel === 'bank')?.id);
+    setMessage('');
+    if (agent === 'trail') setView('trail');
+    else if (agent === 'portal') choose(steps.find(s => s.kind === 'portal_autopilot'));
+    else {
+      if (rev?.ledger?.singleDebit && selected?.recipient.channel !== 'bank') {
+        setStepId(steps.find(s => s.recipient.channel === 'bank')?.id);
+      }
+      setCommsProvider(agent === 'phone' ? 'ivr' : 'outbox');
+      setView('comms');
     }
-    setCommsProvider(provider);
-    setView('comms');
+    if (record) setAgentLink(agent, record.id);
+    onOpen();
+    setFocusRequest({ agent });
   }
+  const activeAgent: CaseAgent | undefined = view === 'trail' ? 'trail'
+    : view === 'comms' ? (commsProvider === 'ivr' ? 'phone' : 'email')
+    : view === 'packet' && selected?.kind === 'portal_autopilot' ? 'portal' : undefined;
   function openOffer(p: ActionProposal) {
     if (!enabled || !c) return;
+    if (p.intent === 'communications') return openAgent('email');
+    if (p.intent === 'money_trail') return openAgent('trail');
+    if (p.intent === 'portal_autopilot') return openAgent('portal');
     cancel();
     onOpen();
-    if (p.intent === 'communications') { openComms('outbox'); return; }
-    if (p.intent === 'money_trail') { setView('trail'); return; }
-    const channel = p.kind === 'call_1930' ? 'call1930' : p.kind === 'portal_complaint' || p.intent === 'portal_autopilot' ? 'portal'
+    const channel = p.kind === 'call_1930' ? 'call1930' : p.kind === 'portal_complaint' ? 'portal'
       : p.kind === 'block_steps' && rev?.ledger?.singleDebit ? 'block'
       : p.kind === 'block_steps' || p.kind === 'bank_dispute' ? 'bank' : undefined;
     const matches = channel ? steps.filter(s => s.recipient.channel === channel) : [];
@@ -260,7 +301,8 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     rememberNotes(notes: string[], words: string[], source: Source) {
       if (!c && notes.length && live.current) Object.assign(priorNotes.current, supportedNoteFields(notes, words, report, source));
     },
-    pending, message, setMessage, busy, choose, prepare, propose, confirm, execute, capture, cancel, hear, openOffer, openComms, commsProvider,
+    pending, message, setMessage, busy, choose, prepare, propose, confirm, execute, capture, cancel, hear, openOffer, openAgent, activeAgent, commsProvider,
+    reviewingComms, setReviewingComms,
     resetDraft: () => { setDraft(null); setMessage('Saved evidence reopened.'); },
     projection: enabled && c ? missionProjection(c) : undefined };
 }

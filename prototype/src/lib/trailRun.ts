@@ -64,7 +64,7 @@ export async function runTrail(id: string, rev: number, preview: ReturnType<type
           await changeCase(id, c => {
             if (c.currentRev !== rev || c.trailRun?.id !== run) throw new Error('Stale result');
             const saved = publish(c, id, currentRevision(c).fields, new Date(), { baseRev: rev, trailChecks: result });
-            return { ...(saved.created ? saved.record : withEvent(c, 'step', 'Money trail: public checks repeated with the same findings.')), trailRun: undefined };
+            return { ...(saved.created ? saved.record : withEvent(c, 'step', 'Money trail: public checks repeated with the same findings.')), trailRun: undefined, trailFailedRev: undefined };
           });
           return;
         }
@@ -79,7 +79,7 @@ export async function runTrail(id: string, rev: number, preview: ReturnType<type
     }
   } catch {
     if (claimed) await changeCase(id, c => c.trailRun?.id === run
-      ? withEvent({ ...c, trailRun: undefined }, 'step', 'Money trail: public lookup interrupted; retry available.') : c).catch(() => {});
+      ? withEvent({ ...c, trailRun: undefined, trailFailedRev: rev }, 'step', 'Money trail: public lookup interrupted; retry available.') : c).catch(() => {});
     onStep(claimed ? 'Could not save the public checks. Review the current case before retrying.'
       : 'The case changed or another lookup is running. Reopen the current version.');
   }
