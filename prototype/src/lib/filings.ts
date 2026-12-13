@@ -142,6 +142,10 @@ export function buildPacket(s: MissionSnapshot, recipient: Recipient, language: 
       if (field('suspectAccount')) add('suspectAccount', tr('Reported account ending', 'बताए गए खाते के अंतिम अंक'), maskAccount(field('suspectAccount')));
     }
     if (recipient.reference) add('complaintReference', tr('Complaint reference supplied for ', 'शिकायत का बताया गया संदर्भ · ') + dest, recipient.reference);
+    if (recipient.channel === 'bank') {
+      if (s.filingReferences?.call1930) add('call1930Reference', tr('1930 acknowledgement supplied by me', 'मेरे द्वारा बताई गई 1930 पावती'), s.filingReferences.call1930);
+      if (s.filingReferences?.portal) add('portalReference', tr('Portal acknowledgement supplied by me', 'मेरे द्वारा बताई गई पोर्टल पावती'), s.filingReferences.portal);
+    }
     add('alertTime', tr('When I received the bank alert', 'बैंक का अलर्ट मिलने का समय'), times.alertReceivedAt);
     add('reportedAt', tr('When I contacted ', 'संपर्क करने का समय · ') + dest, times.reportedAt);
     if (!legacy) {

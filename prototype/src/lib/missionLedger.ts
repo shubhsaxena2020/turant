@@ -27,6 +27,7 @@ export function projectedFields(fields: Fields, ledger: MissionLedger): Fields {
   delete next.utr;
   delete next.bank;
   delete next.time;
+  if (ledger.singleDebit && rows.length === 1 && rows[0].time && fields.time) next.time = fields.time;
   next.amount = { value: missionTotals(rows).grossMinor / 100, currency: 'INR', source: 'tap', confidence: 1 };
   if (banks.size === 1 && rows[0]?.bank) next.bank = { value: rows[0].bank, source: 'tap', confidence: 1 };
   const ref = rows.length === 1 ? rows[0].reference : null;

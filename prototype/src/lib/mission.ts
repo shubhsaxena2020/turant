@@ -34,6 +34,9 @@ export interface Transaction {
   linkedDebitId?: string;
 }
 export interface MissionLedger {
+  /** Created from one self-reported debit. Imported multi-payment cases keep their existing plan. */
+  singleDebit?: true;
+  filingReferences?: Partial<Record<'call1930' | 'portal', string>>;
   evidence: Evidence[];
   transactions: Transaction[];
   narrative: string[];
@@ -50,6 +53,7 @@ export interface MissionSnapshot extends MissionLedger {
 export type Recipient = { channel: StepKey; bank?: string; reference?: string };
 export type MissionStepState = 'todo' | 'prepared' | 'handoff_requested' | 'busy' | 'reported' | 'reference_recorded' | 'skipped';
 export interface MissionStep {
+  portalField?: number;
   id: string;
   recipient: Recipient;
   owner: 'person' | 'agent';
@@ -63,7 +67,7 @@ export interface MissionStep {
   reportedRev?: number;
   sequence?: number;
 }
-export const MISSION_INTENTS = ['review_row', 'prepare_packet', 'record_outcome', 'resume', 'skip', 'request_handoff'] as const;
+export const MISSION_INTENTS = ['review_row', 'prepare_packet', 'record_outcome', 'resume', 'skip', 'request_handoff', 'next_field'] as const;
 export type MissionIntent = typeof MISSION_INTENTS[number];
 export interface MissionCommand {
   schemaVersion: 1;

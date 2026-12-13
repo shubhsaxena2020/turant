@@ -1,4 +1,4 @@
-import type { CaseRecord } from './case';
+import { currentRevision, type CaseRecord } from './case';
 import { foldDigits } from './extract';
 import type { MissionCommand, MissionStep, Transaction } from './mission';
 import { commandFor, missionSteps, planNext, recipientName } from './missionCommands';
@@ -12,11 +12,43 @@ export function rowLabel(row: Transaction) {
 
 export type LocalTurn = { message: string; command?: MissionCommand; preview?: MissionStep; confirm?: boolean; cancel?: boolean };
 
+const digitWords = ['zero','one','two','three','four','five','six','seven','eight','nine'];
+function reportedReference(text: string) {
+  const value = text.replace(/^(?:(?:i (?:called|reported)(?: (?:1930|on the portal))?[, .]+)?(?:my |the )?(?:(?:1930|portal|complaint|acknowledg(?:e)?ment) )*(?:reference|number|acknowledg(?:e)?ment)(?: number)?(?: is| was)?[ :#-]+)/i, '')
+    .replace(/[.!]$/, '').trim();
+  const tokens = value.toLowerCase().split(/[\s,]+/);
+  const digits = tokens.map(w => digitWords.includes(w) ? String(digitWords.indexOf(w)) : w === 'oh' ? '0' : w);
+  if (digits.every(w => /^\d+$/.test(w))) return digits.join('').slice(0, 65);
+  return /^(?=[A-Za-z\d/-]*\d)[A-Za-z\d][A-Za-z\d/-]{1,63}$/.test(value) ? value : '';
+}
+
 /** Parse only the person's words against the exact row order shown in this version. */
 export function parseMissionTurn(c: CaseRecord, said: string, rows: Transaction[], selected?: MissionStep): LocalTurn | null {
   const text = foldDigits(said).trim();
   if (/^(?:yes|confirm|yes please|हाँ|हां|सही है)[.! ]*$/i.test(text)) return { message: '', confirm: true };
   if (/^(?:no|cancel|रद्द|नहीं)[.! ]*$/i.test(text)) return { message: 'Review cancelled.', cancel: true };
+  if (currentRevision(c).ledger?.singleDebit) {
+    const steps = missionSteps(c);
+    const active = selected ?? planNext(c).step;
+    const target = /\bportal\b/i.test(text) ? steps.find(s => s.id === 'portal')
+      : /\b1930\b/.test(text) && !/^(?:reference |number |acknowledgement )/i.test(text) ? steps.find(s => s.id === 'call1930') : active;
+    if (target?.id === 'portal' && /^(?:next|next field|अगला)[.! ]*$/i.test(text)) {
+      return { message: '', command: commandFor(c, 'next_field', target) };
+    }
+    if (active && /^(?:blocked|done|i (?:blocked it|did it)|couldn['’]?t get through|could not get through|line busy|हो गया)[.! ]*$/i.test(text)) {
+      const busy = /through|busy/i.test(text);
+      if (/^blocked/i.test(text) && active.id !== 'block') return { message: 'Choose Block now to update the bank block.' };
+      return { message: (busy ? 'Record an unsuccessful attempt for ' : 'Record completion of ') + recipientName(active.recipient) + '?',
+        command: { ...commandFor(c, 'record_outcome', active), args: { outcome: busy ? 'busy' : 'reported' } } };
+    }
+    if (target?.id === 'portal' || target?.id === 'call1930') {
+      const reference = reportedReference(text);
+      if (reference && reference.length <= 64 && !/^(?:call|dial) /i.test(text)) {
+        return { message: 'Save ' + recipientName(target.recipient) + ' acknowledgement ' + reference + '?',
+          command: { ...commandFor(c, 'record_outcome', target), args: { outcome: 'reported', reference } } };
+      }
+    }
+  }
   if (/^(?:what(?:’|')?s left|what is left|resume|where were we|next|क्या बाकी है)[?!. ]*$/i.test(text)) return { message: planNext(c).reason };
   const steps = missionSteps(c);
   const channel = /\bbank\b|बैंक/i.test(text) ? 'bank' : /\b1930\b/.test(text) ? 'call1930' : /portal|cybercrime/i.test(text) ? 'portal' : undefined;

@@ -6,7 +6,7 @@ const states = ['todo', 'prepared', 'handoff_requested', 'busy', 'reported', 're
 export function missionContext(value) {
   if (!value || !Number.isSafeInteger(value.rev) || value.rev < 1 || !Number.isInteger(value.rowCount) || value.rowCount < 0) return undefined;
   const steps = Array.isArray(value.steps) ? value.steps.slice(0, 12).flatMap(s =>
-    ['call1930', 'bank', 'portal'].includes(s?.channel) && states.includes(s?.state) ? [{ channel: s.channel, state: s.state }] : []) : [];
+    ['call1930', 'bank', 'portal', 'block', 'followup'].includes(s?.channel) && states.includes(s?.state) ? [{ channel: s.channel, state: s.state }] : []) : [];
   return { rev: value.rev, rowCount: Math.min(value.rowCount, 10000), steps };
 }
 

@@ -5,7 +5,7 @@ import type { Fields } from './report';
 import type { MissionLedger, MissionStep, MissionReceipt } from './mission';
 import { projectedFields } from './missionLedger';
 
-export type StepKey = 'call1930' | 'bank' | 'portal';
+export type StepKey = 'call1930' | 'bank' | 'portal' | 'block' | 'followup';
 /** 1930: todo → called (reference pending) → reference recorded. Bank and portal: todo → done (self-reported). */
 export type StepStatus = 'todo' | 'called_pending' | 'reference_recorded' | 'done';
 
@@ -52,8 +52,11 @@ export interface CaseRecord {
 }
 
 export const STEP_ORDER: StepKey[] = ['call1930', 'bank', 'portal'];
+const SINGLE_DEBIT_ORDER: StepKey[] = ['block', 'call1930', 'portal', 'bank', 'followup'];
 
 export const STEP_LABEL: Record<StepKey, string> = {
+  block: 'Block now',
+  followup: 'Follow-up',
   call1930: 'Report on 1930',
   bank: 'Tell your bank',
   portal: 'Complaint on cybercrime.gov.in',
@@ -130,7 +133,7 @@ export function publish(
       id,
       currentRev: 1,
       revisions: [{ rev: 1, at, fields: snapshot(fields), changed: [], ...ledgerFields }],
-      steps: STEP_ORDER.map((key) => ({ key, status: 'todo' })),
+      steps: (ledger?.singleDebit ? SINGLE_DEBIT_ORDER : STEP_ORDER).map((key) => ({ key, status: 'todo' })),
       events: [{ at, kind: 'published', text: 'Version 1 confirmed' }],
     };
     return { record, created: true, changed: [] };
@@ -156,6 +159,8 @@ export function publish(
 }
 
 const FOLLOW_UP: Record<StepKey, (what: string) => string> = {
+  block: () => 'Check the block with your bank.',
+  followup: () => 'Review your saved references.',
   call1930: (what) => `Call 1930 again and give the corrected ${what}.`,
   bank: (what) => `Tell your bank the corrected ${what}.`,
   portal: (what) => `Update your cybercrime.gov.in complaint with the corrected ${what}.`,
@@ -218,8 +223,9 @@ export function stepOpen(s: CaseStep): boolean {
 
 /** The next thing the person should do, or null when every step has a self-reported result. */
 export function nextAction(c: CaseRecord): string | null {
-  const s = STEP_ORDER.map((k) => c.steps.find((x) => x.key === k)).find((x) => x && stepOpen(x));
+  const s = c.steps.find(stepOpen);
   if (!s) return null;
+  if (s.key === 'block' || s.key === 'followup') return STEP_LABEL[s.key];
   if (s.key === 'call1930') return s.status === 'called_pending' ? 'Add the 1930 reference number when you have it' : 'Call 1930 now';
   return s.key === 'bank' ? 'Tell your bank, using its official app, website or branch' : 'File the complaint on cybercrime.gov.in';
 }
