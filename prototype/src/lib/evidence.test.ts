@@ -92,4 +92,28 @@ describe('offline evidence importer', () => {
     expect(parseEvidence('Debit,Credit\n1.234,').transactions[0].amountMinor).toBeNull();
     expect(parseEvidence('Avl balance INR 25000').transactions).toEqual([]);
   });
+  it.each([
+    ['SBI A/c XX2222 available balance INR 90,000; debited INR 52.35; fee INR 10. UTR 000000000040', 5235],
+    ['Charges INR 12. SBI A/c debited by INR 42.80; closing bal INR 2,300', 4280],
+    ['SBI debited INR 63.20. Avl bal INR 75,200. UTR 000000000040', 6320],
+    ['Avl bal ₹60,000. SBI credit card debited INR 1,800.00', 180000],
+    ['SBI debited ₹90 and ₹25', null],
+    ['SBI A/c debited. Available balance Rs. 1,23,456.00', null],
+  ])('binds money to the payment role in %s', (source, expected) => {
+    const row = parseEvidence(source).transactions[0];
+    expect(row?.amountMinor).toBe(expected);
+    if (source.includes('UTR')) expect(row?.reference?.value).toBe('000000000040');
+  });
+  it('preserves visible source-script snippets and exact physical locations in a wrapped alert', () => {
+    const ledger = parseEvidence('SBI a/c XX१२३४ debited INR ७०.१५\nUTR: ००००००००००४०\nAvl bal INR ९,०००');
+    expect(ledger.evidence[0].excerpt).toContain('७०.१५');
+    expect(ledger.evidence[0].excerpt).toContain('००००००००००४०');
+    const origins = ledger.transactions[0].origins;
+    expect(origins.find(o => o.field === 'amountMinor')?.location).toMatch(/^line 1, /);
+    expect(origins.find(o => o.field === 'reference')?.location).toMatch(/^line 2, /);
+  });
+  it('keeps two rows with the same reference apart when an unspecified account could match two known accounts', () => {
+    const ledger = parseEvidence('SBI A/c XX1111 debited ₹100 UTR 000000000045\nSBI A/c XX2222 debited ₹100 UTR 000000000045\nSBI debited ₹100 UTR 000000000045');
+    expect(ledger.transactions).toHaveLength(3);
+  });
 });

@@ -13,7 +13,7 @@ export interface EvidenceInput {
 
 const DEBIT = /\b(?:debit(?:ed)?|paid|sent|withdrawn|spent|transferred|dr)\b|डेबिट|भुगतान|निकाले|कटे/i;
 const CREDIT = /\b(?:credit(?:ed)?|received|refunded|deposited|cr)\b|क्रेडिट|जमा/i;
-const BALANCE = /\b(?:av(?:ai)?l(?:able)?\.?\s*(?:bal(?:ance)?|limit)|bal(?:ance)?|closing bal|outstanding bal|limit)\b|शेष/i;
+const INCIDENTAL = /\b(?:bal(?:ance)?|limit|charges?|fee[s]?|cashback|reward[s]?)\b|शेष/gi;
 const SECRET = /\b(?:otp|pin|cvv|password|passcode|one[\s-]*time(?:\s+password|\s+code)?)\b|ओटीपी|पिन/i;
 const UNIT = '(?:₹|INR|Rs\\.?|rupees?|USD|EUR|GBP|AED|\\$|€|£|रुपये|रुपए)';
 const AMOUNT = '[0-9]+(?:,[0-9]+)*(?:\\.[0-9]+)?';
@@ -70,6 +70,26 @@ function parseMoney(value: string, allowBare = false) {
   return { minor, currency: unit ? currencyCode(unit) : null, token: (p?.[0] ?? s?.[0] ?? value).replace(/^[^\w₹€£$र\d]+/, '').trim() };
 }
 
+function transactionMoney(text: string) {
+  const amounts = [];
+  const tokens = new RegExp('(?:^|[^\\w.,+\\-])(' + UNIT + '\\s*' + AMOUNT + '|' + AMOUNT + '\\s*' + UNIT + ')(?![\\w]|,\\d|\\.\\d)', 'gi');
+  // A balance, fee, limit or reward can occur on either side of a debit.
+  // Consider each amount's own field role before selecting a payment value.
+  for (const clause of text.split(/[;!\n]|\.(?=\s+(?:[A-Z₹]|$))/)) {
+    for (const match of clause.matchAll(tokens)) {
+      const before = clause.slice(0, match.index);
+      const incidental = [...before.matchAll(INCIDENTAL)].pop()?.index ?? -1;
+      const direction = [...before.matchAll(new RegExp(DEBIT.source + '|' + CREDIT.source, 'gi'))].pop()?.index ?? -1;
+      if (incidental >= 0 && incidental >= direction) continue;
+      // A bare amount in an unrelated sentence does not acquire a transaction
+      // role merely because the same alert mentions a debit in another sentence.
+      if (!DEBIT.test(clause) && !CREDIT.test(clause) && !/^\s*(?:amount|amt)\b/i.test(clause)) continue;
+      amounts.push(parseMoney(match[1]));
+    }
+  }
+  return amounts.length === 1 ? amounts[0] : null;
+}
+
 function validRef(label: string, value: string): boolean {
   if (/^(?:UTR|RRN|यूटीआर)$/i.test(label)) return /^(?:\d{12}|[A-Z]{4}[A-Z0-9]{12,18})$/i.test(value) && (/\d/.test(value));
   return /^[A-Za-z0-9][A-Za-z0-9-]{3,39}$/.test(value) && /\d/.test(value);
@@ -82,33 +102,53 @@ function rowFromSource(source: Evidence): Transaction {
 
 /** Only extracted, allowlisted tokens enter excerpts. Raw messages, free-text
  * CSV columns and full account numbers never enter a ledger or callback. */
-function observe(row: Transaction, source: Evidence, field: string, token: string, location = source.location) {
+function observe(row: Transaction, source: Evidence, field: string, token: string, location = source.location, original?: string) {
+  if (original) {
+    const folded = foldDigits(original);
+    const indexOf = (s: string) => folded.toLowerCase().indexOf(s.toLowerCase());
+    let start = indexOf(token);
+    let length = token.length;
+    // Colons and other punctuation often separate the label from its value.
+    const tail = token.split(' ').pop() ?? '';
+    if (start < 0 && field === 'reference' && indexOf(tail) >= 0) {
+      start = indexOf(tail); length = tail.length;
+      token = token.slice(0, -length) + original.slice(start, start + length);
+    } else if (start >= 0) token = original.slice(start, start + length);
+    if (start >= 0 && source.kind !== 'csv') {
+      const prior = original.slice(0, start).split('\n');
+      const line = Number(source.location.match(/\d+/)?.[0] ?? 1) + prior.length - 1;
+      const column = prior[prior.length - 1].length + 1;
+      location = 'line ' + line + ', characters ' + column + '–' + (column + length - 1);
+    }
+  }
   row.origins.push({ field, sourceId: source.id, location, status: 'observed' });
   const parts = source.excerpt ? source.excerpt.split(' · ') : [];
   if (!parts.includes(token)) source.excerpt = [...parts, token].join(' · ');
 }
 
-function readDetails(row: Transaction, source: Evidence, value: string, location: string, fields: string[]) {
+function readDetails(row: Transaction, source: Evidence, value: string, location: string, fields: string[], original?: string) {
+  const note = (field: string, token: string) => observe(row, source, field, token, location, original);
   if (fields.includes('bank')) {
     const bank = knownBank(value);
-    if (bank) { row.bank = bank.value; observe(row, source, 'bank', bank.token, location); }
+    if (bank) { row.bank = bank.value; note('bank', bank.token); }
   }
   if (fields.includes('rail')) {
     const rail = RAIL.exec(value)?.[0];
-    if (rail) { row.rail = rail === 'यूपीआई' ? 'UPI' : rail.toUpperCase(); observe(row, source, 'rail', rail, location); }
+    if (rail) { row.rail = rail === 'यूपीआई' ? 'UPI' : rail.toUpperCase(); note('rail', rail); }
   }
   if (fields.includes('time')) {
     const date = DATE.exec(value)?.[0];
     const clock = CLOCK.exec(value)?.[0];
     if (date || clock) {
       const text = [date, clock].filter(Boolean).join(' ');
-      row.time = { text, precision: clock ? (clock.split(':').length === 3 && /^\d{1,2}:\d{2}:\d{2}/.test(clock) ? 'second' : 'minute') : 'date' };
-      observe(row, source, 'time', text, location);
+      row.time = { text, precision: clock ? (/^\d{1,2}:\d{2}:\d{2}/.test(clock) ? 'second' : 'minute') : 'date' };
+      if (date) note('time', date);
+      if (clock) note('time', clock);
     }
   }
   if (fields.includes('account')) {
     const account = ACCOUNT.exec(value);
-    if (account) observe(row, source, 'account', 'A/c •' + account[1].slice(-4), location);
+    if (account) note('account', 'A/c •' + account[1].slice(-4));
   }
   if (fields.includes('reference')) {
     // A bank's complaint reference is an outcome and never a payment identifier.
@@ -116,7 +156,7 @@ function readDetails(row: Transaction, source: Evidence, value: string, location
     const ref = REF.exec(cleaned);
     if (ref && validRef(ref[1], ref[2])) {
       row.reference = { label: ref[1], value: ref[2] };
-      observe(row, source, 'reference', ref[1] + ' ' + ref[2], location);
+      note('reference', ref[1] + ' ' + ref[2]);
     }
   }
 }
@@ -126,14 +166,7 @@ const details = ['bank', 'rail', 'time', 'account', 'reference'];
 function alertRow(value: string, source: Evidence, issues: string[]): Transaction | null {
   // Mask the credential-bearing clause before inspecting any possible fields.
   const safe = foldDigits(value).split(/(?:[;!\n]|\.(?=\s+[A-Z₹]))/).filter(part => !SECRET.test(part)).join('; ');
-  const txnParts = safe.split(/[;\n]/).map(part => {
-    const balance = BALANCE.exec(part);
-    if (!balance) return part;
-    // A balance can come first. Keep the next independent transaction clause.
-    const before = part.slice(0, balance.index);
-    const after = part.slice(balance.index).split(/[.!](?=\s|$)/).slice(1).join('. ');
-    return before + '; ' + after;
-  }).join('; ');
+  const txnParts = safe.replace(/\b(?:credit|debit)\s+card\b/gi, 'card');
   const debit = DEBIT.exec(txnParts);
   const credit = CREDIT.exec(txnParts);
   if (!debit && !credit) return null;
@@ -141,19 +174,20 @@ function alertRow(value: string, source: Evidence, issues: string[]): Transactio
   const row = rowFromSource(source);
   const direction = (debit ?? credit)!;
   row.direction = debit ? 'debit' : 'credit';
-  observe(row, source, 'direction', direction[0]);
+  const note = (field: string, token: string) => observe(row, source, field, token, source.location, value);
+  note('direction', direction[0]);
   if (/\b(?:failed|declined|unsuccessful|cancelled|canceled|not (?:debited|credited|paid))\b|असफल/i.test(safe)) row.status = 'failed';
   else if (/\b(?:pending|processing|initiat(?:ed|ion)|will be|to be|scheduled|request(?:ed)?|attempt(?:ed)?|if (?:debited|credited))\b|लंबित/i.test(txnParts)) row.status = 'pending';
   else row.status = 'posted';
-  observe(row, source, 'status', row.status === 'posted' ? direction[0] : (/\b(?:failed|declined|unsuccessful|cancelled|canceled|not (?:debited|credited|paid)|pending|processing|will be|to be|scheduled|requested?|initiated|attempted?)\b|असफल|लंबित/i.exec(txnParts)?.[0] ?? direction[0]));
-  const amount = parseMoney(txnParts);
+  note('status', row.status === 'posted' ? direction[0] : (/\b(?:failed|declined|unsuccessful|cancelled|canceled|not (?:debited|credited|paid)|pending|processing|will be|to be|scheduled|requested?|initiated|attempted?)\b|असफल|लंबित/i.exec(txnParts)?.[0] ?? direction[0]));
+  const amount = transactionMoney(txnParts);
   if (amount) {
     row.amountMinor = amount.minor;
     row.currency = amount.currency;
-    observe(row, source, 'amountMinor', amount.token);
-    observe(row, source, 'currency', amount.token);
+    note('amountMinor', amount.token);
+    note('currency', amount.token);
   }
-  readDetails(row, source, txnParts, source.location, details);
+  readDetails(row, source, safe, source.location, details, value);
   if (row.direction === 'credit' || row.status === 'failed') row.decision = 'excluded';
   return row;
 }
@@ -193,7 +227,7 @@ function parseCsv(text: string, makeSource: (location: string) => Evidence, out:
     observe(row, source, 'direction', csv.headers[amountCol], at(amountCol));
     if (amount) {
       row.amountMinor = amount.minor;
-      observe(row, source, 'amountMinor', amount.token, at(amountCol));
+      observe(row, source, 'amountMinor', amount.token, at(amountCol), cells[amountCol]);
       const cc = cell(index('currency')).toUpperCase();
       row.currency = cc ? (/^[A-Z]{3}$/.test(cc) && (!amount.currency || cc === amount.currency) ? cc : null) : amount.currency ?? 'INR';
       if (row.currency) observe(row, source, 'currency', row.currency, cc ? at(index('currency')) : at(amountCol));
@@ -209,7 +243,7 @@ function parseCsv(text: string, makeSource: (location: string) => Evidence, out:
       let token = cell(i);
       if (field === 'reference') token = csv.headers[i] + ' ' + token;
       if (field === 'account') token = 'A/c ' + token;
-      readDetails(row, source, token, at(i), [field]);
+      readDetails(row, source, token, at(i), [field], cells[i]);
     }
     if (row.direction === 'credit' || row.status === 'failed') row.decision = 'excluded';
     out.evidence.push(source);
@@ -296,10 +330,11 @@ export function reconcileEvidence(current: MissionLedger, incoming: MissionLedge
     if (!row.sourceIds.some(id => fresh.has(id))) continue;
     const key = referenceKey(row);
     const peers = key ? rows.filter(prior => referenceKey(prior) === key && prior.direction === row.direction && compatibleAccounts(prior, row, sources)) : [];
-    const match = peers.find(prior => prior.amountMinor !== null && prior.amountMinor === row.amountMinor
+    const matches = peers.filter(prior => prior.amountMinor !== null && prior.amountMinor === row.amountMinor
       && prior.currency !== null && prior.currency === row.currency && prior.status === row.status
       && (!prior.rail || !row.rail || prior.rail === row.rail));
-    if (match) {
+    if (matches.length === 1) {
+      const match = matches[0];
       const newIds = row.sourceIds.filter(id => !match.sourceIds.includes(id));
       rows[rows.indexOf(match)] = { ...match, sourceIds: [...match.sourceIds, ...newIds],
         origins: [...match.origins, ...row.origins.filter(o => newIds.includes(o.sourceId))],
