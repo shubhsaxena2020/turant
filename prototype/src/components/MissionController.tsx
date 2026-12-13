@@ -154,7 +154,7 @@ function useController({ report, record, pinned, onOpen, onSaved }: HostProps) {
     if (!enabled || !c) return;
     cancel();
     onOpen();
-    const channel = p.kind === 'call_1930' ? 'call1930' : p.kind === 'portal_complaint' ? 'portal'
+    const channel = p.kind === 'call_1930' ? 'call1930' : p.kind === 'portal_complaint' || p.intent === 'portal_autopilot' ? 'portal'
       : p.kind === 'block_steps' || p.kind === 'bank_dispute' ? 'bank' : undefined;
     const matches = channel ? steps.filter(s => s.recipient.channel === channel) : [];
     if (matches.length === 1) choose(matches[0]);

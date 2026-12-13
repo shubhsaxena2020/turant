@@ -1,6 +1,6 @@
 export const ACTIONS = ['fill_report', 'call_1930', 'portal_complaint', 'bank_dispute', 'block_steps', 'reminder', 'share_family', 'save_case', 'mission'] as const;
 export type ActionKind = typeof ACTIONS[number];
-export interface ActionProposal { kind: ActionKind; quotes?: string[]; bank?: string; intent?: 'review_row' | 'prepare_packet' | 'record_outcome' | 'resume' }
+export interface ActionProposal { kind: ActionKind; quotes?: string[]; bank?: string; intent?: 'review_row' | 'prepare_packet' | 'record_outcome' | 'resume' | 'portal_autopilot' }
 
 export function parseProposals(value: unknown): ActionProposal[] {
   if (!Array.isArray(value)) return [];
@@ -9,7 +9,7 @@ export function parseProposals(value: unknown): ActionProposal[] {
     if (!item || !ACTIONS.includes(item.kind)) continue;
     const p: ActionProposal = { kind: item.kind };
     if (p.kind === 'mission') {
-      if (!['review_row', 'prepare_packet', 'record_outcome', 'resume'].includes(item.intent)) continue;
+      if (!['review_row', 'prepare_packet', 'record_outcome', 'resume', 'portal_autopilot'].includes(item.intent)) continue;
       p.intent = item.intent;
     }
     if (p.kind === 'fill_report' && Array.isArray(item.quotes)) {

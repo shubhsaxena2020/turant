@@ -4,6 +4,7 @@ import type { FieldKey } from './extract';
 import type { Fields } from './report';
 import type { MissionLedger, MissionStep, MissionReceipt } from './mission';
 import { projectedFields } from './missionLedger';
+import type { PortalMode, PortalPhase } from './portalAutopilot';
 
 export type StepKey = 'call1930' | 'bank' | 'portal';
 /** 1930: todo → called (reference pending) → reference recorded. Bank and portal: todo → done (self-reported). */
@@ -14,7 +15,7 @@ export interface CaseStep {
   status: StepStatus;
   /** A reference the victim tells us. Turant never checks it with anyone. */
   ref?: string;
-  refSource?: 'self-reported';
+  refSource?: 'self-reported' | 'portal-confirmation';
   at?: string;
   /** The version the victim used for this step, when known. */
   usedRev?: number;
@@ -49,6 +50,7 @@ export interface CaseRecord {
   /** Set when a version used for a reported step was later corrected. */
   followUp?: string;
   operations?: MissionReceipt[];
+  portalActivity?: { rev: number; mode: PortalMode; phase: PortalPhase; at: string };
 }
 
 export const STEP_ORDER: StepKey[] = ['call1930', 'bank', 'portal'];
