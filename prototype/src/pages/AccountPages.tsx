@@ -24,7 +24,7 @@ function Field(props:InputHTMLAttributes<HTMLInputElement>) {
     {error && <small id={id} className="field-error" role="alert">{error}</small>}
   </>;
 }
-function useAction() {
+export function useAction() {
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState('');
   async function run(job: () => Promise<void>) {
@@ -43,6 +43,10 @@ function useAction() {
   }
   return { busy, message, setMessage, run };
 }
+export function afterLogin(signup: boolean) {
+  if (signup) return '/profile?welcome=1';
+  return new URLSearchParams(location.search).get('from') === 'dashboard' ? '/dashboard' : '/home';
+}
 export function Credentials({ signup, online }: { signup: boolean; online: boolean }) {
   const op = useAction(),
     [password, setPassword] = useState('');
@@ -51,13 +55,14 @@ export function Credentials({ signup, online }: { signup: boolean; online: boole
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    const destination = afterLogin(signup);
     void op.run(async () => {
       await authenticate(signup ? 'signup' : 'signin', {
         email: String(data.get('email')),
         password,
         ...(signup ? { name: String(data.get('name')) } : {}),
       });
-      navigate(signup ? '/profile?welcome=1' : '/home', true);
+      navigate(destination, true);
     });
   }
   return (
@@ -168,7 +173,7 @@ export function ProfilePage({ profile, online }: { profile: Profile; online: boo
           e.preventDefault();
           void op.run(async () => {
             await saveProfile(p);
-            navigate('/home');
+            navigate(new URLSearchParams(location.search).get('from') === 'dashboard' ? '/dashboard' : '/home');
           });
         }}
       >

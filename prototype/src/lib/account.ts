@@ -142,6 +142,12 @@ export async function saveProfile(p: Profile) {
   const { name, phone, state, city, bank, speech_lang, voice_on } = p;
   remember(await authenticated('profile', 'PUT', { name, phone, state, city, bank, speech_lang, voice_on }));
 }
+export async function reloadProfile() {
+  const owner = profile?.id;
+  if (!owner) return;
+  const p: Profile = await authenticated('profile', 'GET');
+  if (profile?.id === owner && p.id === owner) remember(p);
+}
 export async function signout(all = false) {
   if (all) await authenticated('auth/signout-all', 'POST');
   else await request('auth/signout', 'POST');
