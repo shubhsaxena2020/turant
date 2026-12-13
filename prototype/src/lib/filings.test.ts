@@ -77,9 +77,9 @@ describe('documents from a confirmed revision', () => {
     const s = sample();
     s.evidence[0].excerpt = 'My OTP was 864201. Balance INR 50,000.';
     s.evidence[0].label = 'SMS with OTP: ८६४२०१';
-    s.narrative = ['I gave the caller my PIN १२३४.', 'The caller asked me to make a payment.'];
+    s.narrative = ['I gave the caller my PIN १२३४.', 'The message showed password SampleOnly.', 'The caller asked me to make a payment.'];
     const p = buildPacket(s, bank, 'en');
-    expect(p.draft + p.evidenceIndex).not.toMatch(/864201|८६४२०१|१२३४|50,000/);
+    expect(p.draft + p.evidenceIndex).not.toMatch(/864201|८६४२०१|१२३४|50,000|SampleOnly/);
     expect(p.draft).toContain('The caller asked me to make a payment.');
   });
 
@@ -97,6 +97,7 @@ describe('amendments for the recipient of a previous version', () => {
     const current = sample();
     current.rev = 2;
     current.transactions[1].decision = 'legitimate';
+    expect(buildPacket(current, portal, 'en').draft).not.toContain('both payments');
     const a = buildAmendment(prior, current, { ...bank, reference: 'DEMO-42' });
     expect(a?.draft).toMatch(/withdraw.*₹4,500/i);
     expect(a?.draft).toContain('₹14,500');

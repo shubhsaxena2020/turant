@@ -34,7 +34,7 @@ function publicText(value?: string | null): string {
   const folded = foldDigits(text);
   if (/(?:otp|o\.t\.p|pin\b|cvv|passcode|one[- ]time (?:code|password)|ओटीपी|पिन|सीवीवी)/i.test(folded)
       && /\d{3}/.test(folded.replace(/[\s.-]/g, ''))) return '';
-  if (/(?:password|पासवर्ड)\s*(?:was|is|था|है|[:=])\s*\S/i.test(folded)) return '';
+  if (/(?:password|passphrase|पासवर्ड)/i.test(folded)) return '';
   return text;
 }
 
@@ -98,7 +98,10 @@ export function buildPacket(s: MissionSnapshot, recipient: Recipient, language: 
   const amountLabel = tr('Amount', 'राशि');
   const bankLabel = tr('Bank / wallet / merchant', 'बैंक / वॉलेट / व्यापारी');
   const timeLabel = tr('Transaction date / time', 'लेन-देन की तारीख / समय');
-  const narrative = selected.entireCase && !selected.ambiguous ? s.narrative.map(publicText).filter(Boolean) : [];
+  // Narratives have case-wide scope in schema v1. A statement about all payments cannot follow a subset.
+  const hasOtherDebit = s.transactions.some(row => row.direction === 'debit' && !debits.includes(row));
+  const narrative = selected.entireCase && !selected.ambiguous ? s.narrative.map(publicText).filter(line =>
+    line && !(hasOtherDebit && /\b(?:both|all|every|each)\b|दोनों|सभी|सारे/i.test(line))) : [];
   const displayedGross = legacy ? legacyAmount : formatINR(totals.grossMinor / 100);
   const intro = portal || recipient.channel === 'call1930'
     ? tr('I wish to report a suspected financial fraud.', 'मैं संदिग्ध वित्तीय धोखाधड़ी की शिकायत दर्ज कराना चाहता/चाहती हूँ।')
@@ -129,7 +132,7 @@ export function buildPacket(s: MissionSnapshot, recipient: Recipient, language: 
       if (row.rail) add(row.id + '.rail', prefix + tr('Payment method', 'भुगतान का माध्यम'), row.rail);
       add(row.id + '.time', prefix + timeLabel, row.time?.text);
       add(row.id + '.reference', prefix + (publicText(row.reference?.label) || refLabel), row.reference?.value);
-      if (portal && (!row.reference || !/^(utr|transaction id|txn id)$/i.test(row.reference.label) || !/^\d{12}$/.test(foldDigits(row.reference.value)))) {
+      if (portal && (!row.reference || !/^(utr|यूटीआर|transaction id|txn id)$/i.test(row.reference.label) || !/^\d{12}$/.test(foldDigits(row.reference.value)))) {
         missing.push(prefix + tr('12-digit transaction ID / UTR', '12 अंकों की लेन-देन आईडी / UTR'));
       }
     }
