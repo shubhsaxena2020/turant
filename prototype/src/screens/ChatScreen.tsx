@@ -72,7 +72,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     if (o.kind === 'heard') return send(o.text, 'voice');
     if (o.kind === 'error') {
       if (o.code === 'not-allowed' || o.code === 'audio-capture') setProblem(`${t('micDeniedTitle')}. ${t('micDeniedBody')}`);
-      else setProblem(o.code === 'silent' ? t('err_silent') : o.code === 'network' ? t('networkError') : t('noSpeech'));
+      else setProblem(o.code === 'silent' ? t('err_silent') : o.code === 'network' ? t('networkError') : o.code === 'model' ? t('err_model') : o.code === 'unsupported' ? t('noSpeech') : t('err_noWords'));
       setTyping(true);
     }
   }
