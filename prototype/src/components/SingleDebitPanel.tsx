@@ -9,6 +9,7 @@ import { PortalAutopilot } from './PortalAutopilot';
 import { TrailCard } from './TrailCard';
 import { StepHeading } from './StepHeading';
 import { useMission } from './MissionController';
+import { takeEmailRequest } from './ChatAgents';
 import { parseDebitProof } from '../lib/evidence';
 import { PORTAL_CHECKLIST } from '../lib/filings';
 import { commandFor, containsCredential } from '../lib/missionCommands';
@@ -60,6 +61,9 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff, showP
     void ui.say(() => readback, true);
   };
   useEffect(() => {
+    // The person asked for the email ("bank manager ko email likh do"): open the email draft instead of stopping at the phone step.
+    const asked = takeEmailRequest();
+    if (asked.length) { void m.startAgent('email', [...snapshot.narrative, ...asked], 'voice').then(note => { if (note) m.setMessage(note); }); return () => { inputRun.current++; }; }
     if (m.intake) say('Block now through your bank. Then call 1930. ' + blockScript);
     return () => { inputRun.current++; };
   }, []);

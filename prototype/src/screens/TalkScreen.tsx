@@ -28,7 +28,7 @@ import { modelSizeMb } from '../lib/whisper';
 
 import { acceptsGuess, guessPrompt } from '../lib/amountGuess';
 import { useMission } from '../components/MissionController';
-import { ChatAgents } from '../components/ChatAgents';
+import { ChatAgents, noteEmailRequest } from '../components/ChatAgents';
 import { intakeTopic } from '../lib/intakeTopics';
 
 interface Pending {
@@ -153,6 +153,7 @@ export function TalkScreen(props: {
 
   function handleRequest(text: string, via: Via, question?: QuestionKey, confirmation?: Pending) {
     setSaid(s => s[s.length - 1] === text ? s : [...s, text].slice(-12));
+    noteEmailRequest(text);
     const handled = mission?.hear(text, viaToSource(via));
     if (handled) {
       void handled.then(reply => { if (mounted.current) { setLine(reply); void ui.say(() => reply, true); } });

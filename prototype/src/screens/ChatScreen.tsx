@@ -11,7 +11,7 @@ import { amountDialogue, askedForAmount, confirmedAmountReport, withoutAmountGue
 import { askBrain, siteName, type BrainError, type BrainTurn, type ChatMsg } from '../lib/brain';
 import { useActionCards, type ActionCardProps } from '../components/actions/useActionCards';
 import { useMission } from '../components/MissionController';
-import { ChatAgents } from '../components/ChatAgents';
+import { ChatAgents, noteEmailRequest } from '../components/ChatAgents';
 import { chatDebitDraft } from '../lib/singleDebit';
 import { displayValue } from '../lib/outputs';
 import { useListen, type Outcome } from '../lib/useListen';
@@ -83,6 +83,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     const said = text.trim();
     if (!said || thinking) return;
     ui.session?.turn(ui.speakLang);
+    noteEmailRequest(said);
     if (mission?.enabled) reset();
     const handled = mission?.hear(said, source);
     if (handled) {

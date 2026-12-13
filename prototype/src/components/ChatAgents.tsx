@@ -15,6 +15,16 @@ const actions: { agent: CaseAgent; label: string; hint: string }[] = [
 /** The person asked for the email itself ("email likh do", "ईमेल", "write a letter to the manager"). */
 export const asksForEmail = (s: string) => /\b(?:e-?mail|mail|letter|chitthi|patra|likh(?:\s*ke|kar|o|iye|en)?)\b|ईमेल|मेल|पत्र|चिट्ठी|लिख/i.test(s);
 
+const WANT = 'turant.wantEmail';
+/** Remember an explicit email request across the switch from chat to the recovery plan. */
+export function noteEmailRequest(text: string) {
+  if (!asksForEmail(text)) return;
+  try { const list = JSON.parse(sessionStorage.getItem(WANT) || '[]'); sessionStorage.setItem(WANT, JSON.stringify([...list, text].slice(-6))); } catch { /* ignore */ }
+}
+export function takeEmailRequest(): string[] {
+  try { const list = JSON.parse(sessionStorage.getItem(WANT) || '[]'); sessionStorage.removeItem(WANT); return Array.isArray(list) ? list : []; } catch { return []; }
+}
+
 /** Shown in chat once the person has said enough (amount and bank) for the real agents to work from. Nothing is sent until a tap;
  * when the person explicitly asks for the email, its draft opens straight away for review. */
 export function ChatAgents({ report, words, source }: { report: Report; words: string[]; source: Source }) {
