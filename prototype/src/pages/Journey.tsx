@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { headState, previewFace } from '../head/activity';
 import { Link } from '../router';
 import { loadReports } from '../lib/storage';
@@ -9,30 +9,11 @@ import { UrgentContacts } from '../components/MissionPanel';
 import { displayValue } from '../lib/outputs';
 import type { Profile } from '../lib/account';
 import type { Report } from '../lib/report';
-import { gsap } from 'gsap';
-import { SplitText } from 'gsap/SplitText';
-gsap.registerPlugin(SplitText);
 export const INTRO = 'https://turant-intro.vercel.app/';
 export const PRIVACY = 'Your reports are saved only on this phone. Your account only keeps your profile.';
 export function Title({ lead, accent }: { lead: string; accent: string }) {
-  const el = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const split = SplitText.create(el.current!, { type: 'words', tag: 'span', aria: 'auto' });
-    const tween = gsap.from(split.words, {
-      y: 10,
-      opacity: 0.2,
-      duration: 0.36,
-      stagger: 0.045,
-      clearProps: 'transform,opacity',
-    });
-    return () => {
-      tween.kill();
-      split.revert();
-    };
-  }, [lead, accent]);
   return (
-    <h1 className="title" ref={el}>
+    <h1 className="title">
       {lead} <em>{accent}</em>
     </h1>
   );
@@ -94,14 +75,16 @@ export function Welcome({ profile }: { profile: Profile | null }) {
   const [preview,setPreview] = useState<number | null>(null);
   return (
     <main className="page welcome">
+      <div className="welcome-intro">
       <p className="kicker">
         <i /> Fraud reporting
       </p>
       <Title lead="Lost money to a" accent="scam?" />
       <p className="lead">Tell Turant what happened. Get the words to call 1930 and write your complaint.</p>
       <ReportLink welcome />
-      <UrgentContacts />
       <p className="account-note">No account needed.</p>
+      </div>
+      <UrgentContacts />
       {profile ? (
         <Link className="under" href="/home">
           Continue as {profile.name} →
@@ -149,8 +132,8 @@ export function Home({ profile: p }: { profile: Profile }) {
       </section>
       <section className="group profile-summary">
         <svg viewBox="0 0 72 72" className="profile-ring" aria-hidden>
-          <circle cx="36" cy="36" r="30" fill="none" stroke="#47394f" strokeWidth="5"/>
-          <circle className="completion-arc" cx="36" cy="36" r="30" fill="none" stroke="#c3a0e8" strokeWidth="5" strokeLinecap="round"
+          <circle cx="36" cy="36" r="30" fill="none" stroke="#cbdad6" strokeWidth="5"/>
+          <circle className="completion-arc" cx="36" cy="36" r="30" fill="none" stroke="#126563" strokeWidth="5" strokeLinecap="round"
             pathLength="6" strokeDasharray={filled+' 6'} transform="rotate(-90 36 36)"/>
           <text x="36" y="41" textAnchor="middle" fill="currentColor" fontSize="15">{Math.round(filled/6*100)}%</text>
         </svg>

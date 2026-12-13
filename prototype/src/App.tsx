@@ -36,8 +36,7 @@ import { MissionPanel, UrgentContacts } from './components/MissionPanel';
 type Stage = 'talk' | 'check' | 'done' | 'doc' | 'history' | 'chat' | 'call' | 'mission';
 
 const SCALES = [1, 1.125, 1.25];
-// Wispr Flow cream on every screen.
-const PAPER = { cls: 'report-stage', hex: '#100d15', tone: 'paper' as const };
+const PAPER = { cls: 'report-stage', hex: '#fbfaf6', tone: 'paper' as const };
 
 /** The interface stays in English regardless of the chosen speech language. */
 const UI_LANG: LangCode = 'en-IN';
@@ -410,8 +409,9 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   return (
     <MissionController key={report.id} report={report} record={caseRec?.id === report.id ? caseRec : null} pinned={pinned}
       onOpen={() => go('mission')} onSaved={saveMission}>
-    <div data-stage={stage} className={`flow-page min-h-[100dvh] overflow-x-clip ${bg.cls}`}>
-      <div className="mx-auto flex min-h-[100dvh] w-full max-w-[560px] flex-col" lang="en">
+    <div data-stage={stage} className={`flow-page ${bg.cls}`}>
+      <div className="report-column" lang="en">
+        <div className="report-progress">
         <TopBar
           ui={ui}
           tone={bg.tone}
@@ -419,14 +419,11 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
           onScale={() => setScale((s) => SCALES[(SCALES.indexOf(s) + 1) % SCALES.length])}
         />
         {stage!=='history' && stage!=='mission' && !missionDoc && <ol className="steps" aria-label="Report progress">{['Speak','Listen','Check','Report'].map((name,i)=><li key={name} aria-current={i===(listening?1:stage==='check'?2:stage==='doc'||stage==='done'?3:0)?'step':undefined}>{name}</li>)}</ol>}
-        {stage !== 'history' && pinned === undefined && <UrgentContacts bank={String(report.fields.bank?.value || '')} />}
+        </div>
         {(stage === 'mission' || missionDoc) && <MissionPanel ui={ui} pinned={pinned} onCurrent={leavePin}
           onNew={() => caseId ? navigate('/report') : fresh()}
           onChat={canChat ? () => go('chat') : undefined} onCall={canChat ? () => go('call') : undefined} />}
         {report.sample && <p className="demo-note">DEMO · Fictional report</p>}
-        {canChat !== undefined && ['talk', 'chat', 'call'].includes(stage) ? (
-          <AssistantStatus online={canChat} onConnect={() => { setHome('chat'); go('chat'); }} />
-        ) : null}
         {!online ? <p className="mx-5 mt-2 notice">{ui.t('offlineNote')}</p> : null}
 
         {!decided && <main className="flex-1" aria-busy="true" />}
@@ -529,6 +526,12 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
         {stage === 'call' ? <CallScreen key={report.id} onSave={saveActionCase} baseRev={baseRev.current ?? undefined} ui={ui} report={report} onChange={persist} onPrepare={() => go(caseRec && currentRevision(caseRec).ledger ? 'mission' : 'check')} onEnd={() => go('chat')} /> : null}
         {['talk','call','chat'].includes(stage) && <button className="link mx-5 mb-4 self-center" onClick={() => go('mission')}>Review payment evidence and reporting steps</button>}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={r=>navigate('/cases/'+encodeURIComponent(r.id))} onDeleted={refreshDraft} /> : null}
+        <div className="report-support">
+          {stage !== 'history' && pinned === undefined && <UrgentContacts bank={String(report.fields.bank?.value || '')} />}
+          {canChat !== undefined && ['talk', 'chat', 'call'].includes(stage) ? (
+            <AssistantStatus online={canChat} onConnect={() => { setHome('chat'); go('chat'); }} />
+          ) : null}
+        </div>
       </div>
       {langSheet && decided && ['talk', 'chat', 'call'].includes(stage) ? <LanguageSheet chosen={chosen} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}
     </div>

@@ -33,6 +33,8 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   base: '/',
+  // Safari 14 is the first Safari target that accepts the lazy speech runtime's BigInt literals.
+  build: { target: ['chrome69', 'safari14'], cssTarget: ['chrome69', 'safari12'] },
   plugins: [accountApi(), react(), serviceWorker()],
   // Cross-origin isolation (same headers as vercel.json / nginx.conf): multi-threaded in-page Whisper.
   server: { headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'credentialless' } },

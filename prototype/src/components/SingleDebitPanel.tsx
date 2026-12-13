@@ -5,6 +5,7 @@ import { FilingPacket } from './FilingPacket';
 import { Communications } from './Communications';
 import { PortalAutopilot } from './PortalAutopilot';
 import { TrailCard } from './TrailCard';
+import { StepHeading } from './StepHeading';
 import { useMission } from './MissionController';
 import { parseDebitProof } from '../lib/evidence';
 import { PORTAL_CHECKLIST } from '../lib/filings';
@@ -97,8 +98,8 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
   const ackStep = channel === 'call1930' || channel === 'portal';
   const saved = !m.intake && !m.sessionOnly;
   const showTrail = m.view === 'trail' || channel === 'call1930' || m.steps.some(s => s.id === 'block' && s.state === 'reported');
-  return <main className="page-in space-y-4 px-5 py-4" data-testid="single-debit">
-    <h1 className="text-display font-display">{title[channel]}</h1>
+  return <main className={`recovery-step step-${channel} page-in space-y-4 px-5 py-4`} data-testid="single-debit">
+    <StepHeading step={channel}><h1 className="text-display font-display">{title[channel]}</h1></StepHeading>
     {channel === 'block' && <section className="space-y-2" aria-label="Block the payment access">
       {knownBank ? <p><strong>{bank.bank}</strong> · {amount} reported</p>
         : <p>{amount} reported · <label>Which bank? <select className="line-input" value={pickedBank} onChange={e => setPickedBank(e.target.value)} aria-label="Which bank? Tap to choose">

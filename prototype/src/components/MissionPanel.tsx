@@ -98,7 +98,7 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
   if (!pinnedView && snapshot?.singleDebit && snapshot.transactions.length === 1 && disputed(snapshot.transactions[0]) && m.view !== 'evidence') {
     return <SingleDebitPanel ui={ui} snapshot={snapshot} onNew={onNew} onCopy={copy} onHandoff={useDraft} />;
   }
-  return <main className="page-in space-y-4 px-5 py-4" data-testid="mission">
+  return <main className="recovery-plan page-in space-y-4 px-5 py-4" data-testid="mission">
     <h1 className="text-display font-display">Recovery case</h1>
     {m.sessionOnly && <p role="alert" className="notice">This session only · local saving is unavailable.</p>}
     {pinnedView && <p>Viewing saved version {pinned}. <button className="link" onClick={onCurrent}>Open current case</button></p>}
@@ -107,7 +107,7 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
       {snapshot.transactions.length > 0 && totals ? <><p>Gross disputed <strong>{formatMoney(totals.grossMinor)}</strong></p>
         <p>Confirmed recovered {formatMoney(totals.recoveredMinor)} · Outstanding {formatMoney(totals.outstandingMinor)}</p></>
         : snapshot.fields.amount && <p>Reported amount {snapshot.fields.amount.currency || 'INR'} {String(snapshot.fields.amount.value)}</p>}
-      {!pinnedView && <><p>{m.next?.reason}</p>{m.next?.question && <p>{m.next.question}</p>}</>}
+      {!pinnedView && <><p className="next-instruction">{m.next?.reason}</p>{m.next?.question && <p>{m.next.question}</p>}</>}
     </section>}
     {snapshot && <TrailCard key={snapshot.caseId + ':' + snapshot.rev} snapshot={snapshot} editable={!pinnedView && !m.sessionOnly}
       run={c?.trailRun} language={lang} focus={m.view === 'trail'} />}

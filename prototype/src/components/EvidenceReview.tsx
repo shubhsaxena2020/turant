@@ -6,6 +6,7 @@ import sample from '../lib/fixtures/evidence-alerts.txt?raw';
 import { EvidenceImage } from './EvidenceImage';
 import { supplementDebit } from '../lib/singleDebit';
 import { AndroidEvidence } from './AndroidEvidence';
+import { groupDigits } from '../lib/format';
 
 const inputClass = 'mt-1 block w-full rounded-lg border border-line bg-white p-2 text-base text-ink';
 const buttonClass = 'min-h-11 rounded-lg border border-line px-3 py-2 text-base font-semibold text-ink';
@@ -134,7 +135,9 @@ function EvidenceRow({ ledger, onChange, row, index }: EvidenceReviewProps & { r
   return <li className="rounded-xl border border-line p-3">
     <p className="font-semibold">Payment {index + 1} · {rowName(row)} · {row.direction}</p>
     <p className="break-words text-base">{[row.bank, row.rail, row.time?.text, row.status, row.decision].filter(Boolean).join(' · ')}</p>
-    <p className="break-all text-base">{row.reference ? row.reference.label + ' ' + row.reference.value : 'Transaction reference missing'}</p>
+    <p className="break-all text-base">{row.reference ? <>{row.reference.label}{' '}
+      <bdi className="tabular-nums">{/^\d{12}$/.test(row.reference.value) ? groupDigits(row.reference.value) : row.reference.value}</bdi>
+    </> : 'Transaction reference missing'}</p>
     <div className="my-2 flex flex-wrap gap-2">
       {canDispute(row) && <button type="button" className={buttonClass} aria-pressed={row.decision === 'disputed'} onClick={() => decide('disputed')}>Dispute this debit</button>}
       {row.direction === 'debit' && <button type="button" className={buttonClass} aria-pressed={row.decision === 'legitimate'} onClick={() => decide('legitimate')}>This payment was mine</button>}
