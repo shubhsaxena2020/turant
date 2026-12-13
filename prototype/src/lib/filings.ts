@@ -3,6 +3,7 @@ import { foldDigits } from './extract';
 import { formatINR, formatMoney, maskAccount } from './format';
 import type { MissionSnapshot, Recipient, Transaction } from './mission';
 import { disputed, missionTotals } from './missionLedger';
+import { trailText } from './trail';
 
 export const PORTAL_CHECKLIST = 'https://www.cybercrime.gov.in/webform/Crime_AuthoLogin.aspx';
 export type FilingLanguage = 'en' | 'hi';
@@ -165,13 +166,29 @@ export function buildPacket(s: MissionSnapshot, recipient: Recipient, language: 
   const unavailable = selected.ambiguous ? tr('Choose a bank for this letter.', 'इस पत्र के लिए बैंक चुनें।')
     : tr('There is no confirmed disputed payment for this recipient.', 'इस प्राप्तकर्ता के लिए कोई विवादित भुगतान पुष्ट नहीं है।');
   const unknown = tr('Not provided', 'विवरण उपलब्ध नहीं');
+  const moneyTrail = ready && recipient.channel === 'bank'
+    ? trailText(s.trail, language, selected.entireCase ? undefined : debits.map(d => d.id)) : '';
   const draft = ready ? [subject + ' · ' + version, tr('For ', 'प्राप्तकर्ता · ') + dest, portal ? '' : intro,
     rows.map(r => r.label + ': ' + (r.value || unknown)).join('\n'),
+    moneyTrail,
     portal ? tr('Enter your identity details and attach the ID and supporting evidence directly on the official portal.',
       'अपनी पहचान का विवरण, पहचान पत्र और संबंधित साक्ष्य सीधे आधिकारिक पोर्टल पर दें।')
       : tr('Please acknowledge this dispute and tell me how to follow up.', 'कृपया शिकायत की पावती दें और बताएँ कि मैं इसकी प्रगति कैसे जान सकता/सकती हूँ।')
   ].filter(Boolean).join('\n\n') : unavailable;
-  return { rev: s.rev, recipient: target, subject, ready, rows, draft, evidenceIndex, missing, totals };
+  return { rev: s.rev, recipient: target, subject, ready, rows, draft, evidenceIndex, missing, totals, moneyTrail };
+}
+
+export function buildPoliceLetter(s: MissionSnapshot, language: FilingLanguage = 'en') {
+  const tr = translation(language);
+  const packet = buildPacket(s, { channel: 'portal' }, language);
+  const facts = packet.rows.filter(r => r.value && !['reportedAt', 'complaintReference'].includes(r.key));
+  return [tr('To the Cyber Crime Police Station', 'सेवा में, साइबर अपराध पुलिस थाना'),
+    tr('Subject: Suspected financial fraud', 'विषय: संदिग्ध वित्तीय धोखाधड़ी') + ' · ' + tr('Version ', 'संस्करण ') + s.rev,
+    s.transactions.some(disputed) || (!s.transactions.length && (s.fields.amount || s.fields.utr))
+      ? tr('Please investigate the following payments and trace the receiving account.', 'कृपया इन भुगतानों की जाँच कर प्राप्तकर्ता खाते का पता लगाएँ।')
+      : tr('Please investigate the available details of this incident.', 'कृपया घटना के उपलब्ध विवरण की जाँच करें।'),
+    facts.map(r => r.label + ': ' + r.value).join('\n'), trailText(s.trail, language),
+    tr('Please acknowledge receipt of this complaint.', 'कृपया इस शिकायत की पावती दें।')].filter(Boolean).join('\n\n');
 }
 
 function rowDetails(s: MissionSnapshot, row: Transaction, index: number, lang: FilingLanguage) {
@@ -227,6 +244,8 @@ export function buildAmendment(prior: MissionSnapshot, current: MissionSnapshot,
     if (oldStory !== newStory) changes.push(newStory ? tr('Updated account', 'संशोधित विवरण') + ': ' + newStory
       : tr('I withdraw my earlier description of how the payments happened.', 'मैं इन भुगतानों के बारे में दिया गया अपना पिछला विवरण वापस लेता/लेती हूँ।'));
   }
+  if (oldPacket.moneyTrail !== newPacket.moneyTrail) changes.push(newPacket.moneyTrail
+    || tr('I withdraw the earlier receiving-account leads for these payments.', 'मैं इन भुगतानों के प्राप्तकर्ता खाते के बारे में पहले दिए गए संकेत वापस लेता/लेती हूँ।'));
   if (!changes.length && old.totals.recoveredMinor === next.totals.recoveredMinor) return null;
   const dest = recipientName(target, language);
   const subject = tr('Correction to my complaint', 'मेरी शिकायत में सुधार') + ' · ' + dest;

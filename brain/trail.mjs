@@ -1,13 +1,12 @@
 import { createHash } from 'node:crypto';
 import { safe, webSearch } from './brain.mjs';
+import sources from '../prototype/shared/trail-sources.json' with { type: 'json' };
+
+const { registries, publishers } = sources;
 
 // Registry endpoints from https://data.iana.org/rdap/dns.json, checked 2026-12-13.
 // No request ever goes to the submitted host or an RDAP server supplied by a result.
-const registries = {
-  com: 'https://rdap.verisign.com/com/v1/', net: 'https://rdap.verisign.com/net/v1/',
-  org: 'https://rdap.publicinterestregistry.org/rdap/', in: 'https://rdap.nixiregistry.in/rdap/',
-  xyz: 'https://rdap.centralnic.com/xyz/', top: 'https://rdap.zdnsgtld.com/top/',
-};
+
 const dnsName = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]+)$/;
 
 export function readTrailRequest(body) {
@@ -47,11 +46,7 @@ async function registration(host, now, request) {
 
 // Only fixed publisher names cross the untrusted search boundary. Each reference fingerprints
 // a distinct result page, without returning a title, URL, contact number or instruction.
-const publishers = {
-  'reddit.com': 'Reddit', 'truecaller.com': 'Truecaller', 'consumercomplaints.in': 'Consumer Complaints',
-  'voxya.com': 'Voxya', 'indiatoday.in': 'India Today', 'thehindu.com': 'The Hindu',
-  'indianexpress.com': 'The Indian Express', 'timesofindia.indiatimes.com': 'The Times of India',
-};
+
 export function reportMentions(kind, value, results) {
   const sources = new Map();
   const literal = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -59,7 +54,17 @@ export function reportMentions(kind, value, results) {
     ? '(?:\\+?91[ -]?)?' + value.replace(/^\+91/, '').split('').join('[ -]?')
     : literal;
   const exact = new RegExp('(?<![a-z0-9@._-])' + identifier + '(?![a-z0-9@_-]|\\.[a-z0-9])', 'i');
-  for (const row of safe(results).slice(0, 5)) {
+  // DuckDuckGo Lite can return a relative search redirect. Decode its result for source
+  // attribution only; the investigator never opens the redirect or the destination.
+  const rows = results.slice(0, 5).flatMap(row => {
+    try {
+      const url = new URL(row.url, 'https://lite.duckduckgo.com');
+      const target = ['duckduckgo.com', 'lite.duckduckgo.com'].includes(url.hostname) && url.pathname === '/l/'
+        ? url.searchParams.get('uddg') : url.href;
+      return target ? [{ ...row, url: target }] : [];
+    } catch { return []; }
+  });
+  for (const row of safe(rows)) {
     const url = new URL(row.url);
     const publisher = Object.keys(publishers).find(h => url.hostname === h || url.hostname.endsWith('.' + h));
     if (!publisher || !/^https?:$/.test(url.protocol) || url.username || url.password) continue;
@@ -68,7 +73,7 @@ export function reportMentions(kind, value, results) {
     if (!match) continue;
     const near = evidence.slice(Math.max(0, match.index - 75), match.index + match[0].length + 75);
     if (!/\b(?:scam(?:mer)?|fraud(?:ulent)?|phishing)\b/i.test(near)
-        || /\b(?:not|no|isn.t|unrelated|legitimate|false alarm)\b/i.test(near)) continue;
+        || /\b(?:not|no|isn.t|unrelated|legitimate|false alarm|helpline|call us|contact us|report (?:fraud|it) (?:to|at))\b/i.test(near)) continue;
     const id = createHash('sha256').update(url.origin + url.pathname.replace(/\/$/, '')).digest('hex').slice(0, 12);
     sources.set(id, { publisher: publishers[publisher], id, kyc: /\bkyc\b/i.test(near) });
   }

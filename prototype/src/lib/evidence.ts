@@ -140,8 +140,15 @@ function observe(row: Transaction, source: Evidence, field: string, token: strin
 
 function readDetails(row: Transaction, source: Evidence, value: string, location: string, fields: string[], original?: string) {
   const note = (field: string, token: string) => observe(row, source, field, token, location, original);
+  const receiving = /\b(?:beneficiary|payee|recipient)\s+bank\s*[:=]\s*([^;,\n]+)/i.exec(value);
+  if (row.direction === 'debit' && fields.includes('payee')) {
+    const upi = /\b(?:to|payee(?:\s+(?:upi|vpa|upi id))?|beneficiary\s+(?:upi id|vpa))\s*[:=]?\s*([a-z0-9][\w.-]{1,63}@[a-z][a-z0-9]{1,31})(?![\w@.-])/i.exec(value);
+    if (upi) { source.payeeUpi = upi[1].toLowerCase(); note('payeeUpi', upi[1]); }
+    const bank = receiving && knownBank(receiving[1]);
+    if (bank && bank.at === 0) { source.beneficiaryBank = bank.value; note('beneficiaryBank', bank.token); }
+  }
   if (fields.includes('bank')) {
-    const bank = knownBank(value);
+    const bank = knownBank((receiving ? value.slice(0, receiving.index) : value).replace(/[\w.-]+@[\w.-]+/g, ' '));
     if (bank) { row.bank = bank.value; note('bank', bank.token); }
   }
   if (fields.includes('rail')) {
@@ -200,7 +207,7 @@ function alertRow(value: string, source: Evidence, issues: string[]): Transactio
     note('amountMinor', amount.token, amount.at);
     note('currency', amount.token, amount.at);
   }
-  readDetails(row, source, safe, source.location, details, value);
+  readDetails(row, source, safe, source.location, [...details, 'payee'], value);
   if (row.direction === 'credit' || row.status === 'failed') row.decision = 'excluded';
   return row;
 }
@@ -209,6 +216,8 @@ const HEADERS: Record<string, string[]> = {
   debit: ['debit', 'debit amount', 'debit amt', 'withdrawal', 'withdrawals', 'withdrawal amount', 'withdrawal amt'],
   credit: ['credit', 'credit amount', 'credit amt', 'deposit', 'deposits', 'deposit amount', 'deposit amt'],
   bank: ['bank', 'bank name'], time: ['date', 'date time', 'transaction date', 'txn date', 'timestamp'],
+  payeeUpi: ['payee upi id', 'payee vpa', 'beneficiary upi id', 'beneficiary vpa'],
+  beneficiaryBank: ['beneficiary bank', 'payee bank', 'recipient bank'],
   rail: ['rail', 'channel', 'payment mode', 'mode'], account: ['account', 'account number', 'a/c'],
   reference: ['utr', 'rrn', 'upi ref', 'upi reference', 'app id', 'transaction id', 'txn id'],
   status: ['status', 'transaction status'], currency: ['currency', 'ccy'],
@@ -257,6 +266,12 @@ function parseCsv(text: string, makeSource: (location: string, original: string)
       if (field === 'reference') token = csv.headers[i] + ' ' + token;
       if (field === 'account') token = 'A/c ' + token;
       readDetails(row, source, token, at(i), [field], cells[i]);
+    }
+    for (const field of ['payeeUpi', 'beneficiaryBank']) {
+      const i = index(field);
+      if (i < 0 || columns.filter(c => HEADERS[field].includes(c)).length !== 1 || !cells[i] || SECRET.test(cells[i])) continue;
+      const label = field === 'payeeUpi' ? 'Payee VPA: ' : 'Beneficiary bank: ';
+      readDetails(row, source, label + cell(i), at(i), ['payee'], cells[i]);
     }
     if (row.direction === 'credit' || row.status === 'failed') row.decision = 'excluded';
     out.evidence.push(source);

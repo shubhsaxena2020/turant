@@ -1,4 +1,5 @@
 import type { Fields } from './report';
+import type { TrailStep } from './trail';
 import type { StepKey } from './case';
 
 export const MISSION_SCHEMA = 1 as const;
@@ -10,6 +11,8 @@ export interface Evidence {
   location: string;
   capturedAt: string;
   excerpt: string;
+  payeeUpi?: string;
+  beneficiaryBank?: string;
 }
 export interface FieldOrigin {
   field: string;
@@ -42,6 +45,7 @@ export interface MissionLedger {
   alertReceivedAt?: string;
 }
 export interface MissionSnapshot extends MissionLedger {
+  trail?: TrailStep;
   schemaVersion: 1;
   caseId: string;
   rev: number;

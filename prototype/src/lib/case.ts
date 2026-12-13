@@ -4,6 +4,7 @@ import type { FieldKey } from './extract';
 import type { Fields } from './report';
 import type { MissionLedger, MissionStep, MissionReceipt } from './mission';
 import { projectedFields } from './missionLedger';
+import { inspectTrail, publicInputs, type PublicChecks, type TrailLeads, type TrailStep } from './trail';
 
 export type StepKey = 'call1930' | 'bank' | 'portal';
 /** 1930: todo → called (reference pending) → reference recorded. Bank and portal: todo → done (self-reported). */
@@ -23,6 +24,7 @@ export interface CaseStep {
 }
 
 export interface CaseRevision {
+  trail?: TrailStep;
   rev: number;
   at: string;
   /** Snapshot of the confirmed facts. Never edited after publishing. */
@@ -40,6 +42,7 @@ export interface CaseEvent {
 }
 
 export interface CaseRecord {
+  trailRun?: { id: string; rev: number; started: number; stage: string };
   /** Same id as the report it belongs to. */
   id: string;
   currentRev: number;
@@ -118,36 +121,46 @@ export function publish(
   id: string,
   fields: Fields,
   now: Date = new Date(),
-  opts?: { baseRev: number | null; ledger?: MissionLedger },
+  opts?: { baseRev: number | null; ledger?: MissionLedger; trailLeads?: TrailLeads; trailChecks?: PublicChecks },
 ): PublishResult {
   const at = now.toISOString();
-  const previousLedger = existing && currentRevision(existing).ledger;
+  const previousLedger = existing ? currentRevision(existing).ledger : undefined;
   const ledger = opts?.ledger ?? previousLedger;
   if (ledger) fields = projectedFields(fields, ledger);
   const ledgerFields = ledger ? { ledger: structuredClone(ledger) } : {};
+  const previous = existing ? currentRevision(existing).trail : undefined;
+  const leads = { ...(opts?.trailLeads ?? previous?.leads ?? {}) };
+  const audit = { at, kind: 'step' as const, text: opts?.trailChecks ? 'Money trail: public lookup results saved.' : 'Money trail: checked payment evidence, routing directory, link and police directory.' };
   if (!existing) {
     const record: CaseRecord = {
       id,
       currentRev: 1,
-      revisions: [{ rev: 1, at, fields: snapshot(fields), changed: [], ...ledgerFields }],
+      revisions: [{ rev: 1, at, fields: snapshot(fields), changed: [], ...ledgerFields, trail: inspectTrail(fields, leads, undefined, ledger) }],
       steps: STEP_ORDER.map((key) => ({ key, status: 'todo' })),
-      events: [{ at, kind: 'published', text: 'Version 1 confirmed' }],
+      events: [{ at, kind: 'published', text: 'Version 1 confirmed' }, audit],
     };
     return { record, created: true, changed: [] };
   }
   const cur = currentRevision(existing);
   const changed = changedFields(cur.fields, fields);
   const ledgerChanged = !!opts?.ledger && JSON.stringify(previousLedger) !== JSON.stringify(opts.ledger);
-  if (!changed.length && !ledgerChanged) return { record: existing, created: false, changed };
+  const trailChanged = JSON.stringify(leads) !== JSON.stringify(previous?.leads ?? {})
+    || (!!opts?.trailChecks && JSON.stringify(opts.trailChecks) !== JSON.stringify(previous?.checks));
+  if (!changed.length && !ledgerChanged && !trailChanged) return { record: existing, created: false, changed };
   if (opts && opts.baseRev !== existing.currentRev) return { record: existing, created: false, changed, conflict: true };
   const rev = existing.currentRev + 1;
-  const names = [...changed.map((k) => FIELD_LABEL[k] ?? k), ...(ledgerChanged ? ['payment details'] : [])].join(', ');
+  const names = [...changed.map((k) => FIELD_LABEL[k] ?? k), ...(ledgerChanged ? ['payment details'] : []), ...(trailChanged ? ['money trail'] : [])].join(', ');
+  if (!opts?.trailLeads && (ledgerChanged || changed.some(k => ['utr', 'amount', 'suspectUpi', 'suspectAccount'].includes(k)))) delete leads.receiptBank;
+  const sameLookup = previous?.checks && JSON.stringify(publicInputs(cur.fields, previous.leads, previousLedger))
+    === JSON.stringify(publicInputs(fields, leads, ledger));
+  const trail = inspectTrail(fields, leads, opts?.trailChecks ?? (sameLookup ? previous?.checks : undefined), ledger);
   const usedOld = existing.steps.filter((s) => s.usedRev !== undefined && s.usedRev < rev && s.status !== 'todo');
   const record: CaseRecord = {
     ...existing,
     currentRev: rev,
-    revisions: [...existing.revisions, { rev, at, fields: snapshot(fields), changed, ...ledgerFields }],
-    events: [...existing.events, { at, kind: 'published', text: `Version ${rev} confirmed (changed: ${names})` }],
+    trailRun: undefined,
+    revisions: [...existing.revisions, { rev, at, fields: snapshot(fields), changed, ...ledgerFields, trail }],
+    events: [...existing.events, { at, kind: 'published', text: `Version ${rev} confirmed (changed: ${names})` }, audit],
     followUp: usedOld.length
       ? `You reported version ${Math.max(...usedOld.map((s) => s.usedRev ?? 0))}. ${usedOld.map((s) => FOLLOW_UP[s.key](names.toLowerCase())).join(' ')}`
       : existing.followUp,

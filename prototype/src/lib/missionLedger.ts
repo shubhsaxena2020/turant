@@ -2,6 +2,7 @@ import type { CaseRecord } from './case';
 import { currentRevision } from './case';
 import { emptyLedger, type MissionLedger, type MissionSnapshot, type Transaction } from './mission';
 import type { Fields } from './report';
+import { inspectTrail } from './trail';
 
 export function disputed(row: Transaction) {
   return row.decision === 'disputed' && row.direction === 'debit' && row.status === 'posted'
@@ -37,5 +38,5 @@ export function projectedFields(fields: Fields, ledger: MissionLedger): Fields {
 export function missionSnapshot(c: CaseRecord, rev = c.currentRev): MissionSnapshot | undefined {
   const r = rev === c.currentRev ? currentRevision(c) : c.revisions.find(item => item.rev === rev);
   if (!r) return undefined;
-  return { ...(r.ledger ?? emptyLedger()), schemaVersion: 1, caseId: c.id, rev, fields: r.fields };
+  return { ...(r.ledger ?? emptyLedger()), schemaVersion: 1, caseId: c.id, rev, fields: r.fields, trail: r.trail ?? inspectTrail(r.fields, {}, undefined, r.ledger) };
 }

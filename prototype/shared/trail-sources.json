@@ -1,0 +1,35 @@
+{
+  "registries": {
+    "com": "https://rdap.verisign.com/com/v1/",
+    "net": "https://rdap.verisign.com/net/v1/",
+    "org": "https://rdap.publicinterestregistry.org/rdap/",
+    "in": "https://rdap.nixiregistry.in/rdap/",
+    "xyz": "https://rdap.centralnic.com/xyz/",
+    "top": "https://rdap.zdnsgtld.com/top/",
+    "app": "https://pubapi.registry.google/rdap/",
+    "dev": "https://pubapi.registry.google/rdap/",
+    "icu": "https://rdap.centralnic.com/icu/",
+    "shop": "https://rdap.gmoregistry.net/rdap/",
+    "info": "https://rdap.identitydigital.services/rdap/",
+    "live": "https://rdap.identitydigital.services/rdap/",
+    "pro": "https://rdap.identitydigital.services/rdap/",
+    "biz": "https://rdap.nic.biz/",
+    "online": "https://rdap.radix.host/rdap/",
+    "site": "https://rdap.radix.host/rdap/",
+    "store": "https://rdap.radix.host/rdap/",
+    "tech": "https://rdap.radix.host/rdap/",
+    "click": "https://rdap.registry.click/rdap/",
+    "link": "https://rdap.uniregistry.net/rdap/",
+    "cc": "https://tld-rdap.verisign.com/cc/v1/"
+  },
+  "publishers": {
+    "reddit.com": "Reddit",
+    "truecaller.com": "Truecaller",
+    "consumercomplaints.in": "Consumer Complaints",
+    "voxya.com": "Voxya",
+    "indiatoday.in": "India Today",
+    "thehindu.com": "The Hindu",
+    "indianexpress.com": "The Indian Express",
+    "timesofindia.indiatimes.com": "The Times of India"
+  }
+}
