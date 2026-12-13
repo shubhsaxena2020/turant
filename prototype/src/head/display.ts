@@ -17,7 +17,7 @@ vec3 displayMode(float mode, vec2 uv) {
   }else if(uThink>.5){
     intensity=exp(-abs(p.y-sin(uTime*2.4)*.22)*46.)*step(abs(p.x),.48);
   }else if(mode<.5 && uSpeech<.5){
-    // Two soft capsule eyes are made from the individual emitters below.
+    // Two soft capsule eyes.
     vec2 q=vec2(abs(p.x)-.31,p.y-.035);
     float blink=smoothstep(.0,.12,abs(mod(uTime+2.,4.8)-2.9));
     q.y/=mix(.12,1.,blink);
@@ -28,7 +28,9 @@ vec3 displayMode(float mode, vec2 uv) {
     hue=vec3(.28,.97,.80);
     float bar=floor(p.x*22.+.5);
     float amp=.035+.15*abs(sin(bar*1.35+uTime*2.1))*exp(-abs(bar)*.09);
-    intensity=(1.-smoothstep(.012,.022,abs(p.x-bar/22.)))*(1.-smoothstep(amp,amp+.013,abs(p.y)))*step(abs(bar),10.);
+    vec2 edge=max(fwidth(p)*.6,vec2(.002));
+    intensity=(1.-smoothstep(.016-edge.x,.016+edge.x,abs(p.x-bar/22.)))*
+      (1.-smoothstep(amp-edge.y,amp+edge.y,abs(p.y)))*step(abs(bar),10.);
   }else if(mode<2.5){
     hue=vec3(.64,.87,1.);
     intensity=max(segment(p,vec2(-.17,.0),vec2(-.045,-.11),.035),segment(p,vec2(-.045,-.11),vec2(.20,.14),.035));
@@ -38,15 +40,10 @@ vec3 displayMode(float mode, vec2 uv) {
     vec2 q=vec2(abs(p.x)-.28,p.y);
     intensity=max(segment(q,vec2(-.074,-.045),vec2(0,.06),.035),segment(q,vec2(0,.06),vec2(.074,-.045),.035));
   }
-  vec2 pixel=fract(uv*vec2(154.,94.))-.5;
-  float diode=1.-smoothstep(.27,.52,length(pixel));
-  float grid=.025*diode*(1.-smoothstep(.30,.53,length(p)));
-  return hue*(grid+intensity*(.45+.85*diode)*uGlow);
+  return hue*intensity*uGlow;
 }
 vec3 panelLight(){
-  float field=panelUv.y+.018*sin(panelUv.x*91.)+.017*sin(panelUv.y*145.+panelUv.x*17.);
-  float sweep=mix(-.09,1.09,uMix);
-  float mask=1.-smoothstep(sweep-.014,sweep+.014,field);
-  return mix(displayMode(uOld,panelUv),displayMode(uNew,panelUv),mask)+
-     vec3(.65,.30,.18)*exp(-abs(field-sweep)*95.)*step(.001,uMix)*step(uMix,.999);
+  vec3 face=displayMode(uNew,panelUv);
+  if(uMix>=1. || uOld==uNew) return face;
+  return mix(displayMode(uOld,panelUv),face,uMix);
 }`
