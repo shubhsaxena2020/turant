@@ -17,6 +17,8 @@ const { values: opts } = parseArgs({ options: {
   out: { type: 'string', default: resolve(here, '.voice-e2e/browser.json') },
   fault: { type: 'string', default: 'none' },
   speech: { type: 'string' }, timeout: { type: 'string', default: '35000' },
+  'stt-upload-kbps': { type: 'string' },
+  'observe-audio-ms': { type: 'string' },
   language: { type: 'string' },
   headed: { type: 'boolean' },
 } });
@@ -54,7 +56,8 @@ function instrument({ base64, desktop }) {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
     if (!/\/(?:api|v1)\/(?:chat|health|call|stt)$/.test(url.pathname) && !/\.(?:onnx|json)$/.test(url.pathname)) return fetch(input, init);
     const entry = { path: url.pathname, start: performance.now(),
-      ...(url.pathname.endsWith('/stt') && init?.body instanceof Blob ? { wavMs: Math.round((init.body.size - 44) / 32) } : {}) };
+      ...(url.pathname.endsWith('/stt') && init?.body instanceof Blob ? { uploadBytes: init.body.size,
+        ...(init.body.type === 'audio/wav' && { wavMs: Math.round((init.body.size - 44) / 32) }) } : {}) };
     state.fetches.push(entry);
     try {
       const response = await fetch(input, init);
@@ -161,6 +164,16 @@ async function run(fixture, device) {
       return route.continue();
     });
     const page = await context.newPage();
+    if (opts['stt-upload-kbps']) {
+      const kbps = Number(opts['stt-upload-kbps']);
+      if (ios || !['127.0.0.1', 'localhost'].includes(new URL(opts.url).hostname) || !Number.isFinite(kbps) || kbps <= 0)
+        throw new Error('STT uplink emulation requires local Chromium and a positive rate');
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Network.emulateNetworkConditionsByRule', { offline: false, matchedNetworkConditions: [
+        { urlPattern: new URL('/api/stt*', opts.url).href, latency: 0, downloadThroughput: -1, uploadThroughput: kbps * 125 },
+      ] });
+      row.sttUploadKbps = kbps;
+    }
     page.on('console', message => {
       if (['error', 'warning'].includes(message.type())) row.errors.push(`${message.type()}: ${message.text().slice(0, 300)}`);
       if (message.text().startsWith('[turant] meter peak')) (row.meters ??= []).push(message.text());
@@ -211,6 +224,7 @@ async function run(fixture, device) {
             await page.waitForFunction(() => window.__turantCall.turns.some(t => t.answerAudioMs != null), undefined, { timeout: 12000 }).catch(() => undefined);
             row.reportAtReply = await page.getByTestId('call-report').textContent({ timeout: 300 }).catch(() => null);
             await page.waitForFunction(() => window.__turantCall.turns[0]?.totalMs != null, undefined, { timeout: 8000 }).catch(() => undefined);
+            if (opts['observe-audio-ms']) await page.waitForTimeout(Number(opts['observe-audio-ms']));
           }
         }
       }
