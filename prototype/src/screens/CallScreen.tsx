@@ -405,8 +405,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   return (
     <div className="flex flex-1 flex-col" data-testid="call" data-status={inCall ? status : 'ready'}>
       <main className="flex-1 px-5 pb-2 pt-6">
-        <ModelIcon name="phone"/>
-        <div className="flex items-center justify-between"><p className="eyebrow">Call Turant</p>
+        <div className="chat-intro"><ModelIcon name="phone"/><h1>Call Turant</h1>
           <button className="link-quiet" onClick={openSettings}>Voice settings</button></div>
         {settings && <Sheet title="Voice settings" closeLabel="Close" onClose={closeSettings}><VoiceSettings lang={ui.speakLang} /></Sheet>}
         {!inCall && !lines.length ? (

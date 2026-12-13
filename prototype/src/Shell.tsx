@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ReportFlow, { useOnline } from './App';
 import { Credentials, ProfilePage } from './pages/AccountPages';
 import { Home, Welcome, Missing, INTRO } from './pages/Journey';
@@ -6,7 +6,7 @@ import { restore, signout, useAccount } from './lib/account';
 import { headState } from './head/activity';
 import { Head } from './head/Head';
 import { Link, navigate, useUrl } from './router';
-import { Motion } from './Motion';
+import { ListIcon, MicIcon, PhoneIcon } from './components/icons';
 import './shell.css';
 
 export default function Shell() {
@@ -46,6 +46,10 @@ export default function Shell() {
   const [menu, setMenu] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const nav = useRef<HTMLElement>(null);
+  const workspace = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (workspace.current) workspace.current.scrollTop = 0;
+  }, [path, step.stage]);
   useEffect(() => {
     setMenu(false);
     setError('');
@@ -71,7 +75,6 @@ export default function Shell() {
   }, [menu]);
   return (
     <div className="shell">
-      <Motion />
       <header className="mast" ref={nav}>
         <a className="brand" href={INTRO}>
           <img src="/head/mark.svg" alt="" />
@@ -89,9 +92,6 @@ export default function Shell() {
           </Link>
           <Link className="pill signup-pill" href="/signup">Create account</Link>
         </>}
-        <a className="pill call-pill" href="tel:1930" data-testid="call-1930-top">
-          Call 1930
-        </a>
         <button
           className="pill menu-button"
           ref={toggle}
@@ -100,7 +100,7 @@ export default function Shell() {
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
         >
-          <span className="menu-label">Menu</span><span aria-hidden>☰</span>
+          <ListIcon className="nav-icon" /><span>Menu</span>
         </button>
         {menu && (
           <nav className="drawer" id="navigation" aria-label="Main navigation">
@@ -136,12 +136,7 @@ export default function Shell() {
           </nav>
         )}
       </header>
-      <div className="layout">
-        <Head
-          path={path}
-          step={report || caseId ? step.stage : ''}
-          mode={report || caseId ? (mic ? 1 : step.mode) : path === '/cases' || path === '/profile' ? 2 : path === '/home' ? 3 : 0}
-        />
+      <div className="layout" ref={workspace}>
         <div className="content" key={path}>
           {!online && secure && (
             <p className="offline" role="status">
@@ -168,7 +163,17 @@ export default function Shell() {
             <Missing />
           )}
         </div>
+        <Head
+          path={path}
+          step={report || caseId ? step.stage : ''}
+          mode={report || caseId ? (mic ? 1 : step.mode) : path === '/cases' || path === '/profile' ? 2 : path === '/home' ? 3 : 0}
+        />
       </div>
+      <nav className="mobile-actions" aria-label="Quick actions">
+        <Link href="/report" aria-current={report ? 'page' : undefined}><MicIcon className="nav-icon" />Report</Link>
+        <Link href="/cases" aria-current={path.startsWith('/cases') ? 'page' : undefined}><ListIcon className="nav-icon" />My cases</Link>
+        <a className="call-pill" href="tel:1930" data-testid="call-1930-top"><PhoneIcon className="nav-icon" />Call 1930</a>
+      </nav>
     </div>
   );
 }

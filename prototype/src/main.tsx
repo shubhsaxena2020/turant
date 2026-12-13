@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import App from './Shell';
 import './fonts.css';
 import './index.css';
+import './theme.css';
 
 if (location.pathname==='/' && new URLSearchParams(location.search).has('case')) {
   history.replaceState(null,'','/report'+location.search+location.hash);

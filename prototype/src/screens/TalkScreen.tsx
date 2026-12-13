@@ -19,7 +19,7 @@ import { Presence, type PresenceState } from '../components/Presence';
 import { LetterView } from '../components/LetterView';
 import { Keypad } from '../components/Keypad';
 import { Row, Sheet } from '../components/Sheet';
-import { CheckIcon } from '../components/icons';
+import { CheckIcon, KeyboardIcon } from '../components/icons';
 import type { UI } from '../ui';
 import { useFactPreview } from '../head/useFactPreview';
 import { ModelIcon } from '../head/ModelIcon';
@@ -375,11 +375,11 @@ export function TalkScreen(props: {
   const speakName: Record<string, string> = { 'en-IN': 'English', 'hi-IN': 'Hindi', 'bn-IN': 'Bengali', 'ta-IN': 'Tamil', 'te-IN': 'Telugu', 'mr-IN': 'Marathi', 'kn-IN': 'Kannada' };
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className={`talk-workspace flex flex-1 flex-col ${storyMode ? 'opening-story' : ''}`}>
       <main className="talk-content flex-1 px-5 pb-2">
         {heard && <p className="ml-auto mt-4 w-fit max-w-[88%] rounded-[12px] border border-ink px-4 py-3 break-words" aria-label="Your transcript">{heard}</p>}
         {storyMode && !mic.listening && !thinking && !mic.transcribing ? (
-          <section className="pt-9 fade-in" data-testid="greeting">
+          <section className="voice-intro fade-in" data-testid="greeting">
             <p className="eyebrow">{t('greetHello')}</p>
             <h1 className="headline mt-3">
               {t('heroA')}
@@ -387,7 +387,6 @@ export function TalkScreen(props: {
               <em>{t('heroB')}</em>
             </h1>
             <p className="mt-5 text-[1.1875rem] font-medium leading-snug">{t('likeWhatsapp')}</p>
-            <p className="mt-3 text-base text-ink/70">{t('openEx')}</p>
             {ui.voice ? (
               <button
                 onClick={ui.onSpeakLang}
@@ -470,7 +469,7 @@ export function TalkScreen(props: {
               <div className="mt-2" data-testid="model-progress">
                 <p className="text-base text-ink/70">{t('modelLoading', { p: Math.round(mic.modelProgress * 100), mb: modelSizeMb(ui.speakLang) })}</p>
                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-sand">
-                  <div className="h-full rounded-full bg-chord-500 transition-[width]" style={{ width: `${Math.round(mic.modelProgress * 100)}%` }} />
+                  <div className="h-full origin-left rounded-full bg-chord-500 transition-transform" style={{ transform: `scaleX(${mic.modelProgress})` }} />
                 </div>
               </div>
             ) : null}
@@ -486,15 +485,6 @@ export function TalkScreen(props: {
           </section>
         ) : null}
       </main>
-      <ul className="fact-rail" aria-label="Report details">
-          {(Object.keys(icons) as (keyof typeof icons)[]).map(k=>{
-            const value=displayValue(k,facts,ui.lang);
-            return <li key={k} data-filled={!!value}><ModelIcon name={icons[k]}/>
-              <span><small>{t(('f_'+k) as StrKey)}</small>{value && <strong key={value}>{value}</strong>}</span>
-            </li>;
-          })}
-      </ul>
-
       <div className="action-zone flex flex-col items-center gap-2" data-testid="talk-actions">
         {confirm ? (
           <div className="w-full flex flex-col items-center gap-1">
@@ -539,19 +529,14 @@ export function TalkScreen(props: {
             <nav className={`flex flex-wrap justify-center gap-x-5 ${mic.listening && storyMode ? 'invisible' : ''}`}>
               {storyMode ? (
                 <>
+                  {canMic ? (
+                    <button className="link-quiet" onClick={() => setTyping(true)}>
+                      <KeyboardIcon className="w-5 h-5" />{t('typeInstead')}
+                    </button>
+                  ) : null}
                   {props.onChat && !sampleRun ? (
                     <button className="link" onClick={props.onChat} data-testid="open-chat">
                       {t('chatLink')}
-                    </button>
-                  ) : null}
-                  {!sampleRun ? (
-                    <button className="link" onClick={props.onSample} data-testid="sample">
-                      {t('sampleLink')}
-                    </button>
-                  ) : null}
-                  {canMic ? (
-                    <button className="link-quiet" onClick={() => setTyping(true)}>
-                      {t('typeInstead')}
                     </button>
                   ) : null}
                 </>
@@ -593,9 +578,20 @@ export function TalkScreen(props: {
         )}
       </div>
 
+      {storyMode && !mic.listening && !thinking && !mic.transcribing &&
+        <details className="story-example"><summary>See an example</summary><p>{t('openEx')}</p></details>}
+      <ul className="fact-rail" aria-label="Report details">
+          {(Object.keys(icons) as (keyof typeof icons)[]).map(k=>{
+            const value=displayValue(k,facts,ui.lang);
+            return <li key={k} data-filled={!!value}><ModelIcon name={icons[k]}/>
+              <span><small>{t(('f_'+k) as StrKey)}</small>{value && <strong key={value}>{value}</strong>}</span>
+            </li>;
+          })}
+      </ul>
       {/* Less frequent choices sit below the pinned area, so the pinned area stays short on small phones with large text. */}
       {storyMode && !mic.listening && !confirm ? (
         <nav className="flex flex-wrap justify-center gap-x-5 px-5 pb-6" data-testid="more-links">
+          {!sampleRun && <button className="link" onClick={props.onSample} data-testid="sample">{t('sampleLink')}</button>}
           {props.hasDraft ? (
             <button className="link-quiet" onClick={props.onDraft}>
               {t('draftAgain')}

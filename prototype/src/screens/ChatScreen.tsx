@@ -6,6 +6,7 @@ import { type FieldKey } from '../lib/extract';
 import { pendingQuestions, REQUIRED } from '../lib/report';
 import { applyHeard, localReply, requestKind } from '../lib/conversation';
 import { currentProfile } from '../lib/account';
+import { PhoneIcon } from '../components/icons';
 import { amountDialogue, askedForAmount, confirmedAmountReport, withoutAmountGuesses } from '../lib/amountGuess';
 import { askBrain, siteName, type BrainError, type BrainTurn, type ChatMsg } from '../lib/brain';
 import { useActionCards, type ActionCardProps } from '../components/actions/useActionCards';
@@ -167,11 +168,12 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   return (
     <div className="flex flex-1 flex-col" data-testid="chat">
       <main className="flex-1 px-5 pb-2 pt-6">
-        <div className="flex items-center justify-between gap-3">
-          <p className="eyebrow">{t('chatEyebrow')}</p>
+        <div className="chat-intro">
+          <img src="/head/mode-0.webp" className="assistant-portrait" alt="" />
+          <h1>{t('chatEyebrow')}</h1>
           {props.onCall && ui.voice ? (
-            <button className="btn-main !w-auto shrink-0 !px-4 !py-2 text-sm" onClick={props.onCall} data-testid="open-call">
-              Call Turant
+            <button className="voice-shortcut" onClick={props.onCall} data-testid="open-call">
+              <PhoneIcon className="nav-icon" />Call Turant
             </button>
           ) : null}
         </div>
@@ -245,7 +247,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
           {ui.voice ? <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} onPress={onPresence} testId="chat-mic" small /> : null}
           <div className="flex flex-wrap items-center justify-center gap-x-5 text-sm">
             {ui.voice ? (
-              <label className="inline-flex min-h-[2.75rem] cursor-pointer items-center text-ink/70">
+              <label className="inline-flex min-h-[3rem] cursor-pointer items-center text-ink/70">
                 <input type="checkbox" className="mr-2" checked={handsFree} onChange={(e) => setHandsFree(e.target.checked)} />
                 {t('chatHandsFree')}
               </label>

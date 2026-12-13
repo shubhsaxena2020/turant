@@ -98,7 +98,7 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
   if (!pinnedView && snapshot?.singleDebit && snapshot.transactions.length === 1 && disputed(snapshot.transactions[0]) && m.view !== 'evidence') {
     return <SingleDebitPanel ui={ui} snapshot={snapshot} onNew={onNew} onCopy={copy} onHandoff={useDraft} />;
   }
-  return <main className="page-in space-y-4 px-5 py-4" data-testid="mission">
+  return <main className="recovery-plan page-in space-y-4 px-5 py-4" data-testid="mission">
     <h1 className="text-display font-display">Recovery case</h1>
     {m.sessionOnly && <p role="alert" className="notice">This session only · local saving is unavailable.</p>}
     {pinnedView && <p>Viewing saved version {pinned}. <button className="link" onClick={onCurrent}>Open current case</button></p>}

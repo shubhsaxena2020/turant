@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { blockChecklist } from './actions/builders';
 import { EvidenceImage } from './EvidenceImage';
 import { FilingPacket } from './FilingPacket';
+import { StepHeading } from './StepHeading';
 import { useMission } from './MissionController';
 import { parseDebitProof } from '../lib/evidence';
 import { PORTAL_CHECKLIST } from '../lib/filings';
@@ -89,8 +90,8 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
     if (!used) tab?.close();
   }
   const ackStep = channel === 'call1930' || channel === 'portal';
-  return <main className="page-in space-y-4 px-5 py-4" data-testid="single-debit">
-    <h1 className="text-display font-display">{title[channel]}</h1>
+  return <main className={`recovery-step step-${channel} page-in space-y-4 px-5 py-4`} data-testid="single-debit">
+    <StepHeading step={channel}><h1 className="text-display font-display">{title[channel]}</h1></StepHeading>
     {channel === 'block' && <section className="space-y-2" aria-label="Block the payment access">
       <p><strong>{bank.bank}</strong> · {amount} reported</p>
       <div className="flex flex-wrap gap-2">
