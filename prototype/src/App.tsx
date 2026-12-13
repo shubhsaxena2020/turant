@@ -439,6 +439,15 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     rememberMission(c.id);
   }
 
+  const conversation = stage === 'chat' || stage === 'talk';
+  const support = <>
+    {stage !== 'history' && pinned === undefined && <UrgentContacts bank={String(report.fields.bank?.value || '')} />}
+    {canChat !== undefined && ['talk', 'chat', 'call'].includes(stage) && (
+      <AssistantStatus online={canChat} onConnect={() => { setHome('chat'); go('chat'); }} />
+    )}
+  </>;
+  const evidence = <button className="link mx-5 mb-4 self-center" onClick={() => go('mission')}>Review payment evidence and reporting steps</button>;
+  const resources = <>{evidence}{support}</>;
   return (
     <MissionController key={report.id} report={report} record={caseRec?.id === report.id ? caseRec : null} pinned={pinned}
       onOpen={() => go('mission')} onSaved={saveMission} onSessionResult={session?.result}>
@@ -465,6 +474,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
         {decided && stage === 'talk' ? (
           <TalkScreen
             key={report.id}
+            resources={resources}
             ui={ui}
             report={report}
             sample={sample}
@@ -550,6 +560,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
         {stage === 'chat' ? (
           <ChatScreen
             key={report.id}
+            resources={resources}
             ui={ui}
             report={report}
             onChange={persist}
@@ -561,14 +572,9 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
           />
         ) : null}
         {stage === 'call' ? <CallScreen key={report.id} onSave={saveActionCase} baseRev={baseRev.current ?? undefined} ui={ui} report={report} onChange={persist} onPrepare={() => go(caseRec && currentRevision(caseRec).ledger ? 'mission' : 'check')} onEnd={() => go('chat')} /> : null}
-        {['talk','call','chat'].includes(stage) && <button className="link mx-5 mb-4 self-center" onClick={() => go('mission')}>Review payment evidence and reporting steps</button>}
+        {stage === 'call' && evidence}
         {stage === 'history' ? <HistoryScreen ui={ui} onOpen={r=>navigate('/cases/'+encodeURIComponent(r.id))} onDeleted={refreshDraft} /> : null}
-        <div className="report-support">
-          {stage !== 'history' && pinned === undefined && <UrgentContacts bank={String(report.fields.bank?.value || '')} />}
-          {canChat !== undefined && ['talk', 'chat', 'call'].includes(stage) ? (
-            <AssistantStatus online={canChat} onConnect={() => { setHome('chat'); go('chat'); }} />
-          ) : null}
-        </div>
+        {!conversation && <div className="report-support">{support}</div>}
       </div>
       {langSheet && decided && ['talk', 'chat', 'call'].includes(stage) ? <LanguageSheet chosen={chosen} onPick={pickLang} onClose={() => setLangSheet(false)} /> : null}
     </div>

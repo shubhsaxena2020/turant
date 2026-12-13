@@ -18,7 +18,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
-    antialias: !constrained,
+    antialias: true,
     powerPreference: 'high-performance',
   });
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -122,11 +122,13 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
   rig.add(base);
 
   const halo = new T.Group();
+  // Keep the entire moving orbit behind the helmet, including during a turn or zoom.
+  halo.position.z = -3;
   rig.add(halo);
   for (let i=0; i<2; i++) {
-    const ring = new T.Mesh(new T.TorusGeometry(1.55+i*.13,.012,5,64),
-      new T.MeshBasicMaterial({color:i ? '#ba8cff' : '#89f6d1',transparent:true,opacity:.6}));
-    ring.rotation.x = 1.1+i*.14;
+    const ring = new T.Mesh(new T.TorusGeometry(1.55+i*.13,.016,6,96),
+      new T.MeshBasicMaterial({color:i ? '#ba8cff' : '#89f6d1',transparent:true,opacity:.6,depthWrite:false}));
+    ring.rotation.x = .65+i*.14;
     halo.add(ring);
   }
   const dots = new Float32Array(32*3);
@@ -172,12 +174,11 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     slowTime = 0,
     visible = true,
     searching = false;
-  let recordingResolution = activity.busy;
   function size() {
     const w = frame.clientWidth,
       h = frame.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, recordingResolution ? 1 : innerWidth < 761 ? 1.5 : 1.75, [0.85, 1.3, 1.75][tier]));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.3, 1.5][tier]));
     renderer.setSize(w, h, false);
     camera.left = -w / h;
     camera.right = w / h;
@@ -188,10 +189,6 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     const ms = now - last;
     if (last && (activity.busy || tier === 0) && ms < 1000 / 30) return;
     last = now;
-    if (recordingResolution !== activity.busy) {
-      recordingResolution = activity.busy;
-      size();
-    }
     const time = motion.matches ? 0 : now / 1000;
     gaze.lerp(target,1-Math.exp(-Math.min(ms,100)*.009));
     const still=motion.matches, x=still ? 0 : gaze.x, y=still ? 0 : gaze.y;
@@ -209,6 +206,7 @@ export async function mountScene(canvas: HTMLCanvasElement, activity: { level: n
     base.position.y = -1.18;
     base.rotation.x = 0.26;
     base.scale.setScalar(Math.max(0.001, pose.dock));
+    base.visible = pose.dock > .01;
     uniforms.uTime.value = time;
     uniforms.uMix.value = pose.mix;
     const level = activity.speaking ? 0.35 : activity.level;

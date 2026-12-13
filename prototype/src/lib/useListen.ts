@@ -25,6 +25,8 @@ export interface ListenRequest {
   lang: string;
   /** Demo: play this transcript word by word instead of using the mic. */
   simulate?: string | null;
+  /** Free-form chat and opening story use a conversational pause between phrases. */
+  conversation?: boolean;
   numberAnswer?: boolean;
   /** End of turn after this much silence (2.0s for a story, 1.2s for yes/no). */
   silenceMs?: number;
@@ -41,6 +43,7 @@ export interface ListenRequest {
 /** After a statement (no question yet) the turn ends after this much silence; never longer than PAUSE_CEILING_MS. */
 export const STATEMENT_PAUSE_MS = 2450;
 export const PAUSE_CEILING_MS = 3200;
+export const CONVERSATION_PAUSE_MS = 1280;
 
 /** Recognisers sometimes punctuate the helpline as a clock time, e.g. "I already called 19.30". */
 export function heardOutcome(text: string, confidence: number, simulated = false) {
@@ -388,7 +391,7 @@ export function useListen() {
     }
     const begin = () => {
       if (!current()) return;
-      const silenceMs = Math.max((req.silenceMs ?? 2000) + 350, req.numberAnswer ? 3800 : 0);
+      const silenceMs = Math.max(req.conversation ? CONVERSATION_PAUSE_MS : (req.silenceMs ?? 2000) + 350, req.numberAnswer ? 3800 : 0);
       const m = meter.current;
       if (!m) {
         handle.current = speech.listen(req.lang, cb, { silenceMs, initialSilenceMs: 9000 });
@@ -475,8 +478,15 @@ export function useListen() {
         // silence. Without this a turn ended mid-sentence right after the model finished loading.
         if (lastVoice && now - lastTick > 400) lastVoice += now - lastTick - 150;
         lastTick = now;
-        const quietFor = lastVoice ? now - lastVoice : 0;
+        // AudioWorklet frames can arrive after the page's timer. Wait for the
+        // audio clock to confirm the same silence before closing a conversation.
+        const wallQuiet = lastVoice ? now - lastVoice : 0;
+        const quietFor = req.conversation && m.detector.heard ? Math.min(wallQuiet, m.detector.quietFor) : wallQuiet;
         if (!lastVoice && now - t0 > 9000) return wrapUp();
+        if (req.conversation && lastVoice && quietFor >= turnWait()) {
+          mark('turn-end', quietFor);
+          return wrapUp();
+        }
         if (remoteRecorder) {
           if (recorderTurnEnded(quietFor, now - t0, silenceMs)) {
             mark('turn-end', quietFor);
@@ -525,7 +535,7 @@ export function useListen() {
           early = pending.text;
           wrapUp();
         }
-      }, 150);
+      }, req.conversation ? 20 : 150);
       handle.current = {
         stop: wrapUp,
         abort: () => {

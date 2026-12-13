@@ -160,6 +160,7 @@ export class WebSpeechService implements SpeechService {
     let stopping = false;
     let failed = false;
     let restarts = 0;
+    const restartUntil = Date.now() + 60_000;
     const previous: typeof finals = [];
     const segments = () => [...previous, ...finals, ...(interim.trim() ? [{ text: interim.trim(), conf: 0 }] : [])];
     const transcript = () => segments().map(f => f.text).join(' ').trim();
@@ -196,6 +197,9 @@ export class WebSpeechService implements SpeechService {
         }
       }
       finals = nextFinals;
+      // Engines can end a native session at each sentence. Bound consecutive
+      // empty restarts, while keeping productive sessions in the same turn.
+      if (finals.length || interim.trim()) restarts = 0;
       cb.onInterim(transcript());
       cb.onActivity?.();
       if (!stopping) arm(pauseFor(transcript(), silenceMs));
@@ -219,7 +223,7 @@ export class WebSpeechService implements SpeechService {
     };
     rec.onend = () => {
       if (finished) return;
-      if (!stopping && !failed && !aborted && restarts < 2) {
+      if (!stopping && !failed && !aborted && restarts < 2 && Date.now() < restartUntil) {
         restarts++;
         previous.push(...finals);
         if (interim.trim()) previous.push({ text: interim.trim(), conf: 0 });
