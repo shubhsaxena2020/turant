@@ -5,7 +5,7 @@ import type { MissionLedger } from '../lib/mission';
 
 type Box = [number, number, number, number];
 interface Reading { value: string; box: Box }
-interface Fields { amount: Reading | null; utr: Reading | null }
+interface Fields { amount: Reading | null; utr: Reading | null; time?: Reading }
 
 function Crop({ url, field, size }: { url: string; field: Reading; size: number[] }) {
   const [x, y, right, bottom] = field.box.map((n, i) => n / 1000 * size[i % 2]);
@@ -22,6 +22,7 @@ export function EvidenceImage({ onAdd }: { onAdd: (incoming: MissionLedger) => b
   const [fields, setFields] = useState<Fields | null>(null);
   const [direction, setDirection] = useState<'' | 'debit' | 'credit'>('');
   const [useRefValue, setUseRefValue] = useState(false);
+  const [useTime, setUseTime] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [sourceId, setSourceId] = useState('');
@@ -64,8 +65,13 @@ export function EvidenceImage({ onAdd }: { onAdd: (incoming: MissionLedger) => b
     const source = result.evidence[0];
     if (!source) { setNotice(result.issues.join(' ')); return; }
     source.kind = 'image'; source.label = 'Receipt checked by you'; source.location = 'Selected receipt';
+    if (fields.time && useTime) {
+      const row = result.transactions[0];
+      row.time = { text: fields.time.value, precision: /:\d{2}:\d{2}/.test(fields.time.value) ? 'second' : 'minute' };
+      row.origins.push({ field: 'time', sourceId: source.id, location: '', status: 'user-confirmed' });
+    }
     for (const origin of result.transactions[0].origins) {
-      const field = origin.field === 'reference' ? fields.utr : ['amountMinor', 'currency'].includes(origin.field) ? fields.amount : null;
+      const field = origin.field === 'time' ? fields.time : origin.field === 'reference' ? fields.utr : ['amountMinor', 'currency'].includes(origin.field) ? fields.amount : null;
       origin.location = field ? 'Crop [left, top, right, bottom] in thousandths: ' + field.box.join(', ') : 'Your payment selection';
     }
     if (onAdd(result)) { setFile(null); setUrl(''); setFields(null); setSize([0, 0]); setNotice('Receipt fields added for review.'); }
@@ -76,7 +82,7 @@ export function EvidenceImage({ onAdd }: { onAdd: (incoming: MissionLedger) => b
       <input type="file" accept="image/png,image/jpeg" className="block max-w-full py-2" disabled={busy} onChange={e => {
         const selected = e.target.files?.[0]; e.target.value = '';
         if (!selected) return;
-        setFile(null); setUrl(''); setFields(null); setSourceId(''); setSize([0, 0]); setDirection(''); setUseRefValue(false);
+        setFile(null); setUrl(''); setFields(null); setSourceId(''); setSize([0, 0]); setDirection(''); setUseRefValue(false); setUseTime(false);
         if (!['image/png', 'image/jpeg'].includes(selected.type) || selected.size > 1_500_000) { setNotice('Choose one PNG or JPEG under 1.5 MB.'); return; }
         setFile(selected); setNotice('');
       }} />
@@ -92,6 +98,8 @@ export function EvidenceImage({ onAdd }: { onAdd: (incoming: MissionLedger) => b
       <p>Proposed amount · INR {fields.amount.value}</p><Crop field={fields.amount} url={url} size={size} />
       {fields.utr && <><p>Proposed UTR · {fields.utr.value}</p><Crop field={fields.utr} url={url} size={size} />
         <label className="block"><input type="checkbox" checked={useRefValue} onChange={e => setUseRefValue(e.target.checked)} /> I checked the UTR digits. Include this reference.</label></>}
+      {fields.time && <><p>Proposed transaction time · {fields.time.value}</p><Crop field={fields.time} url={url} size={size} />
+        <label className="block"><input type="checkbox" checked={useTime} onChange={e => setUseTime(e.target.checked)} /> I checked the transaction time. Include it.</label></>}
       <label className="block">What does your original receipt show?<select className="line-input w-full" value={direction} onChange={e => setDirection(e.target.value as typeof direction)}>
         <option value="">Choose a completed payment</option><option value="debit">Money left my account</option><option value="credit">Money entered my account</option>
       </select></label>
