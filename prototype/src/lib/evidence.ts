@@ -1,6 +1,7 @@
 import { BANKS, foldDigits } from './extract';
 import { readEvidenceCsv } from './evidenceCsv';
 import { emptyLedger, type Evidence, type MissionLedger, type Transaction } from './mission';
+import { missionTotals } from './missionLedger';
 
 export interface EvidenceInput {
   text: string;
@@ -15,7 +16,10 @@ const DEBIT = /\b(?:debit(?:ed)?|paid|sent|withdrawn|spent|transferred|dr)\b|ड
 const CREDIT = /\b(?:credit(?:ed)?|received|refunded|deposited|cr)\b|क्रेडिट|जमा/i;
 const INCIDENTAL = /\b(?:bal(?:ance)?|limit|charges?|fee[s]?|cashback|reward[s]?)\b|शेष/gi;
 const SECRET = /\b(?:otp|pin|cvv|password|passcode|one[\s-]*time(?:\s+password|\s+code)?)\b|ओटीपी|पिन/i;
-const UNIT = '(?:₹|INR|Rs\\.?|rupees?|USD|EUR|GBP|AED|\\$|€|£|रुपये|रुपए)';
+const FAILED = /\b(?:failed|declined|unsuccessful|cancelled|canceled|not\s+(?:been\s+|yet\s+)?(?:debited|credited|paid|sent|completed)|wasn't debited)\b|असफल/i;
+const PENDING = /\b(?:pending|processing|initiat(?:ed|ion)|will be|would be|to be|scheduled|request(?:ed)?|attempt(?:ed)?|if (?:debited|credited)|authorize|authorise|approval required)\b|लंबित/i;
+const FOREIGN_UNITS = 'USD|EUR|GBP|AED|JPY|KWD|BHD|OMR|CAD|AUD|SGD|CHF|CNY|SAR|QAR|KRW';
+const UNIT = '(?:₹|INR|Rs\\.?|rupees?|' + FOREIGN_UNITS + '|\\$|€|£|रुपये|रुपए)';
 const AMOUNT = '[0-9]+(?:,[0-9]+)*(?:\\.[0-9]+)?';
 const REF_LABEL = '(?:UPI\\s*(?:ref(?:erence)?(?:\\s*(?:no\\.?|number))?)|UTR|RRN|(?:app|transaction|txn)\\s*ID|यूटीआर)';
 const REF = new RegExp('(?:^|[^\\w])(' + REF_LABEL + ')(?:\\s+(?:no\\.?|number))?\\s*[:#.=\\-]?\\s*([A-Za-z0-9][\\w-]{2,39})(?![\\w-])', 'i');
@@ -26,37 +30,40 @@ const RAIL = /\b(?:UPI|IMPS|NEFT|RTGS|ATM|card)\b|यूपीआई/i;
 const KNOWN_BANKS = BANKS.map(bank => {
   // Match literal bank names in a receipt. Voice approximations can misidentify the bank.
   const terms = [bank.name.replace(/ \(.*/, ''), bank.keys[0], ...bank.keys.filter(key => /[^\x00-\x7F]/.test(key))];
-  return { bank: bank.keys[0] === 'sbi' ? 'SBI' : bank.name, terms };
-}).sort((a, b) => b.terms[0].length - a.terms[0].length);
+  const pattern = new RegExp('(?:^|[^\\p{L}\\p{N}@])(' + terms.sort((a, b) => b.length - a.length).join('|') + ')(?=$|[^\\p{L}\\p{N}])', 'iu');
+  return { bank: bank.keys[0] === 'sbi' ? 'SBI' : bank.name, pattern };
+});
 
 function knownBank(value: string) {
-  for (const { bank, terms } of KNOWN_BANKS) {
-    for (const term of terms) {
-      const re = new RegExp('(?:^|[^\\p{L}\\p{N}@])(' + term + ')(?=$|[^\\p{L}\\p{N}])', 'iu');
-      const match = re.exec(value);
-      if (match) return { value: bank, token: match[1] };
-    }
-  }
-  return null;
+  const matches = KNOWN_BANKS.flatMap(({ bank, pattern }) => {
+    const m = pattern.exec(value);
+    return m ? [{ value: bank, token: m[1], at: m.index }] : [];
+  }).sort((a, b) => a.at - b.at || b.token.length - a.token.length);
+  return matches[0] ?? null;
 }
 
 function currencyCode(unit: string): string {
-  if (/^(?:USD|\$)$/i.test(unit)) return 'USD';
-  if (/^(?:EUR|€)$/i.test(unit)) return 'EUR';
-  if (/^(?:GBP|£)$/i.test(unit)) return 'GBP';
-  if (/^AED$/i.test(unit)) return 'AED';
+  if (unit === '$') return 'USD';
+  if (unit === '€') return 'EUR';
+  if (unit === '£') return 'GBP';
+  if (new RegExp('^(?:' + FOREIGN_UNITS + ')$', 'i').test(unit)) return unit.toUpperCase();
   return 'INR';
 }
 
+export function currencyDigits(currency: string | null): number {
+  return !currency || currency === 'INR' ? 2 : new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+}
+
 /** Never round evidence or convert a foreign currency into INR. */
-function minorUnits(amount: string): number | null {
-  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d{1,2})?$/.test(amount)) return null;
+function minorUnits(amount: string, digits = 2): number | null {
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d+)?$/.test(amount)) return null;
   const [rupees, fraction = ''] = amount.replace(/,/g, '').split('.');
-  const minor = Number(rupees + fraction.padEnd(2, '0'));
+  if (fraction.length > digits) return null;
+  const minor = Number(rupees + fraction.padEnd(digits, '0'));
   return minor > 0 && Number.isSafeInteger(minor) ? minor : null;
 }
 
-function parseMoney(value: string, allowBare = false) {
+function parseMoney(value: string, allowBare = false, declaredCurrency?: string) {
   const prefix = new RegExp('(?:^|[^\\w.,+\\-])(' + UNIT + ')\\s*(' + AMOUNT + ')(?![\\w,]|\\.\\d)', 'i');
   const suffix = new RegExp('(?:^|[^\\w.,+\\-])(' + AMOUNT + ')\\s*(' + UNIT + ')(?!\\w)', 'i');
   const p = prefix.exec(value);
@@ -65,9 +72,10 @@ function parseMoney(value: string, allowBare = false) {
   if (!p && !s && !bare) return null;
   const amount = p?.[2] ?? s?.[1] ?? value;
   const unit = p?.[1] ?? s?.[2] ?? '';
-  const minor = minorUnits(amount);
+  const currency = unit ? currencyCode(unit) : declaredCurrency || null;
+  const minor = minorUnits(amount, currencyDigits(currency));
   if (minor === null) return null;
-  return { minor, currency: unit ? currencyCode(unit) : null, token: (p?.[0] ?? s?.[0] ?? value).replace(/^[^\w₹€£$र\d]+/, '').trim() };
+  return { minor, currency, token: (p?.[0] ?? s?.[0] ?? value).replace(/^[^\w₹€£$र\d]+/, '').trim() };
 }
 
 function transactionMoney(text: string) {
@@ -176,10 +184,11 @@ function alertRow(value: string, source: Evidence, issues: string[]): Transactio
   row.direction = debit ? 'debit' : 'credit';
   const note = (field: string, token: string) => observe(row, source, field, token, source.location, value);
   note('direction', direction[0]);
-  if (/\b(?:failed|declined|unsuccessful|cancelled|canceled|not (?:debited|credited|paid))\b|असफल/i.test(safe)) row.status = 'failed';
-  else if (/\b(?:pending|processing|initiat(?:ed|ion)|will be|to be|scheduled|request(?:ed)?|attempt(?:ed)?|if (?:debited|credited))\b|लंबित/i.test(txnParts)) row.status = 'pending';
+  const failed = FAILED.exec(txnParts), pending = PENDING.exec(txnParts);
+  if (failed) row.status = 'failed';
+  else if (pending) row.status = 'pending';
   else row.status = 'posted';
-  note('status', row.status === 'posted' ? direction[0] : (/\b(?:failed|declined|unsuccessful|cancelled|canceled|not (?:debited|credited|paid)|pending|processing|will be|to be|scheduled|requested?|initiated|attempted?)\b|असफल|लंबित/i.exec(txnParts)?.[0] ?? direction[0]));
+  note('status', failed?.[0] ?? pending?.[0] ?? direction[0]);
   const amount = transactionMoney(txnParts);
   if (amount) {
     row.amountMinor = amount.minor;
@@ -193,18 +202,18 @@ function alertRow(value: string, source: Evidence, issues: string[]): Transactio
 }
 
 const HEADERS: Record<string, string[]> = {
-  debit: ['debit', 'debit amount', 'withdrawal', 'withdrawals', 'withdrawal amount', 'debit inr'],
-  credit: ['credit', 'credit amount', 'deposit', 'deposits', 'deposit amount', 'credit inr'],
+  debit: ['debit', 'debit amount', 'debit amt', 'withdrawal', 'withdrawals', 'withdrawal amount', 'withdrawal amt'],
+  credit: ['credit', 'credit amount', 'credit amt', 'deposit', 'deposits', 'deposit amount', 'deposit amt'],
   bank: ['bank', 'bank name'], time: ['date', 'date time', 'transaction date', 'txn date', 'timestamp'],
   rail: ['rail', 'channel', 'payment mode', 'mode'], account: ['account', 'account number', 'a/c'],
   reference: ['utr', 'rrn', 'upi ref', 'upi reference', 'app id', 'transaction id', 'txn id'],
   status: ['status', 'transaction status'], currency: ['currency', 'ccy'],
 };
 
-function parseCsv(text: string, makeSource: (location: string) => Evidence, out: MissionLedger) {
+function parseCsv(text: string, makeSource: (location: string, original: string) => Evidence, out: MissionLedger) {
   const csv = readEvidenceCsv(text);
   if (csv.problem) { out.issues.push(csv.problem); return; }
-  const columns = csv.headers.map(h => h.toLowerCase().replace(/[()_.-]/g, ' ').replace(/\s+/g, ' ').trim());
+  const columns = csv.headers.map(h => h.toLowerCase().replace(/[()_.-]/g, ' ').replace(/\s+/g, ' ').trim().replace(/\s+(?:inr|rs|₹)$/, ''));
   const index = (field: string) => columns.findIndex(col => HEADERS[field].includes(col));
   const debit = index('debit');
   const credit = index('credit');
@@ -213,14 +222,15 @@ function parseCsv(text: string, makeSource: (location: string) => Evidence, out:
     return;
   }
   for (const { line, cells } of csv.records) {
-    const source = makeSource('line ' + line);
+    const source = makeSource('line ' + line, JSON.stringify([csv.headers, cells]));
     const cell = (i: number) => foldDigits(cells[i] ?? '');
     const active = [debit, credit].filter(i => !/^(?:|-|0+(?:\.0+)?)$/.test(cell(i)));
     if (!active.length) continue;
     if (active.length !== 1) { out.issues.push(source.location + ' has both debit and credit values. Review it separately.'); continue; }
     const amountCol = active[0];
     const value = cell(amountCol);
-    const amount = new RegExp('^(?:' + UNIT + '\\s*)?' + AMOUNT + '(?:\\s*' + UNIT + ')?$', 'i').test(value) ? parseMoney(value, true) : null;
+    const cc = cell(index('currency')).toUpperCase();
+    const amount = new RegExp('^(?:' + UNIT + '\\s*)?' + AMOUNT + '(?:\\s*' + UNIT + ')?$', 'i').test(value) ? parseMoney(value, true, /^[A-Z]{3}$/.test(cc) ? cc : undefined) : null;
     const row = rowFromSource(source);
     row.direction = amountCol === debit ? 'debit' : 'credit';
     const at = (i: number) => source.location + ', column ' + (i + 1);
@@ -228,7 +238,6 @@ function parseCsv(text: string, makeSource: (location: string) => Evidence, out:
     if (amount) {
       row.amountMinor = amount.minor;
       observe(row, source, 'amountMinor', amount.token, at(amountCol), cells[amountCol]);
-      const cc = cell(index('currency')).toUpperCase();
       row.currency = cc ? (/^[A-Z]{3}$/.test(cc) && (!amount.currency || cc === amount.currency) ? cc : null) : amount.currency ?? 'INR';
       if (row.currency) observe(row, source, 'currency', row.currency, cc ? at(index('currency')) : at(amountCol));
     }
@@ -273,18 +282,26 @@ export function parseEvidence(input: EvidenceInput | string): MissionLedger {
     return out;
   }
   const kind = source.kind ?? (text.split('\n', 1)[0].includes(',') && /(?:^|,)\s*(?:debit|credit|amount|date|balance|description)\b/i.test(text.split('\n', 1)[0]) ? 'csv' : 'text');
-  const id = source.id ?? kind + '-' + sourceKey(text);
   const capturedAt = source.capturedAt ?? new Date().toISOString();
-  const label = source.label ?? ({ text: 'Pasted alert', csv: 'Pasted statement', manual: 'Manual entry' }[kind]);
-  const makeSource = (location: string): Evidence => ({ id: id + '-' + location.replace(/ /g, '-'), kind, label, location, capturedAt, excerpt: '' });
+  const label = source.label && !SECRET.test(source.label) && !/[@:/\\]|\d{5}/.test(source.label)
+    ? source.label.slice(0, 80) : ({ text: 'Pasted alert', csv: 'Pasted statement', manual: 'Manual entry' }[kind]);
+  const occurrences = new Map<string, number>();
+  const makeSource = (location: string, original: string): Evidence => {
+    const key = sourceKey(original.trim());
+    const occurrence = (occurrences.get(key) ?? 0) + 1;
+    occurrences.set(key, occurrence);
+    const id = source.id ? source.id + '-' + location.replace(/ /g, '-') : kind + '-' + key + '-' + occurrence;
+    return { id, kind, label, location, capturedAt, excerpt: '' };
+  };
   if (kind === 'csv') parseCsv(text, makeSource, out);
   else {
     let lines: string[] = [];
     let start = 0;
     const flush = () => {
       if (!lines.length) return;
-      const item = makeSource(lines.length === 1 ? 'line ' + start : 'lines ' + start + '–' + (start + lines.length - 1));
-      const row = alertRow(lines.join('\n'), item, out.issues);
+      const original = lines.join('\n');
+      const item = makeSource(lines.length === 1 ? 'line ' + start : 'lines ' + start + '–' + (start + lines.length - 1), original);
+      const row = alertRow(original, item, out.issues);
       if (row) { out.evidence.push(item); out.transactions.push(row); }
       lines = [];
     };
@@ -436,15 +453,7 @@ export function correctEvidenceReference(ledger: MissionLedger, rowId: string, l
 }
 
 export function evidenceTotals(ledger: MissionLedger) {
-  const debits = ledger.transactions.filter(row => row.decision === 'disputed' && canDispute(row) && !hasConflict(row, ledger));
-  const grossMinor = debits.reduce((sum, row) => sum + row.amountMinor!, 0);
-  const recoveredMinor = debits.reduce((sum, debit) => {
-    const received = ledger.transactions.filter(row => row.linkedDebitId === debit.id && row.decision === 'recovered'
-      && row.direction === 'credit' && row.status === 'posted' && row.currency === 'INR' && !hasConflict(row, ledger))
-      .reduce((subtotal, row) => subtotal + (row.amountMinor ?? 0), 0);
-    return sum + Math.min(debit.amountMinor!, received);
-  }, 0);
-  return { grossMinor, recoveredMinor, outstandingMinor: grossMinor - recoveredMinor };
+  return missionTotals(ledger.transactions);
 }
 
 export function evidenceQuestions(ledger: MissionLedger): string[] {
