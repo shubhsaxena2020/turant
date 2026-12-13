@@ -9,6 +9,7 @@ import type { ActionProposal } from '../lib/actionProposals';
 import type { Fields, Report, Source } from '../lib/report';
 import { inspectTrail, publicInputs, reportLeads } from '../lib/trail';
 import { runTrail } from '../lib/trailRun';
+import { rememberBranchHints } from '../lib/bankEmail';
 import { chatDebitDraft, reviewPaymentStory, singleDebitDraft, supportedNoteFields } from '../lib/singleDebit';
 import { useCommsFeed } from './useCommsFeed';
 import { buildPacket } from '../lib/filings';
@@ -271,6 +272,7 @@ function useController({ report, record, pinned, onOpen, onSaved, onSessionResul
   }, [wantAgent, record?.id, sessionOnly, pinned]);
   async function startAgent(agent: CaseAgent, words: string[], source: Source = 'typed'): Promise<string> {
     if (running.current || pinned !== undefined) return 'Review the current case first.';
+    rememberBranchHints(words);
     if (c) { openAgent(agent); return ''; }
     const initial = chatDebitDraft({ ...report, fields: { ...priorNotes.current, ...report.fields } }, words, source);
     if (!initial) return 'I need the amount and your bank first.';
