@@ -11,7 +11,7 @@ export function resetElevenVoice() { pausedUntil = 0; }
 type Target = { url: string; send: typeof fetch };
 /** The same brain the replies come from: through the site, or the laptop's own brain when the site cannot reach it. */
 async function brainTarget(): Promise<Target | null> {
-  const backend = await Promise.race([brainResolver.resolve(), new Promise<null>(done => setTimeout(() => done(null), 1000))]);
+  const backend = await Promise.race([brainResolver.resolve(), new Promise<null>(done => setTimeout(() => done(null), 2500))]);
   if (backend === 'site') return { url: '/api/tts', send: fetch };
   if (backend === 'local') return { url: (import.meta.env.VITE_LOCAL_BRAIN_URL || 'http://127.0.0.1:8791').replace(/\/+$/, '') + '/v1/tts', send: brainFetch as typeof fetch };
   return null;

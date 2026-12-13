@@ -44,11 +44,19 @@ export function createBrainResolver(localUrl: string, request: (url: string, ini
       return false;
     }
   }
+  async function check(): Promise<Backend> {
+    const found = await healthy('site') ? 'site' : await healthy('local') ? 'local' : null;
+    // One slow or failed check (a cold Vercel start, a tunnel hiccup) must not drop the GPU speech and the voice:
+    // a working brain is only given up after a second check also fails.
+    if (found === null && cached?.backend) return remember(await healthy('site') ? 'site' : await healthy('local') ? 'local' : null);
+    return remember(found);
+  }
   async function resolve(refresh = false): Promise<Backend> {
-    if (pending) return pending;
     if (!refresh && cached && cached.until > Date.now()) return cached.backend;
-    pending = (async () => remember(await healthy('site') ? 'site' : await healthy('local') ? 'local' : null))();
-    try { return await pending; } finally { pending = undefined; }
+    if (!pending) pending = check().finally(() => { pending = undefined; });
+    // Stale-while-revalidate: keep using the last working brain while the fresh check runs, so no reply waits on it.
+    if (!refresh && cached?.backend) return cached.backend;
+    return pending;
   }
   async function run<T>(route: Route, send: (url: string) => Promise<T>): Promise<T> {
     const backend = await resolve();

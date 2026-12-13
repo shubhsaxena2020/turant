@@ -99,6 +99,18 @@ describe('brain routes', () => {
     up = false;
     expect(await resolver.resolve()).toBe('site');
     clock.mockReturnValue(72_000);
-    expect(await resolver.resolve()).toBeNull();
+    // stale-while-revalidate: the last working brain is used while the re-check runs
+    expect(await resolver.resolve()).toBe('site');
+    // both re-checks failed, so the brain is now given up
+    expect(await resolver.resolve(true)).toBeNull();
+  });
+
+  it('keeps a working brain through one failed check', async () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(0);
+    let calls = 0;
+    const resolver = createBrainResolver(local, async (url) => url === '/api/chat' ? ok({ available: ++calls !== 2 }) : ok({ ok: false }));
+    expect(await resolver.resolve()).toBe('site');
+    clock.mockReturnValue(61_000);
+    expect(await resolver.resolve(true)).toBe('site');
   });
 });
