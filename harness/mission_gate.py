@@ -1,10 +1,12 @@
 """Exercise the combined cached app with a synthetic case on Builder C's preview."""
 import re
 import json
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from agent_gate_ui import agents
 
-ORIGIN = "http://127.0.0.1:5403"
+ORIGIN = "http://127.0.0.1:" + os.getenv("TURANT_GATE_APP_PORT", "5403")
 ALERTS = """SBI: A/c XX4321 debited by Rs.10,000.00 via UPI. UTR 000000000051. Avl bal Rs.78,900.
 UPI receipt: INR 10000 paid from SBI A/c XX4321. UTR 000000000051.
 SBI: A/c XX4321 debited INR 4,500.00 via UPI. Available balance INR 74,400.
@@ -13,7 +15,7 @@ SBI: A/c XX4321 credited INR 800.00. Avl bal INR 75,200."""
 
 def run():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(args=["--disable-gpu"])
+        browser = playwright.chromium.launch(args=["--renderer-process-limit=1"])
         context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
         context.add_init_script("""
           Object.defineProperty(navigator, 'mediaDevices', {value: undefined});
@@ -39,12 +41,12 @@ def run():
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(ORIGIN + "/report?mode=guided&speech=browser")
+        page.get_by_role("button", name="Save languages").click()
         page.get_by_text("Report urgently", exact=True).click()
         expect(page.get_by_role("link", name="Open dialer for 1930")).to_have_attribute("href", "tel:1930")
         page.get_by_text("Report urgently", exact=True).click()
         page.get_by_role("button", name="Review payment evidence and reporting steps").click()
-        page.evaluate("async () => { await navigator.serviceWorker.ready; }")
-        page.wait_for_function("!!navigator.serviceWorker.controller")
+        page.wait_for_function("!!navigator.serviceWorker.controller", timeout=60000)
         context.set_offline(True)
         page.get_by_label("Paste your bank or payment alerts", exact=False).fill(ALERTS)
         page.get_by_role("button", name="Read evidence").click()
@@ -70,6 +72,7 @@ def run():
             page.get_by_role("link", name="Open version 1 in a new tab").click()
         pinned = opened.value
         expect(pinned.get_by_text("Viewing saved version 1.", exact=False)).to_be_visible()
+        expect(pinned.get_by_role("region", name="Agents", exact=True)).to_have_count(0)
         page.bring_to_front()
         command = page.get_by_label("Ask about this case", exact=False)
         page.evaluate("window.gateTranscript = 'दूसरा वाला मेरा था'")
@@ -127,6 +130,8 @@ def run():
         page.goto(ORIGIN + "/cases/" + legacy["id"])
         expect(page.get_by_test_id("version-badge")).to_contain_text("Version 1")
         expect(page.get_by_test_id("complaint")).to_contain_text("500")
+        agents(page).get_by_role("button", name="Portal autopilot").click()
+        expect(page.get_by_role("region", name="Portal autopilot")).to_be_visible()
         print("Legacy case reopened offline in its original document view.", flush=True)
         browser.close()
 

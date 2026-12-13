@@ -12,27 +12,31 @@ import urllib.error
 import urllib.request
 
 from playwright.sync_api import sync_playwright, expect
+from agent_gate_ui import agents, capture
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = "http://127.0.0.1:5413"
-BRAIN = "http://127.0.0.1:8813"
+APP_PORT = int(os.getenv("TURANT_GATE_APP_PORT", "5413"))
+BRAIN_PORT = int(os.getenv("TURANT_GATE_BRAIN_PORT", "8813"))
+APP = f"http://127.0.0.1:{APP_PORT}"
+BRAIN = f"http://127.0.0.1:{BRAIN_PORT}"
 
 
 @contextlib.contextmanager
 def servers():
     # A busy assigned port is a failed prerequisite, never an existing target.
-    for port in (8813, 5413):
+    for port in (BRAIN_PORT, APP_PORT):
         with socket.socket() as check:
             check.bind(("127.0.0.1", port))
     keep = {"systemroot", "windir", "path", "temp", "tmp", "localappdata", "appdata", "userprofile", "comspec", "pathext"}
     env = {k: v for k, v in os.environ.items() if k.lower() in keep}
-    env.update(BRAIN_PORT="8813", TURANT_BRAIN_URL=BRAIN, TURANT_BRAIN_SECRET=secrets.token_hex(24),
-               NINEROUTER_API_KEY="local-fixture", NINEROUTER_URL=BRAIN + "/unused", COMMS_DEMO_MODE="off")
+    env.update(BRAIN_PORT=str(BRAIN_PORT), TURANT_BRAIN_URL=BRAIN, TURANT_BRAIN_SECRET=secrets.token_hex(24),
+               NINEROUTER_API_KEY="local-fixture", NINEROUTER_URL=BRAIN + "/unused", TURANT_STT_URL=BRAIN + "/unused",
+               COMMS_DEMO_MODE="off")
     children = []
     flags = (subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NO_WINDOW) if os.name == "nt" else 0
     try:
         for cwd, args in [(ROOT, ["brain/server.mjs", "--demo"]), (ROOT / "prototype", [
-            "node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "5413", "--strictPort"])]:
+            "node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", str(APP_PORT), "--strictPort"])]:
             children.append(subprocess.Popen([shutil.which("node"), *args], cwd=cwd, env=env, creationflags=flags,
                                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         for _ in range(150):
@@ -62,7 +66,7 @@ def servers():
 
 def run():
     with servers(), sync_playwright() as pw:
-        browser = pw.chromium.launch(args=["--disable-gpu"])
+        browser = pw.chromium.launch(args=["--renderer-process-limit=1"])
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block", reduced_motion="reduce")
         # All browser traffic stays on the assigned local preview. Disable unrelated voice/account features.
         def route(r):
@@ -79,35 +83,52 @@ def run():
         page.set_default_timeout(30000)
         expect.set_options(timeout=30000)
         page.goto(APP + "/report?mode=guided&speech=browser")
+        page.get_by_role("button", name="Save languages").click()
         page.get_by_role("button", name="Review payment evidence and reporting steps").click()
         page.get_by_label("Paste your bank or payment alerts", exact=False).fill(
             "SBI: A/c XX4321 debited INR 750 via UPI. UTR 000000000071.")
         page.get_by_role("button", name="Read evidence").click()
         page.get_by_role("button", name="Dispute this debit").click()
         page.get_by_role("button", name="Confirm case details").click()
-        comms = page.get_by_role("button", name=re.compile("^Communications ·"))
+        area = agents(page)
+        comms = area.get_by_role("button", name="Email my bank")
+        call = area.get_by_role("button", name="Call my bank")
+        expect(comms).to_contain_text("Not started")
+        capture(page, area, "agents-phone")
         comms.click()
         expect(page.get_by_label("Provider")).to_have_value("outbox")
-        expect(page.get_by_text("Demo safety is on.", exact=False)).to_be_visible()
-        expect(page.get_by_label("Provider").locator("option")).to_have_count(2)
+        expect(page.get_by_text("Local outbox simulation.", exact=False)).to_be_visible()
+        expect(page.get_by_label("Provider").locator("option")).to_have_count(1)
         page.get_by_role("button", name="Review email").click()
         preview = page.get_by_label("Exact action for confirmation")
         expect(preview).to_contain_text("case-owner@example.invalid")
         expect(preview).to_contain_text("000000000071")
         letter = preview.locator("pre").inner_text()
+        capture(page, preview, "email-review")
         page.get_by_role("button", name="Cancel review").click()
         expect(page.get_by_role("heading", name="Communication steps")).to_have_count(0)
         page.get_by_role("button", name="Review email").click()
+        expect(preview).to_be_visible()
+        page.reload()
+        expect(page.get_by_label("Provider")).to_have_value("outbox")
+        expect(page.get_by_role("button", name="Confirm recipient and send exact letter")).to_have_count(0)
+        expect(page.get_by_role("heading", name="Communication steps")).to_have_count(0)
+        page.get_by_role("button", name="Review email").click()
+        assert preview.locator("pre").inner_text() == letter
         page.get_by_role("button", name="Confirm recipient and send exact letter").click()
         page.get_by_role("button", name="Read outbox letter").click()
         assert page.get_by_role("region", name="Communications agent").locator("pre").inner_text() == letter
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_role("button", name="Simulate inbox reply").click()
         expect(page.get_by_text(re.compile("Simulation · Reply mentions complaint reference SIM-0042"))).to_be_visible()
+        expect(comms).to_contain_text("Done · Local outbox")
+        expect(call).to_contain_text("Not started")
         print("UI: cancelled review sent nothing; confirmed UTF-8 letter matched the outbox; reply SIM-0042.", flush=True)
-        page.get_by_label("Provider").select_option("ivr")
+        call.click()
+        expect(page.get_by_label("Provider")).to_have_value("ivr")
         page.get_by_role("button", name="Review call and bridge").click()
         expect(page.get_by_text("Case summary for the call", exact=False)).to_be_visible()
+        capture(page, page.get_by_label("Exact action for confirmation"), "call-review")
         page.evaluate("""() => {
           new MutationObserver(() => {
             const handover = document.querySelector('aside[aria-label="Call handover"]');
@@ -121,12 +142,15 @@ def run():
         for message in ["Selected menu option 1", "Selected menu option 3", "On hold for", "Your phone connected"]:
             expect(page.get_by_text(re.compile("v1 · " + message))).to_be_visible()
         page.reload()
-        comms.click()
+        expect(call).to_contain_text("Done · IVR simulator")
+        capture(page, area, "agents-complete")
+        expect(page.get_by_label("Provider")).to_have_value("ivr")
+        expect(page.get_by_role("button", name="Confirm call and connection")).to_have_count(0)
         expect(page.get_by_text(re.compile("Simulation · The call has ended"))).to_be_visible()
         expect(page.get_by_text(re.compile("Simulation · Reply mentions complaint reference SIM-0042"))).to_be_visible()
         # Prepare another call, then correct the confirmed case in a different tab.
-        page.get_by_label("Provider").select_option("ivr")
         page.get_by_role("button", name="Review call and bridge").click()
+        expect(call).to_contain_text("Needs review")
         other = ctx.new_page()
         other.goto(page.url)
         other.get_by_role("button", name="Review evidence", exact=True).click()

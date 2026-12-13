@@ -1,13 +1,17 @@
 """Exercise the production report entry, IndexedDB and packet without contacting a recipient."""
 import argparse
+import os
 import re
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+from agent_gate_ui import agents, capture
 
-ORIGIN = "http://127.0.0.1:5403"
+APP_PORT = int(os.getenv("TURANT_GATE_APP_PORT", "5403"))
+BRAIN_PORT = int(os.getenv("TURANT_GATE_BRAIN_PORT", "8803"))
+ORIGIN = f"http://127.0.0.1:{APP_PORT}"
 STORY = "₹12,000 SBI se gaye, link click kiya tha, 20 minute pehle"
 SPEECH = """
 Object.defineProperty(navigator, 'mediaDevices', {value: undefined});
@@ -41,7 +45,7 @@ def journey(browser, device, connected, options):
 
     def local_only(route):
         url = urlsplit(route.request.url)
-        if url.hostname != "127.0.0.1" or url.port not in (5403, 8803):
+        if url.hostname != "127.0.0.1" or url.port not in (APP_PORT, BRAIN_PORT):
             requests.append("unexpected destination " + (url.hostname or "unknown"))
             return route.abort()
         if url.path == "/api/chat" and route.request.method == "GET" and connected:
@@ -59,10 +63,10 @@ def journey(browser, device, connected, options):
     expect.set_options(timeout=20000)
     page.set_default_timeout(20000)
     page.goto(ORIGIN + "/report?speech=browser")
+    page.get_by_role("button", name="Save languages").click()
     first_mic = page.get_by_test_id("chat-mic" if connected else "presence")
     expect(first_mic).to_be_visible()
-    page.evaluate("async () => { await navigator.serviceWorker.ready }")
-    page.wait_for_function("!!navigator.serviceWorker.controller")
+    page.wait_for_function("!!navigator.serviceWorker.controller", timeout=60000)
     if not connected:
         context.set_offline(True)
 
@@ -87,6 +91,9 @@ def journey(browser, device, connected, options):
     expect(confirm).to_be_visible()
     type_command("yes")
     expect(page.get_by_role("heading", name="Call 1930", exact=True)).to_be_visible()
+    area = agents(page)
+    if device == "desktop" and connected:
+        capture(page, area, "agents-desktop")
     script = page.locator("blockquote")
     for text in [shown, bank, "Transaction time", "Payment app", "UTR: I don't have it yet"]:
         expect(script).to_contain_text(text)
@@ -176,19 +183,44 @@ def journey(browser, device, connected, options):
         expect(page.get_by_role("heading", name="File on cybercrime.gov.in")).to_be_visible()
         expect(page.get_by_role("button", name="I didn’t reach anyone or submit")).to_be_visible()
         print("Explicit portal tap with popups blocked: intercepted destination, Back returned to the saved portal step with its outcome pending.", flush=True)
+    if connected:
+        for utterance, agent, region, heading in [
+            ("where did my money go", "trail", "Where your money went", "Where your money went"),
+            ("fill the portal for me", "portal", "Portal autopilot", "Portal autopilot"),
+            ("email my bank", "email", "Communications agent", "Email my bank"),
+            ("call my bank for me", "phone", "Communications agent", "Call my bank"),
+        ]:
+            speak(utterance)
+            page.wait_for_function("agent => new URL(location.href).searchParams.get('agent') === agent", arg=agent)
+            panel = page.get_by_role("region", name=region, exact=True)
+            expect(panel.get_by_role("heading", name=heading)).to_be_visible()
+        page.get_by_test_id("back").click()
+        expect(page.locator('[data-stage="talk"], [data-stage="chat"]')).to_be_visible()
+        main_agents = agents(page)
+        if device == "desktop":
+            capture(page, main_agents, "agents-main-report")
+        main_agents.get_by_role("button", name="Money trail").click()
+        expect(page.get_by_role("region", name="Where your money went")).to_be_visible()
+        page.goto(ORIGIN + "/cases/" + saved["id"])
+        agents(page).get_by_role("button", name="Portal autopilot").click()
+        expect(page.get_by_role("region", name="Portal autopilot")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not errors, errors
+        assert not requests, requests
+        print(f"{device}: all four spoken requests, main report and saved-case agent entry passed.", flush=True)
     context.close()
 
 
 def recorded_audio(pw, wav):
     """Feed a synthetic WAV through Chrome's recorder and the app's normal in-page recognizer."""
-    browser = pw.chromium.launch(args=["--disable-gpu", "--use-fake-ui-for-media-stream",
+    browser = pw.chromium.launch(args=["--use-fake-ui-for-media-stream",
         "--use-fake-device-for-media-stream", "--use-file-for-fake-audio-capture=" + str(wav.resolve()) + "%noloop"])
     context = browser.new_context(permissions=["microphone"], reduced_motion="reduce")
     failures = set()
 
     def assets_only(route):
         url = urlsplit(route.request.url)
-        if url.hostname == "127.0.0.1" and url.port == 5403 and url.path != "/api/tts":
+        if url.hostname == "127.0.0.1" and url.port == APP_PORT and url.path != "/api/tts":
             return route.continue_()
         host = url.hostname or ""
         if route.request.method == "GET" and (host in ("huggingface.co", "cdn.jsdelivr.net") or host.endswith((".hf.co", ".huggingface.co"))):
@@ -201,6 +233,7 @@ def recorded_audio(pw, wav):
     page.on("response", lambda response: failures.add(str(urlsplit(response.url).hostname) + " HTTP " + str(response.status)) if response.status >= 400 else None)
     try:
         page.goto(ORIGIN + "/report?mode=guided&speech=whisper")
+        page.get_by_role("button", name="Save languages").click()
         page.get_by_test_id("presence").click()
         page.get_by_role("heading", name="Block now", exact=True).wait_for(timeout=150000)
         expect(page.get_by_text("₹12,000 reported", exact=False)).to_be_visible()
@@ -224,7 +257,7 @@ if __name__ == "__main__":
         if args.wav:
             recorded_audio(pw, args.wav)
             raise SystemExit(0)
-        chromium = pw.chromium.launch(args=["--disable-gpu", "--renderer-process-limit=1"])
+        chromium = pw.chromium.launch(args=["--renderer-process-limit=1"])
         for device, options in [("desktop", {"viewport": {"width": 1280, "height": 900}}), ("pixel", pw.devices["Pixel 7"])]:
             if args.device not in ("both", device):
                 continue
