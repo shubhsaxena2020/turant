@@ -31,6 +31,6 @@ describe('chat debit draft', () => {
     const recipient = { channel: 'bank' as const, bank: 'SBI' };
     const letter = bankEmailLetter(snapshot, recipient, buildPacket(snapshot, recipient, 'en'), 'Asha Rao');
     expect(letter.subject).toMatch(/10,000/);
-    for (const part of ['Dear SBI', '10,000', 'Asha Rao', 'took 10,000 rupees', 'reverse', 'Acknowledge', 'Yours sincerely']) expect(letter.text).toContain(part);
+    for (const part of ['The Branch Manager', 'Dear Sir/Madam', '10,000', 'Asha Rao', 'took 10,000 rupees', 'reverse', 'Acknowledge', 'RBI circular', 'Yours faithfully']) expect(letter.text).toContain(part);
   });
 });

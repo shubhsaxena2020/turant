@@ -40,7 +40,8 @@ export async function lookupIfsc(ifsc: string, fetcher: typeof fetch = fetch): P
   } catch { return null; }
 }
 
-export const GMAIL_URL_LIMIT = 1800;
+// Gmail's compose link handles about 8,000 characters; keep a margin so a full letter fits.
+export const GMAIL_URL_LIMIT = 7000;
 const enc = (s: string) => encodeURIComponent(s);
 
 export function gmailComposeUrl(m: { to?: string; cc?: string; subject: string; body: string }) {
@@ -52,7 +53,7 @@ export function mailtoUrl(m: { to?: string; cc?: string; subject: string; body: 
 export const isAndroid = () => typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
 /** Gmail on desktop, the Gmail app via mailto on Android. A very long body is trimmed in the link only, with a note to paste the rest. */
-export function openInGmail(m: { to?: string; cc?: string; subject: string; body: string }, open: (url: string) => void = u => { window.open(u, '_blank', 'noopener'); }) {
+export function openInGmail(m: { to?: string; cc?: string; subject: string; body: string }, open: (url: string) => void = u => { if (u.startsWith('mailto:')) window.location.href = u; else window.open(u, '_blank', 'noopener'); }) {
   if (isAndroid()) { open(mailtoUrl(m)); return; }
   let url = gmailComposeUrl(m);
   if (url.length > GMAIL_URL_LIMIT) {
@@ -61,6 +62,12 @@ export function openInGmail(m: { to?: string; cc?: string; subject: string; body
     while (cut > 200 && (url = gmailComposeUrl({ ...m, body: m.body.slice(0, cut).replace(/\s+\S*$/, '') + note })).length > GMAIL_URL_LIMIT) cut -= 100;
   }
   open(url);
+}
+
+/** To and Cc for a bank letter from what the person said: the SBI branch pattern (labelled "please check") and the bank's checked grievance address. */
+export function bankRecipients(hints: BranchHints = recallBranchHints()) {
+  const ifsc = (hints.ifsc || '').toUpperCase();
+  return { to: sbiBranchEmail(ifsc), cc: BANK_CC[ifsc.slice(0, 4)]?.email || '' };
 }
 
 const KEY = 'turant.branchHints';

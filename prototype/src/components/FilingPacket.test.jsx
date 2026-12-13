@@ -20,7 +20,7 @@ function show(overrides = {}) {
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubGlobal('navigator', { share: vi.fn() });
-  vi.stubGlobal('window', { location: { assign: vi.fn() } });
+  vi.stubGlobal('window', { location: { assign: vi.fn() }, open: vi.fn() });
   vi.stubGlobal('document', { createElement: vi.fn() });
 });
 afterEach(() => {
@@ -48,29 +48,31 @@ it('supplies only a known raw field value on a portal field-copy tap', async () 
   expect(onCopy).toHaveBeenCalledWith(1, '000000000042', { channel: 'portal', bank: undefined });
 });
 
-it.each(['Open email draft', 'Print / save PDF', 'Share document'])('checks the pinned revision before %s', async label => {
+it.each(['Open in Gmail', 'Print / save PDF', 'Share document'])('checks the pinned revision before %s', async label => {
   const root = show();
   onHandoff.mockResolvedValue(false);
   await click(button(root, label));
   expect(onHandoff).toHaveBeenCalledWith(1, expect.any(Function), { channel: 'bank', bank: 'SBI' });
   expect(window.location.assign).not.toHaveBeenCalled();
+  expect(window.open).not.toHaveBeenCalled();
   expect(document.createElement).not.toHaveBeenCalled();
   expect(navigator.share).not.toHaveBeenCalled();
   expect(root.findByProps({ role: 'status' }).children.join('')).toContain('current saved version');
 });
 
-it('hands the exact reviewed text to an unaddressed mail draft and handles a cancelled native share', async () => {
+it('opens Gmail with the formal branch-manager letter and handles a cancelled native share', async () => {
   const root = show();
   onHandoff.mockImplementation(async (_rev, go) => { go(); return true; });
-  await click(button(root, 'Open email draft'));
-  const mail = new URL(window.location.assign.mock.calls[0][0]);
-  expect(mail.protocol).toBe('mailto:');
-  expect(mail.pathname).toBe('');
-  expect(mail.searchParams.get('body')).toBe(preview(root));
+  await click(button(root, 'Open in Gmail'));
+  const mail = new URL(window.open.mock.calls[0][0]);
+  expect(mail.host).toBe('mail.google.com');
+  expect(mail.searchParams.get('su')).toContain('Complaint: unauthorised');
+  expect(mail.searchParams.get('body')).toContain('The Branch Manager');
+  expect(mail.searchParams.get('body')).toContain('RBI circular');
   navigator.share.mockRejectedValue(new DOMException('closed', 'AbortError'));
   await click(button(root, 'Share document'));
   expect(root.findByProps({ role: 'status' }).children).toEqual(['Sharing cancelled.']);
-  expect(window.location.assign).toHaveBeenCalledTimes(1);
+  expect(window.open).toHaveBeenCalledTimes(1);
 });
 
 it('keeps an ambiguous bank separate and passes the selected recipient into the guard', async () => {

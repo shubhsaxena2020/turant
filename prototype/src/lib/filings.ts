@@ -117,7 +117,7 @@ export function buildPacket(s: MissionSnapshot, recipient: Recipient, language: 
           'कृपया शिकायत में दिए गए लेन-देन के विवरण की जाँच करें और पता लगाएँ कि रकम कहाँ गई। मुझे शिकायत की पावती दें और बताएँ कि जाँच अधिकारी को अतिरिक्त दस्तावेज़ कैसे दिए जा सकते हैं।')];
       add('description', tr('Incident details', 'घटना का विवरण'), description.filter(Boolean).join(' ').replace(/[#$@^*\x60’‘~|!]/g, ' '));
     } else {
-      if (narrative.length) add('narrative', tr('My account', 'मेरा विवरण'), narrative.join(' '));
+      if (narrative.length) add('narrative', tr('What happened', 'मेरा विवरण'), narrative.join(' '));
     }
     if (!narrative.length) missing.push(tr('How you approved or discovered the payment', 'आपने भुगतान कैसे मंज़ूर किया या आपको इसकी जानकारी कैसे हुई'));
     if (legacy) {
@@ -271,25 +271,45 @@ export function buildAmendment(prior: MissionSnapshot, current: MissionSnapshot,
 
 const emailSkip = new Set(['gross', 'recovered', 'outstanding', 'reportedAt', 'alertTime', 'complaintReference', 'call1930Reference', 'portalReference', 'narrative']);
 
-/** A complete bank dispute email built only from the reviewed case facts. English only; other languages keep the packet text. */
-export function bankEmailLetter(s: MissionSnapshot, recipient: Recipient, packet: ReturnType<typeof buildPacket>, holder = '', account: string[] = []) {
+/** A formal complaint to the branch manager, built only from the reviewed case facts. English only; other languages keep the packet text. */
+export function bankEmailLetter(s: MissionSnapshot, recipient: Recipient, packet: ReturnType<typeof buildPacket>, holder = '', account: string[] = [], now = new Date()) {
   const bank = packet.recipient.bank || recipient.bank || 'Bank';
   const rows = packet.rows.filter(r => r.value && !emailSkip.has(r.key));
   const find = (suffix: string) => packet.rows.find(r => r.key.endsWith(suffix) && r.value)?.value || '';
   const amount = find('.amount') || find('amount'), when = find('.time') || find('time'), ref = find('.reference') || find('utr');
+  const rail = find('.rail');
   const story = s.narrative.map(publicText).filter(Boolean).join(' ');
-  const subject = ['Unauthorised', amount && amount, find('.rail') || '', 'debit' + (when ? ' on ' + when : ''), '- urgent block, reversal and investigation']
-    .filter(Boolean).join(' ').replace(/\s+/g, ' ');
+  const masked = account.find(a => a.startsWith('Account number: '))?.slice(16) || '';
+  const branch = account.find(a => a.startsWith('Branch: '))?.slice(8) || '';
+  const ifsc = account.find(a => a.startsWith('IFSC: '))?.slice(6) || '';
+  const portalRef = find('portalReference') || find('complaintReference'), helplineRef = find('call1930Reference');
+  // RBI's zero-liability window: reported within three days of the debit (the circular counts working days; we only claim it when clearly inside).
+  const d = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(when);
+  const debitDay = d ? new Date(+d[3], +d[2] - 1, +d[1]) : null;
+  const prompt = !!debitDay && +now - +debitDay >= 0 && +now - +debitDay <= 3 * 86400000;
+  const subject = ['Complaint: unauthorised', rail, 'debit', amount && 'of ' + amount, when && 'on ' + when, masked && 'from A/c ' + masked,
+    '- request to block, freeze and reverse'].filter(Boolean).join(' ').replace(/\s+/g, ' ');
   const text = [
-    'Dear ' + bank + ' Customer Care / Grievance Team,',
-    'I am writing to report an unauthorised payment from my account' + (holder ? ' (account holder: ' + holder + ')' : '') + (amount ? ' of ' + amount : '') + (when ? ', made on ' + when : '') + '. I did not knowingly authorise this payment and I request your urgent help.',
-    'What happened: ' + (story || 'The money left my account without my authorisation. I am reporting it as suspected fraud.'),
-    account.length ? 'My account:\n' + account.map(a => '- ' + a).join('\n') : '',
-    'Details of the payment:\n' + (rows.length ? rows.map(r => '- ' + r.label.replace(/^Payment \d+ · /, '') + ': ' + r.value).join('\n') : '- Not provided'),
-    (packet.moneyTrail && !/unverified|No confirmed|missing/i.test(packet.moneyTrail) ? packet.moneyTrail : ''),
-    'I request you to:\n1. Immediately block or freeze any further debits through the affected channel and secure my account.\n2. Place a hold on the receiving account and reverse or recover the amount' + (ref ? ' (reference ' + ref + ')' : '') + '.\n3. Investigate this payment and tell me the outcome in writing.\n4. Acknowledge this email and share a complaint reference number so that I can follow up.',
-    'I am also reporting this on the National Cyber Crime Reporting Portal and helpline 1930. Please contact me if you need any further information.',
-    'Yours sincerely,\n' + (holder || 'Account holder')
+    'To\nThe Branch Manager\n' + (branch || bank) + (ifsc ? ' (IFSC ' + ifsc + ')' : ''),
+    'Subject: ' + subject,
+    'Dear Sir/Madam,',
+    'I' + (holder ? ', ' + holder + ',' : '') + ' hold ' + (masked ? 'account ' + masked : 'an account') + ' with ' + bank + (branch ? ' at your branch' : '') + '. I am writing to report an unauthorised '
+      + (rail ? rail + ' ' : '') + 'debit' + (amount ? ' of ' + amount : '') + (when ? ' on ' + when : '') + ' that I did not authorise. I request urgent action on the points below.',
+    account.length ? '1. Account details\n' + (holder ? '- Account holder: ' + holder + '\n' : '') + account.map(a => '- ' + a).join('\n') : '',
+    (account.length ? '2' : '1') + '. Transaction details\n' + (rows.length ? rows.map(r => '- ' + r.label.replace(/^Payment \d+ · /, '') + ': ' + r.value).join('\n') : '- Not provided'),
+    (account.length ? '3' : '2') + '. What happened, in my words\n' + (story || 'The money left my account without my authorisation. I am reporting it as suspected fraud.'),
+    packet.moneyTrail && !/unverified|No confirmed|missing/i.test(packet.moneyTrail) ? 'Where the money went\n' + packet.moneyTrail : '',
+    'I request you to:\n'
+      + 'a) Immediately block further debits on the affected channel (UPI, debit card and internet banking as needed) and secure my account.\n'
+      + 'b) Raise a dispute for this transaction' + (ref ? ' (reference ' + ref + ')' : '') + ' and ask the beneficiary bank to place a hold on the credited amount, so that it can be reversed.\n'
+      + 'c) Under the RBI circular on limiting customer liability in unauthorised electronic banking transactions (DBR.No.Leg.BC.78/09.07.005/2017-18, 6 July 2017), '
+      + (prompt ? 'I am reporting this within three days of the debit. Please credit the disputed amount to my account (shadow reversal) within 10 working days of this notice, as the circular requires.'
+        : 'please confirm my liability for this transaction and when the disputed amount will be credited to my account.') + '\n'
+      + 'd) Preserve the transaction logs and the beneficiary account details, and share them with the police on request.\n'
+      + 'e) Acknowledge this complaint with a reference number and tell me the outcome in writing.',
+    'I am also reporting this on the National Cyber Crime Reporting Portal (cybercrime.gov.in) and helpline 1930'
+      + (portalRef || helplineRef ? ' (' + [portalRef && 'portal reference ' + portalRef, helplineRef && '1930 reference ' + helplineRef].filter(Boolean).join(', ') + ')' : '') + '. I can visit the branch with any documents you need.',
+    'Yours faithfully,\n' + (holder || 'Account holder') + (masked ? '\nAccount ' + masked : '')
   ].filter(Boolean).join('\n\n');
   return { subject, text };
 }

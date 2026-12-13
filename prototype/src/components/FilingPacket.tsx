@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { buildAmendment, buildPacket, filingBanks, PORTAL_CHECKLIST, type FilingTimes } from '../lib/filings';
 import type { FilingPacketProps, Recipient } from '../lib/mission';
-import { blockChecklist, draftMailUrl } from './actions/builders';
+import { blockChecklist } from './actions/builders';
 import './FilingPacket.css';
 import { isAndroid, shareText } from '../lib/native';
+import { bankRecipients, maskAccount, openInGmail, recallBranchHints } from '../lib/bankEmail';
+import { bankEmailLetter } from '../lib/filings';
+import { currentProfile } from '../lib/account';
 
 type Props = Omit<FilingPacketProps, 'onCopy' | 'onHandoff'> & {
   times?: FilingTimes;
@@ -140,12 +143,22 @@ function PacketPreview({ snapshot, recipient, language, prior, onCopy, onHandoff
         <p>{contact.purpose} · {contact.numbers.join(', ')}</p>
         <small>{contact.url} · Directory checked {contact.checked}</small>
       </details>}
-      {destination.channel === 'bank' && !evidence && <p className="filing-hint">Email opens with an empty To field. Add the address from your bank’s official app or website.</p>}
+      {destination.channel === 'bank' && !evidence && (() => {
+        const r = bankRecipients();
+        return <p className="filing-hint">{r.to ? <>To: {r.to} (SBI branch pattern, please check){r.cc ? <>, Cc: {r.cc}</> : null}. Gmail opens with the letter ready; you press Send.</>
+          : r.cc ? <>Cc: {r.cc}. Add your branch email in To; it is in your bank’s app or passbook. Gmail opens with the letter ready.</>
+          : <>Say or type your IFSC to fill in the branch email. Otherwise add the address from your bank’s official app or website.</>}</p>;
+      })()}
       <div className="filing-controls">
         <button type="button" disabled={busy} onClick={() => void copy(text)}>Copy document</button>
         <button type="button" disabled={busy} onClick={() => void handoff(print, 'Print preview requested.')}>Print / save PDF</button>
         {destination.channel === 'bank' && !evidence && <button type="button" disabled={busy}
-          onClick={() => void handoff(() => window.location.assign(draftMailUrl(title, text)), 'Mail draft requested.')} >Open email draft</button>}
+          onClick={() => void handoff(() => {
+            const h = recallBranchHints(), code = (h.ifsc || '').toUpperCase();
+            const account = [h.accountTail && 'Account number: ' + maskAccount(h.accountTail), code && 'IFSC: ' + code, h.branch && 'Branch: ' + h.branch].filter(Boolean) as string[];
+            const letter = language === 'en' && !fixing ? bankEmailLetter(snapshot, recipient, packet, currentProfile()?.name || '', account) : null;
+            openInGmail({ ...bankRecipients(h), subject: letter?.subject ?? title, body: letter?.text ?? text });
+          }, 'Gmail draft opened.')} >Open in Gmail</button>}
         {(isAndroid() || typeof navigator !== 'undefined' && typeof navigator.share === 'function') && <button type="button" disabled={busy} onClick={() => void share()}>Share document</button>}
       </div>
     </>}
