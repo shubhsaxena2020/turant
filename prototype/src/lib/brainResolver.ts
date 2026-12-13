@@ -18,6 +18,7 @@ export function createBrainResolver(localUrl: string, request: (url: string, ini
   let cached: { backend: Backend; until: number } | undefined;
   /** The brain's big speech-to-text model (laptop GPU) is up: every device can use it instead of its own recogniser. */
   let stt = false;
+  let sttGzip = false;
   let pending: Promise<Backend> | undefined;
   const listeners = new Set<() => void>();
 
@@ -37,6 +38,7 @@ export function createBrainResolver(localUrl: string, request: (url: string, ini
       const body = await r.json();
       if (body[site ? 'available' : 'ok'] !== true) return false;
       stt = body.stt === true;
+      sttGzip = body.sttGzip === true;
       return true;
     } catch {
       return false;
@@ -68,6 +70,7 @@ export function createBrainResolver(localUrl: string, request: (url: string, ini
   return {
     resolve, run,
     sttReady: () => stt && !!cached?.backend,
+    sttGzip: () => sttGzip && cached?.backend === 'site',
     online: () => cached ? cached.backend !== null : undefined,
     subscribe: (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify); }; },
   };
