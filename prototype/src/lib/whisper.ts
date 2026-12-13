@@ -216,8 +216,10 @@ async function transcribeRemote(pcm: Float32Array, lang: string): Promise<string
   const backend = await brainResolver.resolve();
   if (!backend || !remoteSttReady()) return null;
   const base = backend === 'site' ? '/api' : (import.meta.env.VITE_LOCAL_BRAIN_URL || 'http://127.0.0.1:8791').replace(/\/+$/, '') + '/v1';
-  const qs = new URLSearchParams({ lang: lang.startsWith('hi') ? 'hi' : lang.startsWith('en') ? 'en' : 'auto', q: sttContext.question.slice(0, 200) });
   const langs = speechLanguageCodes();
+  // Someone who also speaks Hindi (or another Indian language) gets language detection, so Hindi speech is never forced into English.
+  const mixed = !!langs && /(?:^|,)\s*(?!en)[a-z]{2}/i.test(langs);
+  const qs = new URLSearchParams({ lang: lang.startsWith('hi') ? 'hi' : lang.startsWith('en') && !mixed ? 'en' : 'auto', q: sttContext.question.slice(0, 200) });
   if (langs) qs.set('langs', langs);
   try {
     const chunks = splitRemoteAudio(pcm);
