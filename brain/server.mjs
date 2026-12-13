@@ -15,6 +15,7 @@ import { localSttReady, transcribeRemote } from './stt.mjs';
 import { evidenceVision } from './evidenceVision.mjs';
 import { communications } from './comms/service.mjs';
 import { agentRoute } from './agent.mjs';
+import { metrics } from './admin.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
 const runTurn = turnRunner();
@@ -128,6 +129,15 @@ function stt(req, res, browser) {
 
 const server = createServer(async (req, res) => {
   const path = (req.url ?? '/').split('?')[0];
+  if (path === '/v1/admin') {
+    if (req.method !== 'GET') return send(res, 405, { error: 'method' });
+    if (!secretOk(req.headers['x-turant-key'])) return send(res, 401, { error: 'unauthorised' });
+    return send(res, 200, await metrics.snapshot({ stt: localSttReady, model: routerHealthy, modelDown: () => Date.now() < modelDownUntil }));
+  }
+  if (['/v1/chat', '/v1/call', '/v1/stt', '/v1/evidence', '/agent'].includes(path)) {
+    const t0 = Date.now();
+    res.on('finish', () => metrics.record(path.replace(/^\/v1/, ''), res.statusCode, Date.now() - t0));
+  }
   if (path === '/agent') return agentRoute(req, res, { service: comms, secretOk, send, allowed });
   const browser = ['/v1/health', '/v1/chat', '/v1/call', '/v1/stt', '/v1/evidence'].includes(path);
   const route = browser ? path.slice(3) : path;

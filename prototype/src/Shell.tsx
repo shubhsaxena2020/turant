@@ -3,7 +3,7 @@ import ReportFlow, { useOnline } from './App';
 import { afterLogin, Credentials, ProfilePage } from './pages/AccountPages';
 import { Home, Welcome, Missing, INTRO } from './pages/Journey';
 import { Dashboard } from './pages/Dashboard';
-import { restore, signout, useAccount } from './lib/account';
+import { adminSnapshot, restore, signout, useAccount } from './lib/account';
 import { headState } from './head/activity';
 import { Head } from './head/Head';
 import { Link, navigate, useUrl } from './router';
@@ -47,6 +47,15 @@ export default function Shell() {
     else if (checked && credentials && profile)
       navigate(afterLogin(path === '/signup'), true);
   }, [checked, path, secure, credentials, profile]);
+  // The console link appears only when /api/admin says this account is on the team list (checked once per sign-in).
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    setIsAdmin(false);
+    if (!profile || !checked || !online) return;
+    let live = true;
+    adminSnapshot().then(() => live && setIsAdmin(true), () => {});
+    return () => { live = false; };
+  }, [profile?.id, checked, online]);
   const [menu, setMenu] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const nav = useRef<HTMLElement>(null);
@@ -149,6 +158,7 @@ export default function Shell() {
                 {label}
               </Link>
             ))}
+            {isAdmin && <Link href="/admin">Admin console</Link>}
             {!profile && <Link href="/signup">Create account</Link>}
             <a href={INTRO + '#how'}>How it works ↗</a>
             {profile && (

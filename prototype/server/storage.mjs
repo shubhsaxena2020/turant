@@ -1,5 +1,7 @@
 import postgres from 'postgres';
 
+const IST = 19800000;
+export const lastDays = (now) => Array.from({ length: 7 }, (_, i) => new Date(+now + IST - (6 - i) * 86400000).toISOString().slice(0, 10));
 // Both adapters run a request in one transaction. Keys serialize overlapping
 // rate-limit buckets and user/family operations across serverless instances.
 export class MemoryStore {
@@ -53,6 +55,22 @@ export class MemoryStore {
   invalidate(id, now) {
     this.user(id).token_version++;
     for (const t of this.tokens.values()) if (t.user_id === id) t.revoked_at = now;
+  }
+  // Read-only numbers for the admin console. Day buckets are India time (UTC+5:30).
+  stats(now) {
+    const day = (d) => new Date(+d + IST).toISOString().slice(0, 10);
+    const users = [...this.users.values()];
+    const by = Object.fromEntries(lastDays(now).map((d) => [d, 0]));
+    for (const u of users) if (day(u.created_at) in by) by[day(u.created_at)]++;
+    const signins = users.flatMap((u) => u.recent_signins ?? []).filter((e) => +now - +new Date(e.at) <= 86400000).length;
+    return {
+      total: users.length,
+      by_day: by,
+      active_sessions: [...this.tokens.values()].filter((t) => !t.revoked_at && !t.used_at && +new Date(t.expires_at) > +now).length,
+      signins_24h: signins,
+      recent: users.sort((a, b) => +b.created_at - +a.created_at).slice(0, 10).map(({ email, name, created_at }) => ({ email, name, created_at })),
+      rate_limit_hits_1h: this.attempts.filter((a) => +now - +a.at <= 3600000).length,
+    };
   }
   count(bucket, since) {
     return this.attempts.filter((a) => a.bucket === bucket && a.at >= since).length;
@@ -123,6 +141,24 @@ class PostgresTransaction {
 export class PostgresStore {
   constructor(url) {
     this.sql = postgres(url, { max: 3, prepare: false, onnotice() {} });
+  }
+  async stats(now) {
+    const sql = this.sql;
+    const first = new Date(+now - 8 * 86400000);
+    const [[a], [b], recent, created, [c]] = await Promise.all([
+      sql`select count(*)::int as n from users`,
+      sql`select count(*)::int as n from refresh_tokens where revoked_at is null and used_at is null and expires_at>${now}`,
+      sql`select email, name, created_at from users order by created_at desc limit 10`,
+      sql`select created_at from users where created_at>=${first}`,
+      sql`select count(*)::int as n from rate_limits where attempted_at>=${new Date(+now - 3600000)}`,
+    ]);
+    // Older databases may not have migration 002 (recent_signins); sign-ins are then unknown.
+    const signins = await sql`select count(*)::int as n from users u, jsonb_array_elements(u.recent_signins) e where (e->>'at')::timestamptz>=${new Date(+now - 86400000)}`
+      .then((r) => r[0].n, () => null);
+    const day = (d) => new Date(+d + IST).toISOString().slice(0, 10);
+    const by = Object.fromEntries(lastDays(now).map((d) => [d, 0]));
+    for (const r of created) if (day(r.created_at) in by) by[day(r.created_at)]++;
+    return { total: a.n, by_day: by, active_sessions: b.n, signins_24h: signins, recent, rate_limit_hits_1h: c.n };
   }
   transaction(keys, fn) {
     return this.sql.begin(async (sql) => {

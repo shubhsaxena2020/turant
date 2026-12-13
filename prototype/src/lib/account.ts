@@ -52,7 +52,7 @@ function remember(p: Profile | null) {
   }
   notify();
 }
-class ApiError extends Error {
+export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
@@ -168,3 +168,6 @@ export async function exportProfile() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Team console data. Rejects with ApiError (401 signed out, 403 not on the team list). */
+export const adminSnapshot = () => authenticated('admin', 'GET');

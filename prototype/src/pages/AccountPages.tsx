@@ -45,7 +45,8 @@ export function useAction() {
 }
 export function afterLogin(signup: boolean) {
   if (signup) return '/profile?welcome=1';
-  return new URLSearchParams(location.search).get('from') === 'dashboard' ? '/dashboard' : '/home';
+  const from = new URLSearchParams(location.search).get('from');
+  return from === 'admin' ? '/admin' : from === 'dashboard' ? '/dashboard' : '/home';
 }
 export function Credentials({ signup, online }: { signup: boolean; online: boolean }) {
   const op = useAction(),

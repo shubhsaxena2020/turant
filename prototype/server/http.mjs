@@ -11,7 +11,21 @@ const routes = {
   '/api/profile/export': { GET: 'export' },
   '/api/account': { DELETE: 'delete' },
 };
-let service;
+let shared;
+/** One store and service per server instance, shared by the account routes and the admin console. */
+export function getAccounts() {
+  if (!shared) {
+    const store = process.env.DATABASE_URL ? new PostgresStore(process.env.DATABASE_URL) : new MemoryStore();
+    const service = createAccounts(store, process.env.JWT_SECRET, {
+      ttl:
+        !process.env.VERCEL && process.env.NODE_ENV === 'test'
+          ? Number(process.env.TURANT_TEST_TTL || 900)
+          : 900,
+    });
+    shared = { store, service };
+  }
+  return shared;
+}
 export function handles(path) {
   return Object.hasOwn(routes, path);
 }
@@ -54,16 +68,7 @@ export async function handler(req, res) {
       if (!body || typeof body !== 'object' || Array.isArray(body) || JSON.stringify(body).length > 8192)
         return send(400, { error: 'Invalid body.' });
     }
-    service ??= createAccounts(
-      process.env.DATABASE_URL ? new PostgresStore(process.env.DATABASE_URL) : new MemoryStore(),
-      process.env.JWT_SECRET,
-      {
-        ttl:
-          !process.env.VERCEL && process.env.NODE_ENV === 'test'
-            ? Number(process.env.TURANT_TEST_TTL || 900)
-            : 900,
-      },
-    );
+    const { service } = getAccounts();
     const refresh = /(?:^|;\s*)turant_refresh=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1];
     const ip = process.env.VERCEL
       ? String(req.headers['x-vercel-forwarded-for'] ?? '').split(',')[0]

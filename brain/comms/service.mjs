@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { googleMail, mailbox, outbox, summarizeReply } from './mail.mjs';
 import { localIvr, navigateIvr } from './ivr.mjs';
+import { metrics } from '../admin.mjs';
 import { callDestination, phoneSettings, twilioPhone } from './phone.mjs';
 
 const life = 24 * 3600000, reviewLife = 5 * 60000;
@@ -26,6 +27,7 @@ export function communications(env = {}, deps = {}) {
       kind: j.review.kind, provider: j.review.provider, selfOnly: j.review.to === (j.review.own ?? j.review.from),
       state, message, ...(reference && { reference }) };
     j.state = state;
+    metrics.comms({ kind: j.review.kind, provider: j.review.provider, state, bank: j.bank });
     s.events.push(event); s.bus.emit('update');
   }
   function clear(j) { clearInterval(j.watch); j.controller?.abort(); }
