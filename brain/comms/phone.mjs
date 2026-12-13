@@ -19,7 +19,8 @@ export function phoneSettings(env) {
   let pairs;
   try { pairs = JSON.parse(env.COMMS_PHONE_PAIRINGS); } catch { return null; }
   if (!Array.isArray(pairs) || !pairs.length || pairs.some(p => !personalNumber(p?.number) || typeof p.key !== 'string' || p.key.length < 24)) return null;
-  return { sid: env.TWILIO_ACCOUNT_SID, token: env.TWILIO_AUTH_TOKEN, from: env.TWILIO_FROM, media: env.COMMS_MEDIA_ORIGIN, base, pairs, asr, asrKey: env.COMMS_ASR_KEY };
+  return { sid: env.TWILIO_ACCOUNT_SID, token: env.TWILIO_AUTH_TOKEN, from: env.TWILIO_FROM, media: env.COMMS_MEDIA_ORIGIN,
+    base: new URL(base).origin, pairs, asr, asrKey: env.COMMS_ASR_KEY, demo: env.COMMS_DEMO_MODE !== 'off' };
 }
 
 export function callDestination(config, demo, { own, pairing, bank }) {
@@ -111,6 +112,8 @@ export function twilioPhone(config, request = fetch) {
       });
     },
     async dial(call) {
+      if (!e164.test(call.to) || !personalNumber(call.own) || !config.pairs.some(p => p.number === call.own) ||
+        (config.demo !== false && call.to !== call.own)) throw new Error('Call destination is not allowed.');
       let sid, path, stream;
       function listenXml(d = '') {
         if (path) streams.delete(path);

@@ -16,6 +16,9 @@ const account = 'AC' + 'a'.repeat(32), sid = 'CA' + 'b'.repeat(32), ingressKey =
 const config = { sid: account, token: randomBytes(32).toString('hex'), from: '+999000000001', asrKey: 'fixture',
   base: 'https://voice.invalid', asr: 'http://unused.invalid/stt', media: 'wss://media.invalid' };
 const own = '+999000000002';
+const remote = '+999000000003';
+config.pairs = [{ number: own }];
+config.demo = false;
 const python = process.argv[2] === '--asr-python' ? process.argv[3] : null;
 const server = createServer();
 let worker, lines, socket, connected = false, ended = false;
@@ -43,6 +46,15 @@ function playMedia(xml, clips) {
   });
 }
 
+async function refuseHandshake(xml, headers) {
+  const path = new URL(/<Stream url="([^"]+)"/.exec(xml)[1]).pathname;
+  const client = new WebSocket('ws://127.0.0.1:8813' + path, { headers, handshakeTimeout: 2500 });
+  await new Promise((resolve, reject) => {
+    client.once('open', () => { client.close(); reject(Error('Unauthorized media upgrade was accepted.')); });
+    client.once('error', resolve);
+  });
+}
+
 async function mockRequest(url, init) {
   if (url === config.asr + '?lang=en') {
     assert.equal(init.body.toString('ascii', 0, 4), 'RIFF');
@@ -59,7 +71,10 @@ async function mockRequest(url, init) {
   assert.ok(url.startsWith(config.base + '/'), 'Only the in-process REST double is allowed');
   const fields = init.body, xml = fields?.get('Twiml') ?? '';
   if (fields?.has('To')) {
-    assert.equal(fields.get('To'), 'sim:ivr');
+    assert.equal(fields.get('To'), remote);
+    await refuseHandshake(xml, { 'x-turant-key': ingressKey, 'x-twilio-signature': 'invalid' });
+    const publicUrl = /<Stream url="([^"]+)"/.exec(xml)[1].replace('wss:', 'https:');
+    await refuseHandshake(xml, { 'x-twilio-signature': createHmac('sha1', config.token).update(publicUrl).digest('base64') });
     playMedia(xml, [fixtureAudio.language]);
     return Response.json({ sid });
   }
@@ -92,7 +107,7 @@ try {
   provider.attach(server, key => key === ingressKey);
   server.listen(8813, '127.0.0.1'); await once(server, 'listening');
   const phases = [];
-  await navigateIvr(provider, { own, to: 'sim:ivr' }, state => phases.push(state), AbortSignal.timeout(90000));
+  await navigateIvr(provider, { own, to: remote }, state => phases.push(state), AbortSignal.timeout(90000));
   console.log(JSON.stringify({ transport: 'mock REST + signed loopback WebSockets', asr: python ? 'offline Whisper' : 'fixture transcripts', transcripts, commands, phases }));
   assert.deepEqual(commands, ['1','3']); assert.ok(connected && ended);
   assert.deepEqual(phases, ['listening','menu','menu','holding','human','bridging','bridged','finished']);

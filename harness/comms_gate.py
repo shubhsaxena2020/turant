@@ -27,11 +27,11 @@ def servers():
     keep = {"systemroot", "windir", "path", "temp", "tmp", "localappdata", "appdata", "userprofile", "comspec", "pathext"}
     env = {k: v for k, v in os.environ.items() if k.lower() in keep}
     env.update(BRAIN_PORT="8813", TURANT_BRAIN_URL=BRAIN, TURANT_BRAIN_SECRET=secrets.token_hex(24),
-               NINEROUTER_API_KEY="local-fixture", NINEROUTER_URL=BRAIN + "/unused", COMMS_DEMO_MODE="on")
+               NINEROUTER_API_KEY="local-fixture", NINEROUTER_URL=BRAIN + "/unused", COMMS_DEMO_MODE="off")
     children = []
     flags = (subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NO_WINDOW) if os.name == "nt" else 0
     try:
-        for cwd, args in [(ROOT, ["brain/server.mjs"]), (ROOT / "prototype", [
+        for cwd, args in [(ROOT, ["brain/server.mjs", "--demo"]), (ROOT / "prototype", [
             "node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "5413", "--strictPort"])]:
             children.append(subprocess.Popen([shutil.which("node"), *args], cwd=cwd, env=env, creationflags=flags,
                                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
@@ -88,6 +88,8 @@ def run():
         comms = page.get_by_role("button", name=re.compile("^Communications ·"))
         comms.click()
         expect(page.get_by_label("Provider")).to_have_value("outbox")
+        expect(page.get_by_text("Demo safety is on.", exact=False)).to_be_visible()
+        expect(page.get_by_label("Provider").locator("option")).to_have_count(2)
         page.get_by_role("button", name="Review email").click()
         preview = page.get_by_label("Exact action for confirmation")
         expect(preview).to_contain_text("case-owner@example.invalid")

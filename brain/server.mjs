@@ -21,7 +21,7 @@ const runTurn = turnRunner();
 const SECRET = process.env.TURANT_BRAIN_SECRET ?? '';
 const PORT = Number(process.env.BRAIN_PORT ?? 8791);
 const origins = browserOrigins(process.env.BRAIN_ALLOWED_ORIGINS);
-const comms = communications(process.env);
+const comms = communications(process.argv.includes('--demo') ? { ...process.env, COMMS_DEMO_MODE: 'on' } : process.env);
 if (!process.env.NINEROUTER_API_KEY) throw new Error('set NINEROUTER_API_KEY');
 const router = {
   baseUrl: process.env.NINEROUTER_URL ?? 'http://127.0.0.1:20128/v1',
