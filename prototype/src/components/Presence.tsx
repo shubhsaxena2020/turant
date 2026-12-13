@@ -28,7 +28,6 @@ export function Presence(props: {
   hint?: string;
   onPress?: () => void;
   small?: boolean;
-  inlineStatus?: boolean;
   testId?: string;
 }) {
   const { state, label, onPress } = props;
@@ -45,14 +44,11 @@ export function Presence(props: {
         type="button"
         onClick={onPress}
         aria-label={label}
-        title={state === 'listening' ? props.hint : undefined}
         aria-pressed={state === 'listening'}
         data-testid={props.testId ?? 'presence'}
         data-state={state}
         className="flow"
       >
-        {props.inlineStatus && (state === 'listening' || state === 'speaking') &&
-          <span className="flow-caption" aria-live="polite">{label}</span>}
         {state === 'idle' ? (
           <>
             <MicIcon />
@@ -92,9 +88,9 @@ export function Presence(props: {
           </>
         ) : null}
       </button>
-      {state !== 'idle' && (!props.inlineStatus || (props.tooLow && state === 'listening')) ? (
+      {state !== 'idle' ? (
         <p className="text-base font-medium text-ink/70 text-center" aria-live="polite">
-          {state === 'thinking' || props.inlineStatus ? null : label}
+          {state === 'thinking' ? null : label}
           {props.tooLow && state === 'listening' ? <span className="block text-sm">Speak a little louder or closer.</span> : null}
           {props.hint && state === 'listening' ? <span className="block text-sm text-ink/60">{props.hint}</span> : null}
         </p>

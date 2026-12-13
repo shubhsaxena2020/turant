@@ -100,6 +100,10 @@
 .conversation-layout .fact-rail li { background: #f0e7e1; }
 .conversation-layout [data-testid=more-links] { padding: 0 0 8px; border: 0; }
 .conversation-layout :focus-visible { outline-color: #ffab71; }
+/* Restored composer: links and outline buttons that sit directly on the dark backdrop */
+.conversation-layout .link, .conversation-layout .report-support, .conversation-layout [data-testid=talk-actions] nav, .conversation-layout [data-testid=talk-actions] nav button { color: var(--cream); }
+.conversation-layout .report-support .btn-line { color: #104e50; }
+
 @media (min-width: 761px) {
   .conversation-layout { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); }
   .conversation-layout .content { align-self: stretch; }

@@ -1,13 +1,12 @@
 // Turant's home when its AI agent is reachable: a voice conversation, like a call with a helper who knows scams and can
 // look things up. You speak, Turant answers out loud, and (hands-free) it listens again; tap while it speaks to cut in.
 // Report details and actions are offered on cards for the person to review and confirm. The guided step-by-step flow is one tap away, and is the home when the agent is not.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { type FieldKey } from '../lib/extract';
 import { pendingQuestions, REQUIRED } from '../lib/report';
 import { applyHeard, localReply, requestKind } from '../lib/conversation';
 import { currentProfile } from '../lib/account';
-import { KeyboardIcon, MicIcon, PhoneIcon } from '../components/icons';
-import { ConversationOptions } from '../components/ConversationOptions';
+import { PhoneIcon } from '../components/icons';
 import { amountDialogue, askedForAmount, confirmedAmountReport, withoutAmountGuesses } from '../lib/amountGuess';
 import { askBrain, siteName, type BrainError, type BrainTurn, type ChatMsg } from '../lib/brain';
 import { useActionCards, type ActionCardProps } from '../components/actions/useActionCards';
@@ -22,7 +21,7 @@ import type { UI } from '../ui';
 
 const CARD: FieldKey[] = ['amount', 'time', 'scamType', 'bank', 'paymentApp', 'utr', 'suspectUpi', 'suspectPhone'];
 
-export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNode; onPrepare: () => void; onGuided?: () => void; onCall?: () => void }) {
+export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => void; onGuided?: () => void; onCall?: () => void }) {
   const { ui } = props;
   const mission = useMission();
   const { t } = ui;
@@ -35,10 +34,6 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
   const [handsFree, setHandsFree] = useState(true);
   const [typed, setTyped] = useState('');
   const [typing, setTyping] = useState(!ui.voice);
-  const input = useRef<HTMLInputElement>(null);
-  const textMode = typing || !ui.voice;
-  const resumeListening = useRef(false);
-  resumeListening.current = handsFree && ui.voice && !typing;
   const rep = useRef(props.report);
   rep.current = props.report;
   const live = useRef(true);
@@ -57,32 +52,11 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const chat = useRef<HTMLDivElement>(null);
-  const followNewest = useRef(true);
-  const hasTurns = useRef(false);
-  hasTurns.current = msgs.length > 1 || !!mic.live || thinking;
-  useLayoutEffect(() => {
-    const column = chat.current;
-    const area = column?.closest('.layout');
-    if (!column || !area) return;
-    const onScroll = () => {
-      followNewest.current = area.scrollHeight - area.clientHeight - area.scrollTop < 8;
-    };
-    area.addEventListener('scroll', onScroll, { passive: true });
-    const resize = new ResizeObserver(() => {
-      if (followNewest.current && hasTurns.current) area.scrollTop = area.scrollHeight;
-    });
-    resize.observe(column);
-    resize.observe(area);
-    return () => {
-      resize.disconnect();
-      area.removeEventListener('scroll', onScroll);
-    };
-  }, []);
-  useLayoutEffect(() => {
-    const area = chat.current?.closest('.layout');
-    if (area && followNewest.current && hasTurns.current) area.scrollTop = area.scrollHeight;
-  }, [msgs, thinking, mic.live, problem]);
+  // Scroll to the page bottom: the sticky controls then sit below the last message instead of covering it.
+  // (Braces matter: a scroll call must not become the effect's return value.)
+  useEffect(() => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+  }, [msgs, thinking, mic.live]);
 
   const listen = () => {
     setProblem(null);
@@ -118,7 +92,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
       setMsgs(list => [...list, { role: 'user', content: said }, { role: 'assistant', content }]);
       lastReply.current = content;
       if (!ui.quiet) await ui.say(() => content, true);
-      if (live.current && resumeListening.current) listen();
+      if (live.current && handsFree && ui.voice && !typing) listen();
       return;
     }
     const valid = mission?.capture();
@@ -174,15 +148,14 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
       if (!live.current) return;
       setSpeaking(false);
     }
-    if (live.current && resumeListening.current) listen();
+    if (handsFree && ui.voice && !typing && live.current) listen();
   }
 
   useEffect(() => {
-    if (ui.voice && !typing) return;
+    if (ui.voice) return;
     headState.thinking=thinking;
-    headState.speaking=speaking;
-    return () => {headState.thinking=false; headState.speaking=false;};
-  },[ui.voice,typing,thinking,speaking]);
+    return () => {headState.thinking=false;};
+  },[ui.voice,thinking]);
   useEffect(() => { if (problem) reactHead('error'); },[problem]);
   const onPresence = () => {
     if (mic.listening) return mic.stop();
@@ -196,7 +169,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
   const missing = REQUIRED.filter((k) => !props.report.fields[k]);
 
   return (
-    <div className="flex flex-1 flex-col" data-testid="chat" ref={chat}>
+    <div className="flex flex-1 flex-col" data-testid="chat">
       <main className="flex-1 px-5 pb-2 pt-6">
         <div className="chat-intro">
           <img src="/head/mode-0.webp" className="assistant-portrait" alt="" />
@@ -207,8 +180,9 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
             </button>
           ) : null}
         </div>
-        <p className="chat-privacy">{t('chatPrivacy')}</p>
-        <div className="chat-messages flex flex-col" role="log" aria-label="Conversation" aria-live="polite">
+        <p className="mt-2 text-sm text-ink/70">{t('chatPrivacy')}</p>
+        {!mic.listening && !thinking && <button className="link-quiet" onClick={ui.onSpeakLang}>Change speech languages</button>}
+        <div className="mt-5 flex flex-col gap-3" aria-live="polite">
           {msgs.map((m, i) =>
             m.role === 'assistant' ? (
               <div key={i} className="panel max-w-[92%] self-start px-4 py-3" data-testid="chat-turant">
@@ -231,8 +205,12 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
         </div>
         {cards}
         {problem ? <p className="notice mt-4">{problem}</p> : null}
+      </main>
+
+      <div className="action-zone">
         {known.length ? (
           <section className="panel mb-3 px-3 py-2" aria-label={t('chatCard')} data-testid="chat-card">
+            {/* compact: the card sits in the sticky controls, so the conversation keeps most of a phone screen */}
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-muted">{t('chatCard')}</p>
@@ -253,12 +231,9 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
             </div>
           </section>
         ) : null}
-      </main>
-
-      <div className="conversation-composer">
-        {textMode ? (
+        {typing ? (
           <form
-            className="conversation-entry"
+            className="mb-3 flex gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               const v = typed;
@@ -266,38 +241,33 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
               void send(v);
             }}
           >
-            <input ref={input} className="line-input" value={typed} maxLength={1500} onChange={(e) => setTyped(e.target.value)} placeholder={t('typeHere')} aria-label={t('typeHere')} data-testid="chat-typed" />
+            <input className="line-input" value={typed} maxLength={1500} onChange={(e) => setTyped(e.target.value)} placeholder={t('typeHere')} aria-label={t('typeHere')} data-testid="chat-typed" />
             <button className="btn-line !w-auto shrink-0" type="submit" disabled={!typed.trim() || thinking} data-testid="chat-send">
               {t('send')}
             </button>
           </form>
-        ) : <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} onPress={onPresence} testId="chat-mic" inlineStatus />}
-        {ui.voice && <button className="conversation-switch" aria-label={typing ? 'Use microphone' : t('typeInstead')}
-          title={typing ? 'Use microphone' : t('typeInstead')} onClick={() => {
-            if (!typing) {
-              mic.abort();
-              speech.cancelSpeech();
-              requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
-            }
-            setTyping(!typing);
-          }}>
-          {typing ? <MicIcon className="nav-icon" /> : <KeyboardIcon className="nav-icon" />}
-        </button>}
-        <ConversationOptions>
+        ) : null}
+        <div className="flex flex-col items-center gap-2">
+          {ui.voice ? <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} onPress={onPresence} testId="chat-mic" small /> : null}
+          <div className="flex flex-wrap items-center justify-center gap-x-5 text-sm">
             {ui.voice ? (
               <label className="inline-flex min-h-[3rem] cursor-pointer items-center text-ink/70">
                 <input type="checkbox" className="mr-2" checked={handsFree} onChange={(e) => setHandsFree(e.target.checked)} />
                 {t('chatHandsFree')}
               </label>
             ) : null}
-            {!mic.listening && !thinking && <button className="link-quiet" onClick={ui.onSpeakLang}>Change speech languages</button>}
+            {ui.voice ? (
+              <button className="link-quiet" onClick={() => setTyping((v) => !v)}>
+                {t('typeInstead')}
+              </button>
+            ) : null}
             {props.onGuided ? (
               <button className="link-quiet" onClick={props.onGuided} data-testid="open-guided">
                 {t('chatGuided')}
               </button>
             ) : null}
-            {props.resources}
-        </ConversationOptions>
+          </div>
+        </div>
       </div>
     </div>
   );
