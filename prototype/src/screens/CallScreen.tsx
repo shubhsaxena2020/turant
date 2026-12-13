@@ -109,7 +109,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     }
     if (o.kind === 'error' && (o.code === 'not-allowed' || o.code === 'audio-capture')) {
       setProblem('Turant needs the microphone for a call. Allow it in the browser and start the call again.');
-      return endCall(false);
+      return endCall();
     }
     if (o.kind === 'error' && ['model', 'network', 'unsupported', 'no-words'].includes(o.code)) {
       setProblem('Turant could not transcribe that. Tap to try again, or go back to type your report.');
