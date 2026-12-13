@@ -5,6 +5,7 @@ import type { EvidenceReviewProps, MissionLedger, Transaction } from '../lib/mis
 import sample from '../lib/fixtures/evidence-alerts.txt?raw';
 import { EvidenceImage } from './EvidenceImage';
 import { supplementDebit } from '../lib/singleDebit';
+import { AndroidEvidence } from './AndroidEvidence';
 
 const inputClass = 'mt-1 block w-full rounded-lg border border-line bg-white p-2 text-base text-ink';
 const buttonClass = 'min-h-11 rounded-lg border border-line px-3 py-2 text-base font-semibold text-ink';
@@ -52,6 +53,7 @@ export function EvidenceReview({ ledger, onChange }: EvidenceReviewProps) {
   const questions = evidenceQuestions(ledger);
   return <section className="space-y-3" aria-labelledby={id} data-testid="evidence-review">
     <h3 id={id} className="text-lg font-semibold text-ink">Review payment evidence</h3>
+    <AndroidEvidence onAdd={add} />
     <label className="block text-label text-muted">Evidence source
       <select className={inputClass} value={mode} onChange={e => { setMode(e.target.value as typeof mode); setNotice(''); setText(''); }}>
         <option value="text">Payment alerts</option><option value="csv">Bank CSV</option><option value="manual">Enter a posted payment</option><option value="image">Review a receipt image</option>

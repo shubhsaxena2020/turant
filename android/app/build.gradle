@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+android {
+    namespace 'in.turant.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'in.turant.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'ORIGIN', '"https://turant-app.vercel.app"'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        proof {
+            initWith debug
+            applicationIdSuffix '.proof'
+            buildConfigField 'String', 'ORIGIN', '"http://localhost:5401"'
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    // Package the exact verified numbers used by the web UI.
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('directory'))
+}
+def directory = tasks.register('copyBankDirectory', Copy) {
+    from('../../prototype/src/data/helplines.json')
+    into(layout.buildDirectory.dir('directory'))
+}
+tasks.named('preBuild') { dependsOn directory }
+dependencies { testImplementation 'junit:junit:4.13.2' }

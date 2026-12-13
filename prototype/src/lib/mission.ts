@@ -4,7 +4,7 @@ import type { StepKey } from './case';
 import type { ScamType } from './extract';
 
 export const MISSION_SCHEMA = 1 as const;
-export type EvidenceKind = 'text' | 'csv' | 'manual' | 'image';
+export type EvidenceKind = 'text' | 'csv' | 'manual' | 'image' | 'sms';
 export interface Evidence {
   id: string;
   kind: EvidenceKind;

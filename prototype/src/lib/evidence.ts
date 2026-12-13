@@ -24,7 +24,8 @@ const AMOUNT = '[0-9]+(?:,[0-9]+)*(?:\\.[0-9]+)?';
 const REF_LABEL = '(?:UPI\\s*(?:ref(?:erence)?(?:\\s*(?:no\\.?|number))?)|UTR|RRN|(?:app|transaction|txn)\\s*ID|यूटीआर)';
 const REF = new RegExp('(?:^|[^\\w])(' + REF_LABEL + ')(?:\\s+(?:no\\.?|number))?\\s*[:#.=\\-]?\\s*([A-Za-z0-9][\\w-]{2,39})(?![\\w-])', 'i');
 const ACCOUNT = /(?:\ba\/c|\bacct|\baccount)(?:\s+(?:no\.?|ending(?:\s+in)?))?\s*[:#.-]?\s*(?:[x*•-]+\s*)?(\d{4,18})(?!\d)/i;
-const DATE = /\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[-/]\d{1,2}[-/](?:\d{4}|\d{2})|\d{1,2}[- /](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[- /](?:\d{4}|\d{2}))\b/i;
+const CARD_TAIL = /\bcard(?:\s+no\.?)?\s*(?:ending(?:\s+(?:in|with))?\s*|[x*•-]+\s*)(\d{4})\b/i;
+const DATE = /\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[-/]\d{1,2}[-/](?:\d{4}|\d{2})|\d{1,2}[- /](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?:[- /](?:\d{4}|\d{2})\b(?!:))?)\b/i;
 const CLOCK = /\b(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:\s*[ap]m)?(?:\s*(?:IST|UTC|GMT|Z|[+-]\d{2}:\d{2}))?(?!\d)/i;
 const RAIL = /\b(?:UPI|IMPS|NEFT|RTGS|ATM|card)\b|यूपीआई/i;
 const KNOWN_BANKS = BANKS.map(bank => {
@@ -168,6 +169,8 @@ function readDetails(row: Transaction, source: Evidence, value: string, location
   if (fields.includes('account')) {
     const account = ACCOUNT.exec(value);
     if (account) note('account', 'A/c •' + account[1].slice(-4));
+    const card = CARD_TAIL.exec(value);
+    if (card) note('card', 'Card •' + card[1]);
   }
   if (fields.includes('reference')) {
     // A bank's complaint reference is an outcome and never a payment identifier.
@@ -359,9 +362,11 @@ function referenceKey(row: Transaction): string | null {
 
 function compatibleAccounts(a: Transaction, b: Transaction, sources: Map<string, Evidence>): boolean {
   if (a.bank && b.bank && a.bank.toLowerCase() !== b.bank.toLowerCase()) return false;
-  const tails = (r: Transaction) => r.sourceIds.flatMap(id => sources.get(id)?.excerpt.match(/A\/c •\d{4}/g) ?? []);
-  const left = tails(a), right = tails(b);
-  return !left.length || !right.length || left.every(account => right.includes(account));
+  return [/A\/c •\d{4}/g, /Card •\d{4}/g].every(pattern => {
+    const tails = (r: Transaction) => r.sourceIds.flatMap(id => sources.get(id)?.excerpt.match(pattern) ?? []);
+    const left = tails(a), right = tails(b);
+    return !left.length || !right.length || left.every(tail => right.includes(tail));
+  });
 }
 
 /** Add each source once and retain existing row IDs/decisions on corroboration.
