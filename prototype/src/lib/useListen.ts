@@ -42,6 +42,12 @@ export interface ListenRequest {
 export const STATEMENT_PAUSE_MS = 2450;
 export const PAUSE_CEILING_MS = 3200;
 
+/** Recognisers sometimes punctuate the helpline as a clock time, e.g. "I already called 19.30". */
+export function heardOutcome(text: string, confidence: number, simulated = false) {
+  const transcript = text.replace(/\b((?:I|we) (?:have |had )?(?:already )?(?:called|dialled|dialed))\s+19[.:]30\b(?![.:]\d)/gi, '$1 1930');
+  return { kind: 'heard' as const, text: transcript, confidence, simulated };
+}
+
 /** With remote STT, send one finalized recording after a natural thinking pause. */
 export function recorderTurnEnded(quietFor: number, listeningFor: number, silenceMs: number) {
   return listeningFor >= 90_000 || quietFor >= Math.max(STATEMENT_PAUSE_MS, silenceMs);
@@ -324,7 +330,7 @@ export function useListen() {
       const spoke = !!m && (meterDead || m.detector.heard);
       // Trust the browser's words when they look solid, or when we have no recording to fall back on.
       if (result && useBrowserWords(result, !!recording && spoke, voiceAfterServiceEnd)) {
-        return req.onOutcome({ kind: 'heard', text: result.text, confidence: result.conf, simulated: !!req.simulate });
+        return req.onOutcome(heardOutcome(result.text, result.conf, !!req.simulate));
       }
       // The browser's speech service gave nothing (or failed) although the person spoke: read the recording ourselves.
       if (error) console.info('[turant] speech service error:', error);
@@ -340,7 +346,7 @@ export function useListen() {
             text = await transcribe(recording, req.lang, (f) => current() && setModelProgress(f < 1 ? f : undefined));
           }
           if (!current()) return;
-          if (text) return req.onOutcome({ kind: 'heard', text, confidence: 0, simulated: false });
+          if (text) return req.onOutcome(heardOutcome(text, 0));
         } catch (e) {
           console.warn('[turant] in-page Whisper failed', e); // model could not load (offline?): fall through to the message
           modelFailed = true;
@@ -351,7 +357,7 @@ export function useListen() {
           }
         }
         if (!current()) return;
-        if (result && !voiceAfterServiceEnd) return req.onOutcome({ kind: 'heard', text: result.text, confidence: result.conf, simulated: false });
+        if (result && !voiceAfterServiceEnd) return req.onOutcome(heardOutcome(result.text, result.conf));
         return req.onOutcome({ kind: 'error', code: modelFailed ? 'model' : error === 'network' ? 'network' : 'no-words' });
       }
       if (error && error !== 'no-speech') return req.onOutcome({ kind: 'error', code: error });

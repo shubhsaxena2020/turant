@@ -1,4 +1,4 @@
-import { detectIntent, extractFields, FIELD_ORDER, parseCorrection, type Extraction } from './extract';
+import { detectIntent, extractFields, FIELD_ORDER, parseCorrection, withoutHelplineCall, type Extraction } from './extract';
 import { findTime } from './indic/time';
 import { toLocalInput } from './format';
 import type { Fields, Report, Source } from './report';
@@ -37,7 +37,7 @@ export function transcriptFields(text: string, lang: string, source: Source, now
   const { ext } = spokenFacts(phrase, lang, now, minConfidence);
   const kind = requestKind(phrase);
   if (kind === 'statement' || kind === 'correction') {
-    const day = findTime(phrase, now);
+    const day = findTime(withoutHelplineCall(phrase), now);
     if (day && (day.kind === 'day' || (day.kind === 'date' && day.tolerance === 720))) {
       ext.time = { value: toLocalInput(day.date.toISOString()).slice(0, 10), confidence: 0.85 };
     }

@@ -1,7 +1,16 @@
 import { expect, it } from 'vitest';
-import { localReply, OFFLINE, requestKind, spokenFacts } from './conversation';
+import { localReply, OFFLINE, requestKind, spokenFacts, transcriptFields } from './conversation';
 import { speech } from './speech';
 import { neuralVoice } from './voice';
+
+it('separates a call to 1930 from the amount and time of the fraud', () => {
+  const fields = (text: string) => transcriptFields(text, 'en-IN', 'voice', new Date(2026, 11, 13, 12), 0.5);
+  expect(fields('I already called 1930. No money was lost.')).toEqual({});
+  expect(fields('I lost money and called 1930.').amount).toBeUndefined();
+  expect(fields('I already called 1930 at 7 pm yesterday.')).toEqual({});
+  expect(fields('I called 19.30 yesterday. I lost 1930 rupees at 9 am.').amount?.value).toBe(1930);
+  expect(new Date(String(fields('I lost 4500 rupees at 9 am. I called 1930 at noon.').time?.value)).getHours()).toBe(9);
+});
 
 it('answers a question without adding the mentioned bank or amount to the card', () => {
   expect(spokenFacts('Should I call SBI about 5000 rupees?', 'en-IN').ext).toEqual({});

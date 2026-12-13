@@ -640,11 +640,32 @@ const KYC_NOT_CALLER = SCAM_RULES.find(([t]) => t === 'fake_kyc')![1].filter((w)
 
 const OTHER_WORDS = ['other', 'kuch aur', 'kuch or', 'dusra', 'something else', 'अन्य', 'कुछ और', 'दूसरा', 'অন্য', 'மற்றவை', 'ఇతర', 'इतर', 'ಇತರೆ'];
 
+// A mention of a code supplies the topic. The complaint also needs a statement of disclosure.
+function disclosedCode(text: string, words: string[], first: number): number {
+  for (let at = first; at >= 0;) {
+    const before = text.slice(0, at);
+    const tail = text.slice(at);
+    const codeLength = /^(?:ఓటి పీ|[^\s.,!?;।]+)/u.exec(tail)?.[0].length ?? 1;
+    const after = tail.slice(codeLength);
+    if (/\b(?:i|we) (?:shared|gave|sent|told|read)(?: (?:him|her|them|the caller))? (?:an? |my |our |the )?$/.test(before)
+      && !/\b(?:if|whether) (?:i|we) [^,.!?।]*$/.test(before)
+      && !/^ (?:with|to) (?:nobody|no[ -]one)\b/.test(after)) return at;
+    if (/^[.,]?\s+(?:(?:and|so|then) )?i (?:shared it|gave (?:it|them it)|sent it|read it out)(?=\s*(?:$|[.,!?;।])| (?:to|with) (?!nobody\b|no[ -]one\b)\S)/.test(after)) return at;
+    if (/^ (?:(?:usko|unko) )?(?:bata diya|bataya|de diya|share kar diya|share kiya|sanghitlavar)\b/.test(after)
+      || /^ (?:(?:उसे|उन्हें|उसको|उनको) )?(?:बता दिया|दे दिया|शेयर कर दिया|बताते ही|सांगितल|सांगताच|বলে দি|বলতেই|சொன்ன|சொல்லிட்டேன்|చెప్పాను|చెప్పేశాను|చెప్పగానే|ಹೇಳಿದೆ|ಹೇಳಿಬಿಟ್ಟೆ|ಹೇಳಿದ ತಕ್ಷಣ)/u.test(after)) return at;
+    const rest = at + codeLength;
+    const next = hasPhrase(text.slice(rest), words);
+    at = next < 0 ? -1 : rest + next;
+  }
+  return -1;
+}
+
 function extractScamType(text: string, opts: ExtractOptions): Extracted<ScamType> | undefined {
   const hits: { type: ScamType; idx: number; rank: number }[] = [];
   text = text.replace(/(\.|\bdot\s+)refund(?=\s*(?:at|@))/gi, '$1rfnd'); // "priya dot refund at oksbi" is a UPI ID, not a refund
   SCAM_RULES.forEach(([type, words], rank) => {
-    const idx = hasPhrase(text, words);
+    const first = hasPhrase(text, words);
+    const idx = type === 'otp_shared' ? disclosedCode(text, words, first) : first;
     if (idx >= 0) hits.push({ type, idx, rank });
   });
   // "she video called, recorded it and threatened to make it viral": a video call plus a recording / viral / threat word, not adjacent
@@ -1041,7 +1062,13 @@ export function selfCorrection(text: string): { head: string; tail: string } | n
   return head && tail ? { head, tail } : null;
 }
 
+/** The dialled helpline and its contact time belong to the reporting step, not the debit. */
+export function withoutHelplineCall(text: string): string {
+  return text.replace(/\b(?:called|calling|(?:to|did|should) call|dial(?:ed|led|ing|ling)?)\s+19[.:]?30\b(?:\s+(?:today|yesterday|last night|this morning|at (?:noon|midnight|\d{1,2}(?:[:.]\d{2})?(?:\s*[ap]\.?m\.?)?))(?=$|[\s.,!?;।]))*/gi, ' ');
+}
+
 export function extractFields(text: string, opts: ExtractOptions = {}): Extraction {
+  text = withoutHelplineCall(text);
   const all = extractCore(text, opts);
   const fix = selfCorrection(text);
   if (!fix) return all;

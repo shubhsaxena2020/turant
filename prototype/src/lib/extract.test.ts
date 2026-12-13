@@ -203,6 +203,22 @@ describe('time', () => {
 
 describe('scam type, bank, app', () => {
   const ext = (text: string) => extractFields(text, { now: NOW });
+  it('records OTP disclosure only when the speaker reports sharing it', () => {
+    expect(ext('Nobody took any money yet. A caller is asking for my OTP. What should I do?').scamType).toBeUndefined();
+    expect(ext('I did not share my OTP.').scamType).toBeUndefined();
+    expect(ext('The bank sent my OTP.').scamType).toBeUndefined();
+    expect(ext('He asked for the OTP and I told him no.').scamType).toBeUndefined();
+    expect(ext('He asked for my OTP and I gave it some thought.').scamType).toBeUndefined();
+    expect(ext('I shared my OTP with nobody.').scamType).toBeUndefined();
+    expect(ext('What if I gave them my OTP?').scamType).toBeUndefined();
+    expect(ext('He asked for the OTP and I gave it to him.').scamType?.value).toBe('otp_shared');
+    expect(ext('Maine OTP usko bata diya.').scamType?.value).toBe('otp_shared');
+    expect(ext('मैंने OTP उसे बता दिया।').scamType?.value).toBe('otp_shared');
+    expect(ext('Maine OTP nahi bataya.').scamType).toBeUndefined();
+    expect(ext('ఓటి పీ చెప్పాను').scamType?.value).toBe('otp_shared');
+    expect(ext('They asked for my OTP and I gave them my OTP.').scamType?.value).toBe('otp_shared');
+    expect(ext('The caller asked for an OTP to update my KYC.').scamType?.value).toBe('fake_kyc');
+  });
   it.each([
     ['bank se call aaya KYC update karna hai', 'fake_kyc'],
     ['maine OTP bata diya', 'otp_shared'],
@@ -1119,7 +1135,7 @@ describe('dev set 7, in-page spellings (round 87)', () => {
     expect(e('ನನ್ನ ಕಾರ್ ಬ್ಲಾಕ್ ಆಯಿತು', 'kn-IN').scamType).toBeUndefined();
   });
   it('ಒಟ್ಟಿಪಿ (OTP), ಟೆಲಿಗ್ರಾಂ (Telegram), Marathi "vaajida" (o\'clock)', () => {
-    expect(e('ಒಬ್ಬಡೆಲಿವರಿ ಹುಡುಗ ಪಾರ್ಸಿಲ್ಲಿ ಒಟ್ಟಿಪಿ ಕೇಳಿದ', 'kn-IN').scamType?.value).toBe('otp_shared');
+    expect(e('ಒಬ್ಬಡೆಲಿವರಿ ಹುಡುಗ ಪಾರ್ಸಿಲ್ಲಿ ಒಟ್ಟಿಪಿ ಕೇಳಿದ', 'kn-IN').scamType).toBeUndefined();
     expect(e('ಟೆಲಿಗ್ರಾಂ ಪ್ರೇಡಿಂಗ್ ರೂಪ್ನಲ್ಲಿ ಹಣ ಡಬಲ್ ಮಾಡುತ್ತೇವೆ ಎಂದರು', 'kn-IN').scamType?.value).toBe('investment_task');
     const night11 = () => { const d = new Date(NOW); d.setDate(d.getDate() - 1); d.setHours(23, 0, 0, 0); return d.toISOString(); };
     expect(e('Kaal raatri aakra vaajida ek aabaani video call kela', 'mr-IN').time?.value).toBe(night11());
@@ -1147,7 +1163,7 @@ describe('dev set 7, in-page spellings (round 89)', () => {
   });
   it('দূষ্য (200) glued to টাকা, ஓடிப் கேட் (OTP asked), ஹெல்ப் நம்பர் (help number)', () => {
     expect(e('আমি ফোন পেদিয়ে সাত হাজার দূষ্যটাকা পাঠিয়ে দিলাম।', 'bn-IN').amount?.value).toBe(7200);
-    expect(e('ஒரு டெலிவரி ஆள் பார்சலுக்கு ஓடிப் கேட்டார்', 'ta-IN').scamType?.value).toBe('otp_shared');
+    expect(e('ஒரு டெலிவரி ஆள் பார்சலுக்கு ஓடிப் கேட்டார்', 'ta-IN').scamType).toBeUndefined();
     expect(e('அவன் ஓடிப்போயிட்டான்', 'ta-IN').scamType).toBeUndefined();
     expect(e('கரண் பில் கட்டர் ஹெல்ப் நம்பருக்கு கால் பண்ணேன்', 'ta-IN').scamType?.value).toBe('fake_customer_care');
   });
