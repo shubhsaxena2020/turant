@@ -86,6 +86,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       setThinking(true);
       const content = await handled;
       if (!live.current) return;
+      ui.session?.result('Assistant replied');
       setThinking(false);
       setMsgs(list => [...list, { role: 'user', content: said }, { role: 'assistant', content }]);
       lastReply.current = content;
@@ -138,6 +139,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     offer(turn.proposals, words, source);
     setThinking(false);
     lastReply.current = turn.reply.content;
+    ui.session?.result('Assistant replied');
     setMsgs([...history, turn.reply]);
     if (!ui.quiet && currentProfile()?.voice_on !== false) {
       setSpeaking(true);

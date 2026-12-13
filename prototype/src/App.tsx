@@ -24,7 +24,7 @@ import { brainAvailable } from './lib/brain';
 import { navigate } from './router';
 import { Missing } from './pages/Journey';
 import { currentProfile } from './lib/account';
-import { sessionRecorder } from './lib/sessionLog';
+import { sessionRecorder, type SessionMode } from './lib/sessionLog';
 import { LanguageSheet } from './screens/LanguageSheet';
 import type { UI } from './ui';
 import { currentRevision, revision, type CaseRecord } from './lib/case';
@@ -101,7 +101,10 @@ export function useOnline() {
 
 function startReport(lang:LangCode, opts:{sample?:boolean}={}) {
   const report=newReport(lang,opts), p=currentProfile();
-  if(p && !opts.sample)report.reporter={name:p.name,phone:p.phone,city:p.city,state:p.state,bank:p.bank};
+  if(p && !opts.sample) {
+    report.ownerId = p.id;
+    report.reporter = {name:p.name,phone:p.phone,city:p.city,state:p.state,bank:p.bank};
+  }
   return report;
 }
 export default function App({ casesPage = false, caseId }: { casesPage?: boolean; caseId?: string }) {
@@ -147,7 +150,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
     void Promise.all([loadReports(), loadCase(id)]).then(([list, c]) => {
       if (!active) return;
       setOpening(false);
-      const r = list.find((x) => x.id === id) ?? (c ? { ...newReport(speakLang), id, status: 'ready' as const, fields: currentRevision(c).fields } : null);
+      const r = list.find((x) => x.id === id) ?? (c ? { ...newReport(speakLang), id, ownerId: c.ownerId, sample: c.sample, createdAt: c.revisions[0].at, status: 'ready' as const, fields: currentRevision(c).fields } : null);
       if (!r) { setMissing(true); return; }
       if (!c) { if (link) setMissing(true); else open(r); return; }
       if (!link && currentRevision(c).ledger) {
@@ -219,15 +222,24 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   const session = useMemo(() => report.sample ? undefined : sessionRecorder(accountId), [report.id, report.sample, accountId]);
   useEffect(() => {
     if (!session) return;
-    window.addEventListener('pagehide', session.end);
-    return () => { window.removeEventListener('pagehide', session.end); session.end(); };
+    let paused: SessionMode | undefined;
+    const hide = () => { paused = session.end(); };
+    const show = (e: PageTransitionEvent) => { if (e.persisted && paused) session.begin(paused); };
+    window.addEventListener('pagehide', hide);
+    window.addEventListener('pageshow', show);
+    return () => {
+      window.removeEventListener('pagehide', hide);
+      window.removeEventListener('pageshow', show);
+      session.end();
+    };
   }, [session]);
   useEffect(() => {
     if (!session || opening || missing || !decided) return;
     if (stage === 'talk') session.begin(mode === 'guided' ? 'Guided' : 'Talk');
     else if (stage === 'chat') session.begin('Chat');
     else if (stage === 'mission') session.begin('Guided');
-    else if (stage !== 'check') session.end();
+    else if (stage === 'check') session.review();
+    else session.end();
   }, [stage, mode, opening, missing, decided, session]);
   useEffect(() => {
     if (decided) return;
@@ -332,7 +344,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   };
 
   async function saveActionCase(r: Report) {
-    const { record } = await publishCase(r.id, r.fields, baseRev.current, new Date(), undefined, reportLeads(r));
+    const { record } = await publishCase(r.id, r.fields, baseRev.current, new Date(), undefined, reportLeads(r), r);
     const ready = { ...r, status: 'ready' as const, updatedAt: new Date().toISOString() };
     await saveReport(ready);
     session?.result('Complaint drafted');
@@ -475,7 +487,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
               // Confirming makes a version; the same facts twice make none. A correction after version 1 goes
               // straight back to the documents, now at the new version.
               try {
-                const { record } = await publishCase(report.id, report.fields, baseRev.current, new Date(), undefined, reportLeads(report));
+                const { record } = await publishCase(report.id, report.fields, baseRev.current, new Date(), undefined, reportLeads(report), report);
                 // Saved either way, so a case never sits beside a draft report; the screen moves only if it is still this case.
                 void saveReport(ready);
                 session?.result('Complaint drafted');

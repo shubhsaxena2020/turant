@@ -132,6 +132,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     if (handled) {
       const content = await handled;
       if (!mine() || !call.current || !live.current) return;
+      ui.session?.result('Assistant replied');
       setLines(lines => [...lines, { who: 'you', text: said }, { who: 'turant', text: content }]);
       setStatus('speaking');
       await ui.say(() => content, true);
@@ -218,6 +219,7 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
       }
       if (!mine() || interrupted.current) return;
       if (e.t === 'say') {
+        ui.session?.result('Assistant replied');
         if (metric.firstAnswerMs === null) metric.firstAnswerMs = Math.round(performance.now() - t0); // text arrived (before its audio)
         spoken = (spoken + ' ' + e.text).trim();
         flight.spoken = spoken;
@@ -239,8 +241,10 @@ export function CallScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
           barge.current?.arm();
         }
       } else if (e.t === 'card') {
+        ui.session?.result('Call note created');
         setCards((c) => [...c.filter((x) => x.title !== e.title), { title: e.title, text: e.text }]);
       } else if (e.t === 'done') {
+        if (e.reply || spoken) ui.session?.result('Assistant replied');
         done = e;
         metric.usedTools = e.tools;
         metric.reply = e.reply;
