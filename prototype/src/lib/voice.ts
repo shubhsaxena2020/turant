@@ -2,6 +2,7 @@
 // can synthesize/decode concurrently, but only schedule in transcript order.
 import { currentProfile } from './account';
 import { selectedVoice, stockLine } from './voiceChoice';
+import { speechLanguageCodes } from './speechLanguages';
 
 const MAX_CHARS = 380;
 const FADE = 0.008;
@@ -93,7 +94,8 @@ class NeuralVoice {
     if (!this.usable()) return null;
     const voice = selectedVoice(lang);
     if (!voice) return null;
-    const key = voice + '|' + text;
+    const langs = speechLanguageCodes();
+    const key = voice + '|' + (langs ?? '') + '|' + text;
     const hit = this.clips.get(key);
     if (hit) return hit;
     const fetchClip = async () => {
@@ -102,7 +104,7 @@ class NeuralVoice {
       const request = { headers: { 'x-turant': '1' }, signal: AbortSignal.timeout(9500) };
       const asset = line && await fetch(new URL('/voices/' + voice + '/' + line + '.mp3', document.baseURI), request).catch(() => null);
       const r = asset && asset.ok && asset.headers.get('content-type')?.startsWith('audio/')
-        ? asset : await fetch('/api/tts?' + new URLSearchParams({ l: lang, v: voice, t: text }), request);
+        ? asset : await fetch('/api/tts?' + new URLSearchParams({ l: lang, v: voice, t: text, ...(langs && { langs }) }), request);
       if (!r.ok || !r.headers.get('content-type')?.startsWith('audio/')) return null;
       if (onPrefix && r !== asset && r.body) return readProgressively(r, ctx, onPrefix);
       return trimEdges(await ctx.decodeAudioData(await r.arrayBuffer()));

@@ -106,13 +106,14 @@ async function streamOnce(url: string, messages: { role: 'user' | 'assistant'; c
   let r: Response;
   // one id per attempt, logged here and by /api/call and the brain, to find where a stalled request stopped
   const rid = Math.random().toString(36).slice(2, 10);
+  const langs = speechLanguageCodes();
   console.info('[turant-call] request', rid);
   try {
     r = await brainFetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-turant-rid': rid },
-      body: JSON.stringify({ turn, lang, langs: speechLanguageCodes(), ...(mission ? { mission, messages: [{ role: 'user', content: missionRequest(messages[messages.length - 1]?.content ?? '') }] }
-        : { report: reportSummary(fields), messages:messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }) }),
+      body: JSON.stringify(mission ? { turn, lang, langs, mission, messages: [{ role: 'user', content: missionRequest(messages[messages.length - 1]?.content ?? '') }] }
+        : { turn, lang, langs, report: reportSummary(fields), messages:messages.slice(-24).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })) }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(80_000)]),
     });
   } catch {

@@ -19,7 +19,8 @@ export async function GET(req: Request): Promise<Response> {
   const chosen = allowedVoice(url.searchParams.get('l') ?? '', url.searchParams.get('v'));
   const rawText = url.searchParams.get('t') ?? '';
   // The English voices return no audio for Devanagari (and may skip Hindi words), so Hindi text gets the Hindi voice.
-  const voice = chosen?.startsWith('en-IN') && /[\u0900-\u097F]/.test(rawText)
+  const langs = url.searchParams.get('langs')?.split(',');
+  const voice = (!langs || langs.includes('hi')) && chosen?.startsWith('en-IN') && /[\u0900-\u097F]/.test(rawText)
     ? (chosen === 'en-IN-PrabhatNeural' ? 'hi-IN-MadhurNeural' : 'hi-IN-SwaraNeural') : chosen;
   const text = rawText.replace(/[<>&]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!voice || !text || text.length > 500) return fail(400);

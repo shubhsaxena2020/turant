@@ -75,6 +75,7 @@ test('Urdu-script output from auto detection is re-read as Hindi', async () => {
 });
 
 test('the local GPU receives the ordered mask, including a single regional language', async () => {
+  await localSttReady({ now: Date.now() + 75_000, fetchFn: async () => ({ ok: true }) });
   for (const [langs, mode] of [['hi,en', 'auto'], ['ta', 'ta']]) {
     const calls = [];
     const result = await transcribeRemote(Buffer.from('audio'), { lang: 'hi-IN', langs }, { env, fetchFn: async url => {

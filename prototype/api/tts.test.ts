@@ -30,6 +30,13 @@ it('ignores stale stored choices and unknown locales', () => {
   } finally { vi.unstubAllGlobals(); }
 });
 
+it('uses the Hindi fallback for Devanagari only when the selection permits Hindi', async () => {
+  for (const [langs, voice] of [['en', 'en-IN-PrabhatNeural'], ['en,hi', 'hi-IN-MadhurNeural']]) {
+    expect((await request({ l: 'en-IN', v: 'en-IN-PrabhatNeural', t: 'SBI बैंक', langs })).status).toBe(200);
+    expect(synthesize).toHaveBeenLastCalledWith('SBI बैंक', voice);
+  }
+});
+
 it('keeps the selected voice for the session if storage becomes read-only', () => {
   vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw new Error('read-only'); } });
   try {

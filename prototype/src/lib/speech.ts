@@ -4,7 +4,7 @@
 
 import { addSpeechHints, type RecognitionHints } from './speechHints';
 import { neuralVoice, PlaybackQueue } from './voice';
-import { replyVoice } from './speechLanguages';
+import { readSpeechLanguages, replyVoice } from './speechLanguages';
 
 export type SpeechErrorCode = 'not-allowed' | 'network' | 'no-speech' | 'unsupported' | 'audio-capture' | 'aborted' | 'other';
 
@@ -132,7 +132,8 @@ export class WebSpeechService implements SpeechService {
     }
   }
 
-  listen(lang: string, cb: ListenCallbacks, opts: ListenOptions = {}): ListenHandle {
+  listen(requestedLang: string, cb: ListenCallbacks, opts: ListenOptions = {}): ListenHandle {
+    const lang = readSpeechLanguages()?.[0] ?? requestedLang;
     const Ctor = getRecognitionCtor();
     if (!Ctor) {
       setTimeout(() => {

@@ -9,11 +9,11 @@ export function LanguageSheet(props: { chosen?: LangCode[]; onPick: (langs: Lang
   const name = (code: LangCode) => code === 'en-IN' ? 'English' : langInfo(code).english;
   return (
     <Sheet title="Which languages do you speak?" closeLabel="Close" onClose={props.onClose} testId="sheet-lang">
-      <p className="mb-3">Pick up to two. For Hinglish, choose Hindi + English.</p>
+      <p className="mb-3 leading-snug">Pick up to two. For Hinglish, choose Hindi + English.</p>
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="sr-only">Spoken languages, up to two</legend>
         {[langInfo('en-IN'), ...LANGS.filter(l => l.code !== 'en-IN')].map(({ code, native }) => (
-          <label key={code} className="flex min-h-[48px] items-center gap-2 rounded-lg border border-hair px-2 py-1">
+          <label key={code} className="flex min-h-[48px] items-center gap-2 rounded-lg border border-hair px-2 py-1 leading-snug">
             <input type="checkbox" checked={selected.includes(code)} disabled={selected.length === 2 && !selected.includes(code)}
               onChange={e => setSelected(e.target.checked ? [...selected, code] : selected.filter(l => l !== code))} />
             <span><span lang={code}>{native}</span>{code !== 'en-IN' && <small className="block">{name(code)}</small>}</span>

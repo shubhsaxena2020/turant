@@ -48,12 +48,13 @@ export async function askBrain(messages: ChatMsg[], lang: LangCode, fields: Fiel
 
 async function sendChat(url: string, messages: ChatMsg[], lang: LangCode, fields: Fields, mission?: MissionProjection): Promise<BrainTurn> {
   let r: Response;
+  const langs = speechLanguageCodes();
   try {
     r = await brainFetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ lang, langs: speechLanguageCodes(), ...(mission ? { mission, messages: [{ role: 'user', content: missionRequest(messages[messages.length - 1]?.content ?? '') }] }
-        : { report: reportSummary(fields), messages: messages.slice(-24).map(({ role, content }) => ({ role, content })) }) }),
+      body: JSON.stringify(mission ? { lang, langs, mission, messages: [{ role: 'user', content: missionRequest(messages[messages.length - 1]?.content ?? '') }] }
+        : { lang, langs, report: reportSummary(fields), messages: messages.slice(-24).map(({ role, content }) => ({ role, content })) }),
       signal: AbortSignal.timeout(60_000),
     });
   } catch {
