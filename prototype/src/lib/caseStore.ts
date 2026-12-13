@@ -246,9 +246,9 @@ async function runIfCurrent(
  * Run `go` (e.g. hand the draft to WhatsApp) only if the version this view shows is still current. `go` runs inside
  * the case lock, so no other tab can publish between the check and the hand-off.
  */
-export function handOffIfCurrent(id: string, rev: number | undefined, go: () => void): Promise<GuardedCopy> {
+export function handOffIfCurrent(id: string, rev: number | undefined, go: () => void | Promise<void>): Promise<GuardedCopy> {
   return runIfCurrent(id, rev, async () => {
-    go();
+    await go();
     return { status: 'copied' };
   });
 }

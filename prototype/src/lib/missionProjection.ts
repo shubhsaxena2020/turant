@@ -3,9 +3,11 @@ import { missionSteps } from './missionCommands';
 import { missionSnapshot } from './missionLedger';
 
 export function missionProjection(c: CaseRecord) {
+  const last = c.communications?.slice(-1)[0];
   const snapshot = missionSnapshot(c)!;
   return { rev: c.currentRev, rowCount: snapshot.transactions.length,
     ...(snapshot.trail?.routing?.source && { trailHandle: snapshot.trail.handle }),
+    ...(last && { communication: { provider: last.provider, state: last.state, selfOnly: last.selfOnly } }),
     steps: missionSteps(c).slice(0, 12).map(s => ({ channel: s.recipient.channel, state: s.state })) };
 }
 export type MissionProjection = ReturnType<typeof missionProjection>;
@@ -16,7 +18,7 @@ const vocabulary = new Set(('i me my it the a an for to of on from please can co
   'where what which how left next resume start review correct change remove keep first second third fourth payment debit ' +
   'withdraw mine dispute disputed amount total prepare put together get make open draft write letter paperwork document documents packet worksheet ' +
   'evidence transaction transactions bank portal helpline report reported call called contact contacted busy acknowledgement reference number ' +
-  'already record outcome save need send file filing complaint follow up status pending skipped missing investigate response ' +
+  'already record outcome save need send file filing complaint follow up status pending skipped missing investigate response email replies reply phone hold agent communications ' +
   'मेरा मेरी था दूसरा पहला अगला बैंक शिकायत दिखाओ करो भुगतान बाकी है क्या').split(' '));
 
 export function missionRequest(text: string) {

@@ -48,6 +48,12 @@ export function planNext(c: CaseRecord): { step?: MissionStep; reason: string; q
   const compromised = /(?:card|upi|account).{0,30}(?:compromised|stolen|blocked by someone)|(?:stolen|compromised).{0,20}(?:card|upi|account)/i.test(snapshot.narrative.join(' '));
   const next = (compromised && open.find(s => s.recipient.channel === 'bank')) || open[0];
   if (next) {
+    if (next.recipient.channel === 'bank') {
+      const name = directoryEntry(next.recipient.bank)?.name ?? next.recipient.bank;
+      const reply = c.communications?.slice().reverse().find(s => s.kind === 'email' && s.provider === 'gmail' &&
+        !s.selfOnly && s.state === 'reply' && s.bank === name && s.rev === c.currentRev);
+      if (reply) return { step: next, reason: reply.bank + ' · ' + reply.message, question };
+    }
     const reason = next.state === 'busy' ? 'Retry ' + recipientName(next.recipient) + ' after the busy line.'
       : next.recipient.channel === 'call1930' ? 'Report the loss on 1930 now.'
       : next.recipient.channel === 'bank' ? 'Contact ' + recipientName(next.recipient) + ' through its official fraud or customer care channel.'

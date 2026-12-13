@@ -1,0 +1,135 @@
+import { useRef, useState } from 'react';
+import { changeCase, handOffIfCurrent } from '../lib/caseStore';
+import { applyCommsEvents, commsRequest, practiceLabel, type Review, type CommsStatus } from '../lib/comms';
+import { buildAmendment, buildPacket, type FilingLanguage } from '../lib/filings';
+import { missionSnapshot } from '../lib/missionLedger';
+import { directoryEntry } from './actions/builders';
+import { useMission } from './MissionController';
+
+const button = 'btn-line !w-auto !px-4 !py-2 text-sm';
+
+export function Communications({ language }: { language: FilingLanguage }) {
+  const m = useMission()!;
+  const c = m.record!;
+  const banks = m.steps.filter(s => s.recipient.channel === 'bank');
+  const [selected, select] = useState(m.selected?.recipient.channel === 'bank' ? m.selected.id : banks[0]?.id);
+  const bank = banks.find(s => s.id === selected) ?? banks[0];
+  const snapshot = missionSnapshot(c)!;
+  const status = m.comms.status;
+  const last = c.communications ?? [];
+  return <section aria-label="Communications agent" className="panel space-y-3 p-4">
+    <h2 className="text-title">Communications</h2>
+    {m.comms.error && <p role="status">{m.comms.error}</p>}
+    {banks.length > 1 && <label>Bank <select value={bank?.id} onChange={e => select(e.target.value)}>
+      {banks.map(s => <option key={s.id} value={s.id}>{s.recipient.bank || 'Bank name missing'}</option>)}</select></label>}
+    {bank && status && (() => {
+      const packet = buildPacket(snapshot, bank.recipient, language, { reportedAt: bank.contactTime, alertReceivedAt: snapshot.alertReceivedAt });
+      const prior = bank.reportedRev && missionSnapshot(c, bank.reportedRev);
+      const amendment = prior && buildAmendment(prior, snapshot, bank.recipient, language);
+      const document = amendment || packet;
+      return <ReviewForm key={JSON.stringify([c.id, c.currentRev, bank.id, language, document.draft, status.address, status.demo])}
+        caseId={c.id} rev={c.currentRev} bank={directoryEntry(bank.recipient.bank)?.name || bank.recipient.bank || 'Your bank'}
+        status={status} subject={document.subject} text={document.draft} ready={!!amendment || packet.ready} />;
+    })()}
+    {!status && !m.comms.error && <p role="status">Connecting to the communications agent…</p>}
+    {last.length > 0 && <div className="space-y-2"><h3 className="font-semibold">Communication steps</h3>
+      {last.slice().reverse().map(s => <Activity key={s.id} step={s} available={s.session === status?.session} />)}</div>}
+  </section>;
+}
+
+function Activity({ step: s, available }: { step: import('../lib/mission').CommunicationStep; available: boolean }) {
+  const [message, setMessage] = useState('');
+  const [letter, setLetter] = useState<Review['review']>();
+  const [busy, setBusy] = useState(false);
+  async function run(action: string) {
+    setBusy(true);
+    try {
+      const result = await commsRequest<Partial<Review>>({ action, caseId: s.caseId, id: s.id });
+      if (result.review) setLetter(result.review);
+      setMessage('');
+    }
+    catch (e) { setMessage(e instanceof Error ? e.message : 'Could not update activity.'); }
+    finally { setBusy(false); }
+  }
+  return <div className="space-y-1 border-t pt-2">
+    <strong>{s.bank} · {s.kind === 'email' ? 'Email' : 'Phone'} · v{s.rev}</strong><p>{practiceLabel(s)} · {s.message}</p>
+    {available && s.provider === 'outbox' && s.state === 'watching' && <button disabled={busy} className={button} onClick={() => void run('simulate_reply')}>Simulate inbox reply</button>}
+    {available && s.provider === 'outbox' && ['reply','watching'].includes(s.state) && <button disabled={busy} className="link" onClick={() => letter ? setLetter(undefined) : void run('outbox_letter')}>{letter ? 'Close letter' : 'Read outbox letter'}</button>}
+    {letter?.kind === 'email' && <div><p>To {letter.to}</p><strong>{letter.subject}</strong><pre className="whitespace-pre-wrap break-words font-sans">{letter.text}</pre></div>}
+    {s.kind === 'phone' && !['finished','stopped'].includes(s.state) && <button disabled={busy} className={button} onClick={() => void run('stop')}>End call</button>}
+    {message && <p role="status">{message}</p>}
+  </div>;
+}
+
+function ReviewForm({ caseId, rev, bank, status, subject, text, ready }: {
+  caseId: string; rev: number; bank: string; status: CommsStatus; subject: string; text: string; ready: boolean;
+}) {
+  const [provider, choose] = useState<'outbox'|'gmail'|'ivr'|'twilio'>('outbox');
+  const [to, setTo] = useState(''), [own, setOwn] = useState(''), [pairing, setPairing] = useState('');
+  const [preview, setPreview] = useState<Review>();
+  const [busy, setBusy] = useState(false), running = useRef(false);
+  const [message, say] = useState('');
+  const email = provider === 'outbox' || provider === 'gmail';
+  const recipient = provider === 'outbox' ? status.simulatedAddress : status.demo ? status.address : to;
+  async function run(fn: () => Promise<void>) {
+    if (running.current) return;
+    running.current = true; setBusy(true); say('');
+    try { await fn(); } catch (e) { say(e instanceof Error ? e.message : 'Could not complete the request. Check activity.'); }
+    finally { running.current = false; setBusy(false); }
+  }
+  function prepare() {
+    void run(async () => {
+      const review = await commsRequest<Review>({ action: 'prepare', provider, kind: email ? 'email' : 'phone', caseId, rev, bank,
+        ...(email ? { to: recipient, subject, text } : provider === 'twilio' ? { own, pairing } : {}) });
+      setPairing(''); setPreview(review);
+    });
+  }
+  function confirm() {
+    if (!preview) return;
+    const reviewed = preview;
+    void run(async () => {
+      let receipt: CommsStatus | undefined;
+      const result = await handOffIfCurrent(caseId, rev, async () => {
+        receipt = await commsRequest<CommsStatus>({ action: 'confirm', caseId, rev, ...reviewed });
+      });
+      setPreview(undefined);
+      if (receipt) await changeCase(caseId, c => applyCommsEvents(c, receipt!.events));
+      say(result.status === 'copied' ? 'Confirmation received. Follow the activity below.' : 'The saved version could not be verified. Reopen the current case.');
+    });
+  }
+  const r = preview?.review;
+  return <div className="space-y-3">
+    <p>{status.demo ? 'Demo safety is on. Live delivery is limited to your own contacts.' : 'Live destinations are enabled. Review each destination before confirming.'}</p>
+    <fieldset disabled={busy || !!preview} className="space-y-2">
+      <label className="block">Provider <select value={provider} onChange={e => { choose(e.target.value as typeof provider); say(''); }}>
+        <option value="outbox">Local outbox simulator</option><option value="ivr">Local IVR simulator</option>
+        {status.google && <option value="gmail">My Gmail</option>}{status.phone && <option value="twilio">Live phone provider</option>}</select></label>
+      {provider === 'gmail' && !status.address && <button className={button} onClick={() => void run(async () => {
+        const { url } = await commsRequest<{ url: string }>({ action: 'oauth_start', caseId }); location.assign(url);
+      })}>Connect my Gmail</button>}
+      {provider === 'gmail' && status.address && <p>Connected as {status.address}. Reply checks run for this laptop session, up to 24 hours. <button className="link" onClick={() => void run(async () => {
+        await commsRequest({ action: 'disconnect', caseId }); say('Gmail disconnected.');
+      })}>Disconnect Gmail</button></p>}
+      {email && (provider === 'gmail' && !status.demo ? <label className="block">Recipient from your bank’s official contact page
+        <input className="line-input w-full" type="email" autoComplete="off" value={to} onChange={e => setTo(e.target.value)} /></label>
+        : <p>To {recipient || 'your connected Gmail address'}</p>)}
+      {provider === 'twilio' && <><label className="block">Your enrolled mobile number, including country code
+        <input className="line-input w-full" type="tel" autoComplete="tel" value={own} onChange={e => setOwn(e.target.value)} /></label>
+        <label className="block">Your Turant phone pairing key<input className="line-input w-full" type="password" autoComplete="off" value={pairing} onChange={e => setPairing(e.target.value)} /></label></>}
+      {!preview && <button className={button} disabled={email && (!ready || !recipient) || provider === 'twilio' && (!own || !pairing)}
+        onClick={prepare}>{email ? 'Review email' : 'Review call and bridge'}</button>}
+    </fieldset>
+    {r && <div aria-label="Exact action for confirmation" className="space-y-2 border-t pt-2">
+      {r.kind === 'email' ? <><p>From {r.from}<br/>To {r.to}</p><strong>{r.subject}</strong>
+        <pre className="whitespace-pre-wrap break-words font-sans">{r.text}</pre></> : <>
+        <p>{r.provider === 'ivr' ? 'Call the local IVR and connect the simulated person.' : 'Call ' + r.to + (r.own === r.to ? ' (your own phone).' : ' and connect your phone at ' + r.own + ' when a representative answers.')}</p>
+        {r.source && <a className="link" href={r.source} target="_blank" rel="noreferrer">Official support line</a>}
+        <p>{r.provider === 'twilio' && 'The laptop will transcribe incoming menu audio. '}Turant can select menu options and wait on hold.</p></>}
+      <button className={button} disabled={busy} onClick={confirm}>{r.kind === 'email' ? 'Confirm recipient and send exact letter' : 'Confirm call and connection'}</button>
+      <button className="link" disabled={busy} onClick={() => setPreview(undefined)}>Cancel review</button>
+    </div>}
+    {!email && <details open><summary>Case summary for the call · version {rev}</summary>
+      <p className="whitespace-pre-wrap break-words">{text}</p></details>}
+    {message && <p role="status">{message}</p>}
+  </div>;
+}

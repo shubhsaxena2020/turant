@@ -2,7 +2,7 @@
 // The rule the stage demo proves: only the current version can be used. An older draft refuses.
 import type { FieldKey } from './extract';
 import type { Fields } from './report';
-import type { MissionLedger, MissionStep, MissionReceipt } from './mission';
+import type { CommunicationStep, MissionLedger, MissionStep, MissionReceipt } from './mission';
 import { projectedFields } from './missionLedger';
 import { inspectTrail, publicInputs, type PublicChecks, type TrailLeads, type TrailStep } from './trail';
 
@@ -52,6 +52,7 @@ export interface CaseRecord {
   /** Set when a version used for a reported step was later corrected. */
   followUp?: string;
   operations?: MissionReceipt[];
+  communications?: CommunicationStep[];
 }
 
 export const STEP_ORDER: StepKey[] = ['call1930', 'bank', 'portal'];
