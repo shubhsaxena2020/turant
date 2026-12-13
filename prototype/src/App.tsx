@@ -114,6 +114,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   const lang = UI_LANG;
   const [speakLang, setSpeakLang] = useState<LangCode>(guessSpeakLang);
   const mode = new URLSearchParams(location.search).get('mode');
+  const [talkMode, setTalkMode] = useState<'Talk' | 'Guided'>(mode === 'guided' ? 'Guided' : 'Talk');
   const viewingCase = casesPage || !!caseId || !!pinnedLink();
   const [stage, setStage] = useState<Stage>(casesPage ? 'history' : 'talk');
   const [home, setHome] = useState<'talk' | 'chat'>('talk');
@@ -235,12 +236,12 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
   }, [session]);
   useEffect(() => {
     if (!session || opening || missing || !decided) return;
-    if (stage === 'talk') session.begin(mode === 'guided' ? 'Guided' : 'Talk');
+    if (stage === 'talk') session.begin(talkMode);
     else if (stage === 'chat') session.begin('Chat');
     else if (stage === 'mission') session.begin('Guided');
     else if (stage === 'check') session.review();
     else session.end();
-  }, [stage, mode, opening, missing, decided, session]);
+  }, [stage, talkMode, opening, missing, decided, session]);
   useEffect(() => {
     if (decided) return;
     let active = true;
@@ -556,7 +557,7 @@ export default function App({ casesPage = false, caseId }: { casesPage?: boolean
             onPrepare={() => go(caseRec && currentRevision(caseRec).ledger ? 'mission' : 'check')}
             baseRev={baseRev.current ?? undefined}
             onSave={saveActionCase}
-            onGuided={() => go(caseRec && currentRevision(caseRec).ledger ? 'mission' : 'talk')}
+            onGuided={() => { setTalkMode('Guided'); go(caseRec && currentRevision(caseRec).ledger ? 'mission' : 'talk'); }}
             onCall={() => go('call')}
           />
         ) : null}

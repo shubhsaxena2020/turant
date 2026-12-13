@@ -138,7 +138,7 @@ export function Dashboard({ profile, online, checked }: { profile: Profile | nul
     }
     catch { setError('This browser could not save your selection.'); }
   }
-  return <main className="page light dashboard min-h-screen">
+  return <main className="page light dashboard min-h-screen [&_section]:scroll-mt-20">
     <div className="mx-auto max-w-6xl">
       <p className="kicker"><i />{profile?.name ?? 'Guest'} · Turant</p>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">

@@ -172,6 +172,7 @@ export function TalkScreen(props: {
     void response.then(async turn => {
       if (!mounted.current) return;
       const message = turn.reply.content;
+      ui.session?.result('Assistant replied');
       if (turn.heard) {
         history[history.length - 1] = { role: 'user', content: turn.heard };
         setHeard(turn.heard);
