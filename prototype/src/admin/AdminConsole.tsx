@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { adminSnapshot, ApiError, restore, useAccount } from '../lib/account';
+import { adminResetPassword, adminSnapshot, ApiError, restore, useAccount } from '../lib/account';
 import { Link, navigate, useUrl } from '../router';
 import './admin.css';
 
@@ -131,16 +131,36 @@ function Users({ s }: { s: Snapshot }) {
         <td className="adm-num">{u.last_signin ? stamp(u.last_signin) : s.console.signins_recorded ? 'Never' : 'Not recorded'}</td>
         <td className="adm-num r">{num(u.signin_count)}</td><td className="adm-num r">{num(u.active_sessions)}</td><td className="adm-num r">on phone</td></tr>)}</tbody>
     </table></div> : <Empty>{all.length ? 'No user matches that search.' : 'No accounts have been created yet.'}</Empty>}
-    {open && <Drawer title={open.name} onClose={() => setOpen(undefined)} fields={[
+    {open && <Drawer title={open.name} email={open.email} onClose={() => setOpen(undefined)} fields={[
       ['Name', open.name], ['Email', open.email], ['Phone', open.phone || '-'], ['City', open.city || '-'], ['State', open.state || '-'], ['Bank', open.bank || '-'],
       ['Speech language', open.speech_lang || '-'], ['Created', stamp(open.created_at)], ['Last sign-in', open.last_signin ? stamp(open.last_signin) : '-'],
       ['Recent sign-ins', num(open.signin_count)], ['Active sessions', num(open.active_sessions)], ['Account id', open.id]]} />}</section>;
 }
 
-function Drawer({ title, fields, onClose }: { title: string; fields: [string, string][]; onClose: () => void }) {
+function ResetPassword({ email }: { email: string }) {
+  const [pw, setPw] = useState('');
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pw.length < 10) { setMsg('Use at least 10 characters.'); return; }
+    setBusy(true); setMsg('');
+    try { await adminResetPassword(email, pw); setPw(''); setMsg('Password reset. The user is signed out everywhere and can sign in with the new password.'); }
+    catch (err) { setMsg(err instanceof Error ? err.message : 'Could not reset the password.'); }
+    finally { setBusy(false); }
+  };
+  return <form className="adm-reset" onSubmit={submit}>
+    <label htmlFor="adm-newpw"><strong>Reset password</strong></label>
+    <input id="adm-newpw" className="adm-search" type="text" autoComplete="new-password" placeholder="New password (10+ characters)" value={pw} onChange={(e) => setPw(e.target.value)} />
+    <button className="adm-btn" type="submit" disabled={busy}>{busy ? 'Resetting…' : 'Set new password'}</button>
+    {msg && <p role="status">{msg}</p>}
+  </form>;
+}
+function Drawer({ title, fields, onClose, email }: { title: string; fields: [string, string][]; onClose: () => void; email?: string }) {
   return <aside className="adm-drawer" role="dialog" aria-label={title + ' details'}>
     <header><h3>{title}</h3><button className="adm-btn ghost" onClick={onClose}>Close</button></header>
     <dl>{fields.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="adm-num">{v}</dd></div>)}</dl>
+    {email && <ResetPassword key={email} email={email} />}
   </aside>;
 }
 

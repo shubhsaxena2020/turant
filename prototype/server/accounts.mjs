@@ -43,6 +43,19 @@ async function publicProfile(tx, u) {
   return { id: u.id, email: u.email, name: u.name, created_at: u.created_at, recent_signins: u.recent_signins ?? [], ...p };
 }
 /** @param {import('./store.js').AccountStore} store */
+/** Admin-only: give an account a new password and sign it out everywhere. The caller must already be a checked admin. */
+export async function adminSetPassword(store, email, password, date = new Date()) {
+  const target = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  if (typeof password !== 'string' || password.length < 10 || password.length > 200) return { status: 400, body: { error: 'The new password must be at least 10 characters.' } };
+  const password_hash = await passwordHash(password);
+  return store.transaction(['email:' + target], async (tx) => {
+    const u = await tx.byEmail(target);
+    if (!u) return { status: 404, body: { error: 'No account uses that email.' } };
+    await tx.setPassword(u.id, password_hash);
+    await tx.invalidate(u.id, date);
+    return { status: 200, body: { ok: true } };
+  });
+}
 export function createAccounts(store, secret, { now = () => new Date(), ttl = 900 } = {}) {
   if (!secret || Buffer.byteLength(secret) < 32) throw new Error('Account signing is unavailable.');
   const key = new TextEncoder().encode(secret);

@@ -52,6 +52,9 @@ export class MemoryStore {
   revoke(family, now) {
     for (const t of this.tokens.values()) if (t.family_id === family) t.revoked_at = now;
   }
+  setPassword(id, hash) {
+    this.user(id).password_hash = hash;
+  }
   invalidate(id, now) {
     this.user(id).token_version++;
     for (const t of this.tokens.values()) if (t.user_id === id) t.revoked_at = now;
@@ -133,6 +136,9 @@ class PostgresTransaction {
   }
   async revoke(family, now) {
     await this.sql`update refresh_tokens set revoked_at=${now} where family_id=${family}`;
+  }
+  async setPassword(id, hash) {
+    await this.sql`update users set password_hash=${hash} where id=${id}`;
   }
   async invalidate(id, now) {
     await this.sql`update users set token_version=token_version+1 where id=${id}`;

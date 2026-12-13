@@ -1,5 +1,6 @@
 // Operations console data for the Turant team. Gated by ADMIN_EMAILS (comma-separated); see harness/ADMIN.md.
 import { getAccounts } from '../server/http.mjs';
+import { adminSetPassword } from '../server/accounts.mjs';
 import { lastDays } from '../server/storage.mjs';
 
 const headers = { 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
@@ -82,4 +83,23 @@ export async function GET(req: Request) {
   } catch {
     return json(503, { error: 'The database is not answering.' });
   }
+}
+
+// Admin-only: set a new password for any account (no password is ever stored or shown in readable form).
+export async function POST(req: Request) {
+  const access = req.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
+  if (!access) return json(401, { error: 'Please sign in.' });
+  let store, service;
+  try { ({ store, service } = getAccounts()); } catch { return json(503, { error: 'Accounts are temporarily unavailable.' }); }
+  const who = await service('profile', { access });
+  if (who.status !== 200) return json(401, { error: 'Please sign in again.' });
+  const admins = (process.env.ADMIN_EMAILS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (!admins.includes(String(who.body.email).toLowerCase())) return json(403, { error: 'This console is for the Turant team.' });
+  let body: { action?: string; email?: string; password?: string };
+  try { body = await req.json(); } catch { return json(400, { error: 'Bad request.' }); }
+  if (body.action !== 'reset-password') return json(400, { error: 'Unknown action.' });
+  try {
+    const r = await adminSetPassword(store, body.email, body.password);
+    return json(r.status, r.body);
+  } catch { return json(503, { error: 'The database is not answering.' }); }
 }

@@ -171,3 +171,4 @@ export async function exportProfile() {
 
 /** Team console data. Rejects with ApiError (401 signed out, 403 not on the team list). */
 export const adminSnapshot = () => authenticated('admin', 'GET');
+export const adminResetPassword = (email: string, password: string) => authenticated('admin', 'POST', { action: 'reset-password', email, password });
