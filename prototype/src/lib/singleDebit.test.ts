@@ -31,6 +31,7 @@ it('builds a sourced one-row local draft from the spoken report with optional UT
 
 it('saves outcomes per channel, resumes the guide, and versions references in the bank letter', () => {
   let c = fresh();
+  c = publish(c, c.id, currentRevision(c).fields, now, { baseRev: c.currentRev, trailLeads: { receiptBank: 'Fixture Bank' } }).record;
   function say(text: string) {
     const turn = parseMissionTurn(c, text, currentRevision(c).ledger!.transactions)!;
     expect(turn.command, text).toBeDefined();
@@ -49,6 +50,7 @@ it('saves outcomes per channel, resumes the guide, and versions references in th
   say('portal number is DEMO-0042');
   expect(missionSnapshot(c, before)?.filingReferences?.portal).toBeUndefined();
   const s = missionSnapshot(c)!;
+  expect(buildPacket(s, { channel: 'bank', bank: 'SBI' }).draft).toContain('Beneficiary bank: Fixture Bank');
   expect(buildPacket(s, { channel:'bank', bank:'SBI' }).draft).toMatch(/1930 acknowledgement supplied by me: 00123[\s\S]*Portal acknowledgement supplied by me: DEMO-0042/);
   expect(portalGuide(s).find(f => f.label === '12-digit transaction ID or UTR')?.value).toBe('');
   expect(applyCommand(c, commandFor(c, 'next_field', missionSteps(c)[0])).receipt.status).toBe('blocked');

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { currentRevision, publish, type CaseRecord } from '../lib/case';
 import { changeCase } from '../lib/caseStore';
 import { buildPoliceLetter } from '../lib/filings';
@@ -8,7 +8,9 @@ import { runTrail } from '../lib/trailRun';
 import { disputed } from '../lib/missionLedger';
 import { GuardedCopyButton } from './GuardedCopyButton';
 
-export function TrailCard({ snapshot, editable, run, language = 'en' }: { snapshot: MissionSnapshot; editable: boolean; run?: CaseRecord['trailRun']; language?: 'en' | 'hi' }) {
+export function TrailCard({ snapshot, editable, run, language = 'en', focus }: { snapshot: MissionSnapshot; editable: boolean; run?: CaseRecord['trailRun']; language?: 'en' | 'hi'; focus?: boolean }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (focus) heading.current?.focus(); }, [focus]);
   const step = snapshot.trail!, leads = step.leads, fields = snapshot.fields;
   const [city, setCity] = useState(leads.city ?? '');
   const [link, setLink] = useState(leads.host ?? '');
@@ -54,7 +56,7 @@ export function TrailCard({ snapshot, editable, run, language = 'en' }: { snapsh
     finally { setBusy(false); }
   }
   return <section className="trail-card panel space-y-3 p-4 [overflow-wrap:anywhere]" aria-label="Where your money went">
-    <h2 className="text-title">Where your money went</h2>
+    <h2 className="text-title" ref={heading} tabIndex={-1}>Where your money went</h2>
     {run?.rev === snapshot.rev && <p role="status">{expired === run.id ? 'The previous lookup was interrupted. You can retry the public checks.' : run.stage}</p>}
     <ul className="space-y-2">{trailFindings(step).map((f, i) => <li key={i}>{f.text}{' '}
       {f.source && <a className="link" href={f.source} target="_blank" rel="noreferrer">Source</a>}

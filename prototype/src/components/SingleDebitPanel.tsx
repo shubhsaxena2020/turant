@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { blockChecklist } from './actions/builders';
 import { EvidenceImage } from './EvidenceImage';
 import { FilingPacket } from './FilingPacket';
+import { Communications } from './Communications';
+import { PortalAutopilot } from './PortalAutopilot';
+import { TrailCard } from './TrailCard';
 import { useMission } from './MissionController';
 import { parseDebitProof } from '../lib/evidence';
 import { PORTAL_CHECKLIST } from '../lib/filings';
@@ -89,6 +92,8 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
     if (!used) tab?.close();
   }
   const ackStep = channel === 'call1930' || channel === 'portal';
+  const saved = !m.intake && !m.sessionOnly;
+  const showTrail = m.view === 'trail' || channel === 'call1930' || m.steps.some(s => s.id === 'block' && s.state === 'reported');
   return <main className="page-in space-y-4 px-5 py-4" data-testid="single-debit">
     <h1 className="text-display font-display">{title[channel]}</h1>
     {channel === 'block' && <section className="space-y-2" aria-label="Block the payment access">
@@ -111,6 +116,9 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
         <button className={button} onClick={() => say(callScript)}>Read 1930 script</button></div>
     </section>}
     {channel === 'portal' && <section className="space-y-2">
+      {saved && <PortalAutopilot key={snapshot.caseId} snapshot={snapshot} step={step} say={say} startLabel="Let Turant fill the portal" />}
+      <details open={!!step.portalField || !saved}><summary className="link cursor-pointer">Fill it myself</summary>
+      <div className="space-y-2 py-2">
       <p>Follow the <a className="link" href={PORTAL_MANUAL} target="_blank" rel="noreferrer">NCRP citizen manual</a> and <a className="link" href={PORTAL_CHECKLIST} target="_blank" rel="noreferrer">filing checklist</a>. Complete each screen as shown on the portal.</p>
       <button className={button} disabled={m.busy || m.sessionOnly || step.state === 'handoff_requested'} onClick={() => void openPortal()}>Open official portal</button>
       <h2 className="text-title">{field.screen}</h2><p><strong>{field.label}</strong></p><p>{field.value || field.hint}</p>
@@ -120,12 +128,18 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
       <button className={button} onClick={() => say(field.label + '. ' + (field.value || field.hint))}>Read field</button>
       {!!step.portalField && <button className={button} onClick={() => turn('previous')}>Previous field</button>}
       {(step.portalField ?? 0) < guide.length - 1 && <button className={button} onClick={() => turn('next')}>Next field</button>}</div>
+      </div></details>
     </section>}
     {channel === 'bank' && <section className="space-y-2">
       <label>Letter language <select value={language} onChange={e => setLanguage(e.target.value as typeof language)}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
       <FilingPacket snapshot={snapshot} recipient={step.recipient} language={language}
         prior={step.reportedRev && step.reportedRev < snapshot.rev ? missionSnapshot(c, step.reportedRev) : undefined}
         times={{ alertReceivedAt: snapshot.alertReceivedAt, reportedAt: step.contactTime }} onCopy={onCopy} onHandoff={onHandoff}/>
+      {saved && <><div className="flex flex-wrap gap-2">
+        <button className={button} onClick={() => m.openComms('outbox')}>Email this letter</button>
+        <button className={button} onClick={() => m.openComms('ivr')}>Call my bank for me</button>
+      </div>
+      {m.view === 'comms' && <Communications key={snapshot.caseId + m.commsProvider} language={language} initialProvider={m.commsProvider} />}</>}
       <button className={button} onClick={() => turn('done')}>I submitted the letter</button>
     </section>}
     {channel === 'followup' && <section className="space-y-2"><p>Ask your bank for an update. Keep these acknowledgements with the reply.</p>
@@ -148,7 +162,11 @@ export function SingleDebitPanel({ ui, snapshot, onNew, onCopy, onHandoff }: {
         <button className="link" onClick={() => turn('cancel')}>Cancel</button></div>}
     </section>
     {m.intake && <p>Unsaved report · Confirm your details with your first action.</p>}
+    {m.intake && (m.view === 'trail' || channel === 'portal' || channel === 'bank') &&
+      <button className={button} disabled={m.busy} onClick={() => void m.confirmLedger()}>Confirm case details</button>}
     {m.sessionOnly && <p role="alert">This session only · local saving is unavailable.</p>}
+    {showTrail && <TrailCard key={snapshot.caseId + ':' + snapshot.rev} snapshot={snapshot} run={c.trailRun}
+      editable={saved} language={language} focus={m.view === 'trail'} />}
     <details><summary>Recovery steps and saved outcomes</summary>
       {m.steps.map(s => <button key={s.id} className="btn-line text-left" onClick={() => m.choose(s)}>{title[s.recipient.channel]} · {stateText[s.state]} {s.recipient.reference}
         {s.recordedAt && <small> · {new Date(s.recordedAt).toLocaleString()}</small>}</button>)}

@@ -174,6 +174,7 @@ export async function converseCall({ messages, lang, report, mission }, llmStrea
       if (SLOW.has(name)) emit({ t: 'tool', name, said: saidThisRound });
       let out;
       if (name === 'money_trail') {
+        if (mission) actions.push({ kind: 'mission', intent: 'money_trail' });
         out = { content: trailSummary(mission?.trailHandle ?? report.suspectUpi?.split('@')[1]?.toLowerCase()) };
       } else if (name === 'communications_status') {
         out = { content: commsStatus(mission) };

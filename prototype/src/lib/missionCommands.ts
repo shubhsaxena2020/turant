@@ -215,7 +215,7 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   const rev = currentRevision(c);
   if (rev.ledger && args.reference && (step.id === 'portal' || step.id === 'call1930')) {
     const ledger = { ...rev.ledger, filingReferences: { ...missionSnapshot(c)?.filingReferences, [step.id]: args.reference } };
-    saved = publish(saved, c.id, rev.fields, now, { baseRev: c.currentRev, ledger }).record;
+    saved = publish(saved, c.id, rev.fields, now, { baseRev: c.currentRev, ledger, trailLeads: rev.trail?.leads }).record;
   }
   return finish('applied', next.reason + '.', saved, [step.id]);
 }

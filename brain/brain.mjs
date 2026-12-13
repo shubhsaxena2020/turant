@@ -318,6 +318,7 @@ export async function converse({ messages, lang, report, mission }, llm, search 
     for (const c of calls) {
       const name = c.function.name;
       if (name === 'money_trail') {
+        if (mission) actions.push({ kind: 'mission', intent: 'money_trail' });
         searched = true;
         convo.push({ role: 'tool', tool_call_id: c.id, content: trailSummary(mission?.trailHandle ?? report.suspectUpi?.split('@')[1]?.toLowerCase()) });
       } else if (name === 'communications_status') {
