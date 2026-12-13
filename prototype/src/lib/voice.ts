@@ -3,6 +3,7 @@
 import { currentProfile } from './account';
 import { selectedVoice, stockAudioPath, stockLine } from './voiceChoice';
 import { speechLanguageCodes } from './speechLanguages';
+import { fetchEleven } from './elevenVoice';
 
 const MAX_CHARS = 380;
 const FADE = 0.008;
@@ -102,9 +103,10 @@ class NeuralVoice {
       const ctx = this.context();
       const path = stockAudioPath(lang, voice, text);
       const request = { headers: { 'x-turant': '1' }, signal };
-      const asset = path && await fetch(new URL(path, document.baseURI), request).catch(() => null);
-      const r = asset && asset.ok && asset.headers.get('content-type')?.startsWith('audio/')
-        ? asset : await fetch('/api/tts?' + new URLSearchParams({ l: lang, v: voice, t: text, ...(langs && { langs }) }), request);
+      const eleven = await fetchEleven(text, signal);
+      const asset = !eleven && path ? await fetch(new URL(path, document.baseURI), request).catch(() => null) : null;
+      const r = eleven ?? (asset && asset.ok && asset.headers.get('content-type')?.startsWith('audio/')
+        ? asset : await fetch('/api/tts?' + new URLSearchParams({ l: lang, v: voice, t: text, ...(langs && { langs }) }), request));
       if (!r.ok || !r.headers.get('content-type')?.startsWith('audio/')) return null;
       if (onPrefix && r !== asset && r.body) return readProgressively(r, ctx, clip => {
         if (!signal.aborted) onPrefix(clip);

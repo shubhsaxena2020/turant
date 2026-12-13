@@ -16,6 +16,7 @@ import { evidenceVision } from './evidenceVision.mjs';
 import { communications } from './comms/service.mjs';
 import { agentRoute } from './agent.mjs';
 import { metrics } from './admin.mjs';
+import { createTts } from './voice.mjs';
 
 // a voice-call turn retried by the site (same turn id) is answered by the run already under way, never run twice
 const runTurn = turnRunner();
@@ -127,6 +128,28 @@ function stt(req, res, browser) {
   });
 }
 
+// Spoken replies: text in, ElevenLabs mp3 out (cached on disk, budgeted); any non-200 makes the site use its other voices.
+const tts = createTts();
+function ttsRoute(req, res, browser) {
+  if (req.method !== 'POST') return send(res, 405, { error: 'method' });
+  if (!browser && !secretOk(req.headers['x-turant-key'])) return send(res, 401, { error: 'unauthorised' });
+  const chunks = [];
+  let size = 0;
+  req.on('data', (c) => {
+    size += c.length;
+    if (size <= 8000) chunks.push(c);
+  });
+  req.on('end', async () => {
+    if (size > 8000) return send(res, 413, { error: 'too large' });
+    let text;
+    try { text = JSON.parse(Buffer.concat(chunks).toString('utf8')).text; } catch { return send(res, 400, { error: 'bad request' }); }
+    const out = await tts.speak(text);
+    if (!out.audio) return send(res, out.status, { error: out.error });
+    res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': out.audio.length, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+    res.end(out.audio);
+  });
+}
+
 const server = createServer(async (req, res) => {
   const path = (req.url ?? '/').split('?')[0];
   if (path === '/v1/admin') {
@@ -134,12 +157,12 @@ const server = createServer(async (req, res) => {
     if (!secretOk(req.headers['x-turant-key'])) return send(res, 401, { error: 'unauthorised' });
     return send(res, 200, await metrics.snapshot({ stt: localSttReady, model: routerHealthy, modelDown: () => Date.now() < modelDownUntil }));
   }
-  if (['/v1/chat', '/v1/call', '/v1/stt', '/v1/evidence', '/agent'].includes(path)) {
+  if (['/v1/chat', '/v1/call', '/v1/stt', '/v1/tts', '/v1/evidence', '/agent'].includes(path)) {
     const t0 = Date.now();
     res.on('finish', () => metrics.record(path.replace(/^\/v1/, ''), res.statusCode, Date.now() - t0));
   }
   if (path === '/agent') return agentRoute(req, res, { service: comms, secretOk, send, allowed });
-  const browser = ['/v1/health', '/v1/chat', '/v1/call', '/v1/stt', '/v1/evidence'].includes(path);
+  const browser = ['/v1/health', '/v1/chat', '/v1/call', '/v1/stt', '/v1/tts', '/v1/evidence'].includes(path);
   const route = browser ? path.slice(3) : path;
   if (browser) {
     const status = browserAccess(req, res, origins, route === '/health' ? 'GET' : 'POST');
@@ -152,6 +175,7 @@ const server = createServer(async (req, res) => {
     return send(res, ok ? 200 : 503, ok ? { ok, stt: await localSttReady(), sttGzip: true } : { ok, model: 'unavailable' });
   }
   if (route === '/stt') return stt(req, res, browser);
+  if (route === '/tts') return ttsRoute(req, res, browser);
   if (route === '/evidence') return evidenceVision(req, res, { browser, secretOk, allowed, router, send });
   if (route !== '/chat' && route !== '/call') return send(res, 404, { error: 'not found' });
   const tIn = Date.now();

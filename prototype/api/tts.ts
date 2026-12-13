@@ -36,3 +36,31 @@ export async function GET(req: Request): Promise<Response> {
     return fail(502);
   }
 }
+
+// POST { text }: the permanent ElevenLabs voice, rendered by the laptop brain (which holds the key, the cache and the budget).
+// Any non-audio answer sends the page to the Edge voice above, then the device voice.
+const BRAIN = (process.env.TURANT_BRAIN_URL ?? '').replace(/\/$/, '');
+const SECRET = process.env.TURANT_BRAIN_SECRET ?? '';
+const sameSite = (req: Request) => {
+  try { return new URL(req.headers.get('origin') ?? '').host === new URL(req.url).host; } catch { return false; }
+};
+
+export async function POST(req: Request): Promise<Response> {
+  if (!BRAIN || !SECRET) return fail(503);
+  if (!sameSite(req)) return fail(403);
+  if (tooMany((req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown')) return fail(429);
+  const body = await req.text();
+  if (body.length > 4000) return fail(413);
+  try {
+    const r = await fetch(`${BRAIN}/tts`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-turant-key': SECRET },
+      body,
+      signal: AbortSignal.timeout(7_000),
+    });
+    if (!r.ok || !r.headers.get('content-type')?.startsWith('audio/')) return fail(r.status === 429 ? 429 : 502);
+    return new Response(await r.arrayBuffer(), { status: 200, headers: { 'content-type': 'audio/mpeg', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+  } catch {
+    return fail(503);
+  }
+}
