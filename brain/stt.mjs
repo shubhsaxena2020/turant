@@ -2,6 +2,8 @@
 // The tunnel address changes every run, so the Kaggle server posts it to a private ntfy topic and we read it from there.
 // KAGGLE_SPEECH_KEY / KAGGLE_SPEECH_TOPIC come from %USERPROFILE%\.turant-kaggle.env (loaded by the start scripts).
 
+import { speechLanguages } from './speechLanguages.mjs';
+
 const DOMAIN_PROMPT =
   'Indian English, Hindi and Hinglish. SBI, HDFC, ICICI, Axis Bank, Kotak, PNB, Bank of Baroda, PhonePe, Google Pay, Paytm, UPI, KYC, OTP, UTR, rupees.';
 
@@ -70,17 +72,20 @@ export async function localSttReady({ fetchFn = fetch, now = Date.now() } = {}) 
  * Transcribe one utterance (wav / webm bytes). Resolves to { text, ms } or null when the GPU server is not reachable,
  * so the caller falls back to the in-browser recogniser.
  */
-export async function transcribeRemote(audio, { lang = 'en', question = '' } = {}, { env = process.env, fetchFn = fetch } = {}) {
+export async function transcribeRemote(audio, { lang = 'en', langs, question = '' } = {}, { env = process.env, fetchFn = fetch } = {}) {
   if (!env.KAGGLE_SPEECH_KEY || !audio?.length) return null;
   // The usual English UI is also used by Hindi and Hinglish speakers.
-  const l = /^hi/i.test(lang) ? 'hi' : 'auto';
+  const allowed = speechLanguages(langs);
+  const l = allowed.length === 1 ? allowed[0] : allowed.length === 2 ? 'auto' : /^hi/i.test(lang) ? 'hi' : 'auto';
   const prompt = sttPrompt(question);
   // 1. this laptop's GPU: no tunnel, no queue
   if (await localSttReady({ fetchFn })) {
     const t0 = Date.now();
     const signal = AbortSignal.timeout(8000);
     const read = async (prompt, lang = l) => {
-      const res = await fetchFn(`${LOCAL}/stt?${new URLSearchParams({ lang, prompt })}`, {
+      const qs = new URLSearchParams({ lang, prompt });
+      if (allowed.length) qs.set('langs', allowed.join(','));
+      const res = await fetchFn(`${LOCAL}/stt?${qs}`, {
         method: 'POST', headers: { 'x-key': env.KAGGLE_SPEECH_KEY, 'content-type': 'audio/wav' }, body: audio, signal,
       });
       if (!res.ok) throw new Error(String(res.status));
@@ -90,7 +95,7 @@ export async function transcribeRemote(audio, { lang = 'en', question = '' } = {
       let text = await read(prompt);
       if (prompt && isSttLoop(text)) text = await read('').catch(() => '');
       // In noise, language detection can pick Urdu and write Hindi speech in Arabic script, which nothing downstream reads.
-      if (l === 'auto' && /[\u0600-\u06FF]/.test(text)) text = await read(prompt, 'hi').catch(() => text);
+      if (!allowed.length && l === 'auto' && /[\u0600-\u06FF]/.test(text)) text = await read(prompt, 'hi').catch(() => text);
       return { text: isSttLoop(text) ? '' : text, ms: Date.now() - t0 };
     } catch {}
     localState = { ok: false, at: Date.now() };
@@ -103,14 +108,23 @@ export async function transcribeRemote(audio, { lang = 'en', question = '' } = {
     const t0 = Date.now();
     try {
       const qs = new URLSearchParams({ lang: l, prompt });
-      const res = await fetchFn(`${url}/stt?${qs}`, {
+      const request = () => fetchFn(`${url}/stt?${qs}`, {
         method: 'POST',
         headers: { 'x-key': env.KAGGLE_SPEECH_KEY, 'content-type': 'application/octet-stream' },
         body: audio,
         signal: AbortSignal.timeout(7000),
       });
+      const res = await request();
       if (res.ok) {
-        const out = await res.json();
+        let out = await res.json();
+        // The backup server returns its detected language but has no token mask.
+        if (allowed.length === 2 && (!allowed.includes(out.lang) || (allowed.includes('hi') && /[\u0600-\u06ff]/u.test(out.text)))) {
+          const hindiCue = /[\u0600-\u06ff\u0900-\u097f]|\b(?:mera|mere|mujhe|rupaye|hai|hain|nahi)\b/iu.test(out.text);
+          qs.set('lang', allowed.includes('hi') && hindiCue ? 'hi' : allowed[0]);
+          const forced = await request();
+          if (!forced.ok) return null;
+          out = await forced.json();
+        }
         const text = String(out?.text ?? '').trim();
         return text && !isSttLoop(text) ? { text, ms: Date.now() - t0 } : null;
       }

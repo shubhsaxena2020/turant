@@ -28,6 +28,7 @@ export async function POST(req: Request): Promise<Response> {
   if (audio.byteLength > 3_000_000) return json(413, { error: 'too large' });
   const q = new URL(req.url).searchParams;
   const qs = new URLSearchParams({ lang: (q.get('lang') ?? 'en').slice(0, 8), q: (q.get('q') ?? '').slice(0, 200) });
+  if (q.has('langs')) qs.set('langs', q.get('langs')!);
   try {
     const r = await fetch(`${BRAIN}/stt?${qs}`, {
       method: 'POST',
