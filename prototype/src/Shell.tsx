@@ -14,6 +14,9 @@ export default function Shell() {
   const path = location.pathname;
   const report = path === '/report' || (path === '/' && new URLSearchParams(location.search).has('case'));
   const { profile, checked } = useAccount();
+  // On the hosted site the intro is the front page; the offline backup app keeps its own welcome page.
+  const toIntro = path === '/' && !report && location.hostname.endsWith('.vercel.app');
+  useEffect(() => { if (toIntro) location.replace(INTRO); }, [toIntro]);
   const online = useOnline();
   const [step, setStep] = useState({mode:0,stage:'talk'}),
     [mic, setMic] = useState(false);
@@ -70,10 +73,10 @@ export default function Shell() {
     <div className="shell">
       <Motion />
       <header className="mast" ref={nav}>
-        <Link className="brand" href="/">
+        <a className="brand" href={INTRO}>
           <img src="/head/mark.svg" alt="" />
           TURANT
-        </Link>
+        </a>
         {profile ? (
           <Link className="pill account-pill" href="/profile" aria-label={'Profile of ' + profile.name}>
             <span className="avatar" aria-hidden>{profile.name.trim().slice(0, 1)}</span>
