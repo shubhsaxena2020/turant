@@ -645,12 +645,15 @@ function disclosedCode(text: string, words: string[], first: number): number {
   for (let at = first; at >= 0;) {
     const before = text.slice(0, at);
     const tail = text.slice(at);
+    const codeLength = /^(?:ఓటి పీ|[^\s.,!?;।]+)/u.exec(tail)?.[0].length ?? 1;
+    const after = tail.slice(codeLength);
     if (/\b(?:i|we) (?:shared|gave|sent|told|read)(?: (?:him|her|them|the caller))? (?:an? |my |our |the )?$/.test(before)
-      && !/\b(?:if|whether) (?:i|we) [^,.!?।]*$/.test(before)) return at;
-    if (/^[^\s.,!?।]+[.,]?\s+(?:(?:and|so|then) )?i (?:shared it|gave (?:it|them it)|sent it|read it out)\b/.test(tail)) return at;
-    if (/^\S+ (?:bata diya|bataya|de diya|share kar diya|share kiya|sanghitlavar)\b/.test(tail)
-      || /^\S+ (?:बता दिया|दे दिया|शेयर कर दिया|बताते ही|सांगितल|सांगताच|বলে দি|বলতেই|சொன்ன|சொல்லிட்டேன்|చెప్పాను|చెప్పేశాను|చెప్పగానే|ಹೇಳಿದೆ|ಹೇಳಿಬಿಟ್ಟೆ|ಹೇಳಿದ ತಕ್ಷಣ)/u.test(tail)) return at;
-    const rest = at + (/^\S+/.exec(tail)?.[0].length || 1);
+      && !/\b(?:if|whether) (?:i|we) [^,.!?।]*$/.test(before)
+      && !/^ (?:with|to) (?:nobody|no[ -]one)\b/.test(after)) return at;
+    if (/^[.,]?\s+(?:(?:and|so|then) )?i (?:shared it|gave (?:it|them it)|sent it|read it out)(?=\s*(?:$|[.,!?;।])| (?:to|with) (?!nobody\b|no[ -]one\b)\S)/.test(after)) return at;
+    if (/^ (?:(?:usko|unko) )?(?:bata diya|bataya|de diya|share kar diya|share kiya|sanghitlavar)\b/.test(after)
+      || /^ (?:(?:उसे|उन्हें|उसको|उनको) )?(?:बता दिया|दे दिया|शेयर कर दिया|बताते ही|सांगितल|सांगताच|বলে দি|বলতেই|சொன்ன|சொல்லிட்டேன்|చెప్పాను|చెప్పేశాను|చెప్పగానే|ಹೇಳಿದೆ|ಹೇಳಿಬಿಟ್ಟೆ|ಹೇಳಿದ ತಕ್ಷಣ)/u.test(after)) return at;
+    const rest = at + codeLength;
     const next = hasPhrase(text.slice(rest), words);
     at = next < 0 ? -1 : rest + next;
   }

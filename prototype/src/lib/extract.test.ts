@@ -208,8 +208,14 @@ describe('scam type, bank, app', () => {
     expect(ext('I did not share my OTP.').scamType).toBeUndefined();
     expect(ext('The bank sent my OTP.').scamType).toBeUndefined();
     expect(ext('He asked for the OTP and I told him no.').scamType).toBeUndefined();
+    expect(ext('He asked for my OTP and I gave it some thought.').scamType).toBeUndefined();
+    expect(ext('I shared my OTP with nobody.').scamType).toBeUndefined();
     expect(ext('What if I gave them my OTP?').scamType).toBeUndefined();
     expect(ext('He asked for the OTP and I gave it to him.').scamType?.value).toBe('otp_shared');
+    expect(ext('Maine OTP usko bata diya.').scamType?.value).toBe('otp_shared');
+    expect(ext('मैंने OTP उसे बता दिया।').scamType?.value).toBe('otp_shared');
+    expect(ext('Maine OTP nahi bataya.').scamType).toBeUndefined();
+    expect(ext('ఓటి పీ చెప్పాను').scamType?.value).toBe('otp_shared');
     expect(ext('They asked for my OTP and I gave them my OTP.').scamType?.value).toBe('otp_shared');
     expect(ext('The caller asked for an OTP to update my KYC.').scamType?.value).toBe('fake_kyc');
   });
