@@ -57,6 +57,8 @@
 .conversation-composer .flow:not([data-state=idle]) { background: #254843; color: #e8fff4; }
 .conversation-composer .flow .stop { margin-left: auto; width: 34px; height: 34px; }
 .conversation-composer .wave { min-width: 0; overflow: hidden; }
+.conversation-composer .flow-caption { flex: none; max-width: 60%; margin-right: 10px; font-size: .9375rem; overflow-wrap: normal; }
+.conversation-composer .flow .wave i { flex-shrink: 0; }
 .conversation-composer .flow + p { font-size: .875rem; }
 .conversation-composer .flow + p, .conversation-composer .flow + p span,
 .conversation-composer > div > .link { color: var(--cream); }
@@ -116,5 +118,11 @@
   .conversation-options > summary { padding-inline: 10px; }
 }
 @media (max-width: 760px) and (pointer: coarse) {
-  .conversation-layout .report-progress { min-height: 148px; }
+  .conversation-layout .report-progress { min-height: 82px; padding-right: 132px; }
+  .conversation-layout .art { width: 128px; height: 78px; }
+  .conversation-layout .head-frame { width: 74px; }
+  .conversation-layout .art .tilt-toggle {
+    left: 100%; right: auto; top: 15px; bottom: auto; width: 54px;
+    padding: 2px 4px; border-radius: 12px; font-size: .8125rem; line-height: 1.15;
+  }
 }

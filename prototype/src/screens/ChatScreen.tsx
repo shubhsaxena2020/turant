@@ -59,18 +59,29 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
   }, []);
   const chat = useRef<HTMLDivElement>(null);
   const followNewest = useRef(true);
+  const hasTurns = useRef(false);
+  hasTurns.current = msgs.length > 1 || !!mic.live || thinking;
   useLayoutEffect(() => {
-    const area = chat.current?.closest('.layout');
-    if (!area) return;
+    const column = chat.current;
+    const area = column?.closest('.layout');
+    if (!column || !area) return;
     const onScroll = () => {
       followNewest.current = area.scrollHeight - area.clientHeight - area.scrollTop < 8;
     };
     area.addEventListener('scroll', onScroll, { passive: true });
-    return () => area.removeEventListener('scroll', onScroll);
+    const resize = new ResizeObserver(() => {
+      if (followNewest.current && hasTurns.current) area.scrollTop = area.scrollHeight;
+    });
+    resize.observe(column);
+    resize.observe(area);
+    return () => {
+      resize.disconnect();
+      area.removeEventListener('scroll', onScroll);
+    };
   }, []);
   useLayoutEffect(() => {
     const area = chat.current?.closest('.layout');
-    if (area && followNewest.current && (msgs.length > 1 || mic.live || thinking)) area.scrollTop = area.scrollHeight;
+    if (area && followNewest.current && hasTurns.current) area.scrollTop = area.scrollHeight;
   }, [msgs, thinking, mic.live, problem]);
 
   const listen = () => {
@@ -257,7 +268,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; resources: ReactNo
               {t('send')}
             </button>
           </form>
-        ) : <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} onPress={onPresence} testId="chat-mic" small />}
+        ) : <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} onPress={onPresence} testId="chat-mic" inlineStatus />}
         {ui.voice && <button className="conversation-switch" aria-label={typing ? 'Use microphone' : t('typeInstead')}
           title={typing ? 'Use microphone' : t('typeInstead')} onClick={() => {
             if (!typing) {

@@ -530,7 +530,7 @@ export function TalkScreen(props: {
         ) : (
           <>
             {canMic || sampleRun ? (
-              <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} hint={t('tapToStop')} onPress={onPresence} small={!storyMode} />
+              <Presence state={state} bars={mic.bars} tooLow={mic.tooLow} label={label} hint={t('tapToStop')} onPress={onPresence} inlineStatus />
             ) : null}
             {!canMic && !sampleRun ? (
               <div className="conversation-entry">
