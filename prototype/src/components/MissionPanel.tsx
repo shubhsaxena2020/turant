@@ -15,6 +15,7 @@ import { FilingPacket } from './FilingPacket';
 import { TrailCard } from './TrailCard';
 import { TrailPermission } from './TrailPermission';
 import { Communications } from './Communications';
+import { PortalAutopilot } from './PortalAutopilot';
 
 const states: Record<MissionStep['state'], string> = {
   todo: 'To do', prepared: 'Draft ready', handoff_requested: 'Handoff requested · outcome unknown', busy: 'Line busy',
@@ -138,7 +139,7 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
       <h2 className="text-title">Reporting steps</h2>
       {!m.sessionOnly && <button className="btn-line w-full text-left" onClick={() => m.setView('comms')}>Communications · Send a letter or call my bank</button>}
       {m.steps.map(s => <button className="btn-line w-full text-left" key={s.id} onClick={() => m.prepare(s)} disabled={m.busy}>
-        {recipientName(s.recipient)} · {states[s.state]}{s.recipient.reference ? ' · ' + s.recipient.reference : ''}
+        {recipientName(s.recipient)} · {states[s.state]}{s.kind === 'portal_autopilot' ? ' · Portal autopilot' : ''}{s.recipient.reference ? ' · ' + s.recipient.reference : ''}
       </button>)}
     </section>}
     {c && !pinnedView && !m.sessionOnly && m.view === 'comms' && <Communications key={c.id} language={lang} />}
@@ -146,6 +147,8 @@ export function MissionPanel({ ui, pinned, onCurrent, onNew, onChat, onCall }: {
       {m.steps.map(s => <option key={s.id} value={s.id}>{recipientName(s.recipient)}</option>)}</select></label>}
     {snapshot && c && selection && (pinnedView || m.view === 'packet' || selection.state === 'handoff_requested') && <section className="space-y-3 panel p-4" aria-label="Recipient packet">
       <h2 className="text-title">{recipientName(selection.recipient)}</h2>
+      {!pinnedView && !m.sessionOnly && selection.kind === 'portal_autopilot' &&
+        <PortalAutopilot key={snapshot.caseId} snapshot={snapshot} step={selection} say={text => void ui.say(() => text)} />}
       <label>Document language <select value={lang} onChange={e => setLang(e.target.value as 'en' | 'hi')}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
       <FilingPacket key={snapshot.caseId + ':' + snapshot.rev + ':' + selection.id} snapshot={snapshot} recipient={selection.recipient} language={lang}
         times={{ alertReceivedAt: snapshot.alertReceivedAt, reportedAt: selection.contactTime }}

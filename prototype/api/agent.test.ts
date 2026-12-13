@@ -52,3 +52,49 @@ it('streams the agent reply through the secret-checked route', async () => {
   expect(reply.headers.get('content-type')).toBe('application/x-ndjson');
   expect(await reply.text()).toBe(lines);
 });
+
+it('bounds portal requests and rejects an unknown agent even for a communications action', async () => {
+  const upstream = vi.fn(); vi.stubGlobal('fetch', upstream);
+  expect((await POST(post({ agent: 'portal', action: 'status' }, { origin: 'http://turant.example' }))).status).toBe(403);
+  expect((await POST(post({ agent: 'portal', action: 'status', text: ' '.repeat(24000) }))).status).toBe(413);
+  expect((await POST(post({ agent: 'other', action: 'status' }))).status).toBe(400);
+  expect(upstream).not.toHaveBeenCalled();
+});
+it('sends portal status only to the authenticated agent route without a communications session', async () => {
+  const upstream = vi.fn().mockResolvedValue(Response.json({ phase: 'phone' })); vi.stubGlobal('fetch', upstream);
+  const body = { agent: 'portal', action: 'status' };
+  const r = await POST(post(body, { cookie: session }));
+  expect(r.headers.get('cache-control')).toContain('no-store');
+  expect(r.headers.has('set-cookie')).toBe(false);
+  expect(await r.json()).toEqual({ phase: 'phone' });
+  expect(upstream).toHaveBeenCalledWith('https://brain.invalid/agent', expect.objectContaining({
+    headers: { 'content-type': 'application/json', 'x-turant-key': key, 'x-client-ip': '' },
+    body: JSON.stringify(body), redirect: 'error',
+  }));
+});
+
+it.each(['prepare', 'confirm', 'stream', 'oauth_start', 'disconnect', 'outbox_letter', 'simulate_reply', 'stop'])(
+  'forwards communications %s with the bound browser session', async action => {
+    const contentType = action === 'stream' ? 'application/x-ndjson' : 'application/json';
+    const upstream = vi.fn().mockResolvedValue(new Response('{}\n', { headers: { 'content-type': contentType } }));
+    vi.stubGlobal('fetch', upstream);
+    const response = await POST(post({ action }, { cookie: session }));
+    expect(upstream).toHaveBeenCalledWith('https://brain.invalid/agent', expect.objectContaining({
+      headers: expect.objectContaining({ 'x-comms-session': 'a'.repeat(36) }), body: JSON.stringify({ action }),
+    }));
+    expect(response.headers.get('content-type')).toBe(contentType);
+    if (action === 'stream') expect(response.headers.get('x-accel-buffering')).toBe('no');
+    expect(await response.text()).toBe('{}\n');
+  });
+
+it.each(['start', 'accept', 'requestOtp', 'otp', 'captcha', 'resume', 'stop'])(
+  'forwards portal %s with its capability envelope', async action => {
+    const body = { agent: 'portal', action, token: 'a'.repeat(64) };
+    const upstream = vi.fn().mockResolvedValue(Response.json({}));
+    vi.stubGlobal('fetch', upstream);
+    const response = await POST(post(body));
+    expect(upstream).toHaveBeenCalledWith('https://brain.invalid/agent', expect.objectContaining({
+      body: JSON.stringify(body), redirect: 'error',
+    }));
+    expect(response.headers.has('set-cookie')).toBe(false);
+  });

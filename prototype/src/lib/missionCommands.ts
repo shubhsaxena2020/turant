@@ -27,6 +27,7 @@ export function missionSteps(c: CaseRecord): MissionStep[] {
   const banks = [...new Map(names.map(b => [(directoryEntry(b)?.name || b).toLowerCase(), b])).values()];
   if (!banks.length) banks.push(String(snap.fields.bank?.value ?? ''));
   return c.steps.flatMap(s => {
+    if (s.key === 'portal') return [{ ...contact(s, { channel: s.key }), kind: 'portal_autopilot' as const }];
     if (s.key !== 'bank') return [contact(s, { channel: s.key })];
     for (const old of s.contacts ?? []) {
       if (!banks.includes(old.recipient.bank ?? '')) banks.push(old.recipient.bank ?? '');
@@ -81,7 +82,7 @@ function saveContact(c: CaseRecord, step: MissionStep, now: Date) {
   if (reported.length) summary.usedRev = Math.min(...reported.map(s => s.reportedRev!));
   if (contacts.length === 1 && step.recipient.reference) {
     summary.ref = step.recipient.reference;
-    summary.refSource = 'self-reported';
+    summary.refSource = step.recipient.referenceSource ?? 'self-reported';
   }
   return withEvent({ ...c, steps: c.steps.map(s => s.key === channel ? summary : s) }, 'step',
     recipientName(step.recipient) + ' · ' + step.reason + ' (version ' + (step.usedRev ?? c.currentRev) + ')', now);
@@ -115,7 +116,7 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   if (op.baseRev !== c.currentRev) return finish('stale', 'The case changed. Review the current version.');
   const args = op.args ?? {};
   const allowed = op.intent === 'review_row' ? ['decision', 'reference', 'referenceLabel']
-    : op.intent === 'record_outcome' ? ['outcome', 'reference', 'contactTime'] : [];
+    : op.intent === 'record_outcome' ? ['outcome', 'reference', 'contactTime', 'referenceSource'] : [];
   if (typeof args !== 'object' || Array.isArray(args) || Object.keys(args).some(k => !allowed.includes(k))) return finish('blocked', 'Unknown command arguments.');
   if ([args.reference, args.contactTime].some(s => typeof s === 'string' && containsCredential(s))) return finish('blocked', 'Remove the secret code before saving.');
   if (args.reference !== undefined && (typeof args.reference !== 'string' || !/^[\p{L}\d][\p{L}\d /._-]{0,63}$/u.test(args.reference))) return finish('needs-review', 'Check the reference and its label.');
@@ -141,6 +142,8 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
   if (!step || !op.expectedState) return finish('needs-review', 'Choose the reporting channel.');
   if (step.state !== op.expectedState || (step.sequence ?? 0) !== (op.expectedSequence ?? 0)) return finish('stale', 'This reporting step changed. Review its latest outcome.');
   const next: MissionStep = { ...step, recipient: { ...step.recipient }, recordedAt: now.toISOString(), sequence: (step.sequence ?? 0) + 1 };
+  if (args.referenceSource !== undefined && (args.referenceSource !== 'portal-confirmation' || step.id !== 'portal'
+    || args.outcome !== 'reported' || !/^\d{6,24}$/.test(args.reference ?? ''))) return finish('blocked', 'Check the portal acknowledgement.');
   if (op.intent === 'prepare_packet') {
     if (step.artifact === step.id + '@' + c.currentRev) return finish('duplicate', 'This version is already prepared.');
     if (step.state === 'todo' || step.state === 'skipped') next.state = 'prepared';
@@ -166,12 +169,18 @@ export function applyCommand(c: CaseRecord, op: MissionCommand, now = new Date()
     }
     if (args.contactTime !== undefined && (typeof args.contactTime !== 'string' || args.contactTime.length > 64 || !args.contactTime.trim() || /[<>\r\n]/.test(args.contactTime))) return finish('needs-review', 'Check the time you contacted them.');
     next.usedRev = ['reported', 'reference_recorded', 'handoff_requested'].includes(step.state) ? step.usedRev ?? c.currentRev : c.currentRev;
-    if (args.reference) next.recipient.reference = args.reference;
+    if (args.reference) {
+      next.recipient.reference = args.reference;
+      if (args.referenceSource || args.reference !== step.recipient.reference) next.recipient.referenceSource = args.referenceSource;
+    }
+    if (args.referenceSource === 'portal-confirmation') next.usedRev = op.baseRev;
     next.state = args.outcome === 'busy' ? 'busy' : next.recipient.reference ? 'reference_recorded' : 'reported';
     if (args.outcome === 'reported') next.reportedRev = next.usedRev;
-    next.reason = args.outcome === 'busy' ? 'Line busy' : 'Contact self-reported';
+    next.reason = args.referenceSource === 'portal-confirmation' ? 'Acknowledgement confirmed from the portal'
+      : args.outcome === 'busy' ? 'Line busy' : 'Contact self-reported';
     if (args.contactTime) next.contactTime = args.contactTime;
     if (next.state === step.state && next.reportedRev === step.reportedRev && next.recipient.reference === step.recipient.reference
+      && next.recipient.referenceSource === step.recipient.referenceSource
       && next.contactTime === step.contactTime) return finish('duplicate', 'This outcome is already recorded.');
   }
   return finish('applied', next.reason + '.', saveContact(c, next, now), [step.id]);

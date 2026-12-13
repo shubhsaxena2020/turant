@@ -51,7 +51,7 @@ export interface MissionSnapshot extends MissionLedger {
   rev: number;
   fields: Fields;
 }
-export type Recipient = { channel: StepKey; bank?: string; reference?: string };
+export type Recipient = { channel: StepKey; bank?: string; reference?: string; referenceSource?: 'portal-confirmation' };
 export const COMMUNICATION_STATES = ['sending','watching','reply','watch_delayed','unknown','disconnected','dialing','listening','menu','holding','human','bridging','bridged','finished','stopped'] as const;
 export interface CommunicationStep {
   id: string;
@@ -70,6 +70,7 @@ export interface CommunicationStep {
 }
 export type MissionStepState = 'todo' | 'prepared' | 'handoff_requested' | 'busy' | 'reported' | 'reference_recorded' | 'skipped';
 export interface MissionStep {
+  kind?: 'portal_autopilot';
   id: string;
   recipient: Recipient;
   owner: 'person' | 'agent';
@@ -96,7 +97,7 @@ export interface MissionCommand {
   stepId?: string;
   expectedState?: MissionStepState;
   expectedSequence?: number;
-  args?: { decision?: Transaction['decision']; reference?: string; referenceLabel?: string; outcome?: 'busy' | 'reported' | 'not_reported'; contactTime?: string };
+  args?: { decision?: Transaction['decision']; reference?: string; referenceLabel?: string; outcome?: 'busy' | 'reported' | 'not_reported'; contactTime?: string; referenceSource?: 'portal-confirmation' };
 }
 export interface MissionReceipt {
   operationId: string;

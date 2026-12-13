@@ -110,7 +110,7 @@ export function cleanRequest(body) {
 }
 
 export function contextBlock(lang, report, mission) {
-  if (mission) return '<lang>' + LANG_NAME[lang] + '</lang>\nThe browser owns this confirmed case. Offer a mission review using propose_action. Resolve all facts, recipients and external actions on the device. Rows are numbered 1 through ' + mission.rowCount + '. Current case summary: ' + JSON.stringify(mission);
+  if (mission) return '<lang>' + LANG_NAME[lang] + '</lang>\nThe browser owns this confirmed case. Offer a mission review using propose_action. For portal status, describe only the supplied mode and phase. Direct the person to type their OTP or captcha privately in the card. At preview they review and submit on their laptop themselves. Resolve all facts, recipients and external actions on the device. Rows are numbered 1 through ' + mission.rowCount + '. Current case summary: ' + JSON.stringify(mission);
   const known = Object.entries(report).map(([k, v]) => `${FIELD_NAMES[k]}: ${v}`);
   const missing = ['amount', 'time', 'scamType', 'bank'].filter((k) => !(k in report)).map((k) => FIELD_NAMES[k]);
   return `<lang>${LANG_NAME[lang]}</lang>\n<report>\nKnown so far: ${known.length ? known.join('; ') : 'nothing'}.\nStill missing for a complaint: ${missing.length ? missing.join(', ') : 'nothing, the key details are complete'}.\n</report>`;

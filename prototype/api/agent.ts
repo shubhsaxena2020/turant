@@ -16,7 +16,7 @@ async function proxy(req: Request, callback = false) {
   const session = /^[a-f0-9-]{36}$/.test(cookie ?? '') ? cookie! : undefined;
   if (callback && (!session || !url.searchParams.get('state') || !url.searchParams.get('code'))) return json(400, { error: 'Gmail sign-in was cancelled or expired. Return to your case.' });
   let body;
-  let comms = true;
+  let lane: 'trail' | 'comms' | 'portal' = 'comms';
   if (callback) body = { action: 'oauth_finish', state: url.searchParams.get('state'), code: url.searchParams.get('code') };
   else {
     if (Number(req.headers.get('content-length') ?? 0) > 64000) return json(413, { error: 'Request too large.' });
@@ -31,17 +31,20 @@ async function proxy(req: Request, callback = false) {
       chunks.push(value);
     }
     try { body = JSON.parse(await new Blob(chunks).text()); } catch { return json(400, { error: 'Invalid JSON.' }); }
-    comms = body?.action !== 'trail';
-    if (!comms && Math.max(size, Number(req.headers.get('content-length')) || 0) > 2048) return json(413, { error: 'Request too large.' });
-    if (body?.agent !== undefined || (comms && !commsActions.has(body?.action))) return json(400, { error: 'Unknown agent action.' });
-    if (comms && !session && body.action !== 'status') return json(401, { error: 'Reopen communications on this device.' });
+    if (body?.agent === 'portal') lane = 'portal';
+    else if (body?.agent !== undefined) return json(400, { error: 'Unknown agent.' });
+    else if (body?.action === 'trail') lane = 'trail';
+    else if (!commsActions.has(body?.action)) return json(400, { error: 'Unknown agent action.' });
+    const limit = lane === 'trail' ? 2048 : lane === 'portal' ? 24000 : 64000;
+    if (size > limit || Number(req.headers.get('content-length')) > limit) return json(413, { error: 'Request too large.' });
+    if (lane === 'comms' && !session && body.action !== 'status') return json(401, { error: 'Reopen communications on this device.' });
   }
-  const id = comms ? session ?? crypto.randomUUID() : undefined;
+  const id = lane === 'comms' ? session ?? crypto.randomUUID() : undefined;
   try {
     const r = await fetch(brain + '/agent', { method: 'POST', redirect: 'error', body: JSON.stringify(body),
       headers: { 'content-type': 'application/json', 'x-turant-key': key, ...(id && { 'x-comms-session': id }), 'x-client-ip': (req.headers.get('x-forwarded-for') ?? '').split(',')[0].slice(0,64) },
-      signal: AbortSignal.any([req.signal, AbortSignal.timeout(30000)]) });
-    if (!comms && (!r.ok || !r.body)) return json(r.status >= 500 || r.ok ? 503 : r.status, { error: 'Lookup unavailable.' });
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(lane === 'portal' ? 8000 : 30000)]) });
+    if (lane === 'trail' && (!r.ok || !r.body)) return json(r.status >= 500 || r.ok ? 503 : r.status, { error: 'Lookup unavailable.' });
     if (callback) {
       if (!r.ok) return json(400, { error: 'Gmail sign-in could not finish. Return to the case and reconnect.' });
       const { caseId } = await r.json();
@@ -49,7 +52,8 @@ async function proxy(req: Request, callback = false) {
       return new Response(null, { status: 303, headers: { ...headers, location: '/report?mission=' + encodeURIComponent(caseId) } });
     }
     const out = new Headers({ ...headers, 'content-type': r.headers.get('content-type') ?? 'application/json' });
-    if (!comms) out.set('content-type', 'application/x-ndjson');
+    if (lane === 'portal' && r.status >= 500) return json(503, { error: 'The laptop brain is unavailable.' });
+    if (lane === 'trail') out.set('content-type', 'application/x-ndjson');
     if (out.get('content-type')?.startsWith('application/x-ndjson')) {
       out.set('cache-control', 'private, no-store, no-transform');
       out.set('x-accel-buffering', 'no');
