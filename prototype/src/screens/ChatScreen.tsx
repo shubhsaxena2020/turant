@@ -80,12 +80,14 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
   async function send(text: string, source: 'typed' | 'voice' = 'typed') {
     const said = text.trim();
     if (!said || thinking) return;
+    ui.session?.turn(ui.speakLang);
     if (mission?.enabled) reset();
     const handled = mission?.hear(said, source);
     if (handled) {
       setThinking(true);
       const content = await handled;
       if (!live.current) return;
+      ui.session?.result('Assistant replied');
       setThinking(false);
       setMsgs(list => [...list, { role: 'user', content: said }, { role: 'assistant', content }]);
       lastReply.current = content;
@@ -138,6 +140,7 @@ export function ChatScreen(props: ActionCardProps & { ui: UI; onPrepare: () => v
     offer(turn.proposals, words, source);
     setThinking(false);
     lastReply.current = turn.reply.content;
+    ui.session?.result('Assistant replied');
     setMsgs([...history, turn.reply]);
     if (!ui.quiet && currentProfile()?.voice_on !== false) {
       setSpeaking(true);

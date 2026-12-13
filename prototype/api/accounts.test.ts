@@ -8,6 +8,8 @@ import type { AddressInfo } from 'node:net';
 import { handler } from '../server/http.mjs';
 
 describe('account lifecycle', () => {
+  // These integration checks perform several real scrypt operations on a shared CPU.
+  const hashBatchTimeout = 30000;
   let store: MemoryStore, dispatch: ReturnType<typeof createAccounts>, time: number;
   const body = { email: 'Demo@Example.test', name: 'Demo', password: 'a sample password' };
   const signup = () => dispatch('signup', { body });
@@ -35,6 +37,27 @@ describe('account lifecycle', () => {
     time += 30 * 86400000;
     expect((await dispatch('refresh', { refresh: b.refresh })).status).toBe(401);
   });
+  it('records only successful logins and scopes recent devices and exports to the authenticated user', async () => {
+    const a = await signup();
+    const b = await dispatch('signup', { body: { ...body, email: 'second@example.test' }, userAgent: 'Linux Android Mobile' });
+    await dispatch('signin', { body: { ...body, password: 'wrong' }, userAgent: 'Tablet' });
+    await dispatch('refresh', { refresh: a.refresh });
+    for (const action of ['profile', 'export']) {
+      expect((await dispatch(action)).status).toBe(401);
+      const spoof = { id: b.body.profile.id, user_id: b.body.profile.id };
+      const result = await dispatch(action, { access: a.body.access, body: spoof });
+      expect(result.body.recent_signins).toEqual([{ at: new Date(time).toISOString(), device: 'Unknown device' }]);
+      expect((await dispatch(action, { access: b.body.access })).body.recent_signins[0].device).toBe('Phone');
+    }
+    for (let i = 0; i < 5; i++) {
+      time += 1000;
+      await dispatch('signin', { body, userAgent: 'Macintosh' });
+    }
+    const { recent_signins } = (await dispatch('profile', { access: a.body.access })).body;
+    expect(recent_signins).toHaveLength(5);
+    expect(recent_signins[0]).toEqual({ at: new Date(time).toISOString(), device: 'Computer' });
+    expect(recent_signins.every((s: { device: string }) => s.device === 'Computer')).toBe(true);
+  }, hashBatchTimeout);
   it('rotates atomically and revokes the reused family only', async () => {
     const a = await signup(),
       other = await dispatch('signin', { body });
@@ -76,7 +99,7 @@ describe('account lifecycle', () => {
     expect((await dispatch('signin', { body })).status).toBe(429);
     time += 900001;
     expect((await dispatch('signin', { body })).status).toBe(200);
-  });
+  }, hashBatchTimeout);
   it('limits signups and signins independently per IP', async () => {
     for (let i = 0; i < 5; i++) await dispatch('signup', { body: { ...body, email: i + '@example.test' } });
     expect((await signup()).status).toBe(429);
@@ -84,7 +107,7 @@ describe('account lifecycle', () => {
       expect((await dispatch('signin', { body: { ...body, email: i + '@missing.test' } })).status).toBe(401);
     expect((await dispatch('signin', { body })).status).toBe(429);
     expect((await dispatch('signin', { ip: 'elsewhere', body })).status).toBe(401);
-  });
+  }, hashBatchTimeout);
   it('validates profiles, exports only profile data and deletes the account on explicit confirmation', async () => {
     const a = await signup(),
       access = a.body.access,

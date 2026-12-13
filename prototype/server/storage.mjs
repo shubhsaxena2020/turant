@@ -26,6 +26,9 @@ export class MemoryStore {
   profile(id) {
     return this.profiles.get(id);
   }
+  saveSignins(id, entries) {
+    this.user(id).recent_signins = entries;
+  }
   save(id, name, p) {
     this.user(id).name = name;
     this.profiles.set(id, p);
@@ -76,6 +79,9 @@ class PostgresTransaction {
   }
   async profile(id) {
     return (await this.sql`select * from profiles where user_id=${id}`)[0];
+  }
+  async saveSignins(id, entries) {
+    await this.sql`update users set recent_signins=${this.sql.json(entries)} where id=${id}`;
   }
   async save(id, name, p) {
     await this.sql`update users set name=${name} where id=${id}`;

@@ -130,7 +130,7 @@ const en = {
   deleteAll: 'Delete all',
   deleteConfirm: 'Delete all reports from this phone? This cannot be undone.',
   noReports: 'No reports yet.',
-  privacyNote: 'Your reports are saved only on this phone. Your account only keeps your profile.',
+  privacyNote: 'Your reports are saved on this device. Your account stores your profile and recent sign-ins.',
   back: 'Back',
   soundOn: 'Sound on',
   soundOff: 'Sound off',

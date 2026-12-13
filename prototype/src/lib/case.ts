@@ -43,6 +43,8 @@ export interface CaseEvent {
 }
 
 export interface CaseRecord {
+  ownerId?: string;
+  sample?: boolean;
   trailRun?: { id: string; rev: number; started: number; stage: string };
   /** Same id as the report it belongs to. */
   id: string;
